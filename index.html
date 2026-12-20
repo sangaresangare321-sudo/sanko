@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SANKO</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f0f2f5;margin:0}
+header{background:#1877f2;color:white;padding:15px;text-align:center;font-size:24px;font-weight:bold}
+.box{background:white;margin:15px;padding:15px;border-radius:10px}
+textarea{width:100%;height:80px;font-size:16px;box-sizing:border-box}
+button{background:#1877f2;color:white;border:0;padding:10px 20px;border-radius:8px;font-size:16px;margin-top:10px}
+.post{background:white;margin:15px;padding:15px;border-radius:10px}
+.like{background:#e4e6eb;color:black}
+</style>
+</head>
+<body>
+<header>SANKO</header>
+<div class="box">
+<textarea id="texte" placeholder="Quoi de neuf ?"></textarea>
+<button onclick="publier()">Publier</button>
+</div>
+<div id="fil"></div>
+<script>
+let posts=JSON.parse(localStorage.getItem("sanko")||"[]");
+function afficher(){
+document.getElementById("fil").innerHTML=posts.map((p,i)=>
+`<div class="post"><p>${p.texte}</p><button class="like" onclick="aimer(${i})">👍 J'aime (${p.likes})</button></div>`
+).join("");
+}
+function publier(){
+let t=document.getElementById("texte").value.trim();
+if(!t)return;
+posts.unshift({texte:t,likes:0});
+localStorage.setItem("sanko",JSON.stringify(posts));
+document.getElementById("texte").value="";
+afficher();
+}
+function aimer(i){
+posts[i].likes++;
+localStorage.setItem("sanko",JSON.stringify(posts));
+afficher();
+}
+afficher();
+</script>
+</body>
+</html>
