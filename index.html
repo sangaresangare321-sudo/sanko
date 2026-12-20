@@ -92,7 +92,7 @@ input{width:100%;border:0;background:#e8fffb;border-radius:18px;padding:13px;box
 <div id="liste"></div>
 <input id="msg" placeholder="Écrire un message...">
 <button class="principal" onclick="envoyer()">Envoyer</button>
-</div><script>
+</div><script>if(!localStorage.getItem('sanko_v2')){localStorage.clear();localStorage.setItem('sanko_v2','1')}
 let posts=JSON.parse(localStorage.getItem('sanko_posts')||'[{"texte":"Salut à tous","likes":1}]');
 let msgs=JSON.parse(localStorage.getItem('sanko_messages')||'[]');
 let amis=JSON.parse(localStorage.getItem('sanko_amis')||'["Ami SANKO"]');
