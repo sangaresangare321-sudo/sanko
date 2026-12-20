@@ -18,7 +18,7 @@ body{font-family:Arial;background:#e8fffb;margin:0;padding-bottom:85px;color:#12
 .grand{width:115px;height:115px;font-size:45px;border-radius:36px;margin:-58px auto 0;border:5px solid #fff;position:relative}
 .couverture{height:155px;background:linear-gradient(135deg,#00c9a7,#7c3aed);border-radius:20px;overflow:hidden}
 .couverture img{width:100%;height:100%;object-fit:cover}
-input{width:100%;border:0;background:#e8fffb;border-radius:18px;padding:13px;box-sizing:border-box;margin-top:8px}
+input,select{width:100%;border:0;background:#e8fffb;border-radius:18px;padding:13px;box-sizing:border-box;margin-top:8px;color:#123}
 .principal{background:linear-gradient(135deg,#00c9a7,#00a8cc);color:#fff;border:0;padding:12px 20px;border-radius:18px;font-weight:bold;margin-top:12px;cursor:pointer}
 .doux{background:#e8fffb;border:0;padding:11px 16px;border-radius:16px;font-weight:bold;margin-top:10px;cursor:pointer;color:#087f6f}
 .actions{display:flex;justify-content:space-around;margin-top:12px}
@@ -72,6 +72,10 @@ input{width:100%;border:0;background:#e8fffb;border-radius:18px;padding:13px;box
       <b>Partage un moment</b>
     </div>
     <input id="texte" placeholder="Quoi de neuf aujourd'hui ?">
+    <select id="visibilitePost">
+      <option value="public">Visibilité : Tout le monde</option>
+      <option value="cercle">Visibilité : Mon cercle</option>
+    </select>
     <label style="display:block;margin-top:14px;color:#00a887;font-weight:bold;cursor:pointer">📸 Ajouter une image
       <input id="imgPost" type="file" accept="image/*" onchange="choisir(event,'post')" style="display:none">
     </label>
@@ -126,6 +130,18 @@ input{width:100%;border:0;background:#e8fffb;border-radius:18px;padding:13px;box
   <input id="travail" placeholder="💼 Mon travail">
   <input id="ecole" placeholder="🎓 Mon école">
   <button class="principal" onclick="sauverProfil()">Enregistrer mon profil</button>
+
+  <h3>🔒 Confidentialité</h3>
+  <select id="confidentialite" onchange="changerConfidentialite()">
+    <option value="public">Public (infos visibles)</option>
+    <option value="cercle">Mon cercle (ville/travail/école masqués)</option>
+    <option value="prive">Privé (profil masqué aux non-connectés)</option>
+  </select>
+  <div class="ligne" style="flex-wrap:wrap">
+    <button class="doux" onclick="exporterDonnees()">⬇️ Exporter mes données</button>
+    <button class="suppr" style="margin-top:10px;padding:11px 16px;border-radius:16px;font-weight:bold" onclick="effacerMesDonnees()">🗑️ Effacer mes données locales</button>
+  </div>
+
   <h3>✨ Mes partages</h3>
   <div id="mesPosts"></div>
 </div>
@@ -143,12 +159,15 @@ let users=JSON.parse(localStorage.getItem('sanko_users')||'{}');
 let session=JSON.parse(localStorage.getItem('sanko_session')||'null');
 let modeAuthActuel='login';
 
-let posts=JSON.parse(localStorage.getItem('sanko_posts')||'[{"texte":"Salut à tous","likes":1,"coms":[]}]');
+let posts=JSON.parse(localStorage.getItem('sanko_posts')||'[{"texte":"Salut à tous","auteur":"SANKO","visibilite":"public","likes":1,"coms":[]}]');
 let msgs=JSON.parse(localStorage.getItem('sanko_messages')||'[]');
 let amis=JSON.parse(localStorage.getItem('sanko_amis')||'["Ami SANKO"]');
-let profil=JSON.parse(localStorage.getItem('sanko_profil')||'{"nom":"SANKO","bio":"Bienvenue sur SANKO"}');
+let profil=JSON.parse(localStorage.getItem('sanko_profil')||'{"nom":"SANKO","bio":"Bienvenue sur SANKO","confidentialite":"public"}');
 let photo='';
-posts.forEach(p=>{if(!p.coms)p.coms=p.commentaires||[]});
+posts.forEach(p=>{
+  if(!p.coms)p.coms=p.commentaires||[];
+  if(!p.visibilite)p.visibilite='public';
+});
 
 function propre(t){return String(t).replace(/</g,'&lt;')}
 function avatarHTML(){
@@ -211,6 +230,7 @@ function deconnexion(){
   session=null;
   localStorage.removeItem('sanko_session');
   majAuth();
+  afficher();
 }
 
 function exigerCompte(){
@@ -229,159 +249,57 @@ function majAuth(){
   }
 }
 
-function afficher(filtre=''){
-  const q=filtre.trim().toLowerCase();
-  const list=posts.map((p,i)=>({p,i})).filter(({p})=>!q||String(p.texte).toLowerCase().includes(q));
-  document.getElementById('fil').innerHTML=list.map(({p,i})=>`
-    <div class="carte">
-      <div class="ligne">
-        <div class="avatar">${avatarHTML()}</div>
-        <div><b>${propre(p.auteur||profil.nom)}</b><br><small>✨ Moment SANKO</small></div>
-        <button class="edit" onclick="modifierPost(${i})" title="Modifier">✏️</button>
-        <button class="suppr" onclick="supprimerPost(${i})" title="Supprimer">🗑️</button>
-      </div>
-      <p>${propre(p.texte)}</p>
-      ${p.photo?`<img class="photo" src="${p.photo}">`:''}
-      <small>💚 ${p.likes} soutien(s) • ${p.coms.length} réponse(s)</small>
-      <div class="actions">
-        <button onclick="aimer(${i})">💚 Soutenir</button>
-        <button onclick="document.getElementById('c${i}').focus()">💬 Répondre</button>
-        <button onclick="partager(${i})">🚀 Transmettre</button>
-      </div>
-      ${p.coms.map(c=>`<div class="com"><b>Vous</b> ${propre(c)}</div>`).join('')}
-      <input id="c${i}" placeholder="Ta réponse..." onkeydown="if(event.key=='Enter')commenter(${i})">
-    </div>`).join('');
-
-  document.getElementById('mesPosts').innerHTML=posts.map(p=>`
-    <div class="com">✨ ${propre(p.texte)}<br><small>💚 ${p.likes}</small></div>`).join('');
-  document.getElementById('liste').innerHTML=msgs.map(m=>`<div class="com">${propre(m)}</div>`).join('');
-  document.getElementById('listeAmis').innerHTML=amis.map(a=>`
-    <div class="ligne" style="margin-top:14px">
-      <div class="avatar">${propre((a||'A')[0])}</div>
-      <b>${propre(a)}</b>
-      <button class="doux" onclick="montrer('messages')">💬 Écrire</button>
-    </div>`).join('');
-
-  document.getElementById('nomProfil').textContent=profil.nom||'SANKO';
-  document.getElementById('bioProfil').textContent=profil.bio||'';
-  document.getElementById('infosProfil').innerHTML=
-    (profil.ville?'📍 '+propre(profil.ville)+'<br>':'')+
-    (profil.travail?'💼 '+propre(profil.travail)+'<br>':'')+
-    (profil.ecole?'🎓 '+propre(profil.ecole):'');
-  document.getElementById('av1').innerHTML=avatarHTML();
-  document.getElementById('av2').innerHTML=avatarHTML();
-  document.getElementById('couv').innerHTML=profil.couv?`<img src="${profil.couv}">`:'';
-  document.getElementById('stats').textContent=posts.length+' partage(s) • '+amis.length+' personne(s)';
-
-  try{localStorage.setItem('sanko_posts',JSON.stringify(posts))}catch(e){}
-  try{localStorage.setItem('sanko_profil',JSON.stringify(profil))}catch(e){}
-  try{localStorage.setItem('sanko_messages',JSON.stringify(msgs))}catch(e){}
-  try{localStorage.setItem('sanko_amis',JSON.stringify(amis))}catch(e){}
+function estProprietaire(post){
+  if(!session||!session.pseudo)return false;
+  return !post.auteur||post.auteur===session.pseudo||post.auteur==='SANKO';
 }
 
-function modifierPost(i){
-  if(!exigerCompte())return;
-  const texte=prompt('Modifier ta publication :',posts[i].texte||'');
-  if(texte===null)return;
-  posts[i].texte=texte.trim();
+function majConfidentialite(){
+  const mode=profil.confidentialite||'public';
+  const estConnecte=Boolean(session&&session.pseudo);
+  const sel=document.getElementById('confidentialite');
+  if(sel)sel.value=mode;
+
+  const infosEl=document.getElementById('infosProfil');
+  const bioEl=document.getElementById('bioProfil');
+  const statsEl=document.getElementById('stats');
+
+  if(mode==='prive'&&!estConnecte){
+    bioEl.textContent='Profil privé (connecte-toi pour voir les détails)';
+    infosEl.innerHTML='';
+    statsEl.textContent='';
+  }else if(mode==='cercle'&&!estConnecte){
+    bioEl.textContent=profil.bio||'';
+    infosEl.innerHTML='🔒 Infos réservées au cercle';
+    statsEl.textContent='';
+  }else{
+    bioEl.textContent=profil.bio||'';
+    infosEl.innerHTML=
+      (profil.ville?'📍 '+propre(profil.ville)+'<br>':'')+
+      (profil.travail?'💼 '+propre(profil.travail)+'<br>':'')+
+      (profil.ecole?'🎓 '+propre(profil.ecole):'');
+    statsEl.textContent=posts.length+' partage(s) • '+amis.length+' personne(s)';
+  }
+}
+
+function changerConfidentialite(){
+  if(!exigerCompte()){
+    majConfidentialite();
+    return;
+  }
+  profil.confidentialite=document.getElementById('confidentialite').value;
   afficher();
 }
 
-function supprimerPost(i){
-  if(!exigerCompte())return;
-  if(!confirm('Supprimer cette publication ?'))return;
-  posts.splice(i,1);
-  afficher();
+function exporterDonnees(){
+  const data={profil,posts,amis,msgs};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='sanko-donnees.json';a.click();
+  URL.revokeObjectURL(url);
 }
 
-function choisir(e,type){
-  if(type!=='post'&&!exigerCompte())return;
-  const f=e.target.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{
-    if(type==='post'){
-      photo=r.result;
-      const a=document.getElementById('apercu');
-      a.src=photo;a.classList.remove('cache');
-    }
-    if(type==='profil'){profil.photo=r.result;afficher()}
-    if(type==='couv'){profil.couv=r.result;afficher()}
-  };
-  r.readAsDataURL(f);
-}
-
-function publier(){
-  if(!exigerCompte())return;
-  const t=document.getElementById('texte').value.trim();
-  if(!t&&!photo)return;
-  posts.unshift({texte:t,auteur:session.pseudo,likes:0,coms:[],photo:photo});
-  document.getElementById('texte').value='';
-  document.getElementById('imgPost').value='';
-  photo='';
-  document.getElementById('apercu').classList.add('cache');
-  afficher();
-}
-
-function ajouterMoment(){
-  if(!exigerCompte())return;
-  const titre=prompt('Nom du nouveau moment :');
-  if(!titre||!titre.trim())return;
-  const m=document.createElement('div');
-  m.className='moment';
-  m.textContent=titre.trim();
-  document.getElementById('moments').appendChild(m);
-}
-
-function ajouterAmi(){
-  if(!exigerCompte())return;
-  const t=document.getElementById('nomAmi').value.trim();if(!t)return;
-  amis.push(t);document.getElementById('nomAmi').value='';afficher();
-}
-
-function sauverProfil(){
-  if(!exigerCompte())return;
-  const v=id=>document.getElementById(id).value.trim();
-  if(v('nom'))profil.nom=v('nom');
-  if(v('bio'))profil.bio=v('bio');
-  if(v('ville'))profil.ville=v('ville');
-  if(v('travail'))profil.travail=v('travail');
-  if(v('ecole'))profil.ecole=v('ecole');
-  afficher();alert('Profil enregistré ✨');
-}
-
-function aimer(i){posts[i].likes++;afficher()}
-function commenter(i){
-  if(!exigerCompte())return;
-  const t=document.getElementById('c'+i).value.trim();if(!t)return;
-  posts[i].coms.push(t);afficher();
-}
-function envoyer(){
-  if(!exigerCompte())return;
-  const t=document.getElementById('msg').value.trim();if(!t)return;
-  msgs.push(session.pseudo+': '+t);document.getElementById('msg').value='';afficher();
-}
-async function partager(i){
-  const t=(posts[i].texte||'')+' '+location.href;
-  if(navigator.share)await navigator.share({title:'SANKO',text:t});
-  else{await navigator.clipboard.writeText(t);alert('Copié !')}
-}
-function montrer(id){
-  ['accueil','amis','profil','messages'].forEach(x=>
-    document.getElementById(x).classList.toggle('cache',x!==id));
-  window.scrollTo(0,0);
-}
-function chercher(){
-  const t=prompt('Rechercher dans SANKO');
-  if(t!==null)afficher(t);
-}
-function notifs(){
-  let s=0,r=0;
-  posts.forEach(p=>{s+=p.likes||0;r+=(p.coms||[]).length});
-  alert(s||r?('💚 '+s+' soutien(s)\n💬 '+r+' réponse(s)'):'Aucune nouveauté pour le moment');
-}
-
-majAuth();
-afficher();
-</script>
-</body>
-</html>
+function effacerMesDonnees(){
+  if(!confirm('Effacer tous tes posts, messages, cercle et profil locaux ?'))return;
+  ['sanko_posts','sanko_messages','sanko_amis','sanko_profil','sanko
