@@ -477,3 +477,11 @@ function chercher(){
 function notifs(){
   let s=0, r=0;
   posts.forEach(p=>{ s += p.likes||0; r += (p.coms||[]).le
+ngth; });
+  alert('🔔 Notifications\n\n💚 ' + s + ' soutien(s)\n💬 ' + r + ' réponse(s)');
+}
+majAuth();
+afficher();
+</script>
+</body>
+</html>
