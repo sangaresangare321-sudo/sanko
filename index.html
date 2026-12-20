@@ -1,9 +1,210 @@
 <!doctype html>
-<meta charset=utf-8>
-<meta name=viewport content="width=device-width,initial-scale=1">
-<title>SANKO</title>
-<link rel=manifest href=manifest.json>
-<body style="font-family:sans-serif;background:#0f172a;color:#fff;padding:24px">
-<h1>SANKO</h1>
-<p>PWA en ligne sur GitHub Pages.</p>
-<script>navigator.serviceWorker?.register("./sw.js").catch(()=>{})</script>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1320" />
+  <title>SANKO</title>
+  <style>
+    :root {
+      --bg: #0b1320;
+      --card: #132033;
+      --text: #f3f6fb;
+      --muted: #9fb0c7;
+      --accent: #3b82f6;
+      --border: #243652;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 76px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(11, 19, 32, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    .badge {
+      font-size: 0.75rem;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+    main { max-width: 720px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1.05rem; }
+    p { margin: 0 0 10px; color: var(--muted); line-height: 1.5; }
+    .row { display: flex; gap: 8px; }
+    input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+    }
+    button {
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    ul { list-style: none; padding: 0; margin: 12px 0 0; }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .del {
+      background: transparent;
+      color: #fca5a5;
+      padding: 4px 8px;
+      font-size: 0.9rem;
+    }
+    nav.bottom {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--card);
+      border-top: 1px solid var(--border);
+    }
+    nav.bottom button {
+      background: transparent;
+      border-radius: 0;
+      color: var(--muted);
+      padding: 14px 8px;
+      font-size: 0.9rem;
+    }
+    nav.bottom button.active {
+      color: var(--text);
+      border-top: 2px solid var(--accent);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SANKO</h1>
+    <span class="badge">v1.1</span>
+  </header>
+
+  <main>
+    <section id="tab-home">
+      <div class="card">
+        <h2>Bienvenue sur SANKO</h2>
+        <p>Ton application web tourne sur GitHub Pages et s'ouvre comme une appli sur Android.</p>
+        <button type="button" onclick="switchTab('notes')">Aller aux notes</button>
+      </div>
+      <div class="card">
+        <h2>Statut</h2>
+        <p id="stats">0 note enregistrée sur cet appareil.</p>
+      </div>
+    </section>
+
+    <section id="tab-notes" class="hidden">
+      <div class="card">
+        <h2>Bloc-notes rapide</h2>
+        <form class="row" onsubmit="addNote(event)">
+          <input id="note-input" type="text" placeholder="Écrire une tâche ou idée..." required />
+          <button type="submit">Ajouter</button>
+        </form>
+        <ul id="note-list"></ul>
+      </div>
+    </section>
+
+    <section id="tab-info" class="hidden">
+      <div class="card">
+        <h2>À propos</h2>
+        <p>Dépôt : <code>sangaresangare321-sudo/sanko</code></p>
+        <p>Les notes sont stockées localement dans ton navigateur (<code>localStorage</code>).</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom">
+    <button id="btn-home" class="active" type="button" onclick="switchTab('home')">Accueil</button>
+    <button id="btn-notes" type="button" onclick="switchTab('notes')">Notes</button>
+    <button id="btn-info" type="button" onclick="switchTab('info')">Infos</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'sanko_notes_v1';
+
+    function switchTab(name) {
+      ['home', 'notes', 'info'].forEach((t) => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+        document.getElementById('btn-' + t).classList.toggle('active', t === name);
+      });
+    }
+
+    function getNotes() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { return []; }
+    }
+
+    function saveNotes(notes) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      renderNotes();
+    }
+
+    function addNote(e) {
+      e.preventDefault();
+      const input = document.getElementById('note-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const notes = getNotes();
+      notes.unshift({ id: Date.now(), text });
+      input.value = '';
+      saveNotes(notes);
+    }
+
+    function deleteNote(id) {
+      saveNotes(getNotes().filter((n) => n.id !== id));
+    }
+
+    function renderNotes() {
+      const notes = getNotes();
+      const list = document.getElementById('note-list');
+      const stats = document.getElementById('stats');
+      stats.textContent = notes.length + (notes.length > 1 ? ' notes enregistrées' : ' note enregistrée') + ' sur cet appareil.';
+      list.innerHTML = notes.map((n) =>
+        `<li><span>${escapeHtml(n.text)}</span><button class="del" type="button" onclick="deleteNote(${n.id})">✕</button></li>`
+      ).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    renderNotes();
+  </script>
+</body>
+</html>
