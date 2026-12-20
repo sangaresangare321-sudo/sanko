@@ -20,7 +20,7 @@ body{font-family:Arial;background:#e8fffb;margin:0;padding-bottom:85px;color:#12
 .couverture img{width:100%;height:100%;object-fit:cover}
 input{width:100%;border:0;background:#e8fffb;border-radius:18px;padding:13px;box-sizing:border-box;margin-top:8px}
 .principal{background:linear-gradient(135deg,#00c9a7,#00a8cc);color:#fff;border:0;padding:12px 20px;border-radius:18px;font-weight:bold;margin-top:12px;cursor:pointer}
-.doux{background:#e8fffb;border:0;padding:11px 16px;border-radius:16px;font-weight:bold;margin-top:10px;cursor:pointer}
+.doux{background:#e8fffb;border:0;padding:11px 16px;border-radius:16px;font-weight:bold;margin-top:10px;cursor:pointer;color:#087f6f}
 .actions{display:flex;justify-content:space-around;margin-top:12px}
 .actions button{background:#e8fffb;border:0;padding:10px 13px;border-radius:16px;font-weight:bold;color:#087f6f;cursor:pointer}
 .moments{display:flex;gap:12px;overflow-x:auto}
@@ -29,6 +29,10 @@ input{width:100%;border:0;background:#e8fffb;border-radius:18px;padding:13px;box
 .photo{width:100%;border-radius:20px;margin-top:12px}
 .edit{margin-left:auto;border:0;background:#e8f4ff;color:#1d6fa5;border-radius:10px;padding:6px 10px;cursor:pointer}
 .suppr{border:0;background:#ffe5e5;color:#c0392b;border-radius:10px;padding:6px 10px;cursor:pointer}
+.tabs{display:flex;gap:8px;margin-bottom:8px}
+.tabs button{flex:1;border:0;padding:10px;border-radius:14px;font-weight:bold;cursor:pointer;background:#e8fffb;color:#087f6f}
+.tabs button.actif{background:#00a8cc;color:#fff}
+.msgAuth{font-size:13px;color:#c0392b;margin-top:8px;min-height:18px}
 .cache{display:none}
 </style>
 </head>
@@ -37,7 +41,27 @@ input{width:100%;border:0;background:#e8fffb;border-radius:18px;padding:13px;box
   <div class="logo">SANKO ✨</div>
   <div>
     <button class="rond" onclick="chercher()">🔍</button>
-    <button class="rond" onclick="alert('Aucune nouveauté')">🔔</button>
+    <button class="rond" onclick="notifs()">🔔</button>
+  </div>
+</div>
+
+<!-- Bloc Compte (Étape 1 : local) -->
+<div id="authBox" class="carte">
+  <div id="authForm">
+    <div class="tabs">
+      <button id="tabLogin" class="actif" onclick="modeAuth('login')">Se connecter</button>
+      <button id="tabSignup" onclick="modeAuth('signup')">Créer un compte</button>
+    </div>
+    <input id="authPseudo" placeholder="Pseudo (ex. amina)">
+    <input id="authPass" type="password" placeholder="Mot de passe (4 caractères min)">
+    <button class="principal" id="authSubmit" onclick="validerAuth()">Se connecter</button>
+    <div class="msgAuth" id="authMsg"></div>
+  </div>
+  <div id="authSession" class="cache">
+    <div class="ligne" style="justify-content:space-between">
+      <span>Connecté : <b id="sessionNom"></b></span>
+      <button class="doux" style="margin-top:0" onclick="deconnexion()">Déconnexion</button>
+    </div>
   </div>
 </div>
 
@@ -115,6 +139,10 @@ input{width:100%;border:0;background:#e8fffb;border-radius:18px;padding:13px;box
 
 <script>
 if(!localStorage.getItem('sanko_v2')){localStorage.clear();localStorage.setItem('sanko_v2','1')}
+let users=JSON.parse(localStorage.getItem('sanko_users')||'{}');
+let session=JSON.parse(localStorage.getItem('sanko_session')||'null');
+let modeAuthActuel='login';
+
 let posts=JSON.parse(localStorage.getItem('sanko_posts')||'[{"texte":"Salut à tous","likes":1,"coms":[]}]');
 let msgs=JSON.parse(localStorage.getItem('sanko_messages')||'[]');
 let amis=JSON.parse(localStorage.getItem('sanko_amis')||'["Ami SANKO"]');
@@ -127,6 +155,80 @@ function avatarHTML(){
   return profil.photo?`<img src="${profil.photo}">`:propre((profil.nom||'S')[0]);
 }
 
+async function hacher(texte){
+  if(window.crypto&&crypto.subtle){
+    const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(texte));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  return 'plain_'+texte;
+}
+
+function modeAuth(m){
+  modeAuthActuel=m;
+  document.getElementById('tabLogin').classList.toggle('actif',m==='login');
+  document.getElementById('tabSignup').classList.toggle('actif',m==='signup');
+  document.getElementById('authSubmit').textContent=m==='login'?'Se connecter':'Créer un compte';
+  document.getElementById('authMsg').textContent='';
+}
+
+async function validerAuth(){
+  const pseudo=document.getElementById('authPseudo').value.trim().toLowerCase();
+  const pass=document.getElementById('authPass').value;
+  const msg=document.getElementById('authMsg');
+  if(!pseudo||pass.length<4){
+    msg.textContent='Entre un pseudo et un mot de passe (4 caractères min).';
+    return;
+  }
+  const hash=await hacher(pseudo+':'+pass);
+  if(modeAuthActuel==='signup'){
+    if(users[pseudo]){
+      msg.textContent='Ce pseudo existe déjà. Choisis Se connecter.';
+      return;
+    }
+    users[pseudo]={pseudo,hash};
+    localStorage.setItem('sanko_users',JSON.stringify(users));
+    session={pseudo};
+    localStorage.setItem('sanko_session',JSON.stringify(session));
+    profil.nom=pseudo;
+    document.getElementById('authPass').value='';
+    majAuth();
+    afficher();
+  }else{
+    if(!users[pseudo]||users[pseudo].hash!==hash){
+      msg.textContent='Pseudo ou mot de passe incorrect.';
+      return;
+    }
+    session={pseudo};
+    localStorage.setItem('sanko_session',JSON.stringify(session));
+    if(!profil.nom||profil.nom==='SANKO')profil.nom=pseudo;
+    document.getElementById('authPass').value='';
+    majAuth();
+    afficher();
+  }
+}
+
+function deconnexion(){
+  session=null;
+  localStorage.removeItem('sanko_session');
+  majAuth();
+}
+
+function exigerCompte(){
+  if(session&&session.pseudo)return true;
+  document.getElementById('authBox').scrollIntoView({behavior:'smooth'});
+  document.getElementById('authMsg').textContent='Connecte-toi ou crée un compte pour continuer.';
+  return false;
+}
+
+function majAuth(){
+  const connecté=Boolean(session&&session.pseudo);
+  document.getElementById('authForm').classList.toggle('cache',connecté);
+  document.getElementById('authSession').classList.toggle('cache',!connecté);
+  if(connecté){
+    document.getElementById('sessionNom').textContent=session.pseudo;
+  }
+}
+
 function afficher(filtre=''){
   const q=filtre.trim().toLowerCase();
   const list=posts.map((p,i)=>({p,i})).filter(({p})=>!q||String(p.texte).toLowerCase().includes(q));
@@ -134,7 +236,7 @@ function afficher(filtre=''){
     <div class="carte">
       <div class="ligne">
         <div class="avatar">${avatarHTML()}</div>
-        <div><b>${propre(profil.nom)}</b><br><small>✨ Moment SANKO</small></div>
+        <div><b>${propre(p.auteur||profil.nom)}</b><br><small>✨ Moment SANKO</small></div>
         <button class="edit" onclick="modifierPost(${i})" title="Modifier">✏️</button>
         <button class="suppr" onclick="supprimerPost(${i})" title="Supprimer">🗑️</button>
       </div>
@@ -178,6 +280,7 @@ function afficher(filtre=''){
 }
 
 function modifierPost(i){
+  if(!exigerCompte())return;
   const texte=prompt('Modifier ta publication :',posts[i].texte||'');
   if(texte===null)return;
   posts[i].texte=texte.trim();
@@ -185,12 +288,14 @@ function modifierPost(i){
 }
 
 function supprimerPost(i){
+  if(!exigerCompte())return;
   if(!confirm('Supprimer cette publication ?'))return;
   posts.splice(i,1);
   afficher();
 }
 
 function choisir(e,type){
+  if(type!=='post'&&!exigerCompte())return;
   const f=e.target.files[0];if(!f)return;
   const r=new FileReader();
   r.onload=()=>{
@@ -206,9 +311,10 @@ function choisir(e,type){
 }
 
 function publier(){
+  if(!exigerCompte())return;
   const t=document.getElementById('texte').value.trim();
   if(!t&&!photo)return;
-  posts.unshift({texte:t,likes:0,coms:[],photo:photo});
+  posts.unshift({texte:t,auteur:session.pseudo,likes:0,coms:[],photo:photo});
   document.getElementById('texte').value='';
   document.getElementById('imgPost').value='';
   photo='';
@@ -217,6 +323,7 @@ function publier(){
 }
 
 function ajouterMoment(){
+  if(!exigerCompte())return;
   const titre=prompt('Nom du nouveau moment :');
   if(!titre||!titre.trim())return;
   const m=document.createElement('div');
@@ -226,11 +333,13 @@ function ajouterMoment(){
 }
 
 function ajouterAmi(){
+  if(!exigerCompte())return;
   const t=document.getElementById('nomAmi').value.trim();if(!t)return;
   amis.push(t);document.getElementById('nomAmi').value='';afficher();
 }
 
 function sauverProfil(){
+  if(!exigerCompte())return;
   const v=id=>document.getElementById(id).value.trim();
   if(v('nom'))profil.nom=v('nom');
   if(v('bio'))profil.bio=v('bio');
@@ -242,12 +351,14 @@ function sauverProfil(){
 
 function aimer(i){posts[i].likes++;afficher()}
 function commenter(i){
+  if(!exigerCompte())return;
   const t=document.getElementById('c'+i).value.trim();if(!t)return;
   posts[i].coms.push(t);afficher();
 }
 function envoyer(){
+  if(!exigerCompte())return;
   const t=document.getElementById('msg').value.trim();if(!t)return;
-  msgs.push(t);document.getElementById('msg').value='';afficher();
+  msgs.push(session.pseudo+': '+t);document.getElementById('msg').value='';afficher();
 }
 async function partager(i){
   const t=(posts[i].texte||'')+' '+location.href;
@@ -263,8 +374,14 @@ function chercher(){
   const t=prompt('Rechercher dans SANKO');
   if(t!==null)afficher(t);
 }
-function notifs(){let s=0,r=0;posts.forEach(p=>{s+=p.likes||0;r+=(p.coms||[]).length});alert(s||r?('💚 '+s+' soutien(s)\n💬 '+r+' réponse(s)'):'Aucune nouveauté pour le moment')}
-document.querySelectorAll('.rond')[1].onclick=notifs;afficher();
+function notifs(){
+  let s=0,r=0;
+  posts.forEach(p=>{s+=p.likes||0;r+=(p.coms||[]).length});
+  alert(s||r?('💚 '+s+' soutien(s)\n💬 '+r+' réponse(s)'):'Aucune nouveauté pour le moment');
+}
+
+majAuth();
+afficher();
 </script>
 </body>
 </html>
