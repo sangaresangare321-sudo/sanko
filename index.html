@@ -3,10 +3,45 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mon site</title>
+<title>SANKO</title>
+<style>
+body{font-family:Arial,sans-serif;background:#0f172a;color:white;margin:0;padding:20px}
+h1{color:#38bdf8;margin:0}
+.sous{color:#94a3b8}
+.carte{background:#1e293b;padding:16px;border-radius:16px;margin:16px 0}
+textarea{width:100%;height:80px;border-radius:12px;border:0;padding:12px;box-sizing:border-box;font-size:16px}
+button{background:#0284c7;color:white;border:0;padding:12px 20px;border-radius:12px;font-size:16px;margin-top:10px}
+.jaime{background:#334155}
+</style>
 </head>
 <body>
-<h1>Ça marche !</h1>
-<p>Mon premier site est en ligne.</p>
+<h1>SANKO</h1>
+<p class="sous">Réseau social • v1.2</p>
+
+<div class="carte">
+<textarea id="texte" placeholder="Quoi de neuf ?"></textarea>
+<button onclick="publier()">Publier</button>
+</div>
+
+<div id="fil"></div>
+
+<script>
+let posts=JSON.parse(localStorage.getItem('sanko_posts')||'[{"texte":"Salut à tous","likes":1}]');
+function afficher(){
+document.getElementById('fil').innerHTML=posts.map((p,i)=>
+`<div class="carte"><p>${p.texte}</p><button class="jaime" onclick="aimer(${i})">❤️ J'aime (${p.likes})</button></div>`
+).join('');
+localStorage.setItem('sanko_posts',JSON.stringify(posts));
+}
+function publier(){
+let t=document.getElementById('texte').value.trim();
+if(!t)return;
+posts.unshift({texte:t,likes:0});
+document.getElementById('texte').value='';
+afficher();
+}
+function aimer(i){posts[i].likes++;afficher();}
+afficher();
+</script>
 </body>
 </html>
