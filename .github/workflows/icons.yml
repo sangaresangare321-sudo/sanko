@@ -1,0 +1,36 @@
+name: icons
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - << 'PY'
+          import zlib,struct
+          def png(size,name):
+              raw=b''
+              for y in range(size):
+                  raw+=b'\x00'
+                  for x in range(size):
+                      m=size*0.08
+                      inside=m<x<size-m and m<y<size-m
+                      # lettre S simple en blocs
+                      u=(x/size); v=(y/size)
+                      s=(0.35<u<0.65 and (0.28<v<0.38 or 0.45<v<0.55 or 0.62<v<0.72)) or (0.35<u<0.45 and 0.28<v<0.55) or (0.55<u<0.65 and 0.45<v<0.72)
+                      raw+=bytes((255,255,255) if s else (37,99,235) if inside else (15,23,42))
+              def chunk(t,d):
+                  c=struct.pack('>I',len(d))+t+d
+                  return c+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
+              data=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',size,size,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b'')
+              open(name,'wb').write(data)
+          png(512,'icon-512.png')
+          png(192,'icon-192.png')
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add icon-512.png icon-192.png
+          git commit -m "icons carrees" || exit 0
+          git push
