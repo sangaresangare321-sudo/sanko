@@ -27,7 +27,8 @@ input{width:100%;border:0;background:#e8fffb;border-radius:18px;padding:13px;box
 .moment{min-width:92px;height:92px;border-radius:50%;background:linear-gradient(135deg,#00c9a7,#7c3aed);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-weight:bold;box-sizing:border-box;cursor:pointer}
 .com{background:#e8fffb;padding:10px;border-radius:16px;margin-top:8px}
 .photo{width:100%;border-radius:20px;margin-top:12px}
-.suppr{margin-left:auto;border:0;background:#ffe5e5;color:#c0392b;border-radius:10px;padding:6px 10px;cursor:pointer}
+.edit{margin-left:auto;border:0;background:#e8f4ff;color:#1d6fa5;border-radius:10px;padding:6px 10px;cursor:pointer}
+.suppr{border:0;background:#ffe5e5;color:#c0392b;border-radius:10px;padding:6px 10px;cursor:pointer}
 .cache{display:none}
 </style>
 </head>
@@ -134,6 +135,7 @@ function afficher(filtre=''){
       <div class="ligne">
         <div class="avatar">${avatarHTML()}</div>
         <div><b>${propre(profil.nom)}</b><br><small>✨ Moment SANKO</small></div>
+        <button class="edit" onclick="modifierPost(${i})" title="Modifier">✏️</button>
         <button class="suppr" onclick="supprimerPost(${i})" title="Supprimer">🗑️</button>
       </div>
       <p>${propre(p.texte)}</p>
@@ -173,6 +175,13 @@ function afficher(filtre=''){
   try{localStorage.setItem('sanko_profil',JSON.stringify(profil))}catch(e){}
   try{localStorage.setItem('sanko_messages',JSON.stringify(msgs))}catch(e){}
   try{localStorage.setItem('sanko_amis',JSON.stringify(amis))}catch(e){}
+}
+
+function modifierPost(i){
+  const texte=prompt('Modifier ta publication :',posts[i].texte||'');
+  if(texte===null)return;
+  posts[i].texte=texte.trim();
+  afficher();
 }
 
 function supprimerPost(i){
@@ -224,4 +233,38 @@ function ajouterAmi(){
 function sauverProfil(){
   const v=id=>document.getElementById(id).value.trim();
   if(v('nom'))profil.nom=v('nom');
-  if(v('bio'))
+  if(v('bio'))profil.bio=v('bio');
+  if(v('ville'))profil.ville=v('ville');
+  if(v('travail'))profil.travail=v('travail');
+  if(v('ecole'))profil.ecole=v('ecole');
+  afficher();alert('Profil enregistré ✨');
+}
+
+function aimer(i){posts[i].likes++;afficher()}
+function commenter(i){
+  const t=document.getElementById('c'+i).value.trim();if(!t)return;
+  posts[i].coms.push(t);afficher();
+}
+function envoyer(){
+  const t=document.getElementById('msg').value.trim();if(!t)return;
+  msgs.push(t);document.getElementById('msg').value='';afficher();
+}
+async function partager(i){
+  const t=(posts[i].texte||'')+' '+location.href;
+  if(navigator.share)await navigator.share({title:'SANKO',text:t});
+  else{await navigator.clipboard.writeText(t);alert('Copié !')}
+}
+function montrer(id){
+  ['accueil','amis','profil','messages'].forEach(x=>
+    document.getElementById(x).classList.toggle('cache',x!==id));
+  window.scrollTo(0,0);
+}
+function chercher(){
+  const t=prompt('Rechercher dans SANKO');
+  if(t!==null)afficher(t);
+}
+function notifs(){let s=0,r=0;posts.forEach(p=>{s+=p.likes||0;r+=(p.coms||[]).length});alert(s||r?('💚 '+s+' soutien(s)\n💬 '+r+' réponse(s)'):'Aucune nouveauté pour le moment')}
+document.querySelectorAll('.rond')[1].onclick=notifs;afficher();
+</script>
+</body>
+</html>
