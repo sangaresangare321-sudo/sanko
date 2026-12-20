@@ -5,81 +5,93 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SANKO</title>
 <style>
-body{font-family:Arial;background:#f0f2f5;margin:0}
-.haut{background:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
-.logo{color:#0284c7;font-size:30px;font-weight:bold}
-.rond{background:#e4e6eb;border:0;width:42px;height:42px;border-radius:50%;font-size:19px}
-.onglets{background:#fff;display:flex;justify-content:space-around;padding:10px}
-.onglets button{background:none;border:0;font-size:24px}
-.carte{background:#fff;padding:14px;margin:10px 0}
+body{font-family:Arial;background:#e8fffb;margin:0;padding-bottom:85px;color:#123}
+.haut{background:linear-gradient(135deg,#00c9a7,#00a8cc);padding:16px;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 28px 28px;color:#fff}
+.logo{font-size:30px;font-weight:bold;letter-spacing:2px}
+.rond{background:#ffffff33;color:#fff;border:0;width:42px;height:42px;border-radius:16px;font-size:19px}
+.bas{position:fixed;bottom:12px;left:12px;right:12px;background:#fff;border-radius:28px;display:flex;justify-content:space-around;padding:12px;box-shadow:0 5px 25px #0003;z-index:5}
+.bas button{background:none;border:0;font-size:23px}
+.carte{background:#fff;padding:16px;margin:14px;border-radius:26px;box-shadow:0 3px 15px #00a8cc22}
 .ligne{display:flex;align-items:center;gap:10px}
-.avatar{background:#0284c7;color:#fff;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
-.grand{width:110px;height:110px;font-size:45px;margin:-55px auto 0;border:4px solid #fff;position:relative}
-.couverture{height:150px;background:linear-gradient(#38bdf8,#1e3a8a);border-radius:12px}
-input{width:100%;border:0;background:#f0f2f5;border-radius:25px;padding:12px;box-sizing:border-box}
-.bleu{background:#0284c7;color:#fff;border:0;padding:11px 18px;border-radius:10px;font-weight:bold;margin-top:10px}
-.gris{background:#e4e6eb;border:0;padding:11px 18px;border-radius:10px;font-weight:bold;margin-top:10px}
-.actions{display:flex;justify-content:space-around;border-top:1px solid #ddd;margin-top:10px;padding-top:8px}
-.actions button{background:none;border:0;font-weight:bold;color:#65676b}
-.stories{display:flex;gap:10px;overflow-x:auto}
-.story{min-width:105px;height:160px;border-radius:14px;background:linear-gradient(#38bdf8,#1e293b);color:#fff;display:flex;align-items:flex-end;padding:10px;font-weight:bold}
-.com{background:#f0f2f5;padding:9px;border-radius:14px;margin-top:8px}
-.photo{width:100%;border-radius:12px;margin-top:10px}
+.avatar{background:linear-gradient(135deg,#00c9a7,#00a8cc);color:#fff;width:44px;height:44px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.grand{width:115px;height:115px;font-size:45px;border-radius:36px;margin:-58px auto 0;border:5px solid #fff;position:relative}
+.couverture{height:155px;background:linear-gradient(135deg,#00c9a7,#7c3aed);border-radius:20px;overflow:hidden}
+.couverture img{width:100%;height:100%;object-fit:cover}
+input{width:100%;border:0;background:#e8fffb;border-radius:18px;padding:13px;box-sizing:border-box;margin-top:8px}
+.principal{background:linear-gradient(135deg,#00c9a7,#00a8cc);color:#fff;border:0;padding:12px 20px;border-radius:18px;font-weight:bold;margin-top:12px}
+.doux{background:#e8fffb;border:0;padding:11px 16px;border-radius:16px;font-weight:bold;margin-top:10px}
+.actions{display:flex;justify-content:space-around;margin-top:12px}
+.actions button{background:#e8fffb;border:0;padding:10px 13px;border-radius:16px;font-weight:bold;color:#087f6f}
+.moments{display:flex;gap:12px;overflow-x:auto}
+.moment{min-width:92px;height:92px;border-radius:50%;background:linear-gradient(135deg,#00c9a7,#7c3aed);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-weight:bold;box-sizing:border-box}
+.com{background:#e8fffb;padding:10px;border-radius:16px;margin-top:8px}
+.photo{width:100%;border-radius:20px;margin-top:12px}
 .cache{display:none}
 </style>
 </head>
 <body><div class="haut">
-<div class="logo">sanko</div>
+<div class="logo">SANKO ✨</div>
 <div>
-<button class="rond" onclick="montrer('accueil')">＋</button>
 <button class="rond" onclick="chercher()">🔍</button>
-<button class="rond" onclick="montrer('profil')">☰</button>
+<button class="rond" onclick="alert('Aucune nouveauté')">🔔</button>
 </div>
-</div>
-<div class="onglets">
-<button onclick="montrer('accueil')">🏠</button>
-<button onclick="montrer('amis')">👥</button>
-<button onclick="montrer('messages')">💬</button>
-<button onclick="alert('Vidéos : bientôt')">📺</button>
-<button onclick="alert('Aucune notification')">🔔</button>
-<button onclick="montrer('profil')">👤</button>
 </div>
 <div id="accueil">
 <div class="carte">
 <div class="ligne"><div class="avatar" id="av1">S</div>
-<input id="texte" placeholder="À quoi pensez-vous ?"></div>
-<label style="display:block;margin-top:14px;color:#45bd62;font-weight:bold">🖼️ Photo
-<input type="file" accept="image/*" onchange="choisir(event)" style="display:none"></label>
+<b>Partage un moment</b></div>
+<input id="texte" placeholder="Quoi de neuf aujourd'hui ?">
+<label style="display:block;margin-top:14px;color:#00a887;font-weight:bold">📸 Ajouter une image
+<input type="file" accept="image/*" onchange="choisir(event,'post')" style="display:none"></label>
 <img id="apercu" class="photo cache">
-<button class="bleu" onclick="publier()">Publier</button>
+<button class="principal" onclick="publier()">Partager ✨</button>
 </div>
-<div class="carte"><div class="stories">
-<div class="story">＋ Créer une story</div>
-<div class="story">SANKO</div>
-<div class="story">Bienvenue</div>
+<div class="carte"><h3>🌟 Moments</h3><div class="moments">
+<div class="moment">＋<br>Nouveau</div>
+<div class="moment">SANKO</div>
+<div class="moment">Bienvenue</div>
 </div></div>
 <div id="fil"></div>
+</div>
+<div class="bas">
+<button onclick="montrer('accueil')">🏠</button>
+<button onclick="montrer('amis')">🤝</button>
+<button onclick="montrer('accueil')">➕</button>
+<button onclick="montrer('messages')">💬</button>
+<button onclick="montrer('profil')">👤</button>
 </div><div id="amis" class="carte cache">
-<h3>👥 Amis</h3>
-<input id="nomAmi" placeholder="Nom de l'ami à ajouter">
-<button class="bleu" onclick="ajouterAmi()">Ajouter un ami</button>
+<h3>🤝 Mon cercle</h3>
+<input id="nomAmi" placeholder="Nom de la personne">
+<button class="principal" onclick="ajouterAmi()">Ajouter à mon cercle</button>
 <div id="listeAmis"></div>
 </div>
 <div id="profil" class="carte cache">
-<div class="couverture"></div>
+<div class="couverture" id="couv"></div>
+<label style="color:#00a887;font-weight:bold">🖼️ Changer la couverture
+<input type="file" accept="image/*" onchange="choisir(event,'couv')" style="display:none"></label>
 <div class="avatar grand" id="av2">S</div>
-<h2 id="nomProfil" style="text-align:center">SANKO</h2>
-<p id="bioProfil" style="text-align:center;color:#65676b">Bienvenue sur SANKO</p>
-<input id="nom" placeholder="Ton nom">
-<input id="bio" placeholder="Ta bio" style="margin-top:8px">
-<button class="bleu" onclick="sauverProfil()">Modifier le profil</button>
-<p id="stats"></p>
+<label style="display:block;text-align:center;color:#00a887;font-weight:bold">📸 Changer ma photo
+<input type="file" accept="image/*" onchange="choisir(event,'profil')" style="display:none"></label>
+<h2 id="nomProfil" style="text-align:center;margin-bottom:4px">SANKO</h2>
+<p id="bioProfil" style="text-align:center;color:#678">Bienvenue sur SANKO</p>
+<p id="infosProfil"></p>
+<p id="stats" style="font-weight:bold;color:#087f6f"></p>
+<h3>✏️ Remplir mon profil</h3>
+<input id="nom" placeholder="Mon nom">
+<input id="bio" placeholder="Ma phrase préférée">
+<input id="ville" placeholder="📍 Ma ville">
+<input id="travail" placeholder="💼 Mon travail">
+<input id="ecole" placeholder="🎓 Mon école">
+<button class="principal" onclick="sauverProfil()">Enregistrer mon profil</button>
+<h3>✨ Mes partages</h3>
+<div id="mesPosts"></div>
 </div>
 <div id="messages" class="carte cache">
-<h3>💬 Messages</h3>
+<h3>💬 Conversations</h3>
 <div id="liste"></div>
 <input id="msg" placeholder="Écrire un message...">
-<button class="bleu" onclick="envoyer()">Envoyer</button>
+<button class="principal" onclick="envoyer()">Envoyer</button>
 </div><script>
 let posts=JSON.parse(localStorage.getItem('sanko_posts')||'[{"texte":"Salut à tous","likes":1}]');
 let msgs=JSON.parse(localStorage.getItem('sanko_messages')||'[]');
@@ -87,40 +99,54 @@ let amis=JSON.parse(localStorage.getItem('sanko_amis')||'["Ami SANKO"]');
 let profil=JSON.parse(localStorage.getItem('sanko_profil')||'{"nom":"SANKO","bio":"Bienvenue sur SANKO"}');
 let photo='';
 posts.forEach(p=>{if(!p.coms)p.coms=p.commentaires||[]});
-function propre(t){return t.replace(/</g,'&lt;')}
+function propre(t){return String(t).replace(/</g,'&lt;')}
+function avatarHTML(){
+return profil.photo?`<img src="${profil.photo}">`:propre(profil.nom[0]||'S');
+}
 function afficher(){
 document.getElementById('fil').innerHTML=posts.map((p,i)=>`
 <div class="carte">
-<div class="ligne"><div class="avatar">${propre(profil.nom[0]||'S')}</div>
-<div><b>${propre(profil.nom)}</b><br><small>À l'instant • 🌍</small></div></div>
+<div class="ligne"><div class="avatar">${avatarHTML()}</div>
+<div><b>${propre(profil.nom)}</b><br><small>✨ Moment SANKO</small></div></div>
 <p>${propre(p.texte)}</p>
 ${p.photo?`<img class="photo" src="${p.photo}">`:''}
-<small>👍 ${p.likes} • ${p.coms.length} commentaire(s)</small>
+<small>💚 ${p.likes} soutien(s) • ${p.coms.length} réponse(s)</small>
 <div class="actions">
-<button onclick="aimer(${i})">👍 J'aime</button>
-<button onclick="document.getElementById('c${i}').focus()">💬 Commenter</button>
-<button onclick="partager(${i})">↗️ Partager</button>
+<button onclick="aimer(${i})">💚 Soutenir</button>
+<button onclick="document.getElementById('c${i}').focus()">💬 Répondre</button>
+<button onclick="partager(${i})">🚀 Transmettre</button>
 </div>
 ${p.coms.map(c=>`<div class="com"><b>Vous</b> ${propre(c)}</div>`).join('')}
-<input id="c${i}" placeholder="Écrire un commentaire..." style="margin-top:10px" onkeydown="if(event.key=='Enter')commenter(${i})">
+<input id="c${i}" placeholder="Ta réponse..." onkeydown="if(event.key=='Enter')commenter(${i})">
 </div>`).join('');
+document.getElementById('mesPosts').innerHTML=posts.map(p=>`
+<div class="com">✨ ${propre(p.texte)}<br><small>💚 ${p.likes}</small></div>`).join('');
 document.getElementById('liste').innerHTML=msgs.map(m=>`<div class="com">${propre(m)}</div>`).join('');
 document.getElementById('listeAmis').innerHTML=amis.map(a=>`
 <div class="ligne" style="margin-top:14px"><div class="avatar">${propre(a[0]||'A')}</div>
-<b>${propre(a)}</b><button class="gris" onclick="montrer('messages')">Message</button></div>`).join('');
+<b>${propre(a)}</b><button class="doux" onclick="montrer('messages')">💬 Écrire</button></div>`).join('');
 document.getElementById('nomProfil').textContent=profil.nom;
-document.getElementById('bioProfil').textContent=profil.bio;
-document.getElementById('av1').textContent=profil.nom[0]||'S';
-document.getElementById('av2').textContent=profil.nom[0]||'S';
-document.getElementById('stats').textContent=posts.length+' publication(s) • '+amis.length+' ami(s)';
+document.getElementById('bioProfil.textContent=profil.bio||'';
+document.getElementById('infosProfil').innerHTML=
+(profil.ville?'📍 '+propre(profil.ville)+'<br>':'')+
+(profil.travail?'💼 '+propre(profil.travail)+'<br>':'')+
+(profil.ecole?'🎓 '+propre(profil.ecole):'');
+document.getElementById('av1').innerHTML=avatarHTML();
+document.getElementById('av2').innerHTML=avatarHTML();
+document.getElementById('couv').innerHTML=profil.couv?`<img src="${profil.couv}">`:'';
+document.getElementById('stats').textContent=posts.length+' partage(s) • '+amis.length+' personne(s)';
 try{localStorage.setItem('sanko_posts',JSON.stringify(posts))}catch(e){}
+try{localStorage.setItem('sanko_profil',JSON.stringify(profil))}catch(e){}
 localStorage.setItem('sanko_messages',JSON.stringify(msgs));
 localStorage.setItem('sanko_amis',JSON.stringify(amis));
-localStorage.setItem('sanko_profil',JSON.stringify(profil));
-}function choisir(e){
+  }function choisir(e,type){
 let f=e.target.files[0];if(!f)return;
 let r=new FileReader();
-r.onload=()=>{photo=r.result;let a=document.getElementById('apercu');a.src=photo;a.classList.remove('cache')};
+r.onload=()=>{
+if(type=='post'){photo=r.result;let a=document.getElementById('apercu');a.src=photo;a.classList.remove('cache')}
+if(type=='profil'){profil.photo=r.result;afficher()}
+if(type=='couv'){profil.couv=r.result;afficher()}
+};
 r.readAsDataURL(f);
 }
 function publier(){
@@ -134,11 +160,14 @@ let t=document.getElementById('nomAmi').value.trim();if(!t)return;
 amis.push(t);document.getElementById('nomAmi').value='';afficher();
 }
 function sauverProfil(){
-let n=document.getElementById('nom').value.trim();
-let b=document.getElementById('bio').value.trim();
-if(n)profil.nom=n;if(b)profil.bio=b;afficher();alert('Profil modifié !');
-}
-function aimer(i){posts[i].likes++;afficher()}
+let v=id=>document.getElementById(id).value.trim();
+if(v('nom'))profil.nom=v('nom');
+if(v('bio'))profil.bio=v('bio');
+if(v('ville'))profil.ville=v('ville');
+if(v('travail'))profil.travail=v('travail');
+if(v('ecole'))profil.ecole=v('ecole');
+afficher();alert('Profil enregistré ✨');
+  }function aimer(i){posts[i].likes++;afficher()}
 function commenter(i){
 let t=document.getElementById('c'+i).value.trim();if(!t)return;
 posts[i].coms.push(t);afficher();
