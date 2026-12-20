@@ -37,6 +37,7 @@ input,select{width:100%;border:0;background:#e8fffb;border-radius:18px;padding:1
 </style>
 </head>
 <body>
+
 <div class="haut">
   <div class="logo">SANKO ✨</div>
   <div>
@@ -45,7 +46,7 @@ input,select{width:100%;border:0;background:#e8fffb;border-radius:18px;padding:1
   </div>
 </div>
 
-<!-- Bloc Compte (Étape 1 : local) -->
+<!-- Compte (connexion / création) -->
 <div id="authBox" class="carte">
   <div id="authForm">
     <div class="tabs">
@@ -139,7 +140,7 @@ input,select{width:100%;border:0;background:#e8fffb;border-radius:18px;padding:1
   </select>
   <div class="ligne" style="flex-wrap:wrap">
     <button class="doux" onclick="exporterDonnees()">⬇️ Exporter mes données</button>
-    <button class="suppr" style="margin-top:10px;padding:11px 16px;border-radius:16px;font-weight:bold" onclick="effacerMesDonnees()">🗑️ Effacer mes données locales</button>
+    <button class="suppr" style="margin-top:10px;padding:11px 16px;border-radius:16px;font-weight:bold" onclick="effacerMesDonnees()">🗑️ Effacer mes données</button>
   </div>
 
   <h3>✨ Mes partages</h3>
@@ -154,152 +155,325 @@ input,select{width:100%;border:0;background:#e8fffb;border-radius:18px;padding:1
 </div>
 
 <script>
-if(!localStorage.getItem('sanko_v2')){localStorage.clear();localStorage.setItem('sanko_v2','1')}
-let users=JSON.parse(localStorage.getItem('sanko_users')||'{}');
-let session=JSON.parse(localStorage.getItem('sanko_session')||'null');
-let modeAuthActuel='login';
-
-let posts=JSON.parse(localStorage.getItem('sanko_posts')||'[{"texte":"Salut à tous","auteur":"SANKO","visibilite":"public","likes":1,"coms":[]}]');
-let msgs=JSON.parse(localStorage.getItem('sanko_messages')||'[]');
-let amis=JSON.parse(localStorage.getItem('sanko_amis')||'["Ami SANKO"]');
-let profil=JSON.parse(localStorage.getItem('sanko_profil')||'{"nom":"SANKO","bio":"Bienvenue sur SANKO","confidentialite":"public"}');
-let photo='';
-posts.forEach(p=>{
-  if(!p.coms)p.coms=p.commentaires||[];
-  if(!p.visibilite)p.visibilite='public';
-});
-
-function propre(t){return String(t).replace(/</g,'&lt;')}
-function avatarHTML(){
-  return profil.photo?`<img src="${profil.photo}">`:propre((profil.nom||'S')[0]);
+function lire(cle, defaut){
+  try{
+    const val = localStorage.getItem(cle);
+    return val ? JSON.parse(val) : defaut;
+  }catch(e){
+    return defaut;
+  }
+}
+function sauver(cle, valeur){
+  try{ localStorage.setItem(cle, JSON.stringify(valeur)); }catch(e){}
 }
 
+let users = lire('sanko_users', {});
+let session = lire('sanko_session', null);
+let modeAuthActuel = 'login';
+let posts = lire('sanko_posts', [{texte:'Salut à tous', auteur:'SANKO', visibilite:'public', likes:1, coms:[]}]);
+let msgs = lire('sanko_messages', []);
+let amis = lire('sanko_amis', ['Ami SANKO']);
+let profil = lire('sanko_profil', {nom:'SANKO', bio:'Bienvenue sur SANKO', confidentialite:'public'});
+let photo = '';
+
+if(!Array.isArray(posts)) posts = [];
+if(!Array.isArray(msgs)) msgs = [];
+if(!Array.isArray(amis)) amis = [];
+if(!profil || typeof profil !== 'object') profil = {nom:'SANKO', bio:'Bienvenue sur SANKO', confidentialite:'public'};
+if(!users || typeof users !== 'object') users = {};
+
+posts.forEach(p=>{
+  if(!Array.isArray(p.coms)) p.coms = [];
+  if(!p.visibilite) p.visibilite = 'public';
+  if(typeof p.likes !== 'number') p.likes = 0;
+});
+
+function propre(t){ return String(t||'').replace(/</g,'&lt;'); }
+function avatarHTML(){ return profil.photo ? `<img src="${profil.photo}">` : propre((profil.nom||'S')[0]); }
+
 async function hacher(texte){
-  if(window.crypto&&crypto.subtle){
-    const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(texte));
-    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
-  }
-  return 'plain_'+texte;
+  try{
+    if(window.crypto && crypto.subtle){
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texte));
+      return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+  }catch(e){}
+  return 'p_' + texte;
 }
 
 function modeAuth(m){
-  modeAuthActuel=m;
-  document.getElementById('tabLogin').classList.toggle('actif',m==='login');
-  document.getElementById('tabSignup').classList.toggle('actif',m==='signup');
-  document.getElementById('authSubmit').textContent=m==='login'?'Se connecter':'Créer un compte';
-  document.getElementById('authMsg').textContent='';
+  modeAuthActuel = m;
+  document.getElementById('tabLogin').classList.toggle('actif', m==='login');
+  document.getElementById('tabSignup').classList.toggle('actif', m==='signup');
+  document.getElementById('authSubmit').textContent = m==='login' ? 'Se connecter' : 'Créer un compte';
+  document.getElementById('authMsg').textContent = '';
 }
 
 async function validerAuth(){
-  const pseudo=document.getElementById('authPseudo').value.trim().toLowerCase();
-  const pass=document.getElementById('authPass').value;
-  const msg=document.getElementById('authMsg');
-  if(!pseudo||pass.length<4){
-    msg.textContent='Entre un pseudo et un mot de passe (4 caractères min).';
+  const pseudo = document.getElementById('authPseudo').value.trim().toLowerCase();
+  const pass = document.getElementById('authPass').value;
+  const msg = document.getElementById('authMsg');
+  if(!pseudo || pass.length < 4){
+    msg.textContent = 'Entre un pseudo et un mot de passe (4 caractères min).';
     return;
   }
-  const hash=await hacher(pseudo+':'+pass);
-  if(modeAuthActuel==='signup'){
+  const hash = await hacher(pseudo + ':' + pass);
+  if(modeAuthActuel === 'signup'){
     if(users[pseudo]){
-      msg.textContent='Ce pseudo existe déjà. Choisis Se connecter.';
+      msg.textContent = 'Ce pseudo existe déjà. Choisis Se connecter.';
       return;
     }
-    users[pseudo]={pseudo,hash};
-    localStorage.setItem('sanko_users',JSON.stringify(users));
-    session={pseudo};
-    localStorage.setItem('sanko_session',JSON.stringify(session));
-    profil.nom=pseudo;
-    document.getElementById('authPass').value='';
-    majAuth();
-    afficher();
+    users[pseudo] = {pseudo, hash};
+    sauver('sanko_users', users);
+    session = {pseudo};
+    sauver('sanko_session', session);
+    profil.nom = pseudo;
+    document.getElementById('authPass').value = '';
+    majAuth(); afficher();
   }else{
-    if(!users[pseudo]||users[pseudo].hash!==hash){
-      msg.textContent='Pseudo ou mot de passe incorrect.';
+    if(!users[pseudo] || users[pseudo].hash !== hash){
+      msg.textContent = 'Pseudo ou mot de passe incorrect.';
       return;
     }
-    session={pseudo};
-    localStorage.setItem('sanko_session',JSON.stringify(session));
-    if(!profil.nom||profil.nom==='SANKO')profil.nom=pseudo;
-    document.getElementById('authPass').value='';
-    majAuth();
-    afficher();
+    session = {pseudo};
+    sauver('sanko_session', session);
+    if(!profil.nom || profil.nom === 'SANKO') profil.nom = pseudo;
+    document.getElementById('authPass').value = '';
+    majAuth(); afficher();
   }
 }
 
 function deconnexion(){
-  session=null;
-  localStorage.removeItem('sanko_session');
-  majAuth();
-  afficher();
+  session = null;
+  try{ localStorage.removeItem('sanko_session'); }catch(e){}
+  majAuth(); afficher();
 }
 
 function exigerCompte(){
-  if(session&&session.pseudo)return true;
+  if(session && session.pseudo) return true;
   document.getElementById('authBox').scrollIntoView({behavior:'smooth'});
-  document.getElementById('authMsg').textContent='Connecte-toi ou crée un compte pour continuer.';
+  document.getElementById('authMsg').textContent = 'Connecte-toi ou crée un compte pour continuer.';
   return false;
 }
 
 function majAuth(){
-  const connecté=Boolean(session&&session.pseudo);
-  document.getElementById('authForm').classList.toggle('cache',connecté);
-  document.getElementById('authSession').classList.toggle('cache',!connecté);
-  if(connecté){
-    document.getElementById('sessionNom').textContent=session.pseudo;
-  }
+  const ok = Boolean(session && session.pseudo);
+  document.getElementById('authForm').classList.toggle('cache', ok);
+  document.getElementById('authSession').classList.toggle('cache', !ok);
+  if(ok) document.getElementById('sessionNom').textContent = session.pseudo;
 }
 
 function estProprietaire(post){
-  if(!session||!session.pseudo)return false;
-  return !post.auteur||post.auteur===session.pseudo||post.auteur==='SANKO';
+  if(!session || !session.pseudo) return false;
+  return !post.auteur || post.auteur === session.pseudo || post.auteur === 'SANKO';
 }
 
 function majConfidentialite(){
-  const mode=profil.confidentialite||'public';
-  const estConnecte=Boolean(session&&session.pseudo);
-  const sel=document.getElementById('confidentialite');
-  if(sel)sel.value=mode;
-
-  const infosEl=document.getElementById('infosProfil');
-  const bioEl=document.getElementById('bioProfil');
-  const statsEl=document.getElementById('stats');
-
-  if(mode==='prive'&&!estConnecte){
-    bioEl.textContent='Profil privé (connecte-toi pour voir les détails)';
-    infosEl.innerHTML='';
-    statsEl.textContent='';
-  }else if(mode==='cercle'&&!estConnecte){
-    bioEl.textContent=profil.bio||'';
-    infosEl.innerHTML='🔒 Infos réservées au cercle';
-    statsEl.textContent='';
+  const mode = profil.confidentialite || 'public';
+  const ok = Boolean(session && session.pseudo);
+  const sel = document.getElementById('confidentialite');
+  if(sel) sel.value = mode;
+  const infosEl = document.getElementById('infosProfil');
+  const bioEl = document.getElementById('bioProfil');
+  const statsEl = document.getElementById('stats');
+  if(mode === 'prive' && !ok){
+    bioEl.textContent = 'Profil privé (connecte-toi pour voir)';
+    infosEl.innerHTML = '';
+    statsEl.textContent = '';
+  }else if(mode === 'cercle' && !ok){
+    bioEl.textContent = profil.bio || '';
+    infosEl.innerHTML = '🔒 Infos réservées au cercle';
+    statsEl.textContent = '';
   }else{
-    bioEl.textContent=profil.bio||'';
-    infosEl.innerHTML=
-      (profil.ville?'📍 '+propre(profil.ville)+'<br>':'')+
-      (profil.travail?'💼 '+propre(profil.travail)+'<br>':'')+
-      (profil.ecole?'🎓 '+propre(profil.ecole):'');
-    statsEl.textContent=posts.length+' partage(s) • '+amis.length+' personne(s)';
+    bioEl.textContent = profil.bio || '';
+    infosEl.innerHTML =
+      (profil.ville ? '📍 ' + propre(profil.ville) + '<br>' : '') +
+      (profil.travail ? '💼 ' + propre(profil.travail) + '<br>' : '') +
+      (profil.ecole ? '🎓 ' + propre(profil.ecole) : '');
+    statsEl.textContent = posts.length + ' partage(s) • ' + amis.length + ' personne(s)';
   }
 }
 
 function changerConfidentialite(){
-  if(!exigerCompte()){
-    majConfidentialite();
-    return;
-  }
-  profil.confidentialite=document.getElementById('confidentialite').value;
+  if(!exigerCompte()){ majConfidentialite(); return; }
+  profil.confidentialite = document.getElementById('confidentialite').value;
   afficher();
 }
 
 function exporterDonnees(){
-  const data={profil,posts,amis,msgs};
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;a.download='sanko-donnees.json';a.click();
+  const data = {profil, posts, amis, msgs};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'sanko-donnees.json'; a.click();
   URL.revokeObjectURL(url);
 }
 
 function effacerMesDonnees(){
-  if(!confirm('Effacer tous tes posts, messages, cercle et profil locaux ?'))return;
-  ['sanko_posts','sanko_messages','sanko_amis','sanko_profil','sanko
+  if(!confirm('Effacer toutes tes données locales ?')) return;
+  try{ localStorage.clear(); }catch(e){}
+  location.reload();
+}
+
+function afficher(filtre=''){
+  const q = filtre.trim().toLowerCase();
+  const ok = Boolean(session && session.pseudo);
+  const list = posts
+    .map((p,i)=>({p,i}))
+    .filter(({p})=>{
+      if(p.visibilite === 'cercle' && !ok) return false;
+      return !q || String(p.texte).toLowerCase().includes(q);
+    });
+
+  document.getElementById('fil').innerHTML = list.map(({p,i})=>{
+    const owner = estProprietaire(p);
+    return `
+    <div class="carte">
+      <div class="ligne">
+        <div class="avatar">${avatarHTML()}</div>
+        <div><b>${propre(p.auteur||profil.nom)}</b><br><small>✨ Moment SANKO • ${p.visibilite==='cercle'?'🔒 Cercle':'🌍 Public'}</small></div>
+        ${owner ? `<button class="edit" onclick="modifierPost(${i})" title="Modifier">✏️</button><button class="suppr" onclick="supprimerPost(${i})" title="Supprimer">🗑️</button>` : ''}
+      </div>
+      <p>${propre(p.texte)}</p>
+      ${p.photo ? `<img class="photo" src="${p.photo}">` : ''}
+      <small>💚 ${p.likes} soutien(s) • ${p.coms.length} réponse(s)</small>
+      <div class="actions">
+        <button onclick="aimer(${i})">💚 Soutenir</button>
+        <button onclick="document.getElementById('c${i}').focus()">💬 Répondre</button>
+        <button onclick="partager(${i})">🚀 Transmettre</button>
+      </div>
+      ${p.coms.map(c=>`<div class="com"><b>Vous</b> ${propre(c)}</div>`).join('')}
+      <input id="c${i}" placeholder="Ta réponse..." onkeydown="if(event.key==='Enter')commenter(${i})">
+    </div>`;
+  }).join('');
+
+  document.getElementById('mesPosts').innerHTML = posts.map((p,i)=>`
+    <div class="com" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span>✨ ${propre(p.texte)}<br><small>💚 ${p.likes}</small></span>
+      ${estProprietaire(p) ? `<div class="ligne"><button class="edit" onclick="modifierPost(${i})">✏️</button><button class="suppr" onclick="supprimerPost(${i})">🗑️</button></div>` : ''}
+    </div>`).join('');
+
+  document.getElementById('liste').innerHTML = msgs.map(m=>`<div class="com">${propre(m)}</div>`).join('');
+  document.getElementById('listeAmis').innerHTML = amis.map(a=>`
+    <div class="ligne" style="margin-top:14px">
+      <div class="avatar">${propre((a||'A')[0])}</div>
+      <b>${propre(a)}</b>
+      <button class="doux" onclick="montrer('messages')">💬 Écrire</button>
+    </div>`).join('');
+
+  document.getElementById('nomProfil').textContent = profil.nom || 'SANKO';
+  document.getElementById('av1').innerHTML = avatarHTML();
+  document.getElementById('av2').innerHTML = avatarHTML();
+  document.getElementById('couv').innerHTML = profil.couv ? `<img src="${profil.couv}">` : '';
+  majConfidentialite();
+
+  sauver('sanko_posts', posts);
+  sauver('sanko_profil', profil);
+  sauver('sanko_messages', msgs);
+  sauver('sanko_amis', amis);
+}
+
+function modifierPost(i){
+  if(!exigerCompte()) return;
+  if(!estProprietaire(posts[i])) return alert('Tu ne peux modifier que tes propres partages.');
+  const texte = prompt('Modifier ta publication :', posts[i].texte || '');
+  if(texte === null) return;
+  posts[i].texte = texte.trim();
+  afficher();
+}
+
+function supprimerPost(i){
+  if(!exigerCompte()) return;
+  if(!estProprietaire(posts[i])) return alert('Tu ne peux supprimer que tes propres partages.');
+  if(!confirm('Supprimer cette publication ?')) return;
+  posts.splice(i, 1);
+  afficher();
+}
+
+function choisir(e, type){
+  if(type !== 'post' && !exigerCompte()) return;
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    if(type === 'post'){
+      photo = r.result;
+      const a = document.getElementById('apercu');
+      a.src = photo; a.classList.remove('cache');
+    }
+    if(type === 'profil'){ profil.photo = r.result; afficher(); }
+    if(type === 'couv'){ profil.couv = r.result; afficher(); }
+  };
+  r.readAsDataURL(f);
+}
+
+function publier(){
+  if(!exigerCompte()) return;
+  const t = document.getElementById('texte').value.trim();
+  const vis = document.getElementById('visibilitePost').value || 'public';
+  if(!t && !photo) return;
+  posts.unshift({texte:t, auteur:session.pseudo, visibilite:vis, likes:0, coms:[], photo:photo});
+  document.getElementById('texte').value = '';
+  document.getElementById('imgPost').value = '';
+  photo = '';
+  document.getElementById('apercu').classList.add('cache');
+  afficher();
+}
+
+function ajouterMoment(){
+  if(!exigerCompte()) return;
+  const titre = prompt('Nom du nouveau moment :');
+  if(!titre || !titre.trim()) return;
+  const m = document.createElement('div');
+  m.className = 'moment';
+  m.textContent = titre.trim();
+  document.getElementById('moments').appendChild(m);
+}
+
+function ajouterAmi(){
+  if(!exigerCompte()) return;
+  const t = document.getElementById('nomAmi').value.trim(); if(!t) return;
+  amis.push(t); document.getElementById('nomAmi').value = ''; afficher();
+}
+
+function sauverProfil(){
+  if(!exigerCompte()) return;
+  const v = id => document.getElementById(id).value.trim();
+  if(v('nom')) profil.nom = v('nom');
+  if(v('bio')) profil.bio = v('bio');
+  if(v('ville')) profil.ville = v('ville');
+  if(v('travail')) profil.travail = v('travail');
+  if(v('ecole')) profil.ecole = v('ecole');
+  profil.confidentialite = document.getElementById('confidentialite').value || 'public';
+  afficher(); alert('Profil enregistré ✨');
+}
+
+function aimer(i){ posts[i].likes++; afficher(); }
+function commenter(i){
+  if(!exigerCompte()) return;
+  const t = document.getElementById('c'+i).value.trim(); if(!t) return;
+  posts[i].coms.push(t); afficher();
+}
+function envoyer(){
+  if(!exigerCompte()) return;
+  const t = document.getElementById('msg').value.trim(); if(!t) return;
+  msgs.push(session.pseudo + ': ' + t); document.getElementById('msg').value = ''; afficher();
+}
+async function partager(i){
+  const t = (posts[i].texte || '') + ' ' + location.href;
+  try{
+    if(navigator.share) await navigator.share({title:'SANKO', text:t});
+    else{ await navigator.clipboard.writeText(t); alert('Copié !'); }
+  }catch(e){}
+}
+function montrer(id){
+  ['accueil','amis','profil','messages'].forEach(x=>
+    document.getElementById(x).classList.toggle('cache', x !== id));
+  window.scrollTo(0, 0);
+}
+function chercher(){
+  const t = prompt('Rechercher dans SANKO');
+  if(t !== null) afficher(t);
+}
+function notifs(){
+  let s=0, r=0;
+  posts.forEach(p=>{ s += p.likes||0; r += (p.coms||[]).le
