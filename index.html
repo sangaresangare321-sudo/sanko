@@ -246,7 +246,7 @@ function chercher(){
   const t=prompt('Rechercher dans SANKO');
   if(t!==null)afficher(t);
 }
-afficher();
+function notifs(){let s=0,r=0;posts.forEach(p=>{s+=p.likes||0;r+=(p.coms||[]).length});alert(s||r?('💚 '+s+' soutien(s)\n💬 '+r+' réponse(s)'):'Aucune nouveauté pour le moment')}
+document.querySelectorAll('.rond')[1].onclick=notifs;afficher();
 </script>
 </body>
-</html>
