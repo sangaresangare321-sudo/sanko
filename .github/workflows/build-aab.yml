@@ -23,11 +23,17 @@ jobs:
           echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '\r\n' | base64 -d > sanko.keystore
 
       - name: Build TWA project with Bubblewrap
+        env:
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           npm install -g @bubblewrap/cli
           mkdir -p twa && cd twa
-          bubblewrap init --manifest="https://sangaresangare321-sudo.github.io/sanko/manifest.json" --yes
-          bubblewrap build
+          yes n | bubblewrap init --manifest="https://sangaresangare321-sudo.github.io/sanko/manifest.json"
+          sed -i "s|\"path\": \".*\"|\"path\": \"$GITHUB_WORKSPACE/sanko.keystore\"|g" twa-manifest.json
+          sed -i "s|\"alias\": \".*\"|\"alias\": \"$KEY_ALIAS\"|g" twa-manifest.json
+          bubblewrap build --skipPgpVerify
 
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
