@@ -2,7 +2,7 @@ var sb=null,u=null,posts=[],commentaires=[],utilisateurs=[],notifs=[],stories=[]
 try{u=JSON.parse(localStorage.getItem("sankoUtilisateur")||"null")}catch(x){}
 try{notifs=JSON.parse(localStorage.getItem("sankoNotifications")||"[]")}catch(x){}
 try{stories=JSON.parse(localStorage.getItem("sankoStories")||"[]")}catch(x){}
-try{sb=supabase.createClient("https://nwukbnpbltriuzcjkkly.supabase.co","sb_publishable_lDe4qnoQMsqK4uIfksSpFg_PeSPcDTT")}catch(x){}
+try{sb=supabase.createClient("https://nwukbnpbltriuzcjkkly.supabase.co","sb_publishable_lDe4qnoQMsqK4uIfksSpFg_PeSPcDTT",{auth:{lock:function(n,t,f){return f()}}})}catch(x){}
 function sauverU(){try{localStorage.setItem("sankoUtilisateur",JSON.stringify(u))}catch(x){}}
 function garder(c,v){try{localStorage.setItem(c,JSON.stringify(v));return true}catch(x){alert("Fichier trop lourd.");return false}}
 function bloc(z,t){var d=document.createElement("div");d.className="post";d.textContent=t;z.appendChild(d);return d}
@@ -40,20 +40,28 @@ genre:e("genre").value,age:parseInt(e("age").value)||null},mdp=e("mdp").value;
 if(!p.nom||!p.prenom||!p.telephone||!p.email||!p.genre||!p.age||!mdp){
 alert("Remplis tous les champs");return}
 if(mdp.length<6){alert("6 caractères minimum");return}
+garder("sankoProfilAttente",p);
 e("etatInscription").textContent="Création...";
 var r=await sb.auth.signUp({email:p.email,password:mdp});
 if(r.error){e("etatInscription").textContent="Erreur : "+r.error.message;return}
-if(!r.data.user){ecran("ecranConnexion");return}
+if(!r.data.user||!r.data.session){
+e("etatInscription").textContent="Compte créé. Confirme ton email, puis connecte-toi.";return}
 p.id=r.data.user.id;var r2=await sb.from("profiles").upsert(p);
 if(r2.error){e("etatInscription").textContent="Erreur : "+r2.error.message;return}
 fusionner(p);accueil()}
 async function connexion(){if(!sb){alert("Internet requis");return}
-e("etatConnexion").textContent="Connexion...";
+e("etatConnexion").textContent="Connexion 1/2...";
 var r=await sb.auth.signInWithPassword({email:e("emailConnexion").value.trim(),
 password:e("mdpConnexion").value});
-if(r.error){e("etatConnexion").textContent="Compte introuvable. Touche Créer un compte.";return}
+if(r.error){e("etatConnexion").textContent="Erreur : "+r.error.message;return}
+e("etatConnexion").textContent="Connexion 2/2...";
 var r2=await sb.from("profiles").select("*").eq("id",r.data.user.id).single();
-if(r2.error){e("etatConnexion").textContent="Profil introuvable";return}
+if(r2.error){
+var p=null;try{p=JSON.parse(localStorage.getItem("sankoProfilAttente")||"null")}catch(x){}
+if(p&&p.email===r.data.user.email){p.id=r.data.user.id;
+var r3=await sb.from("profiles").upsert(p).select().single();
+if(!r3.error){fusionner(r3.data);accueil();return}}
+e("etatConnexion").textContent="Profil : "+r2.error.message;return}
 fusionner(r2.data);accueil()}
 function accueil(){if(!u.amis)u.amis=[];if(!u.bloques)u.bloques=[];
 e("bienvenue").textContent="Bienvenue "+u.prenom+" "+u.nom;
