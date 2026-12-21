@@ -1,114 +1,214 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>SANKO</title>
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SANKO</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-function e(id){return document.getElementById(id)}
-function ecran(id){var l=["ecranConnexion","ecranInscription","ecranAccueil"];for(var i=0;i<l.length;i++)e(l[i]).style.display="none";e(id).style.display="block"}
-function section(id){var l=["fil","profil","amis","messagerie","notifications","menu"];for(var i=0;i<l.length;i++)e(l[i]).style.display="none";e(id).style.display="block"}
-function oeil(id,b){var c=e(id);c.type=c.type==="password"?"text":"password";b.textContent=c.type==="password"?"👁️":"🙈"}
-</script>
 <style>
-*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#e9f5ee;padding-bottom:30px}
-body.sombre{background:#0f1512;color:#fff}body.sombre .carte,body.sombre .post{background:#1c2420;color:#fff}
-body.sombre input,body.sombre select,body.sombre textarea{background:#2a332e;color:#fff}
-.barre{position:sticky;top:0;background:linear-gradient(135deg,#0a7a42,#12b76a);color:#fff;text-align:center;padding:14px;font-size:28px;font-weight:bold;letter-spacing:3px}
-.carte{max-width:460px;margin:16px auto;background:#fff;padding:20px;border-radius:20px}
-h2,h3{color:#0a7a42}input,select,button,textarea{width:100%;padding:13px;margin:7px 0;border-radius:14px;border:1px solid #ccc;font-size:16px}
-button{background:#0a7a42;color:#fff;border:0;font-weight:bold}.gris{background:#eef3f0;color:#111}
-body.sombre .gris{background:#333;color:#fff}.ligne{display:flex;gap:8px}.ligne button{width:58px}
-.post{background:#fff;padding:14px;border-radius:18px;margin:12px 0}.post img,.post video{width:100%;border-radius:14px;margin-top:8px}
-.com{margin:6px 0 6px 10px;padding:8px;border-left:3px solid #0a7a42;background:rgba(10,122,66,.08);border-radius:8px}
-.moi{text-align:right;background:rgba(10,122,66,.18)}
-#photoProfil{width:110px;height:110px;border-radius:50%;object-fit:cover;display:block;margin:8px auto;background:#cfe8d8;border:4px solid #0a7a42}
-.nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.nav button{font-size:13px;padding:11px 4px}
-.stories{display:flex;gap:12px;overflow-x:auto}.story{text-align:center;min-width:78px}
-.story img,.story video{width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid #12b76a}
-#visionneuse{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;padding:18px;color:#fff;text-align:center}
-#visionneuse img,#visionneuse video{max-width:100%;max-height:72vh;border-radius:16px}
-</style></head><body><div class="barre">SANKO</div>
-<div class="carte" id="ecranConnexion"><p style="text-align:center">Version 10 💬</p><h2>Connexion</h2>
-<input id="emailConnexion" type="email" placeholder="Adresse email">
-<div class="ligne"><input id="mdpConnexion" type="password" placeholder="Mot de passe">
-<button type="button" onclick="oeil('mdpConnexion',this)">👁️</button></div>
-<button type="button" onclick="connexion()">Se connecter</button>
-<button type="button" class="gris" onclick="oublie()">Mot de passe oublié ?</button>
-<button type="button" class="gris" onclick="ecran('ecranInscription')">Créer un compte</button>
-<p id="etatConnexion"></p></div>
-<div class="carte" id="ecranInscription" style="display:none"><h2>Créer un compte</h2>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f0f2f5;color:#111}
+body.sombre{background:#18191a;color:#eee}
+header{background:#1877f2;color:#fff;padding:14px;text-align:center;font-size:24px;font-weight:bold;position:sticky;top:0;z-index:5}
+main{max-width:560px;margin:auto;padding:12px 12px 90px}
+.carte{background:#fff;border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 4px #0002}
+body.sombre .carte{background:#242526}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+button{background:#1877f2;color:#fff;border:0;padding:12px;border-radius:8px;width:100%;font-size:16px;margin:6px 0;cursor:pointer}
+.gris{background:#e4e6eb;color:#111}
+.petit{width:auto;padding:8px 12px;font-size:14px}
+.post img,.post video{width:100%;border-radius:10px;margin-top:8px}
+.actions{display:flex;gap:8px}.actions button{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:5}
+body.sombre nav{background:#242526}
+nav button{background:none;color:inherit;font-size:22px;margin:0;padding:10px 0;border-radius:0}
+nav span{display:block;font-size:11px}
+.ecran{display:none}.actif{display:block}
+.stories{display:flex;gap:10px;overflow-x:auto;padding:6px 0}
+.story{min-width:72px;text-align:center;font-size:12px}
+.story img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #1877f2}
+.avatar{width:90px;height:90px;border-radius:50%;object-fit:cover}
+.etat{color:#d33;text-align:center;min-height:20px}
+small{color:#777}
+</style></head><body>
+<header>SANKO</header><main>
+
+<section id="ecranConnexion" class="ecran actif"><div class="carte">
+<h2>Connexion</h2>
+<input id="emailConnexion" type="email" placeholder="Email">
+<input id="mdpConnexion" type="password" placeholder="Mot de passe">
+<p class="etat" id="etatConnexion"></p>
+<button onclick="connexion()">Se connecter</button>
+<button class="gris" onclick="ecran('ecranInscription')">Créer un compte</button>
+<button class="gris" onclick="oublie()">Mot de passe oublié</button>
+</div></section>
+
+<section id="ecranInscription" class="ecran"><div class="carte">
+<h2>Créer un compte</h2>
 <input id="nom" placeholder="Nom"><input id="prenom" placeholder="Prénom">
-<input id="telephone" type="tel" placeholder="Numéro de téléphone">
-<input id="email" type="email" placeholder="Adresse email">
-<select id="genre"><option value="">Genre</option><option>Homme</option><option>Femme</option><option>Personnel</option></select>
+<input id="telephone" placeholder="Téléphone">
+<input id="email" type="email" placeholder="Email">
+<select id="genre"><option value="">Genre</option><option>Homme</option><option>Femme</option></select>
 <input id="age" type="number" placeholder="Âge">
-<div class="ligne"><input id="mdp" type="password" placeholder="Mot de passe (6 caractères minimum)">
-<button type="button" onclick="oeil('mdp',this)">👁️</button></div>
-<button type="button" onclick="creerCompte()">Créer mon compte</button>
-<button type="button" class="gris" onclick="ecran('ecranConnexion')">J'ai déjà un compte</button>
-<p id="etatInscription"></p></div>
-<div class="carte" id="ecranAccueil" style="display:none">
-<img id="photoProfil" alt=""><h2 id="bienvenue" style="text-align:center"></h2>
-<input id="recherche" placeholder="🔎 Rechercher" oninput="chercher()"><div id="resultats"></div>
-<div class="nav">
-<button type="button" onclick="section('fil')">📰 Fil</button>
-<button type="button" onclick="section('profil')">👤 Profil</button>
-<button type="button" onclick="section('amis')">👥 Amis</button>
-<button type="button" onclick="section('messagerie');voirMsgs()">💬 Messages</button>
-<button type="button" onclick="section('notifications')">🔔 Notifs</button>
-<button type="button" onclick="section('menu')">☰ Menu</button></div>
-<div id="fil"><h3>⭕ Stories</h3><div class="stories" id="listeStories"></div>
-<input id="texteStory" placeholder="Texte de ta story">
-<input id="photoStory" type="file" accept="image/*,video/*" onchange="choisirStory(this)">
-<button type="button" class="gris" onclick="ajouterStory()">➕ Ajouter une story</button>
-<h3>📰 Fil d'actualité</h3><textarea id="textePost" placeholder="Quoi de neuf ?"></textarea>
-<input id="photoPost" type="file" accept="image/*,video/*">
-<button type="button" onclick="publier()">Publier</button><p id="etatPost"></p><div id="listePosts"></div></div>
-<div id="profil" style="display:none"><h3>Mon profil</h3>
-<input id="choixPhoto" type="file" accept="image/*" onchange="choisirPhoto(this)">
-<input id="profilNom" placeholder="Nom"><input id="profilPrenom" placeholder="Prénom">
-<button type="button" onclick="enregistrerProfil()">Enregistrer le profil</button></div>
-<div id="amis" style="display:none"><h3>Amis</h3>
-<input id="nomAmi" placeholder="Nom de l'ami">
-<button type="button" onclick="ajouterAmi()">Ajouter un ami</button><div id="listeAmis"></div></div>
-<div id="messagerie" style="display:none"><h3>Messages en ligne 💬</h3>
-<select id="amiMessage" onchange="voirMsgs()"></select>
-<button type="button" class="gris" onclick="chargerUtilisateurs()">🔄 Actualiser</button>
-<div id="listeMessages"></div>
-<div class="ligne"><input id="texteMessage" placeholder="Écris un message">
-<button type="button" onclick="envoyerMessage()">➤</button></div></div>
-<div id="notifications" style="display:none"><h3>Notifications</h3><div id="listeNotifications"></div>
-<button type="button" class="gris" onclick="effacerNotifs()">Tout effacer</button></div>
-<div id="menu" style="display:none"><h3>Menu</h3>
-<button type="button" class="gris" onclick="alert(u.nom+' '+u.prenom)">⚙️ Général</button>
-<button type="button" class="gris" onclick="ajouterNum()">➕ Ajouter un numéro</button>
-<button type="button" class="gris" onclick="modifierNum()">✏️ Modifier le numéro</button>
-<label>🌍 Langue</label><select id="langue" onchange="u.langue=this.value;sauverU()">
-<option>Français</option><option>Bambara</option><option>Anglais</option><option>Espagnol</option><option>Chinois</option></select>
-<label>🎨 Thème</label><select id="theme" onchange="changerTheme(this.value)">
-<option value="clair">Clair</option><option value="sombre">Sombre</option></select>
-<button type="button" class="gris" onclick="voirBloques()">🚫 Liste des bloqués</button>
-<button type="button" onclick="deconnexion()">Déconnexion</button></div></div>
-<div id="visionneuse"><div id="contenuVisionneuse"></div>
-<button type="button" style="max-width:220px" onclick="e('visionneuse').style.display='none'">✖ Fermer</button></div>
+<input id="mdp" type="password" placeholder="Mot de passe (6 caractères min)">
+<p class="etat" id="etatInscription"></p>
+<button onclick="creerCompte()">S'inscrire</button>
+<button class="gris" onclick="ecran('ecranConnexion')">J'ai déjà un compte</button>
+</div></section>
+
+<section id="ecranAccueil" class="ecran">
+<div class="carte"><h3 id="bienvenue"></h3>
+<div class="stories" id="stories"></div>
+<button class="gris" onclick="document.getElementById('fichierStory').click()">+ Ajouter une story</button>
+<input type="file" id="fichierStory" accept="image/*" hidden onchange="ajouterStory(this)">
+</div>
+<div class="carte"><h3>Publier</h3>
+<textarea id="textePost" placeholder="Quoi de neuf ?"></textarea>
+<input type="file" id="fichierPost" accept="image/*,video/*">
+<p class="etat" id="etatPost"></p>
+<button onclick="publier()">Publier</button></div>
+<div id="fil"></div></section>
+
+<section id="ecranRecherche" class="ecran"><div class="carte">
+<h2>Recherche</h2><input id="recherche" placeholder="Chercher une personne..." oninput="chercher()">
+<div id="resultats"></div></div></section>
+
+<section id="ecranNotifs" class="ecran"><div class="carte">
+<h2>Notifications</h2><div id="listeNotifs"></div>
+<button class="gris" onclick="effacerNotifs()">Tout effacer</button></div></section>
+
+<section id="ecranMessages" class="ecran"><div class="carte">
+<h2>Messages</h2><div id="listeUsers"></div>
+<h3 id="titreChat"></h3><div id="chat"></div>
+<input id="texteMessage" placeholder="Écris un message...">
+<button onclick="envoyerMessage()">Envoyer</button></div></section>
+
+<section id="ecranProfil" class="ecran"><div class="carte" style="text-align:center">
+<img class="avatar" id="photoProfil" src="https://via.placeholder.com/90">
+<input type="file" accept="image/*" onchange="changerPhoto(this)">
+<input id="profilPrenom" placeholder="Prénom"><input id="profilNom" placeholder="Nom">
+<button onclick="sauverProfil()">Enregistrer le profil</button>
+<button class="gris" onclick="document.body.classList.toggle('sombre')">Mode sombre / clair</button>
+<button class="gris" onclick="deconnexion()">Se déconnecter</button>
+</div></section>
+</main>
+
+<nav id="menu" style="display:none">
+<button onclick="ecran('ecranAccueil')">🏠<span>Accueil</span></button>
+<button onclick="ecran('ecranRecherche')">🔍<span>Recherche</span></button>
+<button onclick="ecran('ecranNotifs')">🔔<span>Alertes</span></button>
+<button onclick="ecran('ecranMessages')">💬<span>Messages</span></button>
+<button onclick="ecran('ecranProfil')">👤<span>Profil</span></button>
+</nav>
+
 <script>
-var sb=null,u=null,posts=[],commentaires=[],utilisateurs=[],notifs=[],stories=[],mediaStory="";
-try{u=JSON.parse(localStorage.getItem("sankoUtilisateur")||"null")}catch(x){}
-try{notifs=JSON.parse(localStorage.getItem("sankoNotifications")||"[]")}catch(x){}
-try{stories=JSON.parse(localStorage.getItem("sankoStories")||"[]")}catch(x){}
-try{sb=supabase.createClient("https://nwukbnpbltriuzcjkkly.supabase.co","sb_publishable_lDe4qnoQMsqK4uIfksSpFg_PeSPcDTT")}catch(x){}
-function sauverU(){try{localStorage.setItem("sankoUtilisateur",JSON.stringify(u))}catch(x){}}
-function garder(c,v){try{localStorage.setItem(c,JSON.stringify(v));return true}catch(x){alert("Fichier trop lourd.");return false}}
-function bloc(z,t){var d=document.createElement("div");d.className="post";d.textContent=t;z.appendChild(d);return d}
-function bouton(p,t,g,a){var b=document.createElement("button");b.type="button";b.textContent=t;if(g)b.className="gris";b.onclick=a;p.appendChild(b);return b}
-function estVideo(d,type){return (type&&type.indexOf("video")===0)||(d&&d.indexOf("data:"+"video")===0)}
-function ajouterMedia(p,d,ctrl,type){if(!d)return;if(estVideo(d,type)){var v=document.createElement("video");v.src=d;v.playsInline=true;if(ctrl)v.controls=true;else{v.muted=true;v.loop=true}p.appendChild(v)}else{var i=document.createElement("img");i.src=d;p.appendChild(i)}}
-function lireFichier(input,cb){var f=input.files[0];if(!f){cb("");return}if(f.size>8*1024*1024){alert("Moins de 8 Mo.");cb("");return}var r=new FileReader();r.onload=function(ev){cb(ev.target.result)};r.readAsDataURL(f)}
-function notifier(t){notifs.unshift({texte:t,date:new Date().toLocaleString()});garder("sankoNotifications",notifs);voirNotifs()}
-function voirNotifs(){var z=e("listeNotifications");z.innerHTML="";if(!notifs.length)z.innerHTML="<p>Aucune notification.</p>";notifs.forEach(function(n){bloc(z,"🔔 "+n.texte+" - "+n.date)})}
-function effacerNotifs(){notifs=[];garder("sankoNotifications",notifs);voirNotifs()}
-function changerTheme(v){u.theme=v;document.body.classList.toggle("sombre",v==="sombre");sauverU()}
-function ajouterNum(){var n=prompt("Nouveau numéro");if(n)alert("Ajouté : "+
-n)}
-</script>
-<script src="auth.js"></script>
-<script src="extras.js"></script>
-</body></html>
+if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})});
+if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});
+var e=function(id){return document.getElementById(id)};
+var sb=supabase.createClient("https://nwukbnpbltriuzcjkkly.supabase.co","sb_publishable_lDe4qnoQMsqK4uIfksSpFg_PeSPcDTT",{auth:{lock:function(n,t,f){return f()}}});
+var u=null,posts=[],users=[],destinataire=null;
+function lire(c,d){try{return JSON.parse(localStorage.getItem(c))||d}catch(x){return d}}
+function ecrire(c,v){try{localStorage.setItem(c,JSON.stringify(v))}catch(x){alert("Fichier trop lourd")}}
+var likes=lire("sankoLikes",{}),coms=lire("sankoComs",{}),amis=lire("sankoAmis",[]),
+notifs=lire("sankoNotifs",[]),stories=lire("sankoStories",[]),messages=lire("sankoMessages",{});
+function esc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function ecran(id){document.querySelectorAll(".ecran").forEach(function(s){s.classList.remove("actif")});e(id).classList.add("actif");window.scrollTo(0,0)}
+function notifier(t){notifs.unshift({texte:t,date:new Date().toLocaleString()});ecrire("sankoNotifs",notifs);voirNotifs()}
+function voirNotifs(){e("listeNotifs").innerHTML=notifs.length?notifs.map(function(n){return "<p>🔔 "+esc(n.texte)+"<br><small>"+esc(n.date)+"</small></p>"}).join(""):"<p>Aucune notification.</p>"}
+function effacerNotifs(){notifs=[];ecrire("sankoNotifs",notifs);voirNotifs()}
+async function creerCompte(){
+var p={nom:e("nom").value.trim(),prenom:e("prenom").value.trim(),telephone:e("telephone").value.trim(),
+email:e("email").value.trim(),genre:e("genre").value,age:parseInt(e("age").value)||null};
+if(!p.nom||!p.prenom||!p.telephone||!p.email||!p.genre||!p.age||e("mdp").value.length<6){
+e("etatInscription").textContent="Remplis tout, mot de passe 6 caractères minimum.";return}
+ecrire("sankoProfilAttente",p);e("etatInscription").textContent="Création...";
+var r=await sb.auth.signUp({email:p.email,password:e("mdp").value,options:{data:p}});
+if(r.error){e("etatInscription").textContent="Erreur : "+r.error.message;return}
+if(!r.data.session){e("etatInscription").textContent="Compte créé. Confirme ton email puis connecte-toi.";return}
+p.id=r.data.user.id;await sb.from("profiles").upsert(p);u=p;accueil()}
+async function connexion(){
+e("etatConnexion").textContent="Connexion...";
+var r=await sb.auth.signInWithPassword({email:e("emailConnexion").value.trim(),password:e("mdpConnexion").value});
+if(r.error){e("etatConnexion").textContent="Erreur : "+r.error.message;return}
+var cols="id,nom,prenom,telephone,email,genre,age";
+var r2=await sb.from("profiles").select(cols).eq("id",r.data.user.id).single();
+if(r2.data){u=r2.data}
+else{var p=lire("sankoProfilAttente",null)||r.data.user.user_metadata||{};
+u={id:r.data.user.id,nom:p.nom||"",prenom:p.prenom||"Utilisateur",telephone:p.telephone||"",
+email:r.data.user.email,genre:p.genre||"",age:p.age||null};
+await sb.from("profiles").upsert(u)}
+u.photo=lire("sankoPhoto_"+u.id,"");accueil()}
+async function oublie(){var x=prompt("Ton email");if(x){await sb.auth.resetPasswordForEmail(x);alert("Email envoyé")}}
+async function deconnexion(){await sb.auth.signOut();e("menu").style.display="none";ecran("ecranConnexion")}
+function accueil(){e("menu").style.display="flex";
+e("bienvenue").textContent="Bienvenue "+u.prenom+" "+u.nom;
+e("profilNom").value=u.nom;e("profilPrenom").value=u.prenom;
+if(u.photo)e("photoProfil").src=u.photo;
+voirNotifs();voirStories();chargerPosts();chargerUsers();ecran("ecranAccueil")}
+async function chargerUsers(){
+var r=await sb.from("profiles").select("id,nom,prenom,email").limit(100);
+users=r.data||[];voirUsers();chercher()}
+function voirUsers(){e("listeUsers").innerHTML=users.filter(function(a){return a.id!==u.id}).map(function(a){
+return '<p>👤 '+esc(a.prenom+" "+a.nom)+' <button class="petit" onclick="ouvrirChat(\''+a.id+'\',\''+esc(a.prenom)+'\')">💬</button></p>'}).join("")||"<p>Aucun autre utilisateur pour le moment.</p>"}
+async function chargerPosts(){
+var r=await sb.from("posts").select("*").order("created_at",{ascending:false}).limit(50);
+if(r.error){e("fil").innerHTML='<div class="carte">Publications : '+esc(r.error.message)+"</div>";return}
+posts=r.data||[];voirPosts()}
+function voirPosts(){e("fil").innerHTML=posts.length?posts.map(function(p){
+var media=p.media?(p.media.indexOf("data:video")===0?'<video controls src="'+p.media+'"></video>':'<img src="'+p.media+'">'):"";
+var nb=(likes[p.id]||[]).length,liste=(coms[p.id]||[]).map(function(c){return "<p><b>"+esc(c.auteur)+"</b> "+esc(c.texte)+"</p>"}).join("");
+return '<div class="carte post"><b>'+esc(p.auteur||"Utilisateur")+"</b><br><small>"+esc((p.created_at||"").slice(0,16).replace("T"," "))+"</small><p>"+esc(p.texte)+"</p>"+media+
+'<div class="actions"><button class="gris" onclick="liker('+p.id+')">❤️ '+nb+'</button>'+
+'<button class="gris" onclick="commenter('+p.id+')">💬 Commenter</button>'+
+'<button class="gris" onclick="partager()">↗️ Partager</button></div>'+liste+"</div>"}).join("")
+:'<div class="carte">Aucune publication. Sois le premier !</div>'}
+function imageLegere(f,cb){var img=new Image(),url=URL.createObjectURL(f);
+img.onload=function(){var c=document.createElement("canvas"),r=Math.min(1,800/img.width);
+c.width=img.width*r;c.height=img.height*r;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+cb(c.toDataURL("image/jpeg",0.7))};img.src=url}
+function publier(){var t=e("textePost").value.trim(),f=e("fichierPost").files[0];
+if(!t&&!f){alert("Écris quelque chose ou choisis une photo");return}
+e("etatPost").textContent="Publication...";
+var envoyer=async function(media){
+var r=await sb.from("posts").insert({auteur:u.prenom+" "+u.nom,texte:t,media:media||""});
+if(r.error){e("etatPost").textContent="Erreur : "+r.error.message;return}
+e("textePost").value="";e("fichierPost").value="";e("etatPost").textContent="";
+notifier("Ta publication est en ligne");chargerPosts()};
+if(!f)envoyer("");
+else if(f.type.indexOf("image")===0)imageLegere(f,envoyer);
+else if(f.size>3*1024*1024){e("etatPost").textContent="Vidéo trop lourde : 3 Mo maximum."}
+else{var rd=new FileReader();rd.onload=function(){envoyer(rd.result)};rd.readAsDataURL(f)}}
+function liker(id){likes[id]=likes[id]||[];var i=likes[id].indexOf(u.id);
+if(i>-1)likes[id].splice(i,1);else{likes[id].push(u.id);notifier("Tu as aimé une publication")}
+ecrire("sankoLikes",likes);voirPosts()}
+function commenter(id){var t=prompt("Ton commentaire");if(!t)return;
+coms[id]=coms[id]||[];coms[id].push({auteur:u.prenom+" "+u.nom,texte:t});
+ecrire("sankoComs",coms);notifier("Commentaire publié");voirPosts()}
+function partager(){if(navigator.share)navigator.share({title:"SANKO",url:location.href});else alert("Lien : "+location.href)}
+function chercher(){var q=e("recherche").value.trim().toLowerCase();
+var res=users.filter(function(a){return (a.prenom+" "+a.nom).toLowerCase().indexOf(q)>-1});
+e("resultats").innerHTML=res.map(function(a){
+var suivi=amis.indexOf(a.id)>-1;
+return "<p>👤 "+esc(a.prenom+" "+a.nom)+' <button class="petit" onclick="suivre(\''+a.id+'\')">'+(suivi?"Ne plus suivre":"Suivre")+"</button></p>"}).join("")||"<p>Aucun résultat.</p>"}
+function suivre(id){var i=amis.indexOf(id);
+if(i>-1)amis.splice(i,1);else{amis.push(id);notifier("Nouvel ami suivi")}
+ecrire("sankoAmis",amis);chercher()}
+function voirStories(){var now=Date.now();
+stories=stories.filter(function(s){return now-s.date<86400000});
+e("stories").innerHTML=stories.map(function(s){
+return '<div class="story"><img src="'+s.media+'"><br>'+esc(s.auteur)+"</div>"}).join("")||"<small>Aucune story</small>"}
+function ajouterStory(input){var f=input.files[0];if(!f)return;
+imageLegere(f,function(m){stories.unshift({auteur:u.prenom,media:m,date:Date.now()});
+ecrire("sankoStories",stories);voirStories();notifier("Story publiée")})}
+function ouvrirChat(id,nom){destinataire=id;e("titreChat").textContent="💬 "+nom;voirChat()}
+function voirChat(){var l=messages[destinataire]||[];
+e("chat").innerHTML=l.map(function(m){return "<p><b>"+esc(m.de)+" :</b> "+esc(m.texte)+"</p>"}).join("")}
+function envoyerMessage(){if(!destinataire){alert("Choisis d'abord une personne");return}
+var t=e("texteMessage").value.trim();if(!t)return;
+messages[destinataire]=messages[destinataire]||[];
+messages[destinataire].push({de:u.prenom,texte:t});
+ecrire("sankoMessages",messages);e("texteMessage").value="";voirChat()}
+function changerPhoto(input){var f=input.files[0];if(!f)return;
+imageLegere(f,function(m){u.photo=m;e("photoProfil").src=m;ecrire("sankoPhoto_"+u.id,m)})}
+async function sauverProfil(){u.nom=e("profilNom").value.trim();u.prenom=e("profilPrenom").value.trim();
+await sb.from("profiles").update({nom:u.nom,prenom:u.prenom}).eq("id",u.id);
+e("bienvenue").textContent="Bienvenue "+u.prenom+" "+u.nom;alert("Profil enregistré")}
+</script></body></html>
