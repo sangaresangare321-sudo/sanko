@@ -19,6 +19,7 @@ button:active{transform:scale(.98)}
 .post{background:#fff;padding:14px;border-radius:18px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.10)}
 .post img,.post video{width:100%;border-radius:14px;margin-top:8px;background:#000}
 .com{margin:6px 0 6px 10px;padding:8px 10px;border-left:3px solid #0a7a42;background:rgba(10,122,66,.08);border-radius:8px}
+.moi{text-align:right;background:rgba(10,122,66,.18)}
 #photoProfil{width:110px;height:110px;border-radius:50%;object-fit:cover;display:block;margin:8px auto;background:#cfe8d8;border:4px solid #0a7a42}
 .nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.nav button{font-size:13px;padding:11px 4px}
 .stories{display:flex;gap:12px;overflow-x:auto;padding:6px 2px}
@@ -29,7 +30,7 @@ button:active{transform:scale(.98)}
 </style></head><body>
 <div class="barre">SANKO</div>
 <div class="carte" id="ecranConnexion">
-<p style="text-align:center">Version 8 👤💬</p><h2>Connexion</h2>
+<p style="text-align:center">Version 9 💬</p><h2>Connexion</h2>
 <input id="emailConnexion" type="email" placeholder="Adresse email">
 <div class="ligne"><input id="mdpConnexion" type="password" placeholder="Mot de passe"><button id="oeil1" type="button">👁️</button></div>
 <button id="btnConnexion" type="button">Se connecter</button>
@@ -67,7 +68,10 @@ button:active{transform:scale(.98)}
 <button id="btnProfil" type="button">Enregistrer le profil</button></div>
 <div id="amis" class="cache"><h3>Amis</h3><input id="nomAmi" placeholder="Nom de l'ami à ajouter">
 <button id="btnAmi" type="button">Ajouter un ami</button><div id="listeAmis"></div></div>
-<div id="messagerie" class="cache"><h3>Messages</h3><select id="amiMessage"></select><div id="listeMessages"></div>
+<div id="messagerie" class="cache"><h3>Messages en ligne 💬</h3>
+<label>Choisir une personne inscrite sur SANKO</label><select id="amiMessage"></select>
+<button id="btnActualiserMsg" type="button" class="gris">🔄 Actualiser les messages</button>
+<div id="listeMessages"></div>
 <div class="ligne"><input id="texteMessage" placeholder="Écris un message"><button id="btnEnvoyer" type="button">➤</button></div></div>
 <div id="notifications" class="cache"><h3>Notifications</h3><div id="listeNotifications"></div>
 <button id="btnEffacerNotif" type="button" class="gris">Tout effacer</button></div>
@@ -88,11 +92,10 @@ var sb=supabase.createClient("https://nwukbnpbltriuzcjkkly.supabase.co","sb_publ
 function e(id){return document.getElementById(id)}
 function lire(c,d){try{return JSON.parse(localStorage.getItem(c)||JSON.stringify(d))}catch(x){return d}}
 function garder(c,v){try{localStorage.setItem(c,JSON.stringify(v));return true}catch(x){alert("Fichier trop lourd.");return false}}
-var u=lire("sankoUtilisateur",null),posts=[],commentaires=[],
-msgs=lire("sankoMessages",[]),notifs=lire("sankoNotifications",[]),
-stories=lire("sankoStories",[]),mediaStory="";
+var u=lire("sankoUtilisateur",null),posts=[],commentaires=[],utilisateurs=[],
+notifs=lire("sankoNotifications",[]),stories=lire("sankoStories",[]),mediaStory="";
 function ecran(id){["ecranConnexion","ecranInscription","ecranAccueil"].forEach(function(x){e(x).classList.add("cache")});e(id).classList.remove("cache")}
-function section(id){["fil","profil","amis","messagerie","notifications","menu"].forEach(function(x){e(x).classList.add("cache")});e(id).classList.remove("cache")}
+function section(id){["fil","profil","amis","messagerie","notifications","menu"].forEach(function(x){e(x).classList.add("cache")});e(id).classList.remove("cache");if(id==="messagerie")voirMsgs()}
 function oeil(id,b){var c=e(id);c.type=c.type==="password"?"text":"password";b.textContent=c.type==="password"?"👁️":"🙈"}
 function sauverU(){garder("sankoUtilisateur",u)}
 function notifier(t){notifs.unshift({texte:t,date:new Date().toLocaleString()});garder("sankoNotifications",notifs);voirNotifs()}
@@ -124,9 +127,8 @@ if(mdp.length<6){alert("Mot de passe : 6 caractères minimum");return}
 e("etatInscription").textContent="Création du compte...";
 var r=await sb.auth.signUp({email:p.email,password:mdp});
 if(r.error){e("etatInscription").textContent="Erreur : "+r.error.message;return}
-var id=r.data.user?r.data.user.id:null;
-if(!id){e("etatInscription").textContent="Compte créé, connecte-toi.";ecran("ecranConnexion");return}
-p.id=id;
+if(!r.data.user){e("etatInscription").textContent="Compte créé, connecte-toi.";ecran("ecranConnexion");return}
+p.id=r.data.user.id;
 var r2=await sb.from("profiles").upsert(p);
 if(r2.error){e("etatInscription").textContent="Erreur profil : "+r2.error.message;return}
 fusionner(p);notifier("Bienvenue sur SANKO");accueil()};
@@ -148,10 +150,10 @@ e("profilNom").value=u.nom;e("profilPrenom").value=u.prenom;
 if(u.photo)e("photoProfil").src=u.photo;
 e("langue").value=u.langue||"Français";e("economie").value=u.economie||"non";e("theme").value=u.theme||"clair";
 document.body.classList.toggle("sombre",e("theme").value==="sombre");
-chargerPosts();voirAmis();voirMsgs();voirNotifs();voirStories();ecran("ecranAccueil")}
+chargerPosts();chargerUtilisateurs();voirAmis();voirNotifs();voirStories();ecran("ecranAccueil")}
 e("recherche").oninput=function(){
 var q=this.value.trim().toLowerCase(),z=e("resultats");z.innerHTML="";if(!q)return;
-u.amis.forEach(function(a){if(a.toLowerCase().indexOf(q)>-1)bloc(z,"👤 Ami : "+a)});
+utilisateurs.forEach(function(a){var n=a.prenom+" "+a.nom;if(n.toLowerCase().indexOf(q)>-1)bloc(z,"👤 "+n)});
 posts.forEach(function(p){if(((p.texte||"")+" "+(p.auteur||"")).toLowerCase().indexOf(q)>-1)bloc(z,"📰 "+p.auteur+" : "+p.texte)});
 if(!z.children.length)bloc(z,"Aucun résultat")};
 e("photoStory").onchange=function(){lireFichier(this,function(d){mediaStory=d})};
@@ -210,10 +212,10 @@ chargerPosts();notifier("Tu as aimé une publication")});
 commentaires.filter(function(c){return c.post_id===p.id}).forEach(function(c){
 var cd=document.createElement("div");cd.className="com";cd.textContent="💬 "+c.auteur+" : "+c.texte;d.appendChild(cd)});
 var champ=document.createElement("input");champ.placeholder="Écris un commentaire";d.appendChild(champ);
-bouton(d,"Commenter",false,async function(){
-var x=champ.value.trim();if(!x)return;
+var bc=bouton(d,"Commenter",false,async function(){
+var x=champ.value.trim();if(!x||bc.disabled)return;bc.disabled=true;
 var r=await sb.from("comments").insert({post_id:p.id,auteur:u.prenom+" "+u.nom,texte:x});
-if(r.error){alert("Erreur commentaire : "+r.error.message);return}
+if(r.error){alert("Erreur commentaire : "+r.error.message);bc.disabled=false;return}
 notifier("Tu as commenté une publication");chargerPosts()})})}
 e("choixPhoto").onchange=function(){lireFichier(this,async function(d){
 if(d&&!estVideo(d)){u.photo=d;e("photoProfil").src=d;sauverU();
@@ -231,28 +233,33 @@ var z=e("listeAmis");z.innerHTML="";
 if(!u.amis.length)z.innerHTML="<p>Aucun ami.</p>";
 u.amis.forEach(function(a,i){var d=bloc(z,"👤 "+a);
 bouton(d,"Bloquer",true,function(){u.bloques.push(a);u.amis.splice(i,1);sauverU();voirAmis();alert("Utilisateur bloqué")});
-bouton(d,"Retirer",true,function(){u.amis.splice(i,1);sauverU();voirAmis()})});
+bouton(d,"Retirer",true,function(){u.amis.splice(i,1);sauverU();voirAmis()})})}
+async function chargerUtilisateurs(){
+var r=await sb.from("profiles").select("*").order("prenom");
+utilisateurs=(r.data||[]).filter(function(a){return a.id!==u.id});
 e("amiMessage").innerHTML="";
-u.amis.forEach(function(a){var o=document.createElement("option");o.value=a;o.textContent=a;e("amiMessage").appendChild(o)})}
-e("btnEnvoyer").onclick=function(){
-if(!e("amiMessage").value){alert("Ajoute d'abord un ami");return}
-var t=e("texteMessage").value.trim();if(!t)return;
-msgs.push({ami:e("amiMessage").value,texte:t,date:new Date().toLocaleTimeString()});
-e("texteMessage").value="";garder("sankoMessages",msgs);voirMsgs();
-notifier("Message envoyé à "+e("amiMessage").value)};
-function voirMsgs(){var z=e("listeMessages");z.innerHTML="";
-if(!msgs.length)z.innerHTML="<p>Aucun message.</p>";
-msgs.forEach(function(m){bloc(z,"À "+m.ami+" - "+m.date+" : "+m.texte)})}
-function voirNotifs(){var z=e("listeNotifications");if(!z)return;z.innerHTML="";
-if(!notifs.length)z.innerHTML="<p>Aucune notification.</p>";
-notifs.forEach(function(n){bloc(z,"🔔 "+n.texte+" - "+n.date)})}
-e("btnEffacerNotif").onclick=function(){notifs=[];garder("sankoNotifications",notifs);voirNotifs()};
-e("btnGeneral").onclick=function(){alert("Général : "+u.nom+" "+u.prenom)};
-e("btnParametres").onclick=function(){alert("Paramètres de SANKO")};
-e("btnAjoutNum").onclick=function(){var n=prompt("Nouveau numéro");if(n){u.telephone2=n;sauverU();alert("Numéro ajouté : "+n)}};
-e("btnModifNum").onclick=function(){var n=prompt("Modifier ton numéro",u.telephone);if(n){u.telephone=n;sauverU();alert("Numéro modifié : "+n)}};
-e("btnBloques").onclick=function(){alert(u.bloques.length?u.bloques.join("\n"):"Aucun utilisateur bloqué")};
-e("langue").onchange=function(){u.langue=this.value;sauverU();alert("Réglage enregistré")};
-e("economie").onchange=function(){u.economie=this.value;sauverU();alert("Réglage enregistré")};
-e("theme").onchange=function(){u.theme=this.value;document.body.classList.toggle("sombre",this.value==="sombre");sauverU()};
-</script></body></html>
+if(!utilisateurs.length){var o=document.createElement("option");o.value="";o.textContent="Aucune autre personne inscrite";e("amiMessage").appendChild(o);return}
+utilisateurs.forEach(function(a){var o=document.createElement("option");o.value=a.id;o.textContent=a.prenom+" "+a.nom;e("amiMessage").appendChild(o)});
+voirMsgs()}
+e("amiMessage").onchange=function(){voirMsgs()};
+e("btnActualiserMsg").onclick=function(){chargerUtilisateurs()};
+e("btnEnvoyer").onclick=async function(){
+var destId=e("amiMessage").value;
+var dest=utilisateurs.filter(function(a){return a.id===destId})[0];
+var t=e("texteMessage").value.trim();
+if(!dest){alert("Choisis une personne inscrite");return}
+if(!t)return;
+var r=await sb.from("messages").insert({expediteur_id:u.id,expediteur:u.prenom+" "+u.nom,destinataire_id:dest.id,destinataire:dest.prenom+" "+dest.nom,texte:t});
+if(r.error){alert("Erreur message : "+r.error.message);return}
+e("texteMessage").value="";voirMsgs();notifier("Message envoyé à "+dest.prenom)};
+async function voirMsgs(){
+var z=e("listeMessages");if(!z||!u||!u.id)return;
+var destId=e("amiMessage").value;
+if(!destId){z.innerHTML="<p>Invite une personne à créer un compte SANKO pour lui écrire.</p>";return}
+z.innerHTML="<p>Chargement des messages...</p>";
+var r=await sb.from("messages").select("*").order("created_at",{ascending:true});
+if(r.error){z.innerHTML="<p>Erreur : "+r.error.message+"</p>";return}
+var conv=(r.data||[]).filter(function(m){
+return (m.expediteur_id===u.id&&m.destinataire_id===destId)||(m.expediteur_id===destId&&m.destinataire_id===u.id)});
+z.innerHTML="";
+if(!conv.l
