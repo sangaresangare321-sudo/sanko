@@ -55,11 +55,12 @@ var r=await sb.auth.signInWithPassword({email:e("emailConnexion").value.trim(),
 password:e("mdpConnexion").value});
 if(r.error){e("etatConnexion").textContent="Erreur : "+r.error.message;return}
 e("etatConnexion").textContent="Connexion 2/2...";
-var r2=await sb.from("profiles").select("*").eq("id",r.data.user.id).single();
+var cols="id,nom,prenom,telephone,email,genre,age";
+var r2=await sb.from("profiles").select(cols).eq("id",r.data.user.id).single();
 if(r2.error){
 var p=null;try{p=JSON.parse(localStorage.getItem("sankoProfilAttente")||"null")}catch(x){}
 if(p&&p.email===r.data.user.email){p.id=r.data.user.id;
-var r3=await sb.from("profiles").upsert(p).select().single();
+var r3=await sb.from("profiles").upsert(p).select(cols).single();
 if(!r3.error){fusionner(r3.data);accueil();return}}
 e("etatConnexion").textContent="Profil : "+r2.error.message;return}
 fusionner(r2.data);accueil()}
