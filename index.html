@@ -20,7 +20,7 @@ body.sombre .gris{background:#333;color:#fff}.cache{display:none}.ligne{display:
 #visionneuse{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;padding:18px;color:#fff;text-align:center}
 #visionneuse img,#visionneuse video{max-width:100%;max-height:72vh;border-radius:16px}
 </style></head><body><div class="barre">SANKO</div>
-<div class="carte" id="ecranConnexion"><p style="text-align:center">Version 9.1 💬</p><h2>Connexion</h2>
+<div class="carte" id="ecranConnexion"><p style="text-align:center">Version 9.2 💬</p><h2>Connexion</h2>
 <input id="emailConnexion" type="email" placeholder="Adresse email">
 <div class="ligne"><input id="mdpConnexion" type="password" placeholder="Mot de passe"><button id="oeil1" type="button">👁️</button></div>
 <button id="btnConnexion" type="button">Se connecter</button>
@@ -43,43 +43,4 @@ body.sombre .gris{background:#333;color:#fff}.cache{display:none}.ligne{display:
 <input id="texteStory" placeholder="Texte de ta story"><input id="photoStory" type="file" accept="image/*,video/*">
 <button id="btnStory" type="button" class="gris">➕ Ajouter une story</button><h3>📰 Fil d'actualité</h3>
 <textarea id="textePost" placeholder="Quoi de neuf ?"></textarea><input id="photoPost" type="file" accept="image/*,video/*">
-<button id="btnPublier" type="button">Publier</button><p id="etatPost"></p><div id="listePosts"></div></div>
-<div id="profil" class="cache"><h3>Mon profil</h3><input id="choixPhoto" type="file" accept="image/*">
-<input id="profilNom" placeholder="Nom"><input id="profilPrenom" placeholder="Prénom">
-<button id="btnProfil" type="button">Enregistrer le profil</button></div>
-<div id="amis" class="cache"><h3>Amis</h3><input id="nomAmi" placeholder="Nom de l'ami">
-<button id="btnAmi" type="button">Ajouter un ami</button><div id="listeAmis"></div></div>
-<div id="messagerie" class="cache"><h3>Messages en ligne 💬</h3><select id="amiMessage"></select>
-<button id="btnActualiserMsg" type="button" class="gris">🔄 Actualiser</button><div id="listeMessages"></div>
-<div class="ligne"><input id="texteMessage" placeholder="Écris un message"><button id="btnEnvoyer" type="button">➤</button></div></div>
-<div id="notifications" class="cache"><h3>Notifications</h3><div id="listeNotifications"></div>
-<button id="btnEffacerNotif" type="button" class="gris">Tout effacer</button></div>
-<div id="menu" class="cache"><h3>Menu</h3>
-<button id="btnGeneral" type="button" class="gris">⚙️ Général</button>
-<button id="btnAjoutNum" type="button" class="gris">➕ Ajouter un numéro</button>
-<button id="btnModifNum" type="button" class="gris">✏️ Modifier le numéro</button>
-<label>🌍 Langue</label><select id="langue"><option>Français</option><option>Bambara</option><option>Anglais</option><option>Espagnol</option><option>Chinois</option></select>
-<label>🎨 Thème</label><select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option></select>
-<button id="btnBloques" type="button" class="gris">🚫 Liste des bloqués</button>
-<button id="btnDeconnexion" type="button">Déconnexion</button></div></div>
-<div id="visionneuse"><div id="contenuVisionneuse"></div><button id="btnFermerVisionneuse" type="button" style="max-width:220px">✖ Fermer</button></div>
-<script>
-function e(id){return document.getElementById(id)}
-function lire(c,d){try{return JSON.parse(localStorage.getItem(c)||JSON.stringify(d))}catch(x){return d}}
-function garder(c,v){try{localStorage.setItem(c,JSON.stringify(v));return true}catch(x){alert("Fichier trop lourd.");return false}}
-var u=lire("sankoUtilisateur",null),posts=[],commentaires=[],utilisateurs=[],notifs=lire("sankoNotifications",[]),stories=lire("sankoStories",[]),mediaStory="",sb=null;
-try{sb=supabase.createClient("https://nwukbnpbltriuzcjkkly.supabase.co","sb_publishable_lDe4qnoQMsqK4uIfksSpFg_PeSPcDTT")}catch(x){}
-function ecran(id){["ecranConnexion","ecranInscription","ecranAccueil"].forEach(function(x){e(x).classList.add("cache")});e(id).classList.remove("cache")}
-function section(id){["fil","profil","amis","messagerie","notifications","menu"].forEach(function(x){e(x).classList.add("cache")});e(id).classList.remove("cache");if(id==="messagerie")voirMsgs()}
-function oeil(id,b){var c=e(id);c.type=c.type==="password"?"text":"password";b.textContent=c.type==="password"?"👁️":"🙈"}
-function sauverU(){garder("sankoUtilisateur",u)}
-function notifier(t){notifs.unshift({texte:t,date:new Date().toLocaleString()});garder("sankoNotifications",notifs);voirNotifs()}
-function lireFichier(input,cb){var f=input.files[0];if(!f){cb("");return}if(f.size>8*1024*1024){alert("Moins de 8 Mo.");cb("");return}var r=new FileReader();r.onload=function(ev){cb(ev.target.result)};r.readAsDataURL(f)}
-function estVideo(d,type){return (type&&type.indexOf("video")===0)||(d&&d.indexOf("data:"+"video")===0)}
-function ajouterMedia(p,d,ctrl,type){if(!d)return;if(estVideo(d,type)){var v=document.createElement("video");v.src=d;v.playsInline=true;if(ctrl)v.controls=true;else{v.muted=true;v.loop=true}p.appendChild(v)}else{var i=document.createElement("img");i.src=d;p.appendChild(i)}}
-function bloc(z,t){var d=document.createElement("div");d.className="post";d.textContent=t;z.appendChild(d);return d}
-function bouton(p,t,g,a){var b=document.createElement("button");b.type="button";b.textContent=t;if(g)b.className="gris";b.onclick=a;p.appendChild(b);return b}
-e("oeil1").onclick=function(){oeil("mdpConnexion",this)};e("oeil2").onclick=function(){oeil("mdp",this)};
-e("btnVersInscription").onclick=function(){ecran("ecranInscription")};
-e("btnVersConnexion").onclick=function(){ecran("ecranConnexion")};
-e("btnDeconnexion").onclick=async function(){if
+<button id="btnPublier" type="button">Publier</button><p id="etatPost"></p
