@@ -2,474 +2,501 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SANKO</title>
 <style>
-*{box-sizing:border-box;font-family:Arial}
-body{margin:0;background:#f0f2f5}
-body.sombre{background:#18191a;color:#eee}
-header{background:#1877f2;color:#fff;
-padding:12px 16px;display:flex;
-justify-content:space-between;
-position:sticky;top:0;z-index:9}
-header b{font-size:24px}
-header button{background:none;color:#fff;
-border:0;font-size:24px}
-main{max-width:560px;margin:auto;
-padding:12px 12px 90px}
-.carte{background:#fff;border-radius:12px;
-padding:16px;margin:12px 0}
-body.sombre .carte{background:#242526}
-input,select,textarea{width:100%;
-padding:12px;margin:6px 0;
-border:1px solid #ccc;border-radius:8px;
-font-size:16px}
-.btn{background:#1877f2;color:#fff;border:0;
-padding:12px;border-radius:8px;width:100%;
-font-size:16px;margin:6px 0}
-.gris{background:#e4e6eb!important;
-color:#111!important}
-.petit{width:auto!important;
-padding:8px!important;font-size:14px!important}
-.post img,.post video{width:100%;
-border-radius:10px}
-.actions{display:flex;gap:6px}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f0f2f5;color:#1c1e21;transition:.2s}
+body.sombre{background:#18191a;color:#e4e6eb}
+header{background:#1877f2;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;box-shadow:0 2px 6px #0002}
+header b{font-size:24px;letter-spacing:1px;cursor:pointer}
+header button{background:none;color:#fff;border:0;font-size:24px;cursor:pointer}
+main{max-width:560px;margin:auto;padding:12px 12px 95px}
+.carte{background:#fff;border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 4px #0001}
+body.sombre .carte{background:#242526;box-shadow:0 1px 4px #0006}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;background:#fff;color:#111}
+body.sombre input,body.sombre select,body.sombre textarea{background:#3a3b3c;color:#fff;border-color:#555}
+.btn{background:#1877f2;color:#fff;border:0;padding:12px;border-radius:8px;width:100%;font-size:15px;font-weight:bold;margin:6px 0;cursor:pointer}
+.btn:hover{opacity:.92}
+.gris{background:#e4e6eb!important;color:#111!important}
+body.sombre .gris{background:#3a3b3c!important;color:#e4e6eb!important}
+.rouge{background:#d33!important;color:#fff!important}
+.petit{width:auto!important;padding:7px 11px!important;font-size:13px!important;margin:0}
+.post img,.post video{width:100%;border-radius:10px;margin-top:8px;max-height:460px;object-fit:cover}
+.actions{display:flex;gap:6px;margin-top:10px}
 .actions button{flex:1}
-nav{position:fixed;bottom:0;left:0;right:0;
-background:#fff;display:flex;
-border-top:1px solid #ddd;z-index:9}
-nav button{background:none;border:0;flex:1;
-font-size:22px;padding:10px 0}
-nav span{display:block;font-size:11px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:20;box-shadow:0 -2px 6px #0001}
+body.sombre nav{background:#242526;border-top-color:#3a3b3c}
+nav button{background:none;border:0;flex:1;font-size:20px;padding:8px 0;cursor:pointer;color:inherit}
+nav span{display:block;font-size:11px;margin-top:2px}
 .ecran{display:none}
 .actif{display:block}
-#menu{display:none;position:fixed;top:56px;
-right:8px;background:#fff;color:#111;
-border-radius:12px;z-index:10;width:260px;
-padding:8px;box-shadow:0 4px 20px #0004}
-#menu button{display:block;width:100%;
-text-align:left;background:none;border:0;
-padding:13px;font-size:16px}
-.stories{display:flex;gap:10px;
-overflow-x:auto}
-.story{min-width:72px;text-align:center;
-font-size:12px}
-.story img{width:64px;height:64px;
-border-radius:50%;object-fit:cover;
-border:3px solid #1877f2}
-.avatar{width:90px;height:90px;
-border-radius:50%;object-fit:cover}
-.mini{width:42px;height:42px;border-radius:50%;
-object-fit:cover;vertical-align:middle}
-.etat{color:#d33;text-align:center}
-small{color:#777}
-.msg{padding:9px 12px;border-radius:16px;
-margin:6px 0;max-width:80%}
-.moi{background:#1877f2;color:#fff;
-margin-left:auto}
+#menu{display:none;position:fixed;top:56px;right:8px;background:#fff;color:#111;border-radius:12px;z-index:30;width:260px;padding:8px;box-shadow:0 4px 20px #0004}
+body.sombre #menu{background:#242526;color:#e4e6eb}
+#menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:12px;font-size:15px;cursor:pointer;color:inherit;border-radius:8px}
+#menu button:hover{background:#0001}
+.stories{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.story{min-width:72px;text-align:center;font-size:12px;cursor:pointer}
+.story img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #1877f2;padding:2px}
+.avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #1877f2}
+.mini{width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px}
+.etat{color:#d33;text-align:center;font-size:14px;min-height:18px}
+small{color:#65676b}
+body.sombre small{color:#b0b3b8}
+.msg{padding:9px 13px;border-radius:16px;margin:6px 0;max-width:80%;word-wrap:break-word}
+.moi{background:#1877f2;color:#fff;margin-left:auto}
 .autre{background:#e4e6eb;color:#111}
-.ligne{display:flex;
-justify-content:space-between;
-align-items:center;padding:8px 0;
-border-bottom:1px solid #eee}
+body.sombre .autre{background:#3a3b3c;color:#fff}
+.ligne{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee;gap:8px}
+body.sombre .ligne{border-bottom-color:#3a3b3c}
+.com{background:#f0f2f5;padding:7px 10px;border-radius:10px;margin:5px 0;font-size:14px}
+body.sombre .com{background:#3a3b3c}
+#visionneuse{display:none;position:fixed;inset:0;background:#000d;z-index:50;justify-content:center;align-items:center;flex-direction:column;padding:16px}
+#visionneuse img{max-width:100%;max-height:80vh;border-radius:10px}
 </style>
 </head>
 <body>
-<header><b>SANKO</b>
-<button id="btnMenu" style="display:none"
-onclick="basculerMenu()">☰</button>
+
+<header>
+  <b onclick="if(u)aller('ecranAccueil')">SANKO</b>
+  <button id="btnMenu" style="display:none" onclick="basculerMenu()">☰</button>
 </header>
+
 <div id="menu">
-<button onclick="aller('ecranProfil')">
-👤 Mon profil</button>
-<button onclick="aller('ecranAmis')">
-👥 Mes amis</button>
-<button onclick="aller('ecranMessages')">
-💬 Messages</button>
-<button onclick="aller('ecranNotifs')">
-🔔 Notifications</button>
-<button onclick="aller('ecranParametres')">
-⚙️ Paramètres</button>
-<button onclick="aller('ecranConfid')">
-🔒 Confidentialité et sécurité</button>
-<button onclick="aller('ecranBloques')">
-🚫 Personnes bloquées</button>
-<button onclick="aller('ecranAide')">
-❓ Aide</button>
-<button onclick="deconnexion()">
-🚪 Se déconnecter</button>
+  <button onclick="aller('ecranProfil')">👤 Mon profil</button>
+  <button onclick="aller('ecranAmis')">👥 Mes amis</button>
+  <button onclick="aller('ecranMessages')">💬 Messages</button>
+  <button onclick="aller('ecranNotifs')">🔔 Notifications</button>
+  <button onclick="aller('ecranParametres')">⚙️ Paramètres</button>
+  <button onclick="aller('ecranConfid')">🔒 Confidentialité et sécurité</button>
+  <button onclick="aller('ecranBloques')">🚫 Personnes bloquées</button>
+  <button onclick="aller('ecranAide')">❓ Aide</button>
+  <button onclick="deconnexion()">🚪 Se déconnecter</button>
 </div>
+
+<div id="visionneuse" onclick="this.style.display='none'">
+  <img id="imgVisionneuse" src="">
+  <button class="btn gris petit" style="margin-top:12px">Fermer</button>
+</div>
+
 <main>
-<section id="ecranConnexion"
-class="ecran actif">
-<div class="carte"><h2>Connexion</h2>
-<input id="emailConnexion" type="email"
-placeholder="Email">
-<input id="mdpConnexion" type="password"
-placeholder="Mot de passe">
-<p class="etat" id="etatConnexion"></p>
-<button class="btn" onclick="connexion()">
-Se connecter</button>
-<button class="btn gris"
-onclick="ecran('ecranInscription')">
-Créer un compte</button>
-<button class="btn gris" onclick="oublie()">
-Mot de passe oublié</button>
-</div></section>
-<section id="ecranInscription" class="ecran">
-<div class="carte"><h2>Créer un compte</h2>
-<input id="nom" placeholder="Nom">
-<input id="prenom" placeholder="Prénom">
-<input id="telephone"
-placeholder="Téléphone (privé)">
-<input id="email" type="email"
-placeholder="Email (privé)">
-<select id="genre">
-<option value="">Genre</option>
-<option>Homme</option>
-<option>Femme</option></select>
-<input id="age" type="number"
-placeholder="Âge">
-<input id="mdp" type="password"
-placeholder="Mot de passe (6 min)">
-<p class="etat" id="etatInscription"></p>
-<button class="btn" onclick="creerCompte()">
-S'inscrire</button>
-<button class="btn gris"
-onclick="ecran('ecranConnexion')">
-J'ai déjà un compte</button>
-</div></section>
-<section id="ecranAccueil" class="ecran">
-<div class="carte"><h3 id="bienvenue"></h3>
-<div class="stories" id="stories"></div>
-<button class="btn gris"
-onclick="e('fichierStory').click()">
-+ Ajouter une story</button>
-<input type="file" id="fichierStory"
-accept="image/*" hidden
-onchange="ajouterStory(this)"></div>
-<div class="carte"><h3>Publier</h3>
-<textarea id="textePost"
-placeholder="Quoi de neuf ?"></textarea>
-<input type="file" id="fichierPost"
-accept="image/*,video/*">
-<p class="etat" id="etatPost"></p>
-<button class="btn" onclick="publier()">
-Publier</button></div>
-<div id="fil"></div></section>
-<section id="ecranRecherche" class="ecran">
-<div class="carte"><h2>🔍 Recherche</h2>
-<input id="recherche"
-placeholder="Chercher une personne..."
-oninput="chercher()">
-<div id="resultats"></div></div></section>
-<section id="ecranAmis" class="ecran">
-<div class="carte"><h2>👥 Mes amis</h2>
-<div id="listeAmis"></div></div></section>
-<section id="ecranNotifs" class="ecran">
-<div class="carte"><h2>🔔 Notifications</h2>
-<div id="listeNotifs"></div></div></section>
-<section id="ecranMessages" class="ecran">
-<div class="carte"><h2>💬 Messages</h2>
-<div id="listeUsers"></div>
-<h3 id="titreChat"></h3><div id="chat"></div>
-<input id="texteMessage"
-placeholder="Écris un message...">
-<button class="btn"
-onclick="envoyerMessage()">Envoyer</button>
-</div></section>
-<section id="ecranProfil" class="ecran">
-<div class="carte" style="text-align:center">
-<img class="avatar" id="photoProfil"
-src="https://via.placeholder.com/90">
-<input type="file" accept="image/*"
-onchange="changerPhoto(this)">
-<input id="profilPrenom" placeholder="Prénom">
-<input id="profilNom" placeholder="Nom">
-<p id="infosProfil"></p>
-<button class="btn" onclick="sauverProfil()">
-Enregistrer le profil</button>
-</div><div id="mesPosts"></div></section>
-<section id="ecranParametres" class="ecran">
-<div class="carte"><h2>⚙️ Paramètres</h2>
-<button class="btn gris"
-onclick="document.body.classList.toggle('sombre')">
-🌙 Mode sombre / clair</button>
-<button class="btn gris" onclick="oublie()">
-🔑 Changer mon mot de passe</button>
-<button class="btn gris"
-onclick="deconnexion()">
-🚪 Se déconnecter</button>
-<button class="btn" style="background:#d33"
-onclick="supprimerCompte()">
-🗑️ Supprimer mon compte</button>
-</div></section>
-<section id="ecranConfid" class="ecran">
-<div class="carte">
-<h2>🔒 Confidentialité et sécurité</h2>
-<p>✅ Email et téléphone privés.</p>
-<p>✅ Messages lisibles seulement par
-toi et ton interlocuteur.</p>
-<p>✅ Notifications visibles seulement
-par toi.</p>
-<p>✅ Personne ne peut publier ou
-supprimer à ta place.</p>
-<p>✅ Mot de passe chiffré.
-Ne le partage jamais.</p>
-</div></section>
-<section id="ecranBloques" class="ecran">
-<div class="carte">
-<h2>🚫 Personnes bloquées</h2>
-<div id="listeBloques"></div>
-</div></section>
-<section id="ecranAide" class="ecran">
-<div class="carte"><h2>❓ Aide</h2>
-<p><b>Publier :</b> Accueil → Publier.</p>
-<p><b>Amis :</b> Recherche → Suivre.</p>
-<p><b>Messages :</b> menu ☰ → Messages.</p>
-<p><b>Story :</b> Accueil → story.</p>
-<p><b>Bloquer :</b> Recherche → 🚫.</p>
-</div></section>
+  <!-- CONNEXION -->
+  <section id="ecranConnexion" class="ecran actif">
+    <div class="carte">
+      <h2>Connexion à SANKO</h2>
+      <input id="emailConnexion" type="email" placeholder="Email">
+      <input id="mdpConnexion" type="password" placeholder="Mot de passe">
+      <p class="etat" id="etatConnexion"></p>
+      <button class="btn" onclick="connexion()">Se connecter</button>
+      <button class="btn gris" onclick="ecran('ecranInscription')">Créer un compte</button>
+      <button class="btn gris" onclick="oublie()">Mot de passe oublié</button>
+    </div>
+  </section>
+
+  <!-- INSCRIPTION -->
+  <section id="ecranInscription" class="ecran">
+    <div class="carte">
+      <h2>Créer un compte</h2>
+      <input id="nom" placeholder="Nom">
+      <input id="prenom" placeholder="Prénom">
+      <input id="telephone" placeholder="Téléphone (privé)">
+      <input id="email" type="email" placeholder="Email (privé)">
+      <select id="genre">
+        <option value="">Genre</option>
+        <option>Homme</option>
+        <option>Femme</option>
+      </select>
+      <input id="age" type="number" placeholder="Âge">
+      <input id="mdp" type="password" placeholder="Mot de passe (6 min)">
+      <p class="etat" id="etatInscription"></p>
+      <button class="btn" onclick="creerCompte()">S'inscrire</button>
+      <button class="btn gris" onclick="ecran('ecranConnexion')">J'ai déjà un compte</button>
+    </div>
+  </section>
+
+  <!-- ACCUEIL -->
+  <section id="ecranAccueil" class="ecran">
+    <div class="carte">
+      <h3 id="bienvenue" style="margin-top:0"></h3>
+      <div class="stories" id="stories"></div>
+      <button class="btn gris" onclick="e('fichierStory').click()">+ Ajouter une story</button>
+      <input type="file" id="fichierStory" accept="image/*" hidden onchange="ajouterStory(this)">
+    </div>
+
+    <div class="carte">
+      <h3 style="margin-top:0">Publier</h3>
+      <textarea id="textePost" rows="3" placeholder="Quoi de neuf ?"></textarea>
+      <input type="file" id="fichierPost" accept="image/*,video/*">
+      <p class="etat" id="etatPost"></p>
+      <button class="btn" onclick="publier()">Publier</button>
+    </div>
+
+    <div id="fil"></div>
+  </section>
+
+  <!-- RECHERCHE -->
+  <section id="ecranRecherche" class="ecran">
+    <div class="carte">
+      <h2>🔍 Recherche</h2>
+      <input id="recherche" placeholder="Chercher une personne..." oninput="chercher()">
+      <div id="resultats"></div>
+    </div>
+  </section>
+
+  <!-- AMIS -->
+  <section id="ecranAmis" class="ecran">
+    <div class="carte">
+      <h2>👥 Mes amis</h2>
+      <div id="listeAmis"></div>
+    </div>
+  </section>
+
+  <!-- NOTIFICATIONS -->
+  <section id="ecranNotifs" class="ecran">
+    <div class="carte">
+      <h2>🔔 Notifications</h2>
+      <div id="listeNotifs"></div>
+    </div>
+  </section>
+
+  <!-- MESSAGES -->
+  <section id="ecranMessages" class="ecran">
+    <div class="carte">
+      <h2>💬 Messages</h2>
+      <div id="listeUsers"></div>
+      <hr style="border:0;border-top:1px solid #eee;margin:12px 0">
+      <h3 id="titreChat" style="margin:6px 0">Choisis une personne pour discuter</h3>
+      <div id="chat" style="max-height:320px;overflow-y:auto;padding:4px"></div>
+      <input id="texteMessage" placeholder="Écris un message...">
+      <button class="btn" onclick="envoyerMessage()">Envoyer</button>
+    </div>
+  </section>
+
+  <!-- PROFIL -->
+  <section id="ecranProfil" class="ecran">
+    <div class="carte" style="text-align:center">
+      <img class="avatar" id="photoProfil" src="https://via.placeholder.com/90">
+      <input type="file" accept="image/*" onchange="changerPhoto(this)">
+      <input id="profilPrenom" placeholder="Prénom">
+      <input id="profilNom" placeholder="Nom">
+      <textarea id="profilBio" rows="2" placeholder="Ta biographie..."></textarea>
+      <p id="infosProfil"><small></small></p>
+      <button class="btn" onclick="sauverProfil()">Enregistrer le profil</button>
+    </div>
+    <h3 style="margin:12px 4px">Mes publications</h3>
+    <div id="mesPosts"></div>
+  </section>
+
+  <!-- PARAMETRES -->
+  <section id="ecranParametres" class="ecran">
+    <div class="carte">
+      <h2>⚙️ Paramètres</h2>
+      <button class="btn gris" onclick="basculerTheme()">🌙 Mode sombre / clair</button>
+      <button class="btn gris" onclick="oublie()">🔑 Changer mon mot de passe</button>
+      <button class="btn gris" onclick="deconnexion()">🚪 Se déconnecter</button>
+      <button class="btn rouge" onclick="supprimerCompte()">🗑️ Supprimer mon compte</button>
+    </div>
+  </section>
+
+  <!-- CONFIDENTIALITE -->
+  <section id="ecranConfid" class="ecran">
+    <div class="carte">
+      <h2>🔒 Confidentialité et sécurité</h2>
+      <p>✅ Email et téléphone privés.</p>
+      <p>✅ Messages lisibles seulement par toi et ton interlocuteur.</p>
+      <p>✅ Notifications visibles seulement par toi.</p>
+      <p>✅ Personne ne peut publier ou supprimer à ta place.</p>
+      <p>✅ Mot de passe chiffré. Ne le partage jamais.</p>
+    </div>
+  </section>
+
+  <!-- BLOQUES -->
+  <section id="ecranBloques" class="ecran">
+    <div class="carte">
+      <h2>🚫 Personnes bloquées</h2>
+      <div id="listeBloques"></div>
+    </div>
+  </section>
+
+  <!-- AIDE -->
+  <section id="ecranAide" class="ecran">
+    <div class="carte">
+      <h2>❓ Aide</h2>
+      <p><b>Publier :</b> Accueil → écris un texte ou ajoute photo/vidéo → Publier.</p>
+      <p><b>Amis :</b> Recherche → Suivre.</p>
+      <p><b>Messages :</b> icône 💬 → choisis une personne.</p>
+      <p><b>Story :</b> Accueil → + Ajouter une story.</p>
+      <p><b>Bloquer :</b> Recherche → 🚫.</p>
+      <p><b>Signaler :</b> bouton 🚩 sur une publication.</p>
+    </div>
+  </section>
 </main>
+
 <nav id="barre" style="display:none">
-<button onclick="aller('ecranAccueil')">
-🏠<span>Accueil</span></button>
-<button onclick="aller('ecranRecherche')">
-🔍<span>Recherche</span></button>
-<button onclick="aller('ecranAmis')">
-👥<span>Amis</span></button>
-<button onclick="aller('ecranNotifs')">
-🔔<span>Alertes</span></button>
-<button onclick="aller('ecranMessages')">
-💬<span>Messages</span></button>
+  <button onclick="aller('ecranAccueil')">🏠<span>Accueil</span></button>
+  <button onclick="aller('ecranRecherche')">🔍<span>Recherche</span></button>
+  <button onclick="aller('ecranAmis')">👥<span>Amis</span></button>
+  <button onclick="aller('ecranNotifs')">🔔<span>Alertes</span></button>
+  <button onclick="aller('ecranMessages')">💬<span>Messages</span></button>
 </nav>
+
 <script>
-var e=function(id){
-return document.getElementById(id)};
-window.onerror=function(m){
-var x=e("etatConnexion");
-if(x)x.textContent="Erreur : "+m};
-if("serviceWorker" in navigator)
-navigator.serviceWorker
-.getRegistrations()
-.then(function(r){
-r.forEach(function(x){x.unregister()})});
-if(window.caches)
-caches.keys().then(function(k){
-k.forEach(function(x){caches.delete(x)})});
-var SB="https://nwukbnpbltriuzcjkkly"
-+".supabase.co";
-var CLE="sb_publishable_"
-+"lDe4qnoQMsqK4uIfksSpFg_PeSPcDTT";
-var jeton=localStorage
-.getItem("sankoJeton")||"";
-function resultat(d,err){
-var r={};r.data=d;r.error=err;return r}
-function erreur(m){
-var x={};x.message=m;return x}
+var e = function(id){ return document.getElementById(id); };
+window.onerror = function(m){
+  var x = e("etatConnexion");
+  if(x) x.textContent = "Erreur : " + m;
+};
+
+// Nettoyage cache/SW
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.getRegistrations().then(function(r){
+    r.forEach(function(x){ x.unregister(); });
+  });
+}
+if(window.caches){
+  caches.keys().then(function(k){ k.forEach(function(x){ caches.delete(x); }); });
+}
+
+// Thème sauvegardé
+if(localStorage.getItem("sankoTheme") === "sombre"){
+  document.body.classList.add("sombre");
+}
+function basculerTheme(){
+  document.body.classList.toggle("sombre");
+  localStorage.setItem("sankoTheme", document.body.classList.contains("sombre") ? "sombre" : "clair");
+}
+
+// Configuration Supabase
+var SB = "https://nwukbnpbltriuzcjkkly.supabase.co";
+var CLE = "sb_publishable_lDe4qnoQMsqK4uIfksSpFg_PeSPcDTT";
+var jeton = localStorage.getItem("sankoJeton") || "";
+
+function resultat(d, err){ return { data: d, error: err }; }
+function erreur(m){ return { message: m }; }
 function entetes(){
-var h={};h.apikey=CLE;
-h.Authorization="Bearer "+(jeton||CLE);
-h["Content-Type"]="application/json";
-return h}
-async function appelAuth(chemin,corps){
-try{
-var r=await fetch(SB+chemin,
-{method:"POST",headers:entetes(),
-body:JSON.stringify(corps)});
-var d=await r.json()
-.catch(function(){return{}});
-if(!r.ok)return resultat({},
-erreur(d.msg||d.message
-||("Erreur "+r.status)));
-return resultat(d,null);
-}catch(x){
-return resultat({},
-erreur("Réseau : "+x.message))}}
-var sb={auth:{
-signUp:async function(o){
-var c={};c.email=o.email;
-c.password=o.password;
-c.data=o.options.data;
-var r=await appelAuth(
-"/auth/v1/signup",c);
-if(r.error)return r;
-var d=r.data;
-if(d.access_token){
-jeton=d.access_token;
-localStorage.setItem(
-"sankoJeton",jeton)}
-var s={};s.user=d.user||d;
-s.session=d.access_token?d:null;
-return resultat(s,null)},
-signInWithPassword:async function(o){
-var r=await appelAuth(
-"/auth/v1/token?grant_type=password",o);
-if(r.error)return r;
-jeton=r.data.access_token;
-localStorage.setItem(
-"sankoJeton",jeton);
-var s={};s.user=r.data.user;
-s.session=r.data;
-return resultat(s,null)},
-signOut:async function(){
-jeton="";
-localStorage.removeItem("sankoJeton")},
-resetPasswordForEmail:async function(email){
-var c={};c.email=email;
-return appelAuth("/auth/v1/recover",c)}},
-from:function(t){return requete(t)}};
+  return {
+    apikey: CLE,
+    Authorization: "Bearer " + (jeton || CLE),
+    "Content-Type": "application/json"
+  };
+}
+
+async function appelAuth(chemin, corps){
+  try{
+    var r = await fetch(SB + chemin, {
+      method: "POST", headers: entetes(), body: JSON.stringify(corps)
+    });
+    var d = await r.json().catch(function(){ return {}; });
+    if(!r.ok) return resultat({}, erreur(d.msg || d.message || ("Erreur " + r.status)));
+    return resultat(d, null);
+  }catch(x){
+    return resultat({}, erreur("Réseau : " + x.message));
+  }
+}
+
+var sb = {
+  auth: {
+    signUp: async function(o){
+      var r = await appelAuth("/auth/v1/signup", {
+        email: o.email, password: o.password, data: o.options.data
+      });
+      if(r.error) return r;
+      if(r.data.access_token){
+        jeton = r.data.access_token;
+        localStorage.setItem("sankoJeton", jeton);
+      }
+      return resultat({ user: r.data.user || r.data, session: r.data.access_token ? r.data : null }, null);
+    },
+    signInWithPassword: async function(o){
+      var r = await appelAuth("/auth/v1/token?grant_type=password", o);
+      if(r.error) return r;
+      jeton = r.data.access_token;
+      localStorage.setItem("sankoJeton", jeton);
+      return resultat({ user: r.data.user, session: r.data }, null);
+    },
+    signOut: async function(){
+      jeton = "";
+      localStorage.removeItem("sankoJeton");
+    },
+    resetPasswordForEmail: async function(email){
+      return appelAuth("/auth/v1/recover", { email: email });
+    }
+  },
+  from: function(t){ return requete(t); }
+};
+
 function requete(t){
-var q={};q.table=t;q.methode="GET";
-q.cols="*";q.filtres=[];q.corps=null;
-q.select=function(c){
-q.cols=c||"*";return q};
-q.insert=function(c){
-q.methode="POST";q.corps=c;return q};
-q.upsert=function(c){
-q.methode="POST";q.corps=c;
-q.up=true;return q};
-q.update=function(c){
-q.methode="PATCH";q.corps=c;return q};
-q.delete=function(){
-q.methode="DELETE";return q};
-q.eq=function(c,v){
-q.filtres.push(c+"=eq."
-+encodeURIComponent(v));return q};
-q.gte=function(c,v){
-q.filtres.push(c+"=gte."
-+encodeURIComponent(v));return q};
-q.or=function(s){q.ou=s;return q};
-q.order=function(c,o){
-q.ordre=c+"."
-+(o&&o.ascending===false
-?"desc":"asc");return q};
-q.limit=function(n){
-q.limite=n;return q};
-q.single=function(){
-q.unique=true;return q};
-q.then=function(ok,ko){
-executer(q).then(ok,ko)};
-return q}
+  var q = { table: t, methode: "GET", cols: "*", filtres: [], corps: null };
+  q.select = function(c){ q.cols = c || "*"; return q; };
+  q.insert = function(c){ q.methode = "POST"; q.corps = c; return q; };
+  q.upsert = function(c){ q.methode = "POST"; q.corps = c; q.up = true; return q; };
+  q.update = function(c){ q.methode = "PATCH"; q.corps = c; return q; };
+  q.delete = function(){ q.methode = "DELETE"; return q; };
+  q.eq = function(c, v){ q.filtres.push(c + "=eq." + encodeURIComponent(v)); return q; };
+  q.gte = function(c, v){ q.filtres.push(c + "=gte." + encodeURIComponent(v)); return q; };
+  q.or = function(s){ q.ou = s; return q; };
+  q.order = function(c, o){ q.ordre = c + "." + (o && o.ascending === false ? "desc" : "asc"); return q; };
+  q.limit = function(n){ q.limite = n; return q; };
+  q.single = function(){ q.unique = true; return q; };
+  q.then = function(ok, ko){ executer(q).then(ok, ko); };
+  return q;
+}
+
 async function executer(q){
-var url=SB+"/rest/v1/"+q.table
-+"?select="+encodeURIComponent(q.cols);
-q.filtres.forEach(function(f){
-url+="&"+f});
-if(q.ou)url+="&or="
-+encodeURIComponent("("+q.ou+")");
-if(q.ordre)url+="&order="+q.ordre;
-if(q.limite)url+="&limit="+q.limite;
-var h=entetes();
-h.Prefer="return=representation"
-+(q.up?",resolution=merge-duplicates":"");
-try{
-var r=await fetch(url,
-{method:q.methode,headers:h,
-body:q.corps
-?JSON.stringify(q.corps):undefined});
-var d=await r.json()
-.catch(function(){return null});
-if(!r.ok)return resultat(null,
-erreur((d&&d.message)
-||("Erreur "+r.status)));
-if(q.unique)return d&&d.length
-?resultat(d[0],null)
-:resultat(null,erreur("Introuvable"));
-return resultat(d,null);
-}catch(x){
-return resultat(null,
-erreur("Réseau : "+x.message))}}
-var u=null,posts=[],users=[],likes=[],
-coms=[],amis=[],bloques=[],
-destinataire=null;
+  var url = SB + "/rest/v1/" + q.table + "?select=" + encodeURIComponent(q.cols);
+  q.filtres.forEach(function(f){ url += "&" + f; });
+  if(q.ou) url += "&or=" + encodeURIComponent("(" + q.ou + ")");
+  if(q.ordre) url += "&order=" + q.ordre;
+  if(q.limite) url += "&limit=" + q.limite;
+  var h = entetes();
+  h.Prefer = "return=representation" + (q.up ? ",resolution=merge-duplicates" : "");
+  try{
+    var r = await fetch(url, {
+      method: q.methode, headers: h, body: q.corps ? JSON.stringify(q.corps) : undefined
+    });
+    var d = await r.json().catch(function(){ return null; });
+    if(!r.ok) return resultat(null, erreur((d && d.message) || ("Erreur " + r.status)));
+    if(q.unique) return d && d.length ? resultat(d[0], null) : resultat(null, erreur("Introuvable"));
+    return resultat(d, null);
+  }catch(x){
+    return resultat(null, erreur("Réseau : " + x.message));
+  }
+}
+
+// Variables globales
+var u = null, posts = [], users = [], likes = [], coms = [], amis = [], bloques = [], destinataire = null;
+var AVATAR_DEFAUT = "https://via.placeholder.com/90";
+
 function esc(t){
-return String(t||"")
-.replace(/&/g,"&amp;")
-.replace(/</g,"&lt;")
-.replace(/>/g,"&gt;")}
+  return String(t || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
 function ecran(id){
-document.querySelectorAll(".ecran")
-.forEach(function(s){
-s.classList.remove("actif")});
-e(id).classList.add("actif");
-scrollTo(0,0)}
+  document.querySelectorAll(".ecran").forEach(function(s){ s.classList.remove("actif"); });
+  e(id).classList.add("actif");
+  window.scrollTo(0, 0);
+}
 function aller(id){
-e("menu").style.display="none";
-ecran(id);
-if(id==="ecranNotifs")chargerNotifs();
-if(id==="ecranMessages")voirUsers();
-if(id==="ecranAmis")voirAmis();
-if(id==="ecranBloques")voirBloques();
-if(id==="ecranProfil")voirMesPosts()}
+  e("menu").style.display = "none";
+  ecran(id);
+  if(id === "ecranAccueil") chargerTout();
+  if(id === "ecranRecherche") chercher();
+  if(id === "ecranNotifs") chargerNotifs();
+  if(id === "ecranMessages") voirUsers();
+  if(id === "ecranAmis") voirAmis();
+  if(id === "ecranBloques") voirBloques();
+  if(id === "ecranProfil") voirMesPosts();
+}
 function basculerMenu(){
-var m=e("menu");
-m.style.display=
-m.style.display==="block"
-?"none":"block"}
-async function notifier(cible,texte){
-if(cible&&cible!==u.id){
-var n={};n.user_id=cible;
-n.acteur_id=u.id;n.texte=texte;
-await sb.from("notifications")
-.insert(n)}}
+  var m = e("menu");
+  m.style.display = m.style.display === "block" ? "none" : "block";
+}
+function getNomUser(id){
+  var x = users.find(function(y){ return y.id === id; });
+  return x ? ((x.prenom || "") + " " + (x.nom || "")).trim() : "Utilisateur";
+}
+function getPhotoUser(id){
+  var x = users.find(function(y){ return y.id === id; });
+  return (x && x.photo) ? x.photo : AVATAR_DEFAUT;
+}
+
+async function notifier(cible, texte){
+  if(cible && cible !== u.id){
+    await sb.from("notifications").insert({ user_id: cible, acteur_id: u.id, texte: texte });
+  }
+}
+
+// AUTHENTIFICATION
 async function creerCompte(){
-var p={};
-p.nom=e("nom").value.trim();
-p.prenom=e("prenom").value.trim();
-p.telephone=e("telephone").value.trim();
-p.email=e("email").value.trim();
-p.genre=e("genre").value;
-p.age=parseInt(e("age").value)||null;
-if(!p.nom||!p.prenom||!p.telephone
-||!p.email||!p.genre||!p.age
-||e("mdp").value.length<6){
-e("etatInscription").textContent=
-"Remplis tout, mot de passe "
-+"6 caractères minimum.";
-return}
-localStorage.setItem(
-"sankoProfilAttente",
-JSON.stringify(p));
-e("etatInscription").textContent=
-"Création...";
-var opt={};opt.data=p;
-var d={};d.email=p.email;
-d.password=e("mdp").value;
-d.options=opt;
-var r=await sb.auth.signUp(d);
-if(r.error){
-e("etatInscription").textContent=
-"Erreur : "+r.error.message;return}
-if(!r.data.session){
-e("etatInscription").textContent=
-"Compte créé. Confirme ton email "
-+"puis connecte-toi.";return}
-p.id=r.data.user.id;
-await sb.from("profiles").upsert(p);
-u=p;accueil()}
+  var p = {
+    nom: e("nom").value.trim(),
+    prenom: e("prenom").value.trim(),
+    telephone: e("telephone").value.trim(),
+    email: e("email").value.trim(),
+    genre: e("genre").value,
+    age: parseInt(e("age").value) || null,
+    photo: AVATAR_DEFAUT,
+    bio: ""
+  };
+  if(!p.nom || !p.prenom || !p.telephone || !p.email || !p.genre || !p.age || e("mdp").value.length < 6){
+    e("etatInscription").textContent = "Remplis tout, mot de passe 6 caractères minimum.";
+    return;
+  }
+  localStorage.setItem("sankoProfilAttente", JSON.stringify(p));
+  e("etatInscription").textContent = "Création...";
+  var r = await sb.auth.signUp({ email: p.email, password: e("mdp").value, options: { data: p } });
+  if(r.error){ e("etatInscription").textContent = "Erreur : " + r.error.message; return; }
+  if(!r.data.session){
+    e("etatInscription").textContent = "Compte créé ! Confirme ton email puis connecte-toi.";
+    return;
+  }
+  p.id = r.data.user.id;
+  await sb.from("profiles").upsert(p);
+  u = p;
+  accueil();
+}
+
 async function connexion(){
-e("etatConnexion").textContent=
-"Connexion...";
-var d={};
-d.email=e("emailConnexion").value.trim();
-d.password=e("mdpConnexion").value;
-var r=await sb.auth
-.signInWithPassword(d);
-if(r.error){
-e("etatConnexion").textContent=
-"Erreur : "+r.error.message;return}
-var r2=await sb.from("profiles")
-.select("id,nom,prenom,telephone,"
-+"email,genre,age,photo")
-.eq("id",r.data.user.id).single();
-if(r2.data)u=r2.data;
-else{
-var p={};
-try{p=JSON.parse(localStorage
-.getItem("sankoProfilAttente"))||{}}
-catch(x){}
-if(!p.nom)
-p=r.data.user.user_metadata||{};
-u={};u.id=r.data.user
+  e("etatConnexion").textContent = "Connexion...";
+  var r = await sb.auth.signInWithPassword({
+    email: e("emailConnexion").value.trim(),
+    password: e("mdpConnexion").value
+  });
+  if(r.error){ e("etatConnexion").textContent = "Erreur : " + r.error.message; return; }
+  var r2 = await sb.from("profiles")
+    .select("id,nom,prenom,telephone,email,genre,age,photo,bio")
+    .eq("id", r.data.user.id).single();
+  if(r2.data){
+    u = r2.data;
+  } else {
+    var p = {};
+    try{ p = JSON.parse(localStorage.getItem("sankoProfilAttente")) || {}; }catch(x){}
+    if(!p.nom) p = r.data.user.user_metadata || {};
+    u = {
+      id: r.data.user.id,
+      nom: p.nom || "",
+      prenom: p.prenom || "",
+      telephone: p.telephone || "",
+      email: r.data.user.email,
+      genre: p.genre || "",
+      age: p.age || null,
+      photo: p.photo || AVATAR_DEFAUT,
+      bio: p.bio || ""
+    };
+    await sb.from("profiles").upsert(u);
+  }
+  e("etatConnexion").textContent = "";
+  accueil();
+}
+
+async function oublie(){
+  var email = e("emailConnexion").value.trim() || prompt("Entre ton email :");
+  if(!email) return;
+  var r = await sb.auth.resetPasswordForEmail(email);
+  alert(r.error ? "Erreur : " + r.error.message : "Email de réinitialisation envoyé !");
+}
+
+async function deconnexion(){
+  await sb.auth.signOut();
+  u = null;
+  e("btnMenu").style.display = "none";
+  e("barre").style.display = "none";
+  e("menu").style.display = "none";
+  ecran("ecranConnexion");
+}
+
+function accueil(){
+  e("btnMenu").style.display = "block";
+  e("barre").style.display = "flex";
+  e("bienvenue").textContent = "Bonjour " + (u.prenom || u.nom) + " 👋";
+  e("photoProfil").src = u.photo || AVATAR_DEFAUT;
+  e("profilPrenom").value = u.prenom || "";
+  e("profilNom").value = u.nom || "";
+  e("profilBio").value = u.bio || "";
+  e("infosProfil").innerHTML = "<small>" + esc(u.email || "") + " • " + esc(u.telephone || "") + "</small>";
+  ecran("ecranAccueil");
+  chargerTout();
+}
+
+async function chargerTout(){
+  var res = await Promise.all([
+    sb.fro
