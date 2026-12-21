@@ -3,27 +3,35 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SANKO</title>
 <style>
-body{font-family:Arial;margin:0;background:#f2f2f2;color:#111}
-body.sombre{background:#121212;color:#fff}
-body.sombre .carte,body.sombre .post{background:#1e1e1e}
-.carte{max-width:460px;margin:20px auto;background:#fff;padding:22px;border-radius:16px}
-h1{text-align:center;color:#0a7a42}
-input,select,button,textarea{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
-button{background:#0a7a42;color:#fff;border:0;font-weight:bold}
-.gris{background:#eee;color:#111}body.sombre .gris{background:#333;color:#fff}
-.cache{display:none}.ligne{display:flex;gap:8px}.ligne button{width:55px}
-.post{background:#f7f7f7;padding:14px;border-radius:12px;margin:10px 0}
-.post img{width:100%;border-radius:12px}
-.com{margin-left:12px;padding:7px;border-left:3px solid #0a7a42}
-#photoProfil{width:110px;height:110px;border-radius:50%;object-fit:cover;display:block;margin:auto;background:#ddd}
-.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.stories{display:flex;gap:12px;overflow-x:auto}
-.story{text-align:center;min-width:76px}
-.story img{width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid #0a7a42;background:#ddd}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#e9f5ee;color:#111;padding-bottom:30px}
+body.sombre{background:#0f1512;color:#fff}
+body.sombre .carte,body.sombre .post{background:#1c2420;color:#fff}
+body.sombre input,body.sombre select,body.sombre textarea{background:#2a332e;color:#fff;border-color:#444}
+.barre{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#0a7a42,#12b76a);color:#fff;text-align:center;padding:14px;font-size:28px;font-weight:bold;letter-spacing:3px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.carte{max-width:460px;margin:16px auto;background:#fff;padding:20px;border-radius:20px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+h1{text-align:center;color:#0a7a42;margin:5px}h2,h3{color:#0a7a42}
+body.sombre h2,body.sombre h3{color:#2ee59d}
+input,select,button,textarea{width:100%;padding:13px;margin:7px 0;border-radius:14px;border:1px solid #ccc;font-size:16px;font-family:inherit}
+button{background:#0a7a42;color:#fff;border:0;font-weight:bold;cursor:pointer}
+button:active{transform:scale(.98)}
+.gris{background:#eef3f0;color:#111}body.sombre .gris{background:#333;color:#fff}
+.cache{display:none}.ligne{display:flex;gap:8px}.ligne button{width:58px}
+.post{background:#fff;padding:14px;border-radius:18px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.10)}
+.post img,.post video{width:100%;border-radius:14px;margin-top:8px;background:#000}
+.com{margin:6px 0 6px 10px;padding:8px 10px;border-left:3px solid #0a7a42;background:rgba(10,122,66,.08);border-radius:8px}
+#photoProfil{width:110px;height:110px;border-radius:50%;object-fit:cover;display:block;margin:8px auto;background:#cfe8d8;border:4px solid #0a7a42}
+.nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.nav button{font-size:13px;padding:11px 4px}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:6px 2px}
+.story{text-align:center;min-width:78px;cursor:pointer}
+.story img,.story video{width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid #12b76a;background:#cfe8d8}
+#visionneuse{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;padding:18px;color:#fff;text-align:center}
+#visionneuse img,#visionneuse video{max-width:100%;max-height:72vh;border-radius:16px}
 </style></head><body>
+<div class="barre">SANKO</div>
 
 <div class="carte" id="ecranConnexion">
-<h1>SANKO</h1><p style="text-align:center">Version 5</p><h2>Connexion</h2>
+<p style="text-align:center">Version 6 🎨🎥</p><h2>Connexion</h2>
 <input id="emailConnexion" type="email" placeholder="Adresse email">
 <div class="ligne"><input id="mdpConnexion" type="password" placeholder="Mot de passe">
 <button id="oeil1" type="button">👁️</button></div>
@@ -33,7 +41,7 @@ button{background:#0a7a42;color:#fff;border:0;font-weight:bold}
 </div>
 
 <div class="carte cache" id="ecranInscription">
-<h1>SANKO</h1><h2>Créer un compte</h2>
+<h2>Créer un compte</h2>
 <input id="nom" placeholder="Nom"><input id="prenom" placeholder="Prénom">
 <input id="telephone" type="tel" placeholder="Numéro de téléphone">
 <input id="email" type="email" placeholder="Adresse email">
@@ -46,28 +54,29 @@ button{background:#0a7a42;color:#fff;border:0;font-weight:bold}
 </div>
 
 <div class="carte cache" id="ecranAccueil">
-<h1>SANKO</h1><img id="photoProfil" alt="">
+<img id="photoProfil" alt="">
 <h2 id="bienvenue" style="text-align:center"></h2>
 <input id="recherche" placeholder="🔎 Rechercher un ami ou une publication">
 <div id="resultats"></div>
 <div class="nav">
-<button type="button" data-s="fil">📰 Fil d'actualité</button>
+<button type="button" data-s="fil">📰 Fil</button>
 <button type="button" data-s="profil">👤 Profil</button>
 <button type="button" data-s="amis">👥 Amis</button>
 <button type="button" data-s="messagerie">💬 Messages</button>
-<button type="button" data-s="notifications">🔔 Notifications</button>
+<button type="button" data-s="notifications">🔔 Notifs</button>
 <button type="button" data-s="menu">☰ Menu</button>
 </div>
 
 <div id="fil">
-<h3>Stories</h3><div class="stories" id="listeStories"></div>
+<h3>⭕ Stories</h3><div class="stories" id="listeStories"></div>
 <input id="texteStory" placeholder="Texte de ta story">
-<input id="photoStory" type="file" accept="image/*">
+<label>📷 Photo ou 🎥 vidéo de la story</label>
+<input id="photoStory" type="file" accept="image/*,video/*">
 <button id="btnStory" type="button" class="gris">➕ Ajouter une story</button>
-<h3>Fil d'actualité</h3>
+<h3>📰 Fil d'actualité</h3>
 <textarea id="textePost" placeholder="Quoi de neuf ?"></textarea>
-<label>Photo de la publication</label>
-<input id="photoPost" type="file" accept="image/*">
+<label>📷 Photo ou 🎥 vidéo de la publication</label>
+<input id="photoPost" type="file" accept="image/*,video/*">
 <button id="btnPublier" type="button">Publier</button>
 <div id="listePosts"></div>
 </div>
@@ -106,19 +115,28 @@ button{background:#0a7a42;color:#fff;border:0;font-weight:bold}
 <button id="btnDeconnexion" type="button">Déconnexion</button>
 </div></div>
 
+<div id="visionneuse"><div id="contenuVisionneuse"></div>
+<button id="btnFermerVisionneuse" type="button" style="max-width:220px">✖ Fermer</button></div>
+
 <script>
 function e(id){return document.getElementById(id)}
 function lire(c,d){try{return JSON.parse(localStorage.getItem(c)||JSON.stringify(d))}catch(x){return d}}
-function garder(c,v){localStorage.setItem(c,JSON.stringify(v))}
+function garder(c,v){try{localStorage.setItem(c,JSON.stringify(v));return true}catch(x){alert("Fichier trop lourd pour le téléphone. Choisis une vidéo plus courte.");return false}}
 var u=lire("sankoUtilisateur",null),posts=lire("sankoPosts",[]),
 msgs=lire("sankoMessages",[]),notifs=lire("sankoNotifications",[]),
-stories=lire("sankoStories",[]),photoPost="",photoStory="";
+stories=lire("sankoStories",[]),mediaPost="",mediaStory="";
 function ecran(id){["ecranConnexion","ecranInscription","ecranAccueil"].forEach(function(x){e(x).classList.add("cache")});e(id).classList.remove("cache")}
 function section(id){["fil","profil","amis","messagerie","notifications","menu"].forEach(function(x){e(x).classList.add("cache")});e(id).classList.remove("cache")}
 function oeil(id,b){var c=e(id);c.type=c.type==="password"?"text":"password";b.textContent=c.type==="password"?"👁️":"🙈"}
 function sauverU(){garder("sankoUtilisateur",u)}
 function notifier(t){notifs.unshift({texte:t,date:new Date().toLocaleString()});garder("sankoNotifications",notifs);voirNotifs()}
-function photo(input,cb){var f=input.files[0];if(!f){cb("");return}var r=new FileReader();r.onload=function(ev){cb(ev.target.result)};r.readAsDataURL(f)}
+function lireFichier(input,cb){var f=input.files[0];if(!f){cb("");return}
+if(f.size>8*1024*1024){alert("Vidéo trop lourde. Choisis une vidéo courte, moins de 8 Mo.");input.value="";cb("");return}
+var r=new FileReader();r.onload=function(ev){cb(ev.target.result)};r.readAsDataURL(f)}
+function estVideo(d){return d&&d.indexOf("data:video")===0}
+function ajouterMedia(parent,d,controles){if(!d)return;
+if(estVideo(d)){var v=document.createElement("video");v.src=d;v.playsInline=true;if(controles)v.controls=true;else{v.muted=true;v.loop=true}parent.appendChild(v)}
+else{var img=document.createElement("img");img.src=d;parent.appendChild(img)}}
 function bloc(zone,texte){var d=document.createElement("div");d.className="post";d.textContent=texte;zone.appendChild(d);return d}
 function bouton(parent,texte,gris,action){var b=document.createElement("button");b.type="button";b.textContent=texte;if(gris)b.className="gris";b.onclick=action;parent.appendChild(b);return b}
 
@@ -127,6 +145,7 @@ e("oeil2").onclick=function(){oeil("mdp",this)};
 e("btnVersInscription").onclick=function(){ecran("ecranInscription")};
 e("btnVersConnexion").onclick=function(){ecran("ecranConnexion")};
 e("btnDeconnexion").onclick=function(){ecran("ecranConnexion")};
+e("btnFermerVisionneuse").onclick=function(){e("visionneuse").style.display="none";e("contenuVisionneuse").innerHTML=""};
 document.querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){section(b.getAttribute("data-s"))}});
 
 e("btnCreer").onclick=function(){
@@ -156,31 +175,38 @@ u.amis.forEach(function(a){if(a.toLowerCase().indexOf(q)>-1)bloc(z,"👤 Ami : "
 posts.forEach(function(p){if(((p.texte||"")+" "+(p.auteur||"")).toLowerCase().indexOf(q)>-1)bloc(z,"📰 "+p.auteur+" : "+p.texte)});
 if(!z.children.length)bloc(z,"Aucun résultat")};
 
-e("photoStory").onchange=function(){photo(this,function(d){photoStory=d})};
+e("photoStory").onchange=function(){lireFichier(this,function(d){mediaStory=d})};
 e("btnStory").onclick=function(){
 var t=e("texteStory").value.trim();
-if(!t&&!photoStory){alert("Écris un texte ou choisis une photo");return}
-stories.unshift({auteur:u.prenom,texte:t,photo:photoStory||u.photo||"",date:new Date().toLocaleString()});
-garder("sankoStories",stories);e("texteStory").value="";e("photoStory").value="";photoStory="";
+if(!t&&!mediaStory){alert("Écris un texte ou choisis une photo ou une vidéo");return}
+stories.unshift({auteur:u.prenom,texte:t,photo:mediaStory||u.photo||"",date:new Date().toLocaleString()});
+if(!garder("sankoStories",stories)){stories.shift();return}
+e("texteStory").value="";e("photoStory").value="";mediaStory="";
 voirStories();notifier("Ta story a été publiée")};
 function voirStories(){
 var z=e("listeStories");z.innerHTML="";
 if(!stories.length){z.innerHTML="<p>Aucune story.</p>";return}
 stories.forEach(function(s){
 var d=document.createElement("div");d.className="story";
-var img=document.createElement("img");img.src=s.photo||"";
-var n=document.createElement("div");n.textContent=s.auteur;
-d.appendChild(img);d.appendChild(n);
-d.onclick=function(){alert(s.auteur+"\n"+s.texte+"\n"+s.date)};
+ajouterMedia(d,s.photo,false);
+var n=document.createElement("div");n.textContent=s.auteur;d.appendChild(n);
+d.onclick=function(){
+var c=e("contenuVisionneuse");c.innerHTML="";
+var titre=document.createElement("h3");titre.textContent=s.auteur;c.appendChild(titre);
+ajouterMedia(c,s.photo,true);
+var t=document.createElement("p");t.textContent=(s.texte||"")+"  "+s.date;c.appendChild(t);
+e("visionneuse").style.display="flex";
+var v=c.querySelector("video");if(v)v.play()};
 z.appendChild(d)})}
 
-e("photoPost").onchange=function(){photo(this,function(d){photoPost=d})};
+e("photoPost").onchange=function(){lireFichier(this,function(d){mediaPost=d})};
 e("btnPublier").onclick=function(){
 var t=e("textePost").value.trim();
-if(!t&&!photoPost){alert("Écris un message ou choisis une photo");return}
-posts.unshift({auteur:u.prenom+" "+u.nom,texte:t,photo:photoPost,likes:0,commentaires:[],date:new Date().toLocaleString()});
-e("textePost").value="";e("photoPost").value="";photoPost="";
-garder("sankoPosts",posts);voirPosts();notifier("Ta publication a été publiée")};
+if(!t&&!mediaPost){alert("Écris un message ou choisis une photo ou une vidéo");return}
+posts.unshift({auteur:u.prenom+" "+u.nom,texte:t,photo:mediaPost,likes:0,commentaires:[],date:new Date().toLocaleString()});
+if(!garder("sankoPosts",posts)){posts.shift();return}
+e("textePost").value="";e("photoPost").value="";mediaPost="";
+voirPosts();notifier("Ta publication a été publiée")};
 function voirPosts(){
 var z=e("listePosts");z.innerHTML="";
 if(!posts.length){z.innerHTML="<p>Aucune publication.</p>";return}
@@ -189,7 +215,7 @@ if(!p.commentaires)p.commentaires=[];
 var d=bloc(z,"");
 var b=document.createElement("b");b.textContent=p.auteur+" - "+p.date;d.appendChild(b);
 var t=document.createElement("p");t.textContent=p.texte;d.appendChild(t);
-if(p.photo){var img=document.createElement("img");img.src=p.photo;d.appendChild(img)}
+ajouterMedia(d,p.photo,true);
 bouton(d,"❤️ J'aime ("+(p.likes||0)+")",true,function(){p.likes=(p.likes||0)+1;garder("sankoPosts",posts);voirPosts();notifier("Tu as aimé une publication")});
 p.commentaires.forEach(function(c){var cd=document.createElement("div");cd.className="com";cd.textContent="💬 "+c;d.appendChild(cd)});
 var champ=document.createElement("input");champ.placeholder="Écris un commentaire";d.appendChild(champ);
@@ -197,7 +223,7 @@ bouton(d,"Commenter",false,function(){
 var x=champ.value.trim();if(!x)return;
 p.commentaires.push(u.prenom+" : "+x);garder("sankoPosts",posts);voirPosts();notifier("Tu as commenté une publication")})})}
 
-e("choixPhoto").onchange=function(){photo(this,function(d){if(d){u.photo=d;e("photoProfil").src=d;sauverU();alert("Photo enregistrée")}})};
+e("choixPhoto").onchange=function(){lireFichier(this,function(d){if(d&&!estVideo(d)){u.photo=d;e("photoProfil").src=d;sauverU();alert("Photo enregistrée")}})};
 e("btnProfil").onclick=function(){
 u.nom=e("profilNom").value.trim();u.prenom=e("profilPrenom").value.trim();
 sauverU();accueil();section("profil");alert("Profil enregistré")};
