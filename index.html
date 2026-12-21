@@ -2,6 +2,7 @@
 <html lang="fr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SANKO</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#e9f5ee;color:#111;padding-bottom:30px}
 body.sombre{background:#0f1512;color:#fff}
@@ -31,7 +32,7 @@ button:active{transform:scale(.98)}
 <div class="barre">SANKO</div>
 
 <div class="carte" id="ecranConnexion">
-<p style="text-align:center">Version 6 🎨🎥</p><h2>Connexion</h2>
+<p style="text-align:center">Version 7 🌍🎥</p><h2>Connexion</h2>
 <input id="emailConnexion" type="email" placeholder="Adresse email">
 <div class="ligne"><input id="mdpConnexion" type="password" placeholder="Mot de passe">
 <button id="oeil1" type="button">👁️</button></div>
@@ -78,6 +79,7 @@ button:active{transform:scale(.98)}
 <label>📷 Photo ou 🎥 vidéo de la publication</label>
 <input id="photoPost" type="file" accept="image/*,video/*">
 <button id="btnPublier" type="button">Publier</button>
+<p id="etatPost"></p>
 <div id="listePosts"></div>
 </div>
 
@@ -119,12 +121,13 @@ button:active{transform:scale(.98)}
 <button id="btnFermerVisionneuse" type="button" style="max-width:220px">✖ Fermer</button></div>
 
 <script>
+var sb=supabase.createClient("https://nwukbnpbltriuzcjkkly.supabase.co","sb_publishable_lDe4qnoQMsqK4uIfksSpFg_PeSPcDTT");
 function e(id){return document.getElementById(id)}
 function lire(c,d){try{return JSON.parse(localStorage.getItem(c)||JSON.stringify(d))}catch(x){return d}}
 function garder(c,v){try{localStorage.setItem(c,JSON.stringify(v));return true}catch(x){alert("Fichier trop lourd pour le téléphone. Choisis une vidéo plus courte.");return false}}
-var u=lire("sankoUtilisateur",null),posts=lire("sankoPosts",[]),
+var u=lire("sankoUtilisateur",null),posts=[],
 msgs=lire("sankoMessages",[]),notifs=lire("sankoNotifications",[]),
-stories=lire("sankoStories",[]),mediaPost="",mediaStory="";
+stories=lire("sankoStories",[]),mediaStory="",commentairesLocaux=lire("sankoCommentaires",{});
 function ecran(id){["ecranConnexion","ecranInscription","ecranAccueil"].forEach(function(x){e(x).classList.add("cache")});e(id).classList.remove("cache")}
 function section(id){["fil","profil","amis","messagerie","notifications","menu"].forEach(function(x){e(x).classList.add("cache")});e(id).classList.remove("cache")}
 function oeil(id,b){var c=e(id);c.type=c.type==="password"?"text":"password";b.textContent=c.type==="password"?"👁️":"🙈"}
@@ -133,9 +136,9 @@ function notifier(t){notifs.unshift({texte:t,date:new Date().toLocaleString()});
 function lireFichier(input,cb){var f=input.files[0];if(!f){cb("");return}
 if(f.size>8*1024*1024){alert("Vidéo trop lourde. Choisis une vidéo courte, moins de 8 Mo.");input.value="";cb("");return}
 var r=new FileReader();r.onload=function(ev){cb(ev.target.result)};r.readAsDataURL(f)}
-function estVideo(d){return d&&d.indexOf("data:video")===0}
-function ajouterMedia(parent,d,controles){if(!d)return;
-if(estVideo(d)){var v=document.createElement("video");v.src=d;v.playsInline=true;if(controles)v.controls=true;else{v.muted=true;v.loop=true}parent.appendChild(v)}
+function estVideo(d,type){return (type&&type.indexOf("video")===0)||(d&&d.indexOf("data:video")===0)||(d&&/\.(mp4|webm|mov)(\?|$)/i.test(d))}
+function ajouterMedia(parent,d,controles,type){if(!d)return;
+if(estVideo(d,type)){var v=document.createElement("video");v.src=d;v.playsInline=true;if(controles)v.controls=true;else{v.muted=true;v.loop=true}parent.appendChild(v)}
 else{var img=document.createElement("img");img.src=d;parent.appendChild(img)}}
 function bloc(zone,texte){var d=document.createElement("div");d.className="post";d.textContent=texte;zone.appendChild(d);return d}
 function bouton(parent,texte,gris,action){var b=document.createElement("button");b.type="button";b.textContent=texte;if(gris)b.className="gris";b.onclick=action;parent.appendChild(b);return b}
@@ -167,7 +170,7 @@ e("profilNom").value=u.nom;e("profilPrenom").value=u.prenom;
 if(u.photo)e("photoProfil").src=u.photo;
 e("langue").value=u.langue||"Français";e("economie").value=u.economie||"non";e("theme").value=u.theme||"clair";
 document.body.classList.toggle("sombre",e("theme").value==="sombre");
-voirPosts();voirAmis();voirMsgs();voirNotifs();voirStories();ecran("ecranAccueil")}
+chargerPosts();voirAmis();voirMsgs();voirNotifs();voirStories();ecran("ecranAccueil")}
 
 e("recherche").oninput=function(){
 var q=this.value.trim().toLowerCase(),z=e("resultats");z.innerHTML="";if(!q)return;
@@ -199,29 +202,48 @@ e("visionneuse").style.display="flex";
 var v=c.querySelector("video");if(v)v.play()};
 z.appendChild(d)})}
 
-e("photoPost").onchange=function(){lireFichier(this,function(d){mediaPost=d})};
-e("btnPublier").onclick=function(){
-var t=e("textePost").value.trim();
-if(!t&&!mediaPost){alert("Écris un message ou choisis une photo ou une vidéo");return}
-posts.unshift({auteur:u.prenom+" "+u.nom,texte:t,photo:mediaPost,likes:0,commentaires:[],date:new Date().toLocaleString()});
-if(!garder("sankoPosts",posts)){posts.shift();return}
-e("textePost").value="";e("photoPost").value="";mediaPost="";
-voirPosts();notifier("Ta publication a été publiée")};
+async function chargerPosts(){
+e("listePosts").innerHTML="<p>Chargement des publications...</p>";
+var r=await sb.from("posts").select("*").order("created_at",{ascending:false});
+if(r.error){e("listePosts").innerHTML="<p>Erreur Supabase : "+r.error.message+"</p>";return}
+posts=r.data||[];voirPosts()}
+
+e("btnPublier").onclick=async function(){
+var t=e("textePost").value.trim(),f=e("photoPost").files[0];
+if(!t&&!f){alert("Écris un message ou choisis une photo ou une vidéo");return}
+if(f&&f.size>25*1024*1024){alert("Fichier trop lourd. Choisis une vidéo plus courte.");return}
+e("etatPost").textContent="Publication en cours...";
+var media_url=null,media_type=null;
+if(f){
+var chemin=Date.now()+"_"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+var up=await sb.storage.from("media").upload(chemin,f);
+if(up.error){e("etatPost").textContent="Erreur fichier : "+up.error.message;return}
+media_url=sb.storage.from("media").getPublicUrl(chemin).data.publicUrl;
+media_type=f.type}
+var r=await sb.from("posts").insert({auteur:u.prenom+" "+u.nom,texte:t,media_url:media_url,media_type:media_type});
+if(r.error){e("etatPost").textContent="Erreur : "+r.error.message;return}
+e("textePost").value="";e("photoPost").value="";
+e("etatPost").textContent="Publié sur internet ✅";
+notifier("Ta publication a été publiée");chargerPosts()};
+
 function voirPosts(){
 var z=e("listePosts");z.innerHTML="";
 if(!posts.length){z.innerHTML="<p>Aucune publication.</p>";return}
 posts.forEach(function(p){
-if(!p.commentaires)p.commentaires=[];
 var d=bloc(z,"");
-var b=document.createElement("b");b.textContent=p.auteur+" - "+p.date;d.appendChild(b);
-var t=document.createElement("p");t.textContent=p.texte;d.appendChild(t);
-ajouterMedia(d,p.photo,true);
-bouton(d,"❤️ J'aime ("+(p.likes||0)+")",true,function(){p.likes=(p.likes||0)+1;garder("sankoPosts",posts);voirPosts();notifier("Tu as aimé une publication")});
-p.commentaires.forEach(function(c){var cd=document.createElement("div");cd.className="com";cd.textContent="💬 "+c;d.appendChild(cd)});
+var b=document.createElement("b");b.textContent=(p.auteur||"Anonyme")+" - "+new Date(p.created_at).toLocaleString();d.appendChild(b);
+var t=document.createElement("p");t.textContent=p.texte||"";d.appendChild(t);
+ajouterMedia(d,p.media_url,true,p.media_type);
+bouton(d,"❤️ J'aime ("+(p.likes||0)+")",true,async function(){
+await sb.from("posts").update({likes:(p.likes||0)+1}).eq("id",p.id);
+chargerPosts();notifier("Tu as aimé une publication")});
+(commentairesLocaux[p.id]||[]).forEach(function(c){var cd=document.createElement("div");cd.className="com";cd.textContent="💬 "+c;d.appendChild(cd)});
 var champ=document.createElement("input");champ.placeholder="Écris un commentaire";d.appendChild(champ);
 bouton(d,"Commenter",false,function(){
 var x=champ.value.trim();if(!x)return;
-p.commentaires.push(u.prenom+" : "+x);garder("sankoPosts",posts);voirPosts();notifier("Tu as commenté une publication")})})}
+if(!commentairesLocaux[p.id])commentairesLocaux[p.id]=[];
+commentairesLocaux[p.id].push(u.prenom+" : "+x);
+garder("sankoCommentaires",commentairesLocaux);voirPosts();notifier("Tu as commenté une publication")})})}
 
 e("choixPhoto").onchange=function(){lireFichier(this,function(d){if(d&&!estVideo(d)){u.photo=d;e("photoProfil").src=d;sauverU();alert("Photo enregistrée")}})};
 e("btnProfil").onclick=function(){
