@@ -2,7 +2,6 @@
 <html lang="fr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SANKO</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#f0f2f5;color:#111}body.sombre{background:#18191a;color:#eee}
@@ -56,7 +55,6 @@ nav span{display:block;font-size:11px}
 <button class="btn gris" onclick="ecran('ecranInscription')">Créer un compte</button>
 <button class="btn gris" onclick="oublie()">Mot de passe oublié</button>
 </div></section>
-
 <section id="ecranInscription" class="ecran"><div class="carte">
 <h2>Créer un compte</h2>
 <input id="nom" placeholder="Nom"><input id="prenom" placeholder="Prénom">
@@ -69,7 +67,6 @@ nav span{display:block;font-size:11px}
 <button class="btn" onclick="creerCompte()">S'inscrire</button>
 <button class="btn gris" onclick="ecran('ecranConnexion')">J'ai déjà un compte</button>
 </div></section>
-
 <section id="ecranAccueil" class="ecran">
 <div class="carte"><h3 id="bienvenue"></h3>
 <div class="stories" id="stories"></div>
@@ -81,24 +78,19 @@ nav span{display:block;font-size:11px}
 <p class="etat" id="etatPost"></p>
 <button class="btn" onclick="publier()">Publier</button></div>
 <div id="fil"></div></section>
-
 <section id="ecranRecherche" class="ecran"><div class="carte">
 <h2>🔍 Recherche</h2>
 <input id="recherche" placeholder="Chercher une personne..." oninput="chercher()">
 <div id="resultats"></div></div></section>
-
 <section id="ecranAmis" class="ecran"><div class="carte">
 <h2>👥 Mes amis</h2><div id="listeAmis"></div></div></section>
-
 <section id="ecranNotifs" class="ecran"><div class="carte">
 <h2>🔔 Notifications</h2><div id="listeNotifs"></div></div></section>
-
 <section id="ecranMessages" class="ecran"><div class="carte">
 <h2>💬 Messages</h2><div id="listeUsers"></div>
 <h3 id="titreChat"></h3><div id="chat"></div>
 <input id="texteMessage" placeholder="Écris un message...">
 <button class="btn" onclick="envoyerMessage()">Envoyer</button></div></section>
-
 <section id="ecranProfil" class="ecran"><div class="carte" style="text-align:center">
 <img class="avatar" id="photoProfil" src="https://via.placeholder.com/90">
 <input type="file" accept="image/*" onchange="changerPhoto(this)">
@@ -106,7 +98,6 @@ nav span{display:block;font-size:11px}
 <p id="infosProfil"></p>
 <button class="btn" onclick="sauverProfil()">Enregistrer le profil</button>
 </div><div id="mesPosts"></div></section>
-
 <section id="ecranParametres" class="ecran"><div class="carte">
 <h2>⚙️ Paramètres</h2>
 <button class="btn gris" onclick="document.body.classList.toggle('sombre')">🌙 Mode sombre / clair</button>
@@ -114,30 +105,26 @@ nav span{display:block;font-size:11px}
 <button class="btn gris" onclick="deconnexion()">🚪 Se déconnecter</button>
 <button class="btn" style="background:#d33" onclick="supprimerCompte()">🗑️ Supprimer mon compte</button>
 </div></section>
-
 <section id="ecranConfidentialite" class="ecran"><div class="carte">
 <h2>🔒 Confidentialité et sécurité</h2>
-<p>✅ Ton <b>email</b> et ton <b>téléphone</b> sont privés : les autres utilisateurs ne les voient jamais.</p>
-<p>✅ Tes <b>messages</b> ne sont lisibles que par toi et la personne à qui tu écris.</p>
+<p>✅ Ton <b>email</b> et ton <b>téléphone</b> sont privés : les autres ne les voient jamais.</p>
+<p>✅ Tes <b>messages</b> ne sont lisibles que par toi et ton interlocuteur.</p>
 <p>✅ Tes <b>notifications</b> ne sont visibles que par toi.</p>
-<p>✅ Personne ne peut publier, modifier ou supprimer à ta place : le serveur vérifie ton identité à chaque action.</p>
-<p>✅ Ton mot de passe est chiffré par Supabase, même l'administrateur ne peut pas le lire.</p>
-<p>⚠️ Ne partage jamais ton mot de passe, même si on te le demande au nom de SANKO.</p>
+<p>✅ Personne ne peut publier ou supprimer à ta place : le serveur vérifie ton identité.</p>
+<p>✅ Ton mot de passe est chiffré, même l'administrateur ne peut pas le lire.</p>
+<p>⚠️ Ne partage jamais ton mot de passe.</p>
 </div></section>
-
 <section id="ecranBloques" class="ecran"><div class="carte">
 <h2>🚫 Personnes bloquées</h2><div id="listeBloques"></div></div></section>
-
 <section id="ecranAide" class="ecran"><div class="carte">
 <h2>❓ Aide</h2>
-<p><b>Publier :</b> onglet Accueil, écris ton texte, ajoute une photo si tu veux, touche Publier.</p>
-<p><b>Amis :</b> onglet Recherche, touche Suivre à côté d'une personne.</p>
-<p><b>Messages :</b> menu ☰ → Messages → touche 💬 à côté d'une personne.</p>
-<p><b>Story :</b> Accueil → Ajouter une story. Elle disparaît après 24 heures.</p>
-<p><b>Bloquer :</b> dans la Recherche, touche 🚫 à côté de la personne.</p>
+<p><b>Publier :</b> Accueil, écris, ajoute une photo, touche Publier.</p>
+<p><b>Amis :</b> Recherche, touche Suivre.</p>
+<p><b>Messages :</b> menu ☰ → Messages → 💬.</p>
+<p><b>Story :</b> Accueil → Ajouter une story, visible 24 heures.</p>
+<p><b>Bloquer :</b> Recherche, touche 🚫.</p>
 </div></section>
 </main>
-
 <nav id="barre" style="display:none">
 <button onclick="aller('ecranAccueil')">🏠<span>Accueil</span></button>
 <button onclick="aller('ecranRecherche')">🔍<span>Recherche</span></button>
@@ -145,13 +132,60 @@ nav span{display:block;font-size:11px}
 <button onclick="aller('ecranNotifs')">🔔<span>Alertes</span></button>
 <button onclick="aller('ecranMessages')">💬<span>Messages</span></button>
 </nav>
-
 <script>
+window.onerror=function(m){var x=document.getElementById("etatConnexion");if(x)x.textContent="Erreur : "+m};
 if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})});
 if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});
 var e=function(id){return document.getElementById(id)};
-var sb=supabase.createClient("https://nwukbnpbltriuzcjkkly.supabase.co","sb_publishable_lDe4qnoQMsqK4uIfksSpFg_PeSPcDTT",{auth:{lock:function(n,t,f){return f()}}});
-var u=null,posts=[],users=[],likes=[],coms=[],amis=[],bloques=[],destinataire=null,nomDest="";
+var SB="https://nwukbnpbltriuzcjkkly.supabase.co";
+var CLE="sb_publishable_lDe4qnoQMsqK4uIfksSpFg_PeSPcDTT";
+var jeton=localStorage.getItem("sankoJeton")||"";
+function entetes(){return{"apikey":CLE,"Authorization":"Bearer "+(jeton||CLE),"Content-Type":"application/json"}}
+async function appelAuth(chemin,corps){
+try{var r=await fetch(SB+chemin,{method:"POST",headers:entetes(),body:JSON.stringify(corps)});
+var d=await r.json().catch(function(){return{}});
+if(!r.ok)return{data:{},error:{message:d.msg||d.message||d.error_description||"Erreur "+r.status}};
+return{data:d,error:null}}catch(x){return{data:{},error:{message:"Réseau : "+x.message}}}}
+var sb={auth:{
+signUp:async function(o){var r=await appelAuth("/auth/v1/signup",{email:o.email,password:o.password,data:o.options?o.options.data:{}});
+if(r.error)return r;var d=r.data;
+if(d.access_token){jeton=d.access_token;localStorage.setItem("sankoJeton",jeton)}
+return{data:{user:d.user||d,session:d.access_token?d:null},error:null}},
+signInWithPassword:async function(o){var r=await appelAuth("/auth/v1/token?grant_type=password",o);
+if(r.error)return r;jeton=r.data.access_token;localStorage.setItem("sankoJeton",jeton);
+return{data:{user:r.data.user,session:r.data},error:null}},
+signOut:async function(){jeton="";localStorage.removeItem("sankoJeton")},
+resetPasswordForEmail:async function(email){return appelAuth("/auth/v1/recover",{email:email})}
+},from:function(table){return requete(table)}};
+function requete(table){
+var q={table:table,methode:"GET",cols:"*",filtres:[],corps:null,ordre:null,limite:null,unique:false,ou:null,upsert:false};
+q.select=function(c){q.cols=c||"*";return q};
+q.insert=function(c){q.methode="POST";q.corps=c;return q};
+q.upsert=function(c){q.methode="POST";q.corps=c;q.upsert=true;return q};
+q.update=function(c){q.methode="PATCH";q.corps=c;return q};
+q.delete=function(){q.methode="DELETE";return q};
+q.eq=function(c,v){q.filtres.push(c+"=eq."+encodeURIComponent(v));return q};
+q.gte=function(c,v){q.filtres.push(c+"=gte."+encodeURIComponent(v));return q};
+q.or=function(s){q.ou=s;return q};
+q.order=function(c,o){q.ordre=c+"."+(o&&o.ascending===false?"desc":"asc");return q};
+q.limit=function(n){q.limite=n;return q};
+q.single=function(){q.unique=true;return q};
+q.then=function(ok,ko){executer(q).then(ok,ko)};
+return q}
+async function executer(q){
+var url=SB+"/rest/v1/"+q.table+"?select="+encodeURIComponent(q.cols);
+q.filtres.forEach(function(f){url+="&"+f});
+if(q.ou)url+="&or="+encodeURIComponent("("+q.ou+")");
+if(q.ordre)url+="&order="+q.ordre;
+if(q.limite)url+="&limit="+q.limite;
+var h=entetes();h["Prefer"]="return=representation"+(q.upsert?",resolution=merge-duplicates":"");
+try{var r=await fetch(url,{method:q.methode,headers:h,body:q.corps?JSON.stringify(q.corps):undefined});
+var d=await r.json().catch(function(){return null});
+if(!r.ok)return{data:null,error:{message:(d&&(d.message||d.hint))||"Erreur "+r.status}};
+if(q.unique){if(d&&d.length)return{data:d[0],error:null};
+return{data:null,error:{message:"Introuvable"}}}
+return{data:d,error:null}}catch(x){return{data:null,error:{message:"Réseau : "+x.message}}}}
+var u=null,posts=[],users=[],likes=[],coms=[],amis=[],bloques=[],destinataire=null;
 function esc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function ecran(id){document.querySelectorAll(".ecran").forEach(function(s){s.classList.remove("actif")});e(id).classList.add("actif");window.scrollTo(0,0)}
 function aller(id){e("menuDeroulant").style.display="none";ecran(id);
@@ -183,9 +217,9 @@ u={id:r.data.user.id,nom:p.nom||"",prenom:p.prenom||"Utilisateur",telephone:p.te
 email:r.data.user.email,genre:p.genre||"",age:p.age||null,photo:""};
 await sb.from("profiles").upsert(u)}
 accueil()}
-async function oublie(){var x=prompt("Ton email");if(x){await sb.auth.resetPasswordForEmail(x);alert("Email envoyé pour changer ton mot de passe")}}
+async function oublie(){var x=prompt("Ton email");if(x){await sb.auth.resetPasswordForEmail(x);alert("Email envoyé")}}
 async function deconnexion(){await sb.auth.signOut();location.reload()}
-async function supprimerCompte(){if(!confirm("Supprimer ton compte et tes données ?"))return;
+async function supprimerCompte(){if(!confirm("Supprimer ton compte ?"))return;
 await sb.from("profiles").delete().eq("id",u.id);await sb.auth.signOut();location.reload()}
 function accueil(){e("barre").style.display="flex";e("btnMenu").style.display="block";
 e("bienvenue").textContent="Bienvenue "+u.prenom+" "+u.nom;
@@ -193,7 +227,7 @@ e("profilNom").value=u.nom;e("profilPrenom").value=u.prenom;
 if(u.photo)e("photoProfil").src=u.photo;
 e("infosProfil").innerHTML="<small>"+esc(u.email)+" · "+esc(u.telephone||"")+"</small>";
 toutCharger();ecran("ecranAccueil");
-setInterval(function(){if(destinataire)voirChat();chargerNotifs()},8000)}
+setInterval(function(){if(destinataire)voirChat()},8000)}
 async function toutCharger(){await chargerUsers();await chargerRelations();await chargerPosts();chargerStories();chargerNotifs()}
 async function chargerUsers(){var r=await sb.from("profils_publics").select("*").limit(200);users=r.data||[]}
 async function chargerRelations(){
@@ -252,39 +286,4 @@ await sb.from("commentaires").insert({post_id:id,auteur_id:u.id,auteur:u.prenom+
 notifier(p?p.auteur_id:null,u.prenom+" a commenté ta publication");chargerPosts()}
 async function supprimerPost(id){if(!confirm("Supprimer cette publication ?"))return;
 await sb.from("posts").delete().eq("id",id);chargerPosts()}
-async function signaler(id){var r=prompt("Pourquoi signales-tu cette publication ?");if(!r)return;
-await sb.from("signalements").insert({user_id:u.id,post_id:id,raison:r});alert("Merci, signalement envoyé")}
-function partager(){if(navigator.share)navigator.share({title:"SANKO",url:location.href});else alert("Lien : "+location.href)}
-function ligneUser(a){
-var suivi=amis.indexOf(a.id)>-1;
-return '<div class="ligne"><span><img class="mini" src="'+(a.photo||"https://via.placeholder.com/42")+'"> <b>'+
-esc(a.prenom+" "+a.nom)+'</b></span><span>'+
-'<button class="btn petit" onclick="suivre(\''+a.id+'\')">'+(suivi?"Ne plus suivre":"Suivre")+"</button> "+
-'<button class="btn gris petit" onclick="ouvrirChat(\''+a.id+'\')">💬</button> '+
-'<button class="btn gris petit" onclick="bloquer(\''+a.id+'\')">🚫</button></span></div>'}
-function chercher(){var q=e("recherche").value.trim().toLowerCase();
-var res=users.filter(function(a){return a.id!==u.id&&bloques.indexOf(a.id)<0&&
-(a.prenom+" "+a.nom).toLowerCase().indexOf(q)>-1});
-e("resultats").innerHTML=res.length?res.map(ligneUser).join(""):"<p>Aucun résultat.</p>"}
-function voirAmis(){var res=users.filter(function(a){return amis.indexOf(a.id)>-1});
-e("listeAmis").innerHTML=res.length?res.map(ligneUser).join(""):"<p>Tu ne suis encore personne. Va dans Recherche.</p>"}
-async function suivre(id){var i=amis.indexOf(id);
-if(i>-1){await sb.from("amis").delete().eq("suiveur_id",u.id).eq("suivi_id",id);amis.splice(i,1)}
-else{await sb.from("amis").insert({suiveur_id:u.id,suivi_id:id});amis.push(id);
-notifier(id,u.prenom+" "+u.nom+" te suit maintenant")}
-chercher();voirAmis()}
-async function bloquer(id){if(!confirm("Bloquer "+nomUser(id)+" ?"))return;
-await sb.from("blocages").insert({user_id:u.id,bloque_id:id});bloques.push(id);
-chercher();chargerPosts();alert("Personne bloquée")}
-async function debloquer(id){await sb.from("blocages").delete().eq("user_id",u.id).eq("bloque_id",id);
-bloques=bloques.filter(function(x){return x!==id});voirBloques();chargerPosts()}
-function voirBloques(){var res=users.filter(function(a){return bloques.indexOf(a.id)>-1});
-e("listeBloques").innerHTML=res.length?res.map(function(a){
-return '<div class="ligne"><b>'+esc(a.prenom+" "+a.nom)+'</b>'+
-'<button class="btn gris petit" onclick="debloquer(\''+a.id+'\')">Débloquer</button></div>'}).join(""):"<p>Personne de bloqué.</p>"}
-async function chargerStories(){
-var depuis=new Date(Date.now()-86400000).toISOString();
-var r=await sb.from("stories").select("*").gte("created_at",depuis).order("created_at",{ascending:false});
-var s=(r.data||[]).filter(function(x){return bloques.indexOf(x.auteur_id)<0});
-e("stories").innerHTML=s.length?s.map(function(x){
-return '<div class="story" onclick="voirStory(\''+x.media+'\')">
+async function signaler(id){var r=prompt("Pourquoi signales-tu cette publication ?");if
