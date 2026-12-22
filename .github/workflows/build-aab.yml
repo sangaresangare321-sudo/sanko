@@ -120,8 +120,8 @@ jobs:
 
           cd twa
           bubblewrap update --appVersionName="1.0.0" --appVersionCode=1 --skipPgpVerify
-          bubblewrap build --skipPgpVerify
-
+          chmod +x ./gradlew
+          ./gradlew bundleRelease
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
         with:
