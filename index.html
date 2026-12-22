@@ -182,7 +182,7 @@ body.sombre .com{background:#3a3b3c}
 
   <section id="ecranParametres" class="ecran">
     <div class="carte">
-      <h2>⚙️ Paramètres</h2>
+      <h2>⚙️ Paramètres</h2><input id="telParametres" type="tel" placeholder="📱 Numéro de téléphone (privé)"><button type="button" class="btn gris" onclick="sauverTelephone()">📱 Ajouter / modifier mon numéro</button><p class="etat" id="etatTelephone"></p>
       <button type="button" class="btn gris" id="btnTheme">🌙 Mode sombre / clair</button>
       <button type="button" class="btn gris" id="btnChangerMdp">🔑 Changer mon mot de passe</button>
       <button type="button" class="btn gris" id="btnDeconnexion">🚪 Se déconnecter</button>
@@ -457,6 +457,15 @@ body.sombre .com{background:#3a3b3c}
     if(u && cible && cible !== u.id){
       await sb.from("notifications").insert({ user_id: cible, acteur_id: u.id, texte });
     }
+  }async function sauverTelephone(){
+const tel=e("telParametres").value.trim();
+if(!u){e("etatTelephone").textContent="Connecte-toi d'abord.";return;}
+if(tel.length<8){e("etatTelephone").textContent="Numéro trop court.";return;}
+e("etatTelephone").textContent="Enregistrement...";
+const r=await sb.from("profils").update({telephone:tel}).eq("id",u.id);
+if(r.error){e("etatTelephone").textContent="Erreur : "+r.error.message;return;}
+u.telephone=tel;
+e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi seul).";
   }
 
   async function creerCompte(){
