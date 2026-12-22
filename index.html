@@ -85,7 +85,7 @@ body.sombre .com{background:#3a3b3c}
     <div class="carte">
       <h2>Connexion à SANKO</h2>
       <input id="emailConnexion" type="email" placeholder="Email" autocomplete="email">
-      <input id="mdpConnexion" type="password" placeholder="Mot de passe" autocomplete="current-password">
+      <input id="mdpConnexion" type="password" placeholder="Mot de passe" autocomplete="current-password"><button type="button" class="btn gris" onclick="mdpConnexion.type=mdpConnexion.type=='password'?'text':'password'">👁️ Voir / masquer le mot de passe</button>
       <p class="etat" id="etatConnexion"></p>
       <button type="button" class="btn" id="btnConnexion">Se connecter</button>
       <button type="button" class="btn gris" id="btnAllerInscription">Créer un compte</button>
@@ -105,7 +105,7 @@ body.sombre .com{background:#3a3b3c}
         <option value="Homme">Homme</option>
         <option value="Femme">Femme</option>
       </select>
-      <input id="age" type="number" placeholder="Âge" min="13" max="120">
+      <input id="age" type="number" placeholder="Âge" min="13" max="120"><button type="button" class="btn gris" onclick="mdp.type=mdp.type=='password'?'text':'password'">👁️ Voir / masquer le mot de passe</button>
       <input id="mdp" type="password" placeholder="Mot de passe (6 min)">
       <p class="etat" id="etatInscription"></p>
       <button type="button" class="btn" id="btnInscription">S'inscrire</button>
