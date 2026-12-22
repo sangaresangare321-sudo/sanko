@@ -457,17 +457,17 @@ body.sombre .com{background:#3a3b3c}
     if(u && cible && cible !== u.id){
       await sb.from("notifications").insert({ user_id: cible, acteur_id: u.id, texte });
     }
-async function chargerTelephone(){if(!u)return;const r=await sb.from("profiles").select("telephone").eq("id",u.id).single();if(r.data&&r.data.telephone){e("telParametres").value=r.data.telephone;u.telephone=r.data.telephone;}}  }async function sauverTelephone(){
-const tel=e("telParametres").value.trim();e("etatTelephone").style.color="#111";e("etatTelephone").style.fontWeight="bold";
+async function chargerTelephone(){const local=localStorage.getItem("telSanko");if(local&&!e("telParametres").value)e("telParametres").value=local;if(!u)return;const r=await sb.from("profiles").select("telephone").eq("id",u.id).maybeSingle();if(r.error){e("etatTelephone").textContent="Erreur chargement : "+r.error.message;return;}if(r.data&&r.data.telephone){e("telParametres").value=r.data.telephone;u.telephone=r.data.telephone;localStorage.setItem("telSanko",r.data.telephone);}}
+async function sauverTelephone(){const tel=e("telParametres").value.trim();e("etatTelephone").style.color="#111";e("etatTelephone").style.fontWeight="bold";
 if(!u){e("etatTelephone").textContent="Connecte-toi d'abord.";return;}
 if(tel.length<8){e("etatTelephone").textContent="Numéro trop court.";return;}
 e("etatTelephone").textContent="Enregistrement...";
 const r=await sb.from("profiles").update({telephone:tel}).eq("id",u.id);
 if(r.error){e("etatTelephone").textContent="Erreur : "+r.error.message;return;}
-u.telephone=tel;
+u.telephone=tel;localStorage.setItem("telSanko",tel);
 e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi seul).";
   }window.sauverTelephone=sauverTelephone;
-
+setInterval(()=>{const s=e("ecranParametres");if(s&&s.offsetParent!==null&&u&&!e("telParametres").value)chargerTelephone();},800);
   async function creerCompte(){
     const p = {
       nom: e("nom").value.trim(),
