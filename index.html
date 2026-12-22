@@ -462,7 +462,7 @@ const tel=e("telParametres").value.trim();e("etatTelephone").style.color="#111";
 if(!u){e("etatTelephone").textContent="Connecte-toi d'abord.";return;}
 if(tel.length<8){e("etatTelephone").textContent="Numéro trop court.";return;}
 e("etatTelephone").textContent="Enregistrement...";
-const r=await sb.from("profils").update({telephone:tel}).eq("id",u.id);
+const r=await sb.from("profiles").update({telephone:tel}).eq("id",u.id);
 if(r.error){e("etatTelephone").textContent="Erreur : "+r.error.message;return;}
 u.telephone=tel;
 e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi seul).";
