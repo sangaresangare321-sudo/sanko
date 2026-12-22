@@ -6,6 +6,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GRADLE_OPTS: "-Xmx2g -Dorg.gradle.jvmargs=-Xmx2g"
     steps:
       - uses: actions/checkout@v4
 
@@ -20,7 +23,9 @@ jobs:
 
       - name: Decode keystore
         run: |
+          set -e
           echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '\r\n' | base64 -d > sanko.keystore
+          ls -lh sanko.keystore
 
       - name: Build TWA project with Bubblewrap
         env:
@@ -28,9 +33,19 @@ jobs:
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          set -e
           npm install -g @bubblewrap/cli
+
+          mkdir -p "$HOME/.bubblewrap"
+          cat <<EOF > "$HOME/.bubblewrap/config.json"
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdkPath": "$HOME/Android/Sdk"
+          }
+          EOF
+
           mkdir -p twa && cd twa
-          yes n | bubblewrap init --manifest="https://sangaresangare321-sudo.github.io/sanko/manifest.json"
+          bubblewrap init --manifest="https://sangaresangare321-sudo.github.io/sanko/manifest.json"
           sed -i "s|\"path\": \".*\"|\"path\": \"$GITHUB_WORKSPACE/sanko.keystore\"|g" twa-manifest.json
           sed -i "s|\"alias\": \".*\"|\"alias\": \"$KEY_ALIAS\"|g" twa-manifest.json
           bubblewrap build --skipPgpVerify
@@ -39,4 +54,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sanko-aab
-          path: twa/app-release-bundle.aab
+          path: twa/**/*.aab
