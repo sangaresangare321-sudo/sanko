@@ -467,7 +467,7 @@ if(r.error){e("etatTelephone").textContent="Erreur : "+r.error.message;return;}
 u.telephone=tel;localStorage.setItem("telSanko",tel);
 e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi seul).";
   }window.sauverTelephone=sauverTelephone;
-setInterval(()=>{const s=e("ecranParametres");if(s&&s.offsetParent!==null&&u&&!e("telParametres").value)chargerTelephone();},800);
+
   async function creerCompte(){
     const p = {
       nom: e("nom").value.trim(),
