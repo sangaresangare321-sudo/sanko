@@ -9,6 +9,8 @@ jobs:
     timeout-minutes: 25
     env:
       GRADLE_OPTS: "-Xmx2g -Dorg.gradle.jvmargs=-Xmx2g"
+      ANDROID_HOME: "/usr/local/lib/android/sdk"
+      ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
     steps:
       - uses: actions/checkout@v4
 
@@ -27,6 +29,30 @@ jobs:
           echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '\r\n' | base64 -d > sanko.keystore
           ls -lh sanko.keystore
 
+      - name: Install Android SDK & Bubblewrap
+        run: |
+          set -e
+          npm install -g @bubblewrap/cli
+
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          if [ ! -d "$ANDROID_HOME/cmdline-tools/latest" ]; then
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o cmdline-tools.zip
+            unzip -q cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools"
+            mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+            rm -f cmdline-tools.zip
+          fi
+
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+          mkdir -p "$HOME/.bubblewrap"
+          cat > "$HOME/.bubblewrap/config.json" <<EOF
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdkPath": "$ANDROID_HOME"
+          }
+          EOF
+
       - name: Build TWA project with Bubblewrap
         env:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -34,66 +60,60 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -e
-          npm install -g @bubblewrap/cli
+          mkdir -p twa
+          python3 - <<'PYEOF'
+          import json, os
 
-          mkdir -p "$HOME/.bubblewrap"
-          cat <<EOF > "$HOME/.bubblewrap/config.json"
-          {
-            "jdkPath": "$JAVA_HOME",
-            "androidSdkPath": "$HOME/Android/Sdk"
+          manifest = {
+              "packageId": "io.github.sangaresangare321_sudo.sanko",
+              "host": "sangaresangare321-sudo.github.io",
+              "name": "SANKO",
+              "launcherName": "SANKO",
+              "display": "standalone",
+              "themeColor": "#000000",
+              "navigationColor": "#000000",
+              "navigationColorDark": "#000000",
+              "navigationDividerColor": "#000000",
+              "navigationDividerColorDark": "#000000",
+              "backgroundColor": "#000000",
+              "enableNotifications": False,
+              "startUrl": "/sanko/",
+              "iconUrl": "https://sangaresangare321-sudo.github.io/sanko/icon-512.png",
+              "maskableIconUrl": "https://sangaresangare321-sudo.github.io/sanko/icon-512.png",
+              "splashScreenFadeOutDuration": 300,
+              "signingKey": {
+                  "path": os.path.join(os.environ["GITHUB_WORKSPACE"], "sanko.keystore"),
+                  "alias": os.environ["KEY_ALIAS"],
+              },
+              "appVersionName": "1.0.0",
+              "appVersionCode": 1,
+              "shortcuts": [],
+              "generatorApp": "bubblewrap-cli",
+              "webManifestUrl": "https://sangaresangare321-sudo.github.io/sanko/manifest.json",
+              "fallbackType": "customtabs",
+              "features": {},
+              "alphaDependencies": {"enabled": False},
+              "enableSiteSettingsShortcut": True,
+              "isChromeOSOnly": False,
+              "isMetaQuest": False,
+              "fullScopeUrl": "https://sangaresangare321-sudo.github.io/sanko/",
+              "minSdkVersion": 24,
+              "orientation": "default",
+              "fingerprints": [],
+              "additionalTrustedOrigins": [],
+              "retainedBundles": [],
+              "protocolHandlers": [],
+              "fileHandlers": [],
+              "launchHandlerClientMode": "",
+              "displayOverride": [],
           }
-          EOF
 
-          mkdir -p twa && cd twa
-          cat <<EOF > twa-manifest.json
-          {
-            "packageId": "io.github.sangaresangare321_sudo.sanko",
-            "host": "sangaresangare321-sudo.github.io",
-            "name": "SANKO",
-            "launcherName": "SANKO",
-            "display": "standalone",
-            "themeColor": "#000000",
-            "navigationColor": "#000000",
-            "navigationColorDark": "#000000",
-            "navigationDividerColor": "#000000",
-            "navigationDividerColorDark": "#000000",
-            "backgroundColor": "#000000",
-            "enableNotifications": false,
-            "startUrl": "/sanko/",
-            "iconUrl": "https://sangaresangare321-sudo.github.io/sanko/icon-512.png",
-            "maskableIconUrl": "https://sangaresangare321-sudo.github.io/sanko/icon-512.png",
-            "splashScreenFadeOutDuration": 300,
-            "signingKey": {
-              "path": "$GITHUB_WORKSPACE/sanko.keystore",
-              "alias": "$KEY_ALIAS"
-            },
-            "appVersionName": "1.0.0",
-            "appVersionCode": 1,
-            "shortcuts": [],
-            "generatorApp": "bubblewrap-cli",
-            "webManifestUrl": "https://sangaresangare321-sudo.github.io/sanko/manifest.json",
-            "fallbackType": "customtabs",
-            "features": {},
-            "alphaDependencies": {
-              "enabled": false
-            },
-            "enableSiteSettingsShortcut": true,
-            "isChromeOSOnly": false,
-            "isMetaQuest": false,
-            "fullScopeUrl": "https://sangaresangare321-sudo.github.io/sanko/",
-            "minSdkVersion": 21,
-            "orientation": "default",
-            "fingerprints": [],
-            "additionalTrustedOrigins": [],
-            "retainedBundles": [],
-            "protocolHandlers": [],
-            "fileHandlers": [],
-            "launchHandlerClientMode": "",
-            "displayOverride": []
-          }
-          EOF
+          with open("twa/twa-manifest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+          PYEOF
 
-          bubblewrap update --appVersionName="1.0.0" --appVersionCode=1
+          cd twa
+          bubblewrap update --appVersionName="1.0.0" --appVersionCode=1 --skipPgpVerify
           bubblewrap build --skipPgpVerify
 
       - name: Upload AAB artifact
