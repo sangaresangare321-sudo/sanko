@@ -45,9 +45,55 @@ jobs:
           EOF
 
           mkdir -p twa && cd twa
-          bubblewrap init --manifest="https://sangaresangare321-sudo.github.io/sanko/manifest.json"
-          sed -i "s|\"path\": \".*\"|\"path\": \"$GITHUB_WORKSPACE/sanko.keystore\"|g" twa-manifest.json
-          sed -i "s|\"alias\": \".*\"|\"alias\": \"$KEY_ALIAS\"|g" twa-manifest.json
+          cat <<EOF > twa-manifest.json
+          {
+            "packageId": "io.github.sangaresangare321_sudo.sanko",
+            "host": "sangaresangare321-sudo.github.io",
+            "name": "SANKO",
+            "launcherName": "SANKO",
+            "display": "standalone",
+            "themeColor": "#000000",
+            "navigationColor": "#000000",
+            "navigationColorDark": "#000000",
+            "navigationDividerColor": "#000000",
+            "navigationDividerColorDark": "#000000",
+            "backgroundColor": "#000000",
+            "enableNotifications": false,
+            "startUrl": "/sanko/",
+            "iconUrl": "https://sangaresangare321-sudo.github.io/sanko/icon-512.png",
+            "maskableIconUrl": "https://sangaresangare321-sudo.github.io/sanko/icon-512.png",
+            "splashScreenFadeOutDuration": 300,
+            "signingKey": {
+              "path": "$GITHUB_WORKSPACE/sanko.keystore",
+              "alias": "$KEY_ALIAS"
+            },
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "https://sangaresangare321-sudo.github.io/sanko/manifest.json",
+            "fallbackType": "customtabs",
+            "features": {},
+            "alphaDependencies": {
+              "enabled": false
+            },
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "fullScopeUrl": "https://sangaresangare321-sudo.github.io/sanko/",
+            "minSdkVersion": 21,
+            "orientation": "default",
+            "fingerprints": [],
+            "additionalTrustedOrigins": [],
+            "retainedBundles": [],
+            "protocolHandlers": [],
+            "fileHandlers": [],
+            "launchHandlerClientMode": "",
+            "displayOverride": []
+          }
+          EOF
+
+          bubblewrap update --appVersionName="1.0.0" --appVersionCode=1
           bubblewrap build --skipPgpVerify
 
       - name: Upload AAB artifact
