@@ -3,6 +3,9 @@ name: Build SANKO APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -129,3 +132,20 @@ jobs:
         with:
           name: sanko-release-apk
           path: twa/**/*.apk
+
+      - name: Download APK artifact for release
+        uses: actions/download-artifact@v4
+        with:
+          name: sanko-release-apk
+          path: release-assets
+
+      - name: Attach APK to v1.0.0 release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: SANKO v1.0.0
+          body: |
+            Version initiale Android (APK) de SANKO. Téléchargez le fichier .apk sous Assets, ouvrez-le et autorisez l'installation depuis Chrome si Android le demande.
+          draft: false
+          prerelease: false
+          files: release-assets/**/*.apk
