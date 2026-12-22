@@ -149,7 +149,7 @@ body.sombre .com{background:#3a3b3c}
 
   <section id="ecranNotifs" class="ecran">
     <div class="carte">
-      <h2>🔔 Notifications</h2>
+      <h2>🔔 Notifications</h2><button type="button" class="btn gris" onclick="toutEffacerNotifs()">🗑️ Tout effacer</button>
       <div id="listeNotifs"></div>
     </div>
   </section>
@@ -841,7 +841,7 @@ body.sombre .com{background:#3a3b3c}
     e("listeNotifs").innerHTML = liste.length
       ? liste.map((n) => '<div class="ligne"><span>' + esc(n.texte) + '</span></div>').join("")
       : "<small>Aucune notification.</small>";
-  }
+  }async function toutEffacerNotifs(){ if(!confirm("Effacer toutes les notifications ?")) return; await sb.from("notifications").delete().eq("user_id", u.id); chargerNotifs(); }
 
   async function changerPhoto(inp){
     const f = inp.files && inp.files[0];
