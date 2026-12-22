@@ -466,7 +466,7 @@ const r=await sb.from("profils").update({telephone:tel}).eq("id",u.id);
 if(r.error){e("etatTelephone").textContent="Erreur : "+r.error.message;return;}
 u.telephone=tel;
 e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi seul).";
-  }
+  }window.sauverTelephone=sauverTelephone;
 
   async function creerCompte(){
     const p = {
