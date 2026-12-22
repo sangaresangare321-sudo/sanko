@@ -968,6 +968,22 @@ body.sombre .com{background:#3a3b3c}
 
 
 })();
+<script type="module">
+  import {
+    supabase,
+    MEDIA_BUCKET,
+    detectMediaType,
+    renderMediaHtml,
+    uploadMediaFile
+  } from "./supabase-config.js";
+
+  window.SankoMedia = {
+    supabase,
+    bucket: MEDIA_BUCKET,
+    detectMediaType,
+    renderMediaHtml,
+    uploadMediaFile
+  };
 </script>
 </body>
 </html>
