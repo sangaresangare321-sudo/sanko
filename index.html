@@ -1072,20 +1072,25 @@ if(ecranIns){
     localStorage.setItem("dateNaissance", champ.value);
   }, true);
 }
-  restaurerSession();
-});async function afficherGroupes(){
-  const zone=document.getElementById('listeGroupes');
+restaurerSession();
+async function afficherGroupes(){
+  const zone = document.getElementById('listeGroupes');
   if(!zone) return;
-  const {data}=await sb.from('groupes').select('*');
-  const liste=data||[];
-  zone.innerHTML=liste.length?'':'<p>Aucun groupe pour le moment.</p>';
-  liste.forEach(g=>{
-    const d=document.createElement('div'); d.className='carte';
-    const t=document.createElement('strong'); t.textContent=g.nom;
-    const p=document.createElement('p'); p.textContent=g.description||'';
-    d.append(t,p); zone.appendChild(d);
+  const {data} = await sb.from('groupes').select('*');
+  const liste = data || [];
+  zone.innerHTML = liste.length ? '' : '<p>Aucun groupe pour le moment.</p>';
+  liste.forEach(g => {
+    const d = document.createElement('div');
+    d.className = 'carte';
+    const t = document.createElement('strong');
+    t.textContent = g.nom || '';
+    const p = document.createElement('p');
+    p.textContent = g.description || '';
+    d.append(t, p);
+    zone.appendChild(d);
   });
 }
+
 document.getElementById('btnCreerGroupe')?.addEventListener('click',async()=>{
   const nom=document.getElementById('nomGroupe').value.trim();
   if(!nom) return alert('Écris un nom de groupe');
