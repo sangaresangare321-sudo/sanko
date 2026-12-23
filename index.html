@@ -1061,7 +1061,7 @@ if(ecranIns){
   }, true);
 }
   restaurerSession();
-})();async function afficherGroupes(){
+async function afficherGroupes(){
   const zone=document.getElementById('listeGroupes');
   if(!zone) return;
   const {data}=await sb.from('groupes').select('*');
