@@ -1061,7 +1061,29 @@ if(ecranIns){
   }, true);
 }
   restaurerSession();
-})();</script>
+})();async function afficherGroupes(){
+  const zone=document.getElementById('listeGroupes');
+  if(!zone) return;
+  const {data}=await sb.from('groupes').select('*');
+  const liste=data||[];
+  zone.innerHTML=liste.length?'':'<p>Aucun groupe pour le moment.</p>';
+  liste.forEach(g=>{
+    const d=document.createElement('div'); d.className='carte';
+    const t=document.createElement('strong'); t.textContent=g.nom;
+    const p=document.createElement('p'); p.textContent=g.description||'';
+    d.append(t,p); zone.appendChild(d);
+  });
+}
+document.getElementById('btnCreerGroupe')?.addEventListener('click',async()=>{
+  const nom=document.getElementById('nomGroupe').value.trim();
+  if(!nom) return alert('Écris un nom de groupe');
+  const {error}=await sb.from('groupes').insert({nom,description:document.getElementById('descGroupe').value.trim(),createur:moi?.id});
+  if(error) return alert('Erreur: '+error.message);
+  document.getElementById('nomGroupe').value='';
+  document.getElementById('descGroupe').value='';
+  afficherGroupes();
+});
+afficherGroupes();</script>
 <script type="module">
   import {
     supabase,
@@ -1078,34 +1100,7 @@ if(ecranIns){
     renderMediaHtml,
     uploadMediaFile
   };
-<script><script>
-const groupes = JSON.parse(localStorage.getItem('groupes') || '[]');
-function afficherGroupes(){
-  const zone = document.getElementById('listeGroupes');
-  if(!zone) return;
-  zone.innerHTML = groupes.length ? '' : '<p>Aucun groupe pour le moment.</p>';
-  groupes.forEach((g,i)=>{
-    const d=document.createElement('div');
-    d.className='carte';
-    d.innerHTML='<strong></strong><p></p>';
-    d.querySelector('strong').textContent=g.nom;
-    d.querySelector('p').textContent=g.desc||'';
-    const b=document.createElement('button');
-    b.textContent=g.membre?'Membre ✅':'Rejoindre';
-    b.onclick=()=>{g.membre=!g.membre;localStorage.setItem('groupes',JSON.stringify(groupes));afficherGroupes();};
-    d.appendChild(b); zone.appendChild(d);
-  });
-}
-document.getElementById('btnCreerGroupe')?.addEventListener('click',()=>{
-  const nom=document.getElementById('nomGroupe').value.trim();
-  if(!nom) return alert('Écris un nom de groupe');
-  groupes.unshift({nom,desc:document.getElementById('descGroupe').value.trim(),membre:true});
-  localStorage.setItem('groupes',JSON.stringify(groupes));
-  document.getElementById('nomGroupe').value='';
-  document.getElementById('descGroupe').value='';
-  afficherGroupes();
-});
-afficherGroupes();
+
 </script>
 </body>
 </html>
