@@ -173,7 +173,17 @@ body.sombre .com{background:#3a3b3c}
       <input type="file" id="fichierPhotoProfil" accept="image/*">
       <input id="profilPrenom" placeholder="Prénom">
       <input id="profilNom" placeholder="Nom">
-      <textarea id="profilBio" rows="2" placeholder="Ta biographie..."></textarea>
+      <textarea id="profilBio" rows="2" placeholder="Ta biographie..."></textarea><input id="profilVille" placeholder="Ville">
+<select id="profilVisibilite">
+  <option value="public">Profil public</option>
+  <option value="prive">Profil privé</option>
+</select>
+<img id="couvertureProfil" style="width:100%;border-radius:12px">
+<label>Changer la couverture
+  <input type="file" id="fichierCouverture" accept="image/*" hidden>
+</label>
+<p id="membreDepuis" class="petit"></p>
+<button id="btnTelecharger" class="btn gris">Télécharger mes données</button>
       <p id="infosProfil"><small></small></p>
       <button type="button" class="btn" id="btnSauverProfil">Enregistrer le profil</button>
     </div>
@@ -571,7 +581,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
 
   async function chargerTout(){
     const res = await Promise.all([
-      sb.from("profiles").select("id,nom,prenom,photo,bio"),
+      sb.from("profils_publics").select("id,nom,prenom,photo,bio"),
       sb.from("posts").select("*").order("created_at", { ascending: false }).limit(50),
       sb.from("likes").select("*"),
       sb.from("commentaires").select("*").order("created_at", { ascending: true }),
@@ -868,17 +878,21 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   }
 
   async function sauverProfil(){
-    const prenom = e("profilPrenom").value.trim();
-    const nom = e("profilNom").value.trim();
-    const bio = e("profilBio").value.trim();
-    await sb.from("profiles").update({ prenom, nom, bio }).eq("id", u.id);
-    u.prenom = prenom;
-    u.nom = nom;
-    u.bio = bio;
-    e("bienvenue").textContent = "Bonjour " + (u.prenom || u.nom || "membre") + " 👋";
-    alert("Profil enregistré !");
-    chargerTout();
+  const prenom = e("profilPrenom").value.trim();
+  const nom = e("profilNom").value.trim();
+  const bio = e("profilBio").value.trim();
+  const ville = e("profilVille").value.trim();
+  const visibilite = e("profilVisibilite").value;
+  await sb.from("profiles")
+    .update({ prenom, nom, bio, ville, visibilite })
+    .eq("id", u.id);
+  u.prenom = prenom; u.nom = nom; u.bio = bio;
+  u.ville = ville; u.visibilite = visibilite;
+  e("bienvenue").textContent = "Bonjour " + (u.prenom || u.nom || "membre") + " 👋";
+  alert("Profil enregistré !");
+  chargerTout();
   }
+  
 
   function voirMesPosts(){
     const miens = posts.filter((p) => p.user_id === u.id);
@@ -978,7 +992,63 @@ try{
   }
 }
 
-restaurerSession();
+
+let extraChargePour = null;
+async function chargerExtra(){
+  if(!u || !u.id || extraChargePour === u.id) return;
+  const { data } = await sb.from("profiles")
+    .select("ville, visibilite, couverture, created_at")
+    .eq("id", u.id).single();
+  if(!data) return;
+  extraChargePour = u.id;
+  e("profilVille").value = data.ville || "";
+  e("profilVisibilite").value = data.visibilite || "public";
+  if(data.couverture) e("couvertureProfil").src = data.couverture;
+  e("membreDepuis").textContent = "Membre depuis le " +
+    new Date(data.created_at).toLocaleDateString("fr-FR");
+  const naissance = localStorage.getItem("dateNaissance");
+  if(naissance){
+    await sb.from("profiles").update({ date_naissance: naissance }).eq("id", u.id);
+    localStorage.removeItem("dateNaissance");
+  }
+}
+document.addEventListener("click", () => setTimeout(chargerExtra, 600));
+
+document.addEventListener("change", ev => {
+  if(ev.target.id !== "fichierCouverture") return;
+  const lecteur = new FileReader();
+  lecteur.onload = async () => {
+    e("couvertureProfil").src = lecteur.result;
+    await sb.from("profiles").update({ couverture: lecteur.result }).eq("id", u.id);
+    alert("Couverture enregistrée !");
+  };
+  lecteur.readAsDataURL(ev.target.files[0]);
+});
+
+document.addEventListener("click", async ev => {
+  if(ev.target.id !== "btnTelecharger") return;
+  const { data } = await sb.from("profiles").select("*").eq("id", u.id).single();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "mes-donnees-sanko.json";
+  a.click();
+});
+
+const ecranIns = document.getElementById("ecranInscription");
+if(ecranIns){
+  const champ = document.createElement("input");
+  champ.type = "date"; champ.id = "dateNaissance";
+  ecranIns.appendChild(champ);
+  ecranIns.addEventListener("click", ev => {
+    if(ev.target.tagName !== "BUTTON") return;
+    if(!champ.value){ alert("Indique ta date de naissance."); ev.stopPropagation(); return; }
+    const age = (Date.now() - new Date(champ.value)) / (365.25*24*3600*1000);
+    if(age < 13){ alert("SANKO est réservé aux 13 ans et plus."); ev.stopPropagation(); return; }
+    localStorage.setItem("dateNaissance", champ.value);
+  }, true);
+}
+  restaurerSession();
 })();</script>
 <script type="module">
   import {
