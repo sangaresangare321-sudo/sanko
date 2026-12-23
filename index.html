@@ -957,7 +957,7 @@ try{
     if(el.hasAttribute("data-debloquer")) return debloquer(el.getAttribute("data-debloquer"));
     if(el.hasAttribute("data-chat")) return ouvrirChat(el.getAttribute("data-chat"));
 });
-  }catch(e){console.warn(e)}
+  }catch(e){console.warn(e)}window.toutEffacerNotifs=toutEffacerNotifs;
   async function restaurerSession() {
   if (!jeton) return;
   try {
