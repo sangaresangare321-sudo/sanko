@@ -1073,36 +1073,45 @@ if(ecranIns){
   }, true);
 }
 restaurerSession();
-async function afficherGroupes(){
-  const zone = document.getElementById('listeGroupes');
-  if(!zone) return;
-  const {data} = await sb.from('groupes').select('*');
-  const liste = data || [];
-  zone.innerHTML = liste.length ? '' : '<p>Aucun groupe pour le moment.</p>';
-  liste.forEach(g => {
-    const d = document.createElement('div');
-    d.className = 'carte';
-    const t = document.createElement('strong');
-    t.textContent = g.nom || '';
-    const p = document.createElement('p');
-    p.textContent = g.description || '';
-    d.append(t, p);
-    zone.appendChild(d);
-  });
+async function afficherGroupes() {
+  const zone = document.getElementById("listeGroupes");
+  if (!zone) return;
+  try {
+    const { data } = await sb.from("groupes").select("*");
+    const liste = data || [];
+    zone.innerHTML = liste.length ? "" : "<p>Aucun groupe pour le moment.</p>";
+    liste.forEach((g) => {
+      const d = document.createElement("div");
+      d.className = "carte";
+      const t = document.createElement("strong");
+      t.textContent = g.nom || "";
+      const p = document.createElement("p");
+      p.textContent = g.description || "";
+      d.append(t, p);
+      zone.appendChild(d);
+    });
+  } catch (e) {
+    console.warn("Groupes ignorés :", e);
+  }
 }
 
-document.getElementById('btnCreerGroupe')?.addEventListener('click',async()=>{
-  const nom=document.getElementById('nomGroupe').value.trim();
-  if(!nom) return alert('Écris un nom de groupe');
-  if(!u) return alert('Connecte-toi d abord');
-const {error}=await sb.from('groupes').insert({nom,description:document.getElementById('descGroupe').value.trim(),createur:u.id});
-if(!error) alert('Groupe créé ✅');
-  if(error) return alert('Erreur: '+error.message);
-  document.getElementById('nomGroupe').value='';
-  document.getElementById('descGroupe').value='';
+document.getElementById("btnCreerGroupe")?.addEventListener("click", async () => {
+  const nomEl = document.getElementById("nomGroupe");
+  const descEl = document.getElementById("descGroupe");
+  const nom = (nomEl?.value || "").trim();
+  const description = (descEl?.value || "").trim();
+  if (!nom) return alert("Écris un nom de groupe");
+  if (!u) return alert("Connecte-toi d'abord");
+  const { error } = await sb.from("groupes").insert({ nom, description });
+  if (error) return alert("Erreur : " + error.message);
+  alert("Groupe créé ✅");
+  if (nomEl) nomEl.value = "";
+  if (descEl) descEl.value = "";
   afficherGroupes();
 });
-afficherGroupes();</script>
+
+afficherGroupes();
+
 <script type="module">
   import {
     supabase,
