@@ -900,7 +900,8 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     await sb.from("profiles").delete().eq("id", u.id);
     deconnexion();
   }
-
+try{
+  
   e("logoSanko").addEventListener("click", () => { if(u) aller("ecranAccueil"); });
   e("btnMenu").addEventListener("click", () => {
     const m = e("menu");
@@ -912,7 +913,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       e("visionneuse").style.display = "none";
     }
   });
-
+}catch(e){console.warn(e)}try{
   e("btnConnexion").addEventListener("click", connexion);
   e("btnAllerInscription").addEventListener("click", () => ecran("ecranInscription"));
   e("btnOublie").addEventListener("click", oublie);
@@ -931,11 +932,11 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   e("btnChangerMdp").addEventListener("click", oublie);
   e("btnDeconnexion").addEventListener("click", deconnexion);
   e("btnSupprimerCompte").addEventListener("click", supprimerCompte);
-
+}catch(e){console.warn(e)}try{
   document.querySelectorAll("[data-aller]").forEach((btn) => {
     btn.addEventListener("click", () => aller(btn.getAttribute("data-aller")));
   });
-
+}catch(e){console.warn(e)}try{
   document.addEventListener("click", (ev) => {
     const el = ev.target.closest("button, .story, img[data-preview]");
     if(!el) return;
@@ -956,6 +957,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     if(el.hasAttribute("data-debloquer")) return debloquer(el.getAttribute("data-debloquer"));
     if(el.hasAttribute("data-chat")) return ouvrirChat(el.getAttribute("data-chat"));
 });
+  }catch(e){console.warn(e)}
   async function restaurerSession() {
   if (!jeton) return;
   try {
