@@ -67,7 +67,7 @@ body.sombre .com{background:#3a3b3c}
 <div id="menu">
   <button type="button" data-aller="ecranProfil">👤 Mon profil</button>
   <button type="button" data-aller="ecranAmis">👥 Mes amis</button>
-  <button type="button" data-aller="ecranMessages">💬 Messages</button>
+  <button type="button" data-aller="ecranMessages">💬 Messages</button><button type="button" data-aller="ecranGroupes">👨‍👩‍👧 Groupes</button>
   <button type="button" data-aller="ecranNotifs">🔔 Notifications</button>
   <button type="button" data-aller="ecranParametres">⚙️ Paramètres</button>
   <button type="button" data-aller="ecranConfid">🔒 Confidentialité et sécurité</button>
@@ -141,12 +141,23 @@ body.sombre .com{background:#3a3b3c}
     </div>
   </section>
 
-  <section id="ecranAmis" class="ecran">
-    <div class="carte">
-      <h2>👥 Mes amis</h2>
-      <div id="listeAmis"></div>
-    </div>
-  </section>
+  
+      <section id="ecranAmis" class="ecran">
+  <div class="carte">
+    <h2>👥 Mes amis</h2>
+    <div id="listeAmis"></div>
+  </div>
+</section>
+
+<section id="ecranGroupes" class="ecran">
+  <div class="carte">
+    <h2>👨‍👩‍👧 Groupes</h2>
+    <input id="nomGroupe" placeholder="Nom du groupe">
+    <input id="descGroupe" placeholder="Description">
+    <button type="button" id="btnCreerGroupe">Créer le groupe</button>
+    <div id="listeGroupes"></div>
+  </div>
+</section>
 
   <section id="ecranNotifs" class="ecran">
     <div class="carte">
@@ -1067,6 +1078,34 @@ if(ecranIns){
     renderMediaHtml,
     uploadMediaFile
   };
+<script><script>
+const groupes = JSON.parse(localStorage.getItem('groupes') || '[]');
+function afficherGroupes(){
+  const zone = document.getElementById('listeGroupes');
+  if(!zone) return;
+  zone.innerHTML = groupes.length ? '' : '<p>Aucun groupe pour le moment.</p>';
+  groupes.forEach((g,i)=>{
+    const d=document.createElement('div');
+    d.className='carte';
+    d.innerHTML='<strong></strong><p></p>';
+    d.querySelector('strong').textContent=g.nom;
+    d.querySelector('p').textContent=g.desc||'';
+    const b=document.createElement('button');
+    b.textContent=g.membre?'Membre ✅':'Rejoindre';
+    b.onclick=()=>{g.membre=!g.membre;localStorage.setItem('groupes',JSON.stringify(groupes));afficherGroupes();};
+    d.appendChild(b); zone.appendChild(d);
+  });
+}
+document.getElementById('btnCreerGroupe')?.addEventListener('click',()=>{
+  const nom=document.getElementById('nomGroupe').value.trim();
+  if(!nom) return alert('Écris un nom de groupe');
+  groupes.unshift({nom,desc:document.getElementById('descGroupe').value.trim(),membre:true});
+  localStorage.setItem('groupes',JSON.stringify(groupes));
+  document.getElementById('nomGroupe').value='';
+  document.getElementById('descGroupe').value='';
+  afficherGroupes();
+});
+afficherGroupes();
 </script>
 </body>
 </html>
