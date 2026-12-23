@@ -1077,7 +1077,9 @@ if(ecranIns){
 document.getElementById('btnCreerGroupe')?.addEventListener('click',async()=>{
   const nom=document.getElementById('nomGroupe').value.trim();
   if(!nom) return alert('Écris un nom de groupe');
-  const {error}=await sb.from('groupes').insert({nom,description:document.getElementById('descGroupe').value.trim(),createur:moi?.id});
+  if(!u) return alert('Connecte-toi d abord');
+const {error}=await sb.from('groupes').insert({nom,description:document.getElementById('descGroupe').value.trim(),createur:u.id});
+if(!error) alert('Groupe créé ✅');
   if(error) return alert('Erreur: '+error.message);
   document.getElementById('nomGroupe').value='';
   document.getElementById('descGroupe').value='';
