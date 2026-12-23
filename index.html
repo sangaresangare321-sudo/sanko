@@ -1098,8 +1098,6 @@ async function afficherGroupes() {
   } catch (e) {
     console.warn("Groupes ignorés :", e);
   }
-}
-
 document.getElementById("btnCreerGroupe")?.addEventListener("click", async () => {
   const nomEl = document.getElementById("nomGroupe");
   const descEl = document.getElementById("descGroupe");
@@ -1115,9 +1113,9 @@ document.getElementById("btnCreerGroupe")?.addEventListener("click", async () =>
   afficherGroupes();
 });
 
-    afficherGroupes();
+afficherGroupes();
 </script>
-<script type="module">
+
   
   import {
     supabase,
