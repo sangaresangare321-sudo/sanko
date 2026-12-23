@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 export const SUPABASE_URL = "https://nwukbnpbltriuzcjkkly.supabase.co";
-export const SUPABASE_KEY = "COLLE_TA_CLE_SB_PUBLISHABLE_ICI";
+export const SUPABASE_KEY = "sb_publishable_lDe4qnoQMsqK4uIfksSpFg_PeSPcDTT";
 export const MEDIA_BUCKET = "media";
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
