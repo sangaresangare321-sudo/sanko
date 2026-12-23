@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SANKO</title>
-  <script>window.addEventListener("error",function(ev){alert("Erreur ligne "+ev.lineno+" : "+ev.message);});</script>
+<script>window.addEventListener("error",function(e){try{var j=JSON.parse(localStorage.getItem("sankoErreurs")||"[]");j.push({date:new Date().toISOString(),ligne:e.lineno,message:e.message});localStorage.setItem("sankoErreurs",JSON.stringify(j.slice(-20)));}catch(x){}console.error("SANKO",e.lineno,e.message);});</script>
+  
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,Arial,sans-serif}
 body{margin:0;background:#f0f2f5;color:#1c1e21;transition:background-color .2s,color .2s}
