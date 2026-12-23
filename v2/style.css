@@ -1,6 +1,14 @@
 body{font-family:sans-serif;background:#0f172a;color:#fff;margin:0;padding:24px}
-main{max-width:360px;margin:40px auto;display:flex;flex-direction:column;gap:12px}
+main{max-width:480px;margin:20px auto;display:flex;flex-direction:column;gap:12px}
 h1{text-align:center}
 input,button{padding:14px;border-radius:10px;border:0;font-size:16px}
 button{background:#22c55e;color:#fff;font-weight:bold}
 #message{text-align:center;min-height:20px}
+#fil{display:flex;flex-direction:column;gap:16px}
+.carte{background:#1e293b;border-radius:14px;padding:14px}
+.entete{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#334155}
+.nom{font-weight:bold}
+.heure{color:#94a3b8;font-size:13px}
+.carte p{margin:6px 0;line-height:1.45}
+.carte img.media{width:100%;border-radius:10px;margin-top:8px}
