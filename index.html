@@ -955,25 +955,28 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     if(el.hasAttribute("data-debloquer")) return debloquer(el.getAttribute("data-debloquer"));
     if(el.hasAttribute("data-chat")) return ouvrirChat(el.getAttribute("data-chat"));
 });
-  async function restaurerSession(){
-    if(!jeton) return;
-    try{
-      const r = await fetch(SB + "/auth/v1/user", {
-        headers: { apikey: CLE, Authorization: "Bearer " + jeton }
-      });
-      if(!r.ok) return;
-      const user = await r.json();
-      if(!user || !user.id) return;
-      const rProf = await sb.from("profiles")
-        .select("id,nom,prenom,telephone,email,genre,age,photo,bio")
-        .eq("id", user.id)
-        .single();
-      u = rProf.data || { id: user.id, email: user.email || "", photo: AVATAR_DEFAUT };
-      accueil();
-        }
- } catch (e) {} 
+  async function restaurerSession() {
+  if (!jeton) return;
+  try {
+    const r = await fetch(SB + "/auth/v1/user", {
+      headers: { apikey: CLE, Authorization: "Bearer " + jeton }
+    });
+    if (!r.ok) return;
+    const user = await r.json();
+    if (!user || !user.id) return;
+    const rProf = await sb.from("profiles")
+      .select("id,nom,prenom,telephone,email,genre,age,photo,bio")
+      .eq("id", user.id)
+      .single();
+    u = rProf.data || { id: user.id, email: user.email || "", photo: AVATAR_DEFAUT };
+    accueil();
+  } catch (e) {
+    console.warn("Restauration session ignorée :", e);
+  }
+}
 
-    restaurerSession();
+restaurerSession();
+
   
 </script>
 <script type="module">
