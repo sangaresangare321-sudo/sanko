@@ -257,6 +257,16 @@ body.sombre .com{background:#3a3b3c}
 </nav>
 
 <script>
+window.__SANKO_BOOTED__=false;
+window.addEventListener('error',function(e){
+document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;bottom:0;left:0;right:0;background:#b00020;color:#fff;padding:12px;z-index:9999">Erreur Sanko : '+(e.message||'script bloque')+'</div>');
+});
+setTimeout(function(){
+if(!window.__SANKO_BOOTED__){
+document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;bottom:0;left:0;right:0;background:#b00020;color:#fff;padding:12px;z-index:9999">Sanko n a pas demarre : erreur dans le script principal.</div>');
+}
+},4000);
+</script><script>
 (function(){
   const e = (id) => document.getElementById(id);
   const AVATAR_DEFAUT = "data:image/svg+xml;utf8," + encodeURIComponent(
@@ -267,7 +277,7 @@ body.sombre .com{background:#3a3b3c}
     '</svg>'
   );
 
-  e("photoProfil").src = AVATAR_DEFAUT;
+  e("photoProfil").src = AVATAR_DEFAUT;window.__SANKO_BOOTED__=true;
 
   function afficherErreurGlobale(msg){
     const zones = [e("etatConnexion"), e("etatInscription"), e("etatPost")];
