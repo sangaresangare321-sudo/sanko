@@ -970,11 +970,11 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
         .single();
       u = rProf.data || { id: user.id, email: user.email || "", photo: AVATAR_DEFAUT };
       accueil();
-    }catch(_){}
-  }
+        }
+ } catch (e) {} 
 
     restaurerSession();
-  }
+  
 </script>
 <script type="module">
   import {
