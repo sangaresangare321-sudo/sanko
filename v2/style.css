@@ -1,0 +1,6 @@
+body{font-family:sans-serif;background:#0f172a;color:#fff;margin:0;padding:24px}
+main{max-width:360px;margin:40px auto;display:flex;flex-direction:column;gap:12px}
+h1{text-align:center}
+input,button{padding:14px;border-radius:10px;border:0;font-size:16px}
+button{background:#22c55e;color:#fff;font-weight:bold}
+#message{text-align:center;min-height:20px}
