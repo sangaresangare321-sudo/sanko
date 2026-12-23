@@ -939,83 +939,88 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     deconnexion();
   }
 try{
-  
-  e("logoSanko").addEventListener("click", () => { if(u) aller("ecranAccueil"); });
-  e("btnMenu").addEventListener("click", () => {
+try {
+  e("logoSanko")?.addEventListener("click", () => { if (u) aller("ecranAccueil"); });
+  e("btnMenu")?.addEventListener("click", () => {
     const m = e("menu");
+    if (!m) return;
     m.style.display = m.style.display === "block" ? "none" : "block";
   });
-  e("btnMenuDeconnexion").addEventListener("click", deconnexion);
-  e("visionneuse").addEventListener("click", (ev) => {
-    if(ev.target.id === "visionneuse" || ev.target.id === "btnFermerVisionneuse"){
+  e("btnMenuDeconnexion")?.addEventListener("click", deconnexion);
+  e("visionneuse")?.addEventListener("click", (ev) => {
+    if (ev.target.id === "visionneuse" || ev.target.id === "btnFermerVisionneuse") {
       e("visionneuse").style.display = "none";
     }
   });
-}catch(e){console.warn(e)}try{
-  e("btnConnexion").addEventListener("click", connexion);
-  e("btnAllerInscription").addEventListener("click", () => ecran("ecranInscription"));
-  e("btnOublie").addEventListener("click", oublie);
-  e("btnInscription").addEventListener("click", creerCompte);
-  e("btnAllerConnexion").addEventListener("click", () => ecran("ecranConnexion"));
+} catch (err) { console.warn(err); }
 
-  e("btnAjouterStory").addEventListener("click", () => e("fichierStory").click());
-  e("fichierStory").addEventListener("change", function(){ ajouterStory(this); });
-  e("btnPublier").addEventListener("click", publier);
-  e("recherche").addEventListener("input", chercher);
-  e("btnEnvoyerMessage").addEventListener("click", envoyerMessage);
+try {
+  e("btnConnexion")?.addEventListener("click", connexion);
+  e("btnAllerInscription")?.addEventListener("click", () => ecran("ecranInscription"));
+  e("btnOublie")?.addEventListener("click", oublie);
+  e("btnInscription")?.addEventListener("click", creerCompte);
+  e("btnAllerConnexion")?.addEventListener("click", () => ecran("ecranConnexion"));
+  e("btnAjouterStory")?.addEventListener("click", () => e("fichierStory")?.click());
+  e("fichierStory")?.addEventListener("change", function () { ajouterStory(this); });
+  e("btnPublier")?.addEventListener("click", publier);
+  e("recherche")?.addEventListener("input", chercher);
+  e("btnEnvoyerMessage")?.addEventListener("click", envoyerMessage);
+  e("fichierPhotoProfil")?.addEventListener("change", function () { changerPhoto(this); });
+  e("btnSauverProfil")?.addEventListener("click", sauverProfil);
+  e("btnTheme")?.addEventListener("click", basculerTheme);
+  e("btnChangerMdp")?.addEventListener("click", oublie);
+  e("btnDeconnexion")?.addEventListener("click", deconnexion);
+  e("btnSupprimerCompte")?.addEventListener("click", supprimerCompte);
+} catch (err) { console.warn(err); }
 
-  e("fichierPhotoProfil").addEventListener("change", function(){ changerPhoto(this); });
-  e("btnSauverProfil").addEventListener("click", sauverProfil);
-  e("btnTheme").addEventListener("click", basculerTheme);
-  e("btnChangerMdp").addEventListener("click", oublie);
-  e("btnDeconnexion").addEventListener("click", deconnexion);
-  e("btnSupprimerCompte").addEventListener("click", supprimerCompte);
-}catch(e){console.warn(e)}try{
+try {
   document.querySelectorAll("[data-aller]").forEach((btn) => {
     btn.addEventListener("click", () => aller(btn.getAttribute("data-aller")));
   });
-}catch(e){console.warn(e)}try{
-  document.addEventListener("click", (ev) => {
-    const el = ev.target.closest("button, .story, img[data-preview]");
-    if(!el) return;
-    if(el.matches(".story[data-story]")) return ouvrirVisionneuse(el.getAttribute("data-story"));
-    if(el.matches("img[data-preview]")) return ouvrirVisionneuse(el.getAttribute("data-preview"));
-    if(el.hasAttribute("data-suppr-post")) return supprimerPost(el.getAttribute("data-suppr-post"));
-    if(el.hasAttribute("data-signaler-post")) return signalerPost(el.getAttribute("data-signaler-post"));
-    if(el.hasAttribute("data-like-post")) return toggleLike(el.getAttribute("data-like-post"), el.getAttribute("data-owner"));
-    if(el.hasAttribute("data-toggle-com")){
-      const z = e("zoneCom" + el.getAttribute("data-toggle-com"));
-      if(z) z.style.display = z.style.display === "block" ? "none" : "block";
-      return;
-    }
-    if(el.hasAttribute("data-partager-post")) return partagerPost(el.getAttribute("data-partager-post"));
-    if(el.hasAttribute("data-send-com")) return commenter(el.getAttribute("data-send-com"), el.getAttribute("data-owner"));
-    if(el.hasAttribute("data-toggle-ami")) return toggleAmi(el.getAttribute("data-toggle-ami"));
-    if(el.hasAttribute("data-bloquer")) return bloquer(el.getAttribute("data-bloquer"));
-    if(el.hasAttribute("data-debloquer")) return debloquer(el.getAttribute("data-debloquer"));
-    if(el.hasAttribute("data-chat")) return ouvrirChat(el.getAttribute("data-chat"));
-});
-  }catch(e){console.warn(e)}window.toutEffacerNotifs=toutEffacerNotifs;window.alert=function(m){console.warn(m);let d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:16px;right:16px;bottom:90px;background:#222;color:#fff;padding:14px;border-radius:14px;z-index:9999;text-align:center";document.body.appendChild(d);setTimeout(()=>d.remove(),3500)};
-  async function restaurerSession() {
-  if (!jeton) return;
-  try {
-    const r = await fetch(SB + "/auth/v1/user", {
-      headers: { apikey: CLE, Authorization: "Bearer " + jeton }
-    });
-    if (!r.ok) return;
-    const user = await r.json();
-    if (!user || !user.id) return;
-    const rProf = await sb.from("profiles")
-      .select("id,nom,prenom,telephone,email,genre,age,photo,bio")
-      .eq("id", user.id)
-      .single();
-    u = rProf.data || { id: user.id, email: user.email || "", photo: AVATAR_DEFAUT };
-    accueil();
-  } catch (e) {
-    console.warn("Restauration session ignorée :", e);
-  }
-}
+} catch (err) { console.warn(err); }
 
+  try {
+    document.addEventListener("click", (ev) => {
+      const el = ev.target.closest("button, .story, img[data-preview]");
+      if (!el) return;
+      if (el.matches(".story[data-story]")) return ouvrirVisionneuse(el.getAttribute("data-story"));
+      if (el.matches("img[data-preview]")) return ouvrirVisionneuse(el.getAttribute("data-preview"));
+      if (el.hasAttribute("data-suppr-post")) return supprimerPost(el.getAttribute("data-suppr-post"));
+      if (el.hasAttribute("data-signaler-post")) return signalerPost(el.getAttribute("data-signaler-post"));
+      if (el.hasAttribute("data-like-post")) return toggleLike(el.getAttribute("data-like-post"), el.getAttribute("data-owner"));
+      if (el.hasAttribute("data-toggle-com")) {
+        const z = e("zoneCom" + el.getAttribute("data-toggle-com"));
+        if (z) z.style.display = z.style.display === "block" ? "none" : "block";
+        return;
+      }
+      if (el.hasAttribute("data-partager-post")) return partagerPost(el.getAttribute("data-partager-post"));
+      if (el.hasAttribute("data-send-com")) return commenter(el.getAttribute("data-send-com"), el.getAttribute("data-owner"));
+      if (el.hasAttribute("data-toggle-ami")) return toggleAmi(el.getAttribute("data-toggle-ami"));
+      if (el.hasAttribute("data-bloquer")) return bloquer(el.getAttribute("data-bloquer"));
+      if (el.hasAttribute("data-debloquer")) return debloquer(el.getAttribute("data-debloquer"));
+      if (el.hasAttribute("data-chat")) return ouvrirChat(el.getAttribute("data-chat"));
+    });
+  } catch (err) { console.warn(err); }
+
+  async function restaurerSession() {
+    if (!jeton) return;
+    try {
+      const r = await fetch(SB + "/auth/v1/user", {
+        headers: { apikey: CLE, Authorization: "Bearer " + jeton }
+      });
+      if (!r.ok) return;
+      const user = await r.json();
+      if (!user || !user.id) return;
+      const rProf = await sb.from("profiles")
+        .select("id,nom,prenom,telephone,email,genre,age,photo,bio")
+        .eq("id", user.id)
+        .single();
+      u = rProf.data || { id: user.id, email: user.email || "", photo: AVATAR_DEFAUT };
+      accueil();
+    } catch (e) {
+      console.warn("Restauration session ignorée :", e);
+    }
+  }
 
 let extraChargePour = null;
 async function chargerExtra(){
