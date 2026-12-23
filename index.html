@@ -957,7 +957,7 @@ try{
     if(el.hasAttribute("data-debloquer")) return debloquer(el.getAttribute("data-debloquer"));
     if(el.hasAttribute("data-chat")) return ouvrirChat(el.getAttribute("data-chat"));
 });
-  }catch(e){console.warn(e)}window.toutEffacerNotifs=toutEffacerNotifs;
+  }catch(e){console.warn(e)}window.toutEffacerNotifs=toutEffacerNotifs;window.alert=function(m){console.warn(m);let d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:16px;right:16px;bottom:90px;background:#222;color:#fff;padding:14px;border-radius:14px;z-index:9999;text-align:center";document.body.appendChild(d);setTimeout(()=>d.remove(),3500)};
   async function restaurerSession() {
   if (!jeton) return;
   try {
