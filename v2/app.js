@@ -2,7 +2,7 @@ import { supabase } from "../supabase-config.js";
 
 const message = document.getElementById("message");
 const fil = document.getElementById("fil");
-let moi = null, monProfil = null, tousPosts = [], auteurs = {}, mode = "pourtoi";
+let moi = null, monProfil = null, tousPosts = [], auteurs = {}, mode = "pourtoi", recherche = "";
 
 const style = document.createElement("style");
 style.textContent = `
@@ -11,18 +11,63 @@ style.textContent = `
 #onglets button.actif{background:#22c55e;color:#fff}
 .initiale{width:42px;height:42px;border-radius:50%;background:#22c55e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;flex-shrink:0}
 .carte img.media{max-height:420px;object-fit:cover}
-.vide{text-align:center;color:#94a3b8;padding:30px 10px}`;
+.vide{text-align:center;color:#94a3b8;padding:30px 10px}
+.zone{background:#1e293b;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.zone textarea,.zone input{padding:12px;border-radius:10px;border:0;font-size:16px;background:#0f172a;color:#fff}
+.actions{display:flex;gap:8px;margin-top:10px}
+.actions button{flex:1;padding:10px;border-radius:10px;background:#0f172a;color:#e2e8f0;font-size:14px}
+.suivre{margin-left:auto;padding:8px 14px;border-radius:999px;background:#22c55e;font-size:14px}
+.commentaires{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.commentaires .c{background:#0f172a;border-radius:10px;padding:10px;font-size:14px}
+.ligne{display:flex;gap:8px}
+.ligne input{flex:1;padding:11px;border-radius:10px;border:0;background:#0f172a;color:#fff;font-size:15px}
+.ligne button{padding:11px 16px;border-radius:10px}`;
 document.head.appendChild(style);
 
-const onglets = document.createElement("nav");
-onglets.id = "onglets";
-const modes = [
-  ["pourtoi", "Pour toi"], ["abonnements", "Abonnements"], ["amis", "Amis"],
-  ["populaires", "Populaires"], ["decouverte", "Découverte"], ["proximite", "À proximité"]
-];
+function creer(tag, texte) {
+  const e = document.createElement(tag);
+  if (texte) e.textContent = texte;
+  return e;
+}
+
+// Barre du haut : recherche + notifications
+const barre = creer("div"); barre.className = "ligne";
+const champRecherche = creer("input"); champRecherche.placeholder = "🔍 Rechercher...";
+const btnNotif = creer("button", "🔔");
+barre.append(champRecherche, btnNotif);
+fil.before(barre);
+barre.style.display = "none";
+champRecherche.oninput = () => { recherche = champRecherche.value.toLowerCase(); afficher(); };
+btnNotif.onclick = voirNotifications;
+
+// Publier
+const zonePubli = creer("div"); zonePubli.className = "zone";
+const champTexte = creer("textarea"); champTexte.placeholder = "Quoi de neuf, Sangaré ?";
+const champMedia = creer("input"); champMedia.placeholder = "Lien image (optionnel)";
+const btnPublier = creer("button", "Publier");
+zonePubli.append(champTexte, champMedia, btnPublier);
+fil.before(zonePubli);
+zonePubli.style.display = "none";
+btnPublier.onclick = publier;
+
+// Profil
+const zoneProfil = creer("div"); zoneProfil.className = "zone";
+const titreProfil = creer("b", "Mon profil");
+const champNom = creer("input"); champNom.placeholder = "Prénom";
+const champVille = creer("input"); champVille.placeholder = "Ville (pour À proximité)";
+const champPhoto = creer("input"); champPhoto.placeholder = "Lien photo de profil";
+const btnProfil = creer("button", "Enregistrer mon profil");
+zoneProfil.append(titreProfil, champNom, champVille, champPhoto, btnProfil);
+fil.before(zoneProfil);
+zoneProfil.style.display = "none";
+btnProfil.onclick = sauverProfil;
+
+// Onglets
+const onglets = creer("nav"); onglets.id = "onglets";
+const modes = [["pourtoi","Pour toi"],["abonnements","Abonnements"],["amis","Amis"],
+  ["populaires","Populaires"],["decouverte","Découverte"],["proximite","À proximité"]];
 for (const [cle, libelle] of modes) {
-  const b = document.createElement("button");
-  b.textContent = libelle;
+  const b = creer("button", libelle);
   if (cle === mode) b.className = "actif";
   b.onclick = () => {
     mode = cle;
@@ -47,170 +92,38 @@ function ilYA(date) {
 const auteurId = p => p.author_id || p.user_id;
 const texteDe = p => p.content || p.texte || "";
 const mediaDe = p => p.media_url || p.media;
-const nomDe = a => a.prenom || a.full_name || a.username || "Utilisateur Sanko";
+const nomDe = a => (a && (a.prenom || a.full_name || a.username)) || "Utilisateur Sanko";
 
-function mesInterets() {
-  const mots = {};
-  for (const p of tousPosts.filter(p => auteurId(p) === moi.id)) {
-    for (const m of texteDe(p).toLowerCase().split(/\W+/)) {
-      if (m.length > 3) mots[m] = (mots[m] || 0) + 1;
-    }
+async function publier() {
+  const texte = champTexte.value.trim();
+  if (!texte && !champMedia.value.trim()) return;
+  btnPublier.textContent = "Publication...";
+  const essais = [
+    { author_id: moi.id, content: texte, media_url: champMedia.value.trim() || null },
+    { user_id: moi.id, content: texte, media_url: champMedia.value.trim() || null },
+    { author_id: moi.id, texte: texte, media: champMedia.value.trim() || null },
+    { user_id: moi.id, texte: texte, media: champMedia.value.trim() || null }
+  ];
+  let ok = false, derniereErreur = null;
+  for (const essai of essais) {
+    const { error } = await supabase.from("posts").insert(essai);
+    if (!error) { ok = true; break; }
+    derniereErreur = error;
   }
-  return mots;
-}
-
-function score(p, interets) {
-  const ageH = (Date.now() - new Date(p.created_at)) / 3600000;
-  let pts = 100 / (1 + ageH / 12);
-  if (mediaDe(p)) pts += 25;
-  pts += Math.min(texteDe(p).length / 10, 15);
-  pts += (p.likes_count || p.likes || 0) * 3;
-  if (interets) {
-    for (const m of texteDe(p).toLowerCase().split(/\W+/)) {
-      if (interets[m]) pts += 8;
-    }
-  }
-  return pts;
-}
-
-function diversifier(liste) {
-  const vus = {}, sortie = [];
-  for (const p of liste) {
-    const a = auteurId(p);
-    vus[a] = (vus[a] || 0) + 1;
-    sortie.push({ p, s: p._score - (vus[a] - 1) * 20 });
-  }
-  return sortie.sort((x, y) => y.s - x.s).map(x => x.p);
-}
-
-async function idsRelation(table, colonneMoi, colonneAutre) {
-  const { data, error } = await supabase.from(table).select(colonneAutre).eq(colonneMoi, moi.id);
-  if (error) return null;
-  return new Set(data.map(r => r[colonneAutre]));
-}
-
-async function afficher() {
-  const interets = mesInterets();
-  let liste = tousPosts.map(p => ({ ...p, _score: score(p, mode === "pourtoi" ? interets : null) }));
-
-  if (mode === "abonnements") {
-    const ids = await idsRelation("follows", "follower_id", "following_id");
-    if (!ids) return vide("Table des abonnements introuvable, on la créera ensemble.");
-    liste = liste.filter(p => ids.has(auteurId(p)));
-  } else if (mode === "amis") {
-    const ids = await idsRelation("friendships", "user_id", "friend_id");
-    if (!ids) return vide("Table des amis introuvable, on la créera ensemble.");
-    liste = liste.filter(p => ids.has(auteurId(p)));
-  } else if (mode === "proximite") {
-    const ville = monProfil && (monProfil.ville || monProfil.city);
-    if (!ville) return vide("Ajoute ta ville dans ton profil pour voir les publications à proximité.");
-    liste = liste.filter(p => {
-      const a = auteurs[auteurId(p)] || {};
-      return (a.ville || a.city) === ville;
-    });
-  } else if (mode === "decouverte") {
-    liste = liste.filter(p => auteurId(p) !== moi.id);
-    liste.forEach(p => p._score += Math.random() * 40);
-  }
-
-  liste.sort((a, b) => b._score - a._score);
-  if (mode === "pourtoi" || mode === "decouverte") liste = diversifier(liste);
-  dessiner(liste);
-}
-
-function vide(texte) {
-  fil.innerHTML = "";
-  const d = document.createElement("div");
-  d.className = "vide";
-  d.textContent = texte;
-  fil.appendChild(d);
-}
-
-function dessiner(liste) {
-  fil.innerHTML = "";
-  if (!liste.length) return vide("Rien à afficher ici pour le moment.");
-  for (const post of liste) {
-    const auteur = auteurs[auteurId(post)] || {};
-    const carte = document.createElement("article");
-    carte.className = "carte";
-    const entete = document.createElement("div");
-    entete.className = "entete";
-    const photo = auteur.photo || auteur.avatar_url;
-    if (photo) {
-      const img = document.createElement("img");
-      img.className = "avatar";
-      img.src = photo;
-      entete.appendChild(img);
-    } else {
-      const ini = document.createElement("div");
-      ini.className = "initiale";
-      ini.textContent = nomDe(auteur).charAt(0).toUpperCase();
-      entete.appendChild(ini);
-    }
-    const bloc = document.createElement("div");
-    const nom = document.createElement("div");
-    nom.className = "nom";
-    nom.textContent = nomDe(auteur);
-    const heure = document.createElement("div");
-    heure.className = "heure";
-    heure.textContent = ilYA(post.created_at);
-    bloc.append(nom, heure);
-    entete.appendChild(bloc);
-    carte.appendChild(entete);
-    if (texteDe(post)) {
-      const t = document.createElement("p");
-      t.textContent = texteDe(post);
-      carte.appendChild(t);
-    }
-    if (mediaDe(post) && (post.media_type || post.type) !== "video") {
-      const img = document.createElement("img");
-      img.className = "media";
-      img.src = mediaDe(post);
-      img.loading = "lazy";
-      carte.appendChild(img);
-    }
-    fil.appendChild(carte);
-  }
-}
-
-async function charger() {
-  const { data: posts, error } = await supabase
-    .from("posts").select("*").order("created_at", { ascending: false }).limit(50);
-  if (error) throw error;
-  tousPosts = posts;
-  const ids = [...new Set(posts.map(auteurId).filter(Boolean))];
-  if (ids.length) {
-    const { data: profils } = await supabase.from("profiles").select("*").in("id", ids);
-    for (const p of profils || []) auteurs[p.id] = p;
-  }
-  await afficher();
-}
-
-async function accueil(user) {
-  moi = user;
-  const { data: profil, error } = await supabase
-    .from("profiles").select("*").eq("id", user.id).maybeSingle();
-  if (error) throw error;
-  monProfil = profil;
-  message.textContent = "Bonjour " + (profil ? nomDe(profil) : user.email) + " 👋";
-  for (const id of ["champEmail", "champMotDePasse", "btnConnexion"]) {
-    document.getElementById(id).style.display = "none";
-  }
-  onglets.style.display = "flex";
+  btnPublier.textContent = "Publier";
+  if (!ok) { message.textContent = "Erreur publication : " + derniereErreur.message; return; }
+  champTexte.value = ""; champMedia.value = "";
+  message.textContent = "Publié ✅";
   await charger();
 }
 
-document.getElementById("btnConnexion").addEventListener("click", async () => {
-  const email = document.getElementById("champEmail").value.trim();
-  const password = document.getElementById("champMotDePasse").value;
-  message.textContent = "Connexion...";
-  try {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-    await accueil(data.user);
-  } catch (e) {
-    message.textContent = "Erreur : " + e.message;
-  }
-});
+async function sauverProfil() {
+  const { error } = await supabase.from("profiles").update({
+    prenom: champNom.value.trim(), ville: champVille.value.trim(), photo: champPhoto.value.trim()
+  }).eq("id", moi.id);
+  message.textContent = error ? "Erreur profil : " + error.message : "Profil enregistré ✅";
+  if (!error) await charger();
+}
 
-message.textContent = "Prêt";
+async function voirNotifications() {
+  const mesPosts = tousPosts.filter(p => auteurId
