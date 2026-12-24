@@ -15,6 +15,7 @@
 <input id="champMotDePasse" type="password" placeholder="Mot de passe">
 <button id="btnConnexion">Se connecter</button>
 <button id="btnOubli" type="button">Mot de passe oublié ?</button>
+<button id="btnDeconnexion" type="button" style="display:none;position:fixed;right:12px;bottom:76px;z-index:999;width:auto;padding:10px 14px;">Se déconnecter</button>
 <p id="message"></p>
 <section id="fil"></section>
 </main>
@@ -24,11 +25,17 @@
 import { supabase } from "../supabase-config.js";
 const msg = document.getElementById("message");
 const btnOubli = document.getElementById("btnOubli");
-function majBouton(session) {
+const btnDeconnexion = document.getElementById("btnDeconnexion");
+function majBoutons(session) {
   btnOubli.style.display = session ? "none" : "";
+  btnDeconnexion.style.display = session ? "" : "none";
 }
-supabase.auth.getSession().then(({ data }) => majBouton(data.session));
-supabase.auth.onAuthStateChange((event, session) => majBouton(session));
+supabase.auth.getSession().then(({ data }) => majBoutons(data.session));
+supabase.auth.onAuthStateChange((event, session) => majBoutons(session));
+btnDeconnexion.onclick = async () => {
+  await supabase.auth.signOut();
+  location.reload();
+};
 btnOubli.onclick = async () => {
   const email = document.getElementById("champEmail").value.trim();
   if (!email) { msg.textContent = "Écris d'abord ton email ci-dessus."; return; }
