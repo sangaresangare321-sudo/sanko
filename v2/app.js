@@ -209,3 +209,91 @@ function vide(texte) {
   d.className = "vide";
   fil.appendChild(d);
 }
+function dessiner(liste) {
+  fil.innerHTML = "";
+  if (!liste.length) return vide("Rien à afficher ici pour le moment.");
+  for (const post of liste) {
+    const auteur = auteurs[auteurId(post)] || {};
+    const carte = creer("article"); carte.className = "carte";
+    const entete = creer("div"); entete.className = "entete";
+    const photo = auteur.photo || auteur.avatar_url;
+    if (photo) {
+      const img = creer("img"); img.className = "avatar"; img.src = photo;
+      entete.appendChild(img);
+    } else {
+      const ini = creer("div", nomDe(auteur).charAt(0).toUpperCase());
+      ini.className = "initiale";
+      entete.appendChild(ini);
+    }
+    const bloc = creer("div");
+    const nom = creer("div", nomDe(auteur)); nom.className = "nom";
+    const heure = creer("div", ilYA(post.created_at)); heure.className = "heure";
+    bloc.append(nom, heure);
+    entete.appendChild(bloc);
+    if (auteurId(post) && auteurId(post) !== moi.id) {
+      const btnSuivre = creer("button", "Suivre");
+      btnSuivre.className = "suivre";
+      btnSuivre.onclick = async () => {
+        const { error } = await supabase.from("follows")
+          .insert({ follower_id: moi.id, following_id: auteurId(post) });
+        btnSuivre.textContent = error ? "Erreur" : "Suivi ✅";
+        if (error) message.textContent = "Suivre : " + error.message;
+      };
+      entete.appendChild(btnSuivre);
+    }
+    carte.appendChild(entete);
+    if (texteDe(post)) carte.appendChild(creer("p", texteDe(post)));
+    if (mediaDe(post) && (post.media_type || post.type) !== "video") {
+      const img = creer("img");
+      img.className = "media"; img.src = mediaDe(post); img.loading = "lazy";
+      carte.appendChild(img);
+    }
+    const actions = creer("div"); actions.className = "actions";
+    const btnLike = creer("button", "❤️ J'aime");
+    btnLike.onclick = async () => {
+      const { error } = await supabase.from("likes").insert({ user_id: moi.id, post_id: post.id });
+      btnLike.textContent = error ? "❤️ Erreur" : "❤️ Aimé";
+      if (error) message.textContent = "J'aime : " + error.message;
+    };
+    const btnCom = creer("button", "💬 Commenter");
+    const zoneComs = creer("div"); zoneComs.className = "commentaires";
+    zoneComs.style.display = "none";
+    btnCom.onclick = () => ouvrirCommentaires(post, zoneComs);
+    const btnPartage = creer("button", "↗️ Partager");
+    btnPartage.onclick = async () => {
+      const texte = texteDe(post) + " (via Sanko)";
+      if (navigator.share) { try { await navigator.share({ text: texte }); } catch (e) {} }
+      else { await navigator.clipboard.writeText(texte); message.textContent = "Copié, colle-le où tu veux 📋"; }
+    };
+    actions.append(btnLike, btnCom, btnPartage);
+    carte.append(actions, zoneComs);
+    fil.appendChild(carte);
+  }
+}
+
+async function ouvrirCommentaires(post, zone) {
+  if (zone.style.display !== "none") { zone.style.display = "none"; return; }
+  zone.style.display = "flex";
+  zone.innerHTML = "";
+  const { data, error } = await supabase.from("comments")
+    .select("*").eq("post_id", post.id).order("created_at", { ascending: true });
+  if (error) { zone.appendChild(creer("div", "Commentaires : " + error.message)); return; }
+  for (const c of data) {
+    const d = creer("div", (c.content || c.texte || ""));
+    d.className = "c";
+    zone.appendChild(d);
+  }
+  const ligne = creer("div"); ligne.className = "ligne";
+  const champ = creer("input"); champ.placeholder = "Ton commentaire...";
+  const btn = creer("button", "Envoyer");
+  btn.onclick = async () => {
+    if (!champ.value.trim()) return;
+    const { error: e2 } = await supabase.from("comments")
+      .insert({ post_id: post.id, user_id: moi.id, content: champ.value.trim() });
+    if (e2) { message.textContent = "Commentaire : " + e2.message; return; }
+    zone.style.display = "none";
+    ouvrirCommentaires(post, zone);
+  };
+  ligne.append(champ, btn);
+  zone.appendChild(ligne);
+}
