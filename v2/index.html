@@ -14,6 +14,7 @@
 <input id="champEmail" type="email" placeholder="Email">
 <input id="champMotDePasse" type="password" placeholder="Mot de passe">
 <button id="btnConnexion">Se connecter</button>
+<button id="btnInscription" type="button">Créer un compte</button>
 <button id="btnOubli" type="button">Mot de passe oublié ?</button>
 <button id="btnDeconnexion" type="button" style="display:none;position:fixed;right:12px;bottom:76px;z-index:999;width:auto;padding:10px 14px;">Se déconnecter</button>
 <p id="message"></p>
@@ -25,9 +26,11 @@
 import { supabase } from "../supabase-config.js";
 const msg = document.getElementById("message");
 const btnOubli = document.getElementById("btnOubli");
+const btnInscription = document.getElementById("btnInscription");
 const btnDeconnexion = document.getElementById("btnDeconnexion");
 function majBoutons(session) {
   btnOubli.style.display = session ? "none" : "";
+  btnInscription.style.display = session ? "none" : "";
   btnDeconnexion.style.display = session ? "" : "none";
 }
 supabase.auth.getSession().then(({ data }) => majBoutons(data.session));
@@ -35,6 +38,22 @@ supabase.auth.onAuthStateChange((event, session) => majBoutons(session));
 btnDeconnexion.onclick = async () => {
   await supabase.auth.signOut();
   location.reload();
+};
+btnInscription.onclick = async () => {
+  const email = document.getElementById("champEmail").value.trim();
+  const password = document.getElementById("champMotDePasse").value;
+  if (!email || password.length < 6) {
+    msg.textContent = "Écris ton email et un mot de passe de 6 caractères minimum.";
+    return;
+  }
+  msg.textContent = "Création du compte...";
+  const { data, error } = await supabase.auth.signUp({
+    email, password,
+    options: { emailRedirectTo: location.origin + location.pathname }
+  });
+  if (error) { msg.textContent = "Erreur : " + error.message; return; }
+  if (data.session) { location.reload(); return; }
+  msg.textContent = "Compte créé. Ouvre ta boîte mail et touche le lien de confirmation, puis reviens te connecter.";
 };
 btnOubli.onclick = async () => {
   const email = document.getElementById("champEmail").value.trim();
