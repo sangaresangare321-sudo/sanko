@@ -23,7 +23,13 @@
 <script type="module">
 import { supabase } from "../supabase-config.js";
 const msg = document.getElementById("message");
-document.getElementById("btnOubli").onclick = async () => {
+const btnOubli = document.getElementById("btnOubli");
+function majBouton(session) {
+  btnOubli.style.display = session ? "none" : "";
+}
+supabase.auth.getSession().then(({ data }) => majBouton(data.session));
+supabase.auth.onAuthStateChange((event, session) => majBouton(session));
+btnOubli.onclick = async () => {
   const email = document.getElementById("champEmail").value.trim();
   if (!email) { msg.textContent = "Écris d'abord ton email ci-dessus."; return; }
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
