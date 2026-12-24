@@ -348,3 +348,5 @@ document.getElementById("btnConnexion").addEventListener("click", async () => {
 });
 
 message.textContent = "Prêt";
+const { data: { session } } = await supabase.auth.getSession();
+if (session) { await accueil(session.user); }
