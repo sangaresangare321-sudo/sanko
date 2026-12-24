@@ -1,0 +1,36 @@
+name: Protection Sanko
+on: [push, pull_request]
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifier le HTML
+        run: |
+          python3 - << 'PY'
+          from html.parser import HTMLParser
+          import sys
+          VOID = {'input','br','img','hr','meta','link','source'}
+          REQUIS = ['champPrenom','champNom','champVille','champDateNaissance','champPhoto','champEmail','champMotDePasse','champConfirmation','caseConditions','btnConnexion','btnInscription','btnMotDePasseOublie']
+          class P(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.pile=[]; self.ids=[]; self.erreurs=[]
+              def handle_starttag(self, tag, attrs):
+                  for k,v in attrs:
+                      if k=='id': self.ids.append(v)
+                  if tag not in VOID: self.pile.append((tag, self.getpos()[0]))
+              def handle_endtag(self, tag):
+                  if tag in VOID: return
+                  if not self.pile: self.erreurs.append(f"Ligne {self.getpos()[0]} : </{tag}> en trop"); return
+                  ouvert, ligne = self.pile.pop()
+                  if ouvert != tag: self.erreurs.append(f"Ligne {self.getpos()[0]} : </{tag}> alors que <{ouvert}> ligne {ligne} n'est pas ferme")
+          p = P(); p.feed(open('v2/index.html', encoding='utf-8').read())
+          for tag, ligne in p.pile: p.erreurs.append(f"<{tag}> ligne {ligne} jamais ferme")
+          for i in set(p.ids):
+              if p.ids.count(i) > 1: p.erreurs.append(f"id en double : {i}")
+          for r in REQUIS:
+              if r not in p.ids: p.erreurs.append(f"Element manquant : {r}")
+          if p.erreurs:
+              print("PROTECTION : probleme detecte"); [print("-", e) for e in p.erreurs]; sys.exit(1)
+          print("PROTECTION : tout est propre")
+          PY
