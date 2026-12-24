@@ -27,7 +27,6 @@
 <button id="btnInscription" type="button">Créer un compte</button>
 <button id="btnOubli" type="button">Mot de passe oublié</button>
   <button id="btnMenu" type="button" style="display:none">☰ Menu</button>
-<button id="btnMenu" type="button" style="display:none">☰ Menu</button>
 <button id="btnDeconnexion" type="button" style="display:none;position:fixed;right:12px;bottom:76px;z-index:99">Déconnexion</button>
 <p id="message"></p>
 </main>
@@ -53,7 +52,7 @@ const btnOubli = document.getElementById("btnOubli");
 const btnInscription = document.getElementById("btnInscription");
 const btnDeconnexion = document.getElementById("btnDeconnexion");
   const btnMenu = document.getElementById("btnMenu");
-const menuOutils = document.getElementById("menuOutils");
+const menuOutils = document.getElementById("menuSanko");
 let modeInscription = false;
 function majBoutons(session) {
   btnOubli.style.display = session ? "none" : "";
