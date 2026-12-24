@@ -350,3 +350,44 @@ document.getElementById("btnConnexion").addEventListener("click", async () => {
 message.textContent = "Prêt";
 const { data: { session } } = await supabase.auth.getSession();
 if (session) { await accueil(session.user); }
+// Menu du bas
+champMedia.placeholder = "Lien image ou vidéo (.mp4) optionnel";
+
+function afficherVideos() {
+  const vids = (tousPosts || []).filter(p => {
+    const u = p.media_url || p.media || "";
+    return /\.(mp4|webm|mov)(\?|$)/i.test(u);
+  });
+  fil.innerHTML = "";
+  if (!vids.length) {
+    fil.innerHTML = "<p style='padding:20px;text-align:center'>Aucune vidéo pour le moment 🎬<br>Publie un lien .mp4 avec le bouton +</p>";
+    return;
+  }
+  for (const p of vids) {
+    const v = document.createElement("video");
+    v.src = p.media_url || p.media;
+    v.controls = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.className = "videoPlein";
+    fil.append(v);
+  }
+}
+
+const menuBas = document.createElement("nav");
+menuBas.id = "menuBas";
+const boutonsMenu = [
+  ["🏠", "Accueil", () => { zonePubli.style.display = "none"; zoneProfil.style.display = "none"; afficher(); }],
+  ["🎬", "Vidéos", () => { zonePubli.style.display = "none"; zoneProfil.style.display = "none"; afficherVideos(); }],
+  ["➕", "", () => { zoneProfil.style.display = "none"; zonePubli.style.display = "block"; window.scrollTo(0, 0); champTexte.focus(); }],
+  ["💬", "Messages", () => { zonePubli.style.display = "none"; zoneProfil.style.display = "none"; fil.innerHTML = "<p style='padding:20px;text-align:center'>Messages : bientôt 💬</p>"; }],
+  ["👤", "Profil", () => { zonePubli.style.display = "none"; zoneProfil.style.display = "block"; window.scrollTo(0, 0); }]
+];
+for (const [icone, libelle, action] of boutonsMenu) {
+  const b = document.createElement("button");
+  b.innerHTML = icone + (libelle ? "<span>" + libelle + "</span>" : "");
+  if (!libelle) b.className = "boutonPlus";
+  b.onclick = action;
+  menuBas.append(b);
+}
+document.body.append(menuBas);
