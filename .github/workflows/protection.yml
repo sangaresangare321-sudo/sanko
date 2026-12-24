@@ -11,7 +11,7 @@ jobs:
           from html.parser import HTMLParser
           import sys
           VOID = {'input','br','img','hr','meta','link','source'}
-          REQUIS = ['champPrenom','champNom','champVille','champDateNaissance','champPhoto','champEmail','champMotDePasse','champConfirmation','caseConditions','btnConnexion','btnInscription','btnMotDePasseOublie']
+                    REQUIS = ['champPseudo','champTelephone','champNaissance','champPhoto','champEmail','champMotDePasse','champConfirmation','champCondition','btnConnexion','btnInscription','btnOubli']
           class P(HTMLParser):
               def __init__(self):
                   super().__init__(); self.pile=[]; self.ids=[]; self.erreurs=[]
