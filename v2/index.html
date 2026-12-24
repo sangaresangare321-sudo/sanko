@@ -70,6 +70,18 @@ btnDeconnexion.onclick = async () => {
   btnMenu.onclick = () => {
   menuOutils.style.display = menuOutils.style.display === "none" ? "" : "none";
 };
+  btnConnexion.onclick = async () => {
+  if (zoneInscription.style.display === "none") {
+    zoneInscription.style.display = "";
+    msg.textContent = "Entre ton email et ton mot de passe, puis appuie encore sur Se connecter.";
+    return;
+  }
+  const email = document.getElementById("champEmail").value.trim();
+  const motDePasse = document.getElementById("champMotDePasse").value;
+  const { error } = await supabase.auth.signInWithPassword({ email, password: motDePasse });
+  if (error) { msg.textContent = error.message; return; }
+  location.reload();
+};
 btnInscription.onclick = async () => {
   if (!modeInscription) {
     modeInscription = true;
