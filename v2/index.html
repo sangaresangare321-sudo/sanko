@@ -67,6 +67,9 @@ btnDeconnexion.onclick = async () => {
   await supabase.auth.signOut();
   location.reload();
 };
+  btnMenu.onclick = () => {
+  menuOutils.style.display = menuOutils.style.display === "none" ? "" : "none";
+};
 btnInscription.onclick = async () => {
   if (!modeInscription) {
     modeInscription = true;
