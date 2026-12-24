@@ -58,7 +58,8 @@ let modeInscription = false;
 function majBoutons(session) {
   btnOubli.style.display = session ? "none" : "";
   btnInscription.style.display = session ? "none" : "";
-  btnDeconnexion.style.display = session ? "" : "none";
+  btnDeconnexion.style.display = session ? "" : "none"; btnMenu.style.display = session ? "" : "none";
+if (!session) menuOutils.style.display = "none";
 }
 supabase.auth.getSession().then(({ data }) => majBoutons(data.session));
 supabase.auth.onAuthStateChange((event, session) => majBoutons(session));
