@@ -1,33 +1,44 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sanko V2</title>
+<title>SANKO</title>
 <link rel="stylesheet" href="style.css?v=9">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f172a">
 </head>
 <body>
 <main id="ecranConnexion">
-<h1>Sanko</h1>
+<h1>SANKO</h1>
+<div id="zoneInscription" style="display:none">
+<input id="champPrenom" type="text" placeholder="Prénom">
+<input id="champNom" type="text" placeholder="Nom">
+<input id="champPseudo" type="text" placeholder="Nom d'utilisateur (@pseudo)">
+<input id="champTelephone" type="tel" placeholder="Téléphone (facultatif)">
+<label>Date de naissance <input id="champNaissance" type="date"></label>
+<label>Photo de profil (facultative) <input id="champPhoto" type="file" accept="image/*"></label>
+<input id="champConfirmation" type="password" placeholder="Confirme le mot de passe">
+<label><input id="champConditions" type="checkbox"> J'accepte la politique de confidentialité et les conditions d'utilisation</label>
+</div>
 <input id="champEmail" type="email" placeholder="Email">
 <input id="champMotDePasse" type="password" placeholder="Mot de passe">
-<button id="btnConnexion">Se connecter</button>
+<button id="btnConnexion" type="button">Se connecter</button>
 <button id="btnInscription" type="button">Créer un compte</button>
-<button id="btnOubli" type="button">Mot de passe oublié ?</button>
-<button id="btnDeconnexion" type="button" style="display:none;position:fixed;right:12px;bottom:76px;z-index:999;width:auto;padding:10px 14px;">Se déconnecter</button>
+<button id="btnOubli" type="button">Mot de passe oublié</button>
+<button id="btnDeconnexion" type="button" style="display:none;position:fixed;right:12px;bottom:76px;z-index:99">Déconnexion</button>
 <p id="message"></p>
-<section id="fil"></section>
 </main>
+<section id="fil"></section>
 <script type="module" src="app.js?v=10"></script>
 <script type="module" src="core.js?v=10"></script>
 <script type="module">
-import { supabase } from "../supabase-config.js";
+import { supabase } from "./supabase-config.js";
 const msg = document.getElementById("message");
 const btnOubli = document.getElementById("btnOubli");
 const btnInscription = document.getElementById("btnInscription");
 const btnDeconnexion = document.getElementById("btnDeconnexion");
+let modeInscription = false;
 function majBoutons(session) {
   btnOubli.style.display = session ? "none" : "";
   btnInscription.style.display = session ? "none" : "";
@@ -40,24 +51,51 @@ btnDeconnexion.onclick = async () => {
   location.reload();
 };
 btnInscription.onclick = async () => {
-  const email = document.getElementById("champEmail").value.trim();
-  const password = document.getElementById("champMotDePasse").value;
-  if (!email || password.length < 6) {
-    msg.textContent = "Écris ton email et un mot de passe de 6 caractères minimum.";
+  if (!modeInscription) {
+    modeInscription = true;
+    document.getElementById("zoneInscription").style.display = "";
+    btnInscription.textContent = "Valider mon inscription";
+    msg.textContent = "Remplis le formulaire puis appuie sur Valider.";
     return;
   }
+  const prenom = document.getElementById("champPrenom").value.trim();
+  const nom = document.getElementById("champNom").value.trim();
+  const pseudo = document.getElementById("champPseudo").value.trim().replace(/^@/, "").toLowerCase();
+  const telephone = document.getElementById("champTelephone").value.trim();
+  const naissance = document.getElementById("champNaissance").value;
+  const email = document.getElementById("champEmail").value.trim();
+  const password = document.getElementById("champMotDePasse").value;
+  const confirmation = document.getElementById("champConfirmation").value;
+  const conditions = document.getElementById("champConditions").checked;
+  if (!prenom || !nom) { msg.textContent = "Écris ton prénom et ton nom."; return; }
+  if (!/^[a-z0-9._]{3,30}$/.test(pseudo)) { msg.textContent = "Pseudo : 3 à 30 caractères, lettres, chiffres, point ou _."; return; }
+  if (!naissance) { msg.textContent = "Choisis ta date de naissance."; return; }
+  if (!email || password.length < 6) { msg.textContent = "Écris ton email et un mot de passe de 6 caractères minimum."; return; }
+  if (password !== confirmation) { msg.textContent = "Les deux mots de passe ne sont pas identiques."; return; }
+  if (!conditions) { msg.textContent = "Coche l'acceptation des conditions pour continuer."; return; }
+  msg.textContent = "Vérification du pseudo...";
+  const { data: existe } = await supabase.from("profiles").select("id").ilike("username", pseudo).maybeSingle();
+  if (existe) { msg.textContent = "Ce pseudo est déjà pris, choisis-en un autre."; return; }
   msg.textContent = "Création du compte...";
   const { data, error } = await supabase.auth.signUp({
     email, password,
-    options: { emailRedirectTo: location.origin + location.pathname }
+    options: {
+      emailRedirectTo: location.origin + location.pathname,
+      data: { prenom, nom, username: pseudo, telephone, date_naissance: naissance }
+    }
   });
   if (error) { msg.textContent = "Erreur : " + error.message; return; }
-  if (data.session) { location.reload(); return; }
-  msg.textContent = "Compte créé. Ouvre ta boîte mail et touche le lien de confirmation, puis reviens te connecter.";
+  if (data.session && data.user) {
+    await supabase.from("profiles").update({ prenom, nom, username: pseudo, telephone, date_naissance: naissance }).eq("id", data.user.id);
+    msg.textContent = "Compte créé, bienvenue sur SANKO.";
+    setTimeout(() => location.reload(), 800);
+  } else {
+    msg.textContent = "Compte créé. Ouvre ta boîte mail et touche le lien de confirmation, puis reviens te connecter.";
+  }
 };
 btnOubli.onclick = async () => {
   const email = document.getElementById("champEmail").value.trim();
-  if (!email) { msg.textContent = "Écris d'abord ton email ci-dessus."; return; }
+  if (!email) { msg.textContent = "Écris d'abord ton email."; return; }
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: location.origin + location.pathname
   });
