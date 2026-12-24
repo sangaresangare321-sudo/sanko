@@ -297,3 +297,54 @@ async function ouvrirCommentaires(post, zone) {
   ligne.append(champ, btn);
   zone.appendChild(ligne);
 }
+async function charger() {
+  const { data: posts, error } = await supabase
+    .from("posts").select("*").order("created_at", { ascending: false }).limit(50);
+  if (error) throw error;
+  tousPosts = posts;
+  const ids = [...new Set(posts.map(auteurId).filter(Boolean))];
+  if (ids.length) {
+    const { data: profils } = await supabase.from("profiles").select("*").in("id", ids);
+    for (const p of profils || []) auteurs[p.id] = p;
+  }
+  const { data: profil } = await supabase.from("profiles").select("*").eq("id", moi.id).maybeSingle();
+  monProfil = profil;
+  if (profil) {
+    champNom.value = profil.prenom || "";
+    champVille.value = profil.ville || "";
+    champPhoto.value = profil.photo || "";
+  }
+  await afficher();
+}
+
+async function accueil(user) {
+  moi = user;
+  const { data: profil, error } = await supabase
+    .from("profiles").select("*").eq("id", user.id).maybeSingle();
+  if (error) throw error;
+  monProfil = profil;
+  message.textContent = "Bonjour " + (profil ? nomDe(profil) : user.email) + " 👋";
+  for (const id of ["champEmail", "champMotDePasse", "btnConnexion"]) {
+    document.getElementById(id).style.display = "none";
+  }
+  barre.style.display = "flex";
+  zonePubli.style.display = "flex";
+  zoneProfil.style.display = "flex";
+  onglets.style.display = "flex";
+  await charger();
+}
+
+document.getElementById("btnConnexion").addEventListener("click", async () => {
+  const email = document.getElementById("champEmail").value.trim();
+  const password = document.getElementById("champMotDePasse").value;
+  message.textContent = "Connexion...";
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    await accueil(data.user);
+  } catch (e) {
+    message.textContent = "Erreur : " + e.message;
+  }
+});
+
+message.textContent = "Prêt";
