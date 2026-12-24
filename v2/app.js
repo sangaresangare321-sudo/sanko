@@ -127,3 +127,85 @@ async function sauverProfil() {
 
 async function voirNotifications() {
   const mesPosts = tousPosts.filter(p => auteurId
+(p) === moi.id).map(p => p.id);
+  if (!mesPosts.length) { message.textContent = "🔔 Aucune notification."; return; }
+  const likes = await supabase.from("likes").select("*").in("post_id", mesPosts);
+  const coms = await supabase.from("comments").select("*").in("post_id", mesPosts);
+  const nLikes = likes.data ? likes.data.filter(l => l.user_id !== moi.id).length : 0;
+  const nComs = coms.data ? coms.data.filter(c => c.user_id !== moi.id).length : 0;
+  message.textContent = "🔔 " + nLikes + " j'aime et " + nComs + " commentaire(s) sur tes publications.";
+}
+
+function mesInterets() {
+  const mots = {};
+  for (const p of tousPosts.filter(p => auteurId(p) === moi.id)) {
+    for (const m of texteDe(p).toLowerCase().split(/\W+/)) {
+      if (m.length > 3) mots[m] = (mots[m] || 0) + 1;
+    }
+  }
+  return mots;
+}
+
+function score(p, interets) {
+  const ageH = (Date.now() - new Date(p.created_at)) / 3600000;
+  let pts = 100 / (1 + ageH / 12);
+  if (mediaDe(p)) pts += 25;
+  pts += Math.min(texteDe(p).length / 10, 15);
+  pts += (p.likes_count || p.likes || 0) * 3;
+  if (interets) for (const m of texteDe(p).toLowerCase().split(/\W+/)) if (interets[m]) pts += 8;
+  return pts;
+}
+
+function diversifier(liste) {
+  const vus = {}, sortie = [];
+  for (const p of liste) {
+    const a = auteurId(p);
+    vus[a] = (vus[a] || 0) + 1;
+    sortie.push({ p, s: p._score - (vus[a] - 1) * 20 });
+  }
+  return sortie.sort((x, y) => y.s - x.s).map(x => x.p);
+}
+
+async function idsRelation(table, colonneMoi, colonneAutre) {
+  const { data, error } = await supabase.from(table).select(colonneAutre).eq(colonneMoi, moi.id);
+  if (error) return null;
+  return new Set(data.map(r => r[colonneAutre]));
+}
+
+async function afficher() {
+  const interets = mesInterets();
+  let liste = tousPosts.map(p => ({ ...p, _score: score(p, mode === "pourtoi" ? interets : null) }));
+  if (recherche) {
+    liste = liste.filter(p =>
+      texteDe(p).toLowerCase().includes(recherche) ||
+      nomDe(auteurs[auteurId(p)]).toLowerCase().includes(recherche));
+  } else if (mode === "abonnements") {
+    const ids = await idsRelation("follows", "follower_id", "following_id");
+    if (!ids) return vide("Table des abonnements introuvable, on la créera ensemble.");
+    liste = liste.filter(p => ids.has(auteurId(p)));
+  } else if (mode === "amis") {
+    const ids = await idsRelation("friendships", "user_id", "friend_id");
+    if (!ids) return vide("Table des amis introuvable, on la créera ensemble.");
+    liste = liste.filter(p => ids.has(auteurId(p)));
+  } else if (mode === "proximite") {
+    const ville = monProfil && (monProfil.ville || monProfil.city);
+    if (!ville) return vide("Remplis ta ville dans Mon profil, juste au-dessus, pour voir À proximité.");
+    liste = liste.filter(p => {
+      const a = auteurs[auteurId(p)] || {};
+      return (a.ville || a.city) === ville;
+    });
+  } else if (mode === "decouverte") {
+    liste = liste.filter(p => auteurId(p) !== moi.id);
+    liste.forEach(p => p._score += Math.random() * 40);
+  }
+  liste.sort((a, b) => b._score - a._score);
+  if (mode === "pourtoi" || mode === "decouverte") liste = diversifier(liste);
+  dessiner(liste);
+}
+
+function vide(texte) {
+  fil.innerHTML = "";
+  const d = creer("div", texte);
+  d.className = "vide";
+  fil.appendChild(d);
+}
