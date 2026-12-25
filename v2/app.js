@@ -500,3 +500,29 @@ async function chargerTout(){
 setTimeout(chargerTout, 1200);
 setInterval(chargerTout, 20000);
 alert("app.js OK");
+document.addEventListener("click", async function(e){
+  var t = (e.target.textContent || "").trim();
+  if (t.indexOf("Publier") === -1 || t.length > 20) return;
+  var zone = document.querySelector("textarea");
+  var texte = zone ? zone.value.trim() : "";
+  if (!texte) { alert("Texte vide lu"); return; }
+  e.stopPropagation();
+  e.preventDefault();
+  const u = await supabase.auth.getUser();
+  var uid = u.data.user ? u.data.user.id : null;
+  var essais = [
+    { author_id: uid, content: texte },
+    { user_id: uid, content: texte },
+    { author_id: uid, texte: texte },
+    { user_id: uid, texte: texte },
+    { content: texte },
+    { texte: texte }
+  ];
+  var err = null;
+  for (var i = 0; i < essais.length; i++) {
+    const r = await supabase.from("posts").insert(essais[i]);
+    if (!r.error) { alert("Publié en public ✅"); if (zone) zone.value = ""; chargerTout(); return; }
+    err = r.error;
+  }
+  alert("Refusé : " + err.message);
+}, true);
