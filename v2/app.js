@@ -412,3 +412,50 @@ c.querySelector("p").textContent = p.content || p.texte || "";
 fil.appendChild(c);
 });
 })();
+let dernierTexte = "";
+document.addEventListener("input", function(e){
+  if (e.target.tagName === "TEXTAREA") dernierTexte = e.target.value;
+}, true);
+
+async function chargerPublic(){
+  const r = await supabase.from("posts").select("*").order("created_at",{ascending:false});
+  if (r.error) { alert("Lecture : " + r.error.message); return; }
+  var fil = document.getElementById("fil");
+  if (!fil) return;
+  fil.querySelectorAll(".postPublic").forEach(function(x){ x.remove(); });
+  (r.data || []).forEach(function(p){
+    var c = document.createElement("div");
+    c.className = "postPublic";
+    c.style.cssText = "background:#16213a;border:1px solid #2a3a5f;border-radius:16px;padding:16px;margin:12px;color:#fff;font-family:sans-serif";
+    c.innerHTML = "<b>👤 Sanko</b><p style='margin:10px 0 0'></p>";
+    c.querySelector("p").textContent = p.content || p.texte || "";
+    fil.appendChild(c);
+  });
+}
+
+document.addEventListener("click", async function(e){
+  var b = e.target.closest("button");
+  if (!b || (b.textContent || "").trim().indexOf("Publier") === -1) return;
+  var texte = dernierTexte.trim();
+  if (!texte) return;
+  e.stopPropagation();
+  const u = await supabase.auth.getUser();
+  var uid = u.data.user ? u.data.user.id : null;
+  var essais = [
+    { author_id: uid, content: texte },
+    { user_id: uid, content: texte },
+    { author_id: uid, texte: texte },
+    { user_id: uid, texte: texte },
+    { content: texte },
+    { texte: texte }
+  ];
+  var derniereErreur = null;
+  for (var i = 0; i < essais.length; i++) {
+    const r = await supabase.from("posts").insert(essais[i]);
+    if (!r.error) { dernierTexte = ""; chargerPublic(); return; }
+    derniereErreur = r.error;
+  }
+  alert("Envoi refusé : " + derniereErreur.message);
+}, true);
+
+setTimeout(chargerPublic, 1000);
