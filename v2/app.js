@@ -329,7 +329,7 @@ async function accueil(user) {
   }
   barre.style.display = "flex";
   zonePubli.style.display = "flex";
-  zoneProfil.style.display = "flex";
+      zoneProfil.style.display = "none";
   onglets.style.display = "flex";
   await charger();
 }
