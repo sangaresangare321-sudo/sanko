@@ -49,6 +49,18 @@ document.getElementById("navProfil").onclick=()=>{const m=document.getElementByI
 document.getElementById("navAmis").onclick=()=>{document.querySelectorAll("#onglets button")[1].click();window.scrollTo(0,0)};
 document.getElementById("navNotifs").onclick=()=>document.getElementById("btnNotif")?.click();
 </script>
+  <script>
+document.addEventListener("click",function(e){
+var b=e.target.closest("button");if(!b)return;
+var t=(b.textContent||"").trim();
+if(t.indexOf("Amis")==-1||t.length>20)return;
+var tous=document.querySelectorAll("button");
+for(var i=0;i<tous.length;i++){
+if((tous[i].textContent||"").trim()=="Amis"&&tous[i]!==b){
+tous[i].click();window.scrollTo(0,0);
+alert("Onglet Amis activé");return;}}
+alert("Bouton touché, onglet introuvable");});
+  </script>
 <script type="module">
 import { supabase } from "../supabase-config.js";
 const msg = document.getElementById("message");
