@@ -58,8 +58,8 @@ var tous=document.querySelectorAll("button,div,span,a");
 for(var i=0;i<tous.length;i++){
 if((tous[i].textContent||"").trim()=="Amis"&&tous[i]!==b){
 tous[i].click();window.scrollTo(0,0);
-alert("Onglet Amis activé");return;}}
-alert("Bouton touché, onglet introuvable");});
+return;}}
+});
   </script>
 <script type="module">
 import { supabase } from "../supabase-config.js";
