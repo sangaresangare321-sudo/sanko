@@ -32,8 +32,8 @@ function creer(tag, texte) {
 
 // Barre du haut : recherche + notifications
 const barre = creer("div"); barre.className = "ligne";
-const champRecherche = creer("input"); champRecherche.placeholder = "🔍 Rechercher...";
-const btnNotif = creer("button", "🔔");
+const champRecherche = creer("input"); champRecherche.id = "champRecherche"; champRecherche.placeholder = "🔍 Rechercher...";
+const btnNotif = creer("button", "🔔"); btnNotif.id = "btnNotif";
 barre.append(champRecherche, btnNotif);
 fil.before(barre);
 barre.style.display = "none";
