@@ -49,16 +49,22 @@ document.getElementById("navProfil").onclick=()=>{const m=document.getElementByI
 document.getElementById("navAmis").onclick=()=>{document.querySelectorAll("#onglets button")[1].click();window.scrollTo(0,0)};
 document.getElementById("navNotifs").onclick=()=>document.getElementById("btnNotif")?.click();
 </script>
-  <script>
+<script>
 function montrer(id){var e=document.getElementById(id);if(e)e.style.display="block";}
 function cacher(id){var e=document.getElementById(id);if(e)e.style.display="none";}
-document.getElementById("navAccueil").onclick=function(){cacher("menuSanko");cacher("zonePubli");window.scrollTo(0,0);};
-document.getElementById("navAmis").onclick=function(){cacher("zonePubli");var m=document.getElementById("menuAmis");if(m)m.click();window.scrollTo(0,0);};
-document.getElementById("navPublier").onclick=function(){cacher("menuSanko");montrer("zonePubli");window.scrollTo(0,0);};
-document.getElementById("navNotifs").onclick=function(){var b=document.getElementById("btnNotif");if(b)b.click();};
-document.getElementById("navProfil").onclick=function(){var m=document.getElementById("menuSanko");if(m)m.style.display=(m.style.display==="none"||!m.style.display)?"block":"none";window.scrollTo(0,0);};
-  </script>
-<script type="module">
+function panneau(titre,texte){
+var p=document.getElementById("panneauSanko");
+if(!p){p=document.createElement("div");p.id="panneauSanko";
+p.style.cssText="position:fixed;left:12px;right:12px;bottom:90px;background:#16213a;color:#fff;border:1px solid #2a3a5f;border-radius:16px;padding:18px;z-index:999;font-family:sans-serif";
+document.body.appendChild(p);}
+p.innerHTML="<div style='display:flex;justify-content:space-between;align-items:center'><b style='font-size:19px'>"+titre+"</b><button onclick=\"document.getElementById('panneauSanko').style.display='none'\" style='background:none;border:none;color:#fff;font-size:20px'>✕</button></div><p style='color:#aab;margin:12px 0 0'>"+texte+"</p>";
+p.style.display="block";}
+document.getElementById("navAccueil").onclick=function(){cacher("menuSanko");cacher("zonePubli");cacher("panneauSanko");window.scrollTo(0,0);};
+document.getElementById("navAmis").onclick=function(){cacher("menuSanko");cacher("zonePubli");panneau("👥 Amis","Tes amis apparaîtront ici. Aucun ami pour le moment.");window.scrollTo(0,0);};
+document.getElementById("navPublier").onclick=function(){cacher("menuSanko");cacher("panneauSanko");montrer("zonePubli");window.scrollTo(0,0);};
+document.getElementById("navNotifs").onclick=function(){cacher("menuSanko");panneau("🔔 Notifications","Aucune notification pour le moment.");};
+document.getElementById("navProfil").onclick=function(){cacher("panneauSanko");var m=document.getElementById("menuSanko");if(m)m.style.display=(m.style.display==="none"||!m.style.display)?"block":"none";window.scrollTo(0,0);};
+</script>
 import { supabase } from "../supabase-config.js";
 const msg = document.getElementById("message");
 const btnOubli = document.getElementById("btnOubli");
