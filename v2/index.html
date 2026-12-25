@@ -42,7 +42,13 @@
 <button id="menuDeconnexion" type="button">Déconnexion</button>
   </nav>
 <script type="module" src="app.js?v=107"></script>
-<script type="module" src="core.js?v=12"></script>
+<script type="module" src="core.js?v=12"></script><script>
+document.getElementById("navPublier").onclick=()=>{document.getElementById("zonePubli").style.display="block";window.scrollTo(0,0)};
+document.getElementById("navAccueil").onclick=()=>{document.getElementById("zonePubli").style.display="none";window.scrollTo(0,0)};
+document.getElementById("navProfil").onclick=()=>document.getElementById("btnMenu").click();
+document.getElementById("navAmis").onclick=()=>document.getElementById("menuAmis").click();
+document.getElementById("navNotifs").onclick=()=>document.getElementById("btnNotif")?.click();
+</script>
 <script type="module">
 import { supabase } from "../supabase-config.js";
 const msg = document.getElementById("message");
