@@ -39,7 +39,9 @@ fil.before(barre);
 barre.style.display = "none";
 champRecherche.oninput = () => { recherche = champRecherche.value.toLowerCase(); afficher(); };
 btnNotif.onclick = voirNotifications;
-
+const stories = creer("div"); stories.id = "stories";
+stories.innerHTML = '<div class="story"><div class="storyCercle storyPlus">+</div><span>Votre story</span></div>' + ["A","B","C","D","E"].map(l => '<div class="story"><div class="storyCercle">' + l + '</div><span>Story</span></div>').join("");
+fil.before(stories);
 // Publier
 const zonePubli = creer("div"); zonePubli.className = "zone"; zonePubli.id = "zonePubli";
 const champTexte = creer("textarea"); champTexte.placeholder = "Partagez un moment...";
