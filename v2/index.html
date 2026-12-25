@@ -65,6 +65,7 @@ document.getElementById("navPublier").onclick=function(){cacher("menuSanko");cac
 document.getElementById("navNotifs").onclick=function(){cacher("menuSanko");panneau("🔔 Notifications","Aucune notification pour le moment.");};
 document.getElementById("navProfil").onclick=function(){cacher("panneauSanko");var m=document.getElementById("menuSanko");if(m)m.style.display=(m.style.display==="none"||!m.style.display)?"block":"none";window.scrollTo(0,0);};
 </script>
+  <script type="module">
 import { supabase } from "../supabase-config.js";
 const msg = document.getElementById("message");
 const btnOubli = document.getElementById("btnOubli");
