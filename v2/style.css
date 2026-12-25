@@ -94,3 +94,8 @@ body { padding-top: 6px; }
 #btnMenu { left: auto; right: 16px; }
 .carte { background: #111827; color: #e2e8f0; border: 1px solid #1e293b; border-radius: 16px; }
 .carte p { color: #e2e8f0; }
+#entete{display:flex;align-items:center;gap:8px}
+#entete h1{color:#fff;font-size:24px;letter-spacing:1px;margin:0}
+#entete h1 span{color:#22c55e}
+#recherche{flex:1;min-width:0;padding:10px 14px;border-radius:999px;border:1px solid #334155;background:#1e293b;color:#fff}
+#btnNotif,#entete #btnMenu{position:static;width:40px;height:40px;border-radius:50%;border:1px solid #334155;background:#1e293b;font-size:18px;flex:none}
