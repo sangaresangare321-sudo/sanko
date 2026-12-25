@@ -499,3 +499,4 @@ async function chargerTout(){
 }
 setTimeout(chargerTout, 1200);
 setInterval(chargerTout, 20000);
+alert("app.js OK");
