@@ -92,3 +92,5 @@ body { padding-top: 6px; }
 #btnNotif { background: transparent; font-size: 20px; padding: 6px; }
 #champRecherche { border-radius: 24px; background: #1e293b; color: #fff; border: none; padding: 11px 16px; font-size: 15px; }
 #btnMenu { left: auto; right: 16px; }
+.carte { background: #111827; color: #e2e8f0; border: 1px solid #1e293b; border-radius: 16px; }
+.carte p { color: #e2e8f0; }
