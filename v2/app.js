@@ -41,8 +41,8 @@ champRecherche.oninput = () => { recherche = champRecherche.value.toLowerCase();
 btnNotif.onclick = voirNotifications;
 
 // Publier
-const zonePubli = creer("div"); zonePubli.className = "zone";
-const champTexte = creer("textarea"); champTexte.placeholder = "Quoi de neuf, Sangaré ?";
+const zonePubli = creer("div"); zonePubli.className = "zone"; zonePubli.id = "zonePubli";
+const champTexte = creer("textarea"); champTexte.placeholder = "Partagez un moment...";
 const champMedia = creer("input"); champMedia.placeholder = "Lien image (optionnel)";
 const btnPublier = creer("button", "Publier");
 zonePubli.append(champTexte, champMedia, btnPublier);
