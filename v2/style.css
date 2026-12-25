@@ -112,3 +112,4 @@ body{padding-bottom:84px}
 #barreBas #navAccueil{color:#22c55e}
 #barreBas #navPublier{width:52px;height:52px;border-radius:50%;background:#22c55e;color:#fff;font-size:24px;justify-content:center;margin-top:-24px}
 body{padding-bottom:84px}
+#barreBas{z-index:9999 !important}
