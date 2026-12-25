@@ -106,3 +106,9 @@ body { padding-top: 6px; }
 #barreBas #navAccueil{color:#22c55e}
 #barreBas #navPublier{width:52px;height:52px;border-radius:50%;background:#22c55e;color:#fff;font-size:24px;justify-content:center;margin-top:-24px}
 body{padding-bottom:84px}
+#barreBas{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:center;background:#0f172a;border-top:1px solid #1e293b;padding:8px 4px;z-index:50}
+#barreBas button{background:none;border:0;color:#94a3b8;font-size:20px;display:flex;flex-direction:column;align-items:center;gap:2px}
+#barreBas span{font-size:11px}
+#barreBas #navAccueil{color:#22c55e}
+#barreBas #navPublier{width:52px;height:52px;border-radius:50%;background:#22c55e;color:#fff;font-size:24px;justify-content:center;margin-top:-24px}
+body{padding-bottom:84px}
