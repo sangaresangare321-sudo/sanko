@@ -1,4 +1,3 @@
-import { supabase } from "../v2/supabase-config.js";
 
 const $ = id => document.getElementById(id);
 let moi = null, posts = [], photoData = "";
