@@ -66,8 +66,7 @@ btnProfil.onclick = sauverProfil;
 
 // Onglets
 const onglets = creer("nav"); onglets.id = "onglets";
-const modes = [["pourtoi","Pour toi"],["abonnements","Abonnements"],["amis","Amis"],
-  ["populaires","Populaires"],["decouverte","Découverte"],["proximite","À proximité"]];
+const modes = [["pourtoi","Pour toi"],["amis","Amis"],["abonnements","Abonnements"],["decouverte","Découverte"]];
 for (const [cle, libelle] of modes) {
   const b = creer("button", libelle);
   if (cle === mode) b.className = "actif";
