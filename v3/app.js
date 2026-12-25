@@ -163,3 +163,45 @@ document.querySelectorAll(".menuItem[data-menu]").forEach(b => b.onclick = () =>
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 session();
 setInterval(() => { if (moi) chargerPosts(); }, 30000);
+import { supabase } from "../supabase-config.js";
+const $ = id => http://document.getElementById(id);
+const email = $("email"), password = $("password");
+const msg = $("msg");
+$("loginBtn").onclick = async () => {
+  const { error } = await http://supabase.auth.signInWithPassword({
+    email: http://email.value, password: http://password.value
+  });
+  http://msg.textContent = error ? http://error.message : "";
+  if (!error) showApp();
+};
+$("signupBtn").onclick = async () => {
+  const { error } = await http://supabase.auth.signUp({
+    email: http://email.value, password: http://password.value
+  });
+  http://msg.textContent = error ? http://error.message : "Compte créé, connecte-toi.";
+};
+async function showApp() {
+  $("authSection").hidden = true;
+  $("appSection").hidden = false;
+  loadPosts();
+}
+async function loadPosts() {
+  const { data } = await http://supabase.from("posts")
+    .select("*").order("created_at", { ascending: false });
+  $("feed").innerHTML = (data || [])
+    .map(p => `<article><p>${p.content}</p></article>`).join("");
+}
+$("publishBtn").onclick = async () => {
+  const { data: { user } } = await http://supabase.auth.getUser();
+  const content = $("postText").value.trim();
+  if (!user || !content) return;
+  await http://supabase.from("posts").insert({ user_id: http://user.id, content });
+  $("postText").value = "";
+  loadPosts();
+};
+$("logoutBtn").onclick = async () => {
+  await http://supabase.auth.signOut();
+  http://location.reload();
+};
+const { data: { session } } = await http://supabase.auth.getSession();
+if (session) showApp();
