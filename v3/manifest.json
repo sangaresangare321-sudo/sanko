@@ -1,0 +1,19 @@
+{
+  "name": "SANKO",
+  "short_name": "SANKO",
+  "description": "Connecter le monde, valoriser nos cultures.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#22c55e",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/733/733547.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
