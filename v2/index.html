@@ -50,16 +50,13 @@ document.getElementById("navAmis").onclick=()=>{document.querySelectorAll("#ongl
 document.getElementById("navNotifs").onclick=()=>document.getElementById("btnNotif")?.click();
 </script>
   <script>
-document.addEventListener("click",function(e){
-var b=e.target.closest("button");if(!b)return;
-var t=(b.textContent||"").trim();
-if(t.indexOf("Amis")==-1||t.length>20)return;
-var tous=document.querySelectorAll("button,div,span,a");
-for(var i=0;i<tous.length;i++){
-if((tous[i].textContent||"").trim()=="Amis"&&tous[i]!==b){
-tous[i].click();window.scrollTo(0,0);
-return;}}
-});
+function montrer(id){var e=document.getElementById(id);if(e)e.style.display="block";}
+function cacher(id){var e=document.getElementById(id);if(e)e.style.display="none";}
+document.getElementById("navAccueil").onclick=function(){cacher("menuSanko");cacher("zonePubli");window.scrollTo(0,0);};
+document.getElementById("navAmis").onclick=function(){cacher("zonePubli");var m=document.getElementById("menuAmis");if(m)m.click();window.scrollTo(0,0);};
+document.getElementById("navPublier").onclick=function(){cacher("menuSanko");montrer("zonePubli");window.scrollTo(0,0);};
+document.getElementById("navNotifs").onclick=function(){var b=document.getElementById("btnNotif");if(b)b.click();};
+document.getElementById("navProfil").onclick=function(){var m=document.getElementById("menuSanko");if(m)m.style.display=(m.style.display==="none"||!m.style.display)?"block":"none";window.scrollTo(0,0);};
   </script>
 <script type="module">
 import { supabase } from "../supabase-config.js";
