@@ -392,3 +392,8 @@ for (const [icone, libelle, action] of boutonsMenu) {
   menuBas.append(b);
 }
 document.body.append(menuBas);
+document.getElementById("navAccueil").onclick=()=>{zonePubli.style.display="none";zoneProfil.style.display="none";afficher();window.scrollTo(0,0)};
+document.getElementById("navAmis").onclick=()=>document.getElementById("btnAmis")?.click();
+document.getElementById("navPublier").onclick=()=>{zoneProfil.style.display="none";zonePubli.style.display="block";window.scrollTo(0,0)};
+document.getElementById("navNotifs").onclick=()=>document.getElementById("btnNotif")?.click();
+document.getElementById("navProfil").onclick=()=>document.getElementById("btnMenu")?.click();
