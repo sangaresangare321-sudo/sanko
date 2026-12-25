@@ -459,3 +459,43 @@ document.addEventListener("click", async function(e){
 }, true);
 
 setTimeout(chargerPublic, 1000);
+// ===== SANKO COMPLET =====
+function cartePost(p){
+  var c = document.createElement("div");
+  c.className = "postPublic";
+  c.style.cssText = "background:#16213a;border:1px solid #2a3a5f;border-radius:16px;padding:16px;margin:12px;color:#fff;font-family:sans-serif";
+  var date = p.created_at ? new Date(p.created_at).toLocaleString("fr-FR") : "";
+  c.innerHTML = "<b>👤 Sanko</b> <small style='color:#8fa3c8'>" + date + "</small><p style='margin:10px 0'></p><button style='background:none;border:none;color:#ff5c7a;font-size:16px;cursor:pointer'>🤍 J'aime</button>";
+  c.querySelector("p").textContent = p.content || p.texte || "";
+  var btn = c.querySelector("button");
+  btn.onclick = function(){ btn.textContent = "❤️ J'aime"; };
+  return c;
+}
+async function chargerTout(){
+  const r = await supabase.from("posts").select("*").order("created_at",{ascending:false});
+  var fil = document.getElementById("fil");
+  if (fil && !r.error) {
+    fil.querySelectorAll(".postPublic").forEach(function(x){ x.remove(); });
+    (r.data || []).forEach(function(p){ fil.appendChild(cartePost(p)); });
+  }
+  const pr = await supabase.from("profiles").select("*");
+  var zoneAmis = document.getElementById("ecranAmis") || document.getElementById("amis");
+  if (zoneAmis && !pr.error && pr.data && pr.data.length) {
+    zoneAmis.innerHTML = "<h2 style='color:#fff;font-family:sans-serif;margin:16px'>👥 Amis</h2>" +
+      pr.data.map(function(a){
+        var nom = a.username || a.nom || a.name || a.email || "Membre Sanko";
+        return "<div style='background:#16213a;border-radius:14px;padding:14px;margin:12px;color:#fff;font-family:sans-serif'>👤 " + nom + "</div>";
+      }).join("");
+  }
+  var zoneNotifs = document.getElementById("ecranNotifs") || document.getElementById("notifs");
+  if (zoneNotifs) {
+    zoneNotifs.innerHTML = "<h2 style='color:#fff;font-family:sans-serif;margin:16px'>🔔 Notifications</h2><div style='background:#16213a;border-radius:14px;padding:14px;margin:12px;color:#fff;font-family:sans-serif'>Bienvenue sur Sanko 🎉</div>";
+  }
+  const u = await supabase.auth.getUser();
+  var zoneProfil = document.getElementById("ecranProfil") || document.getElementById("profil");
+  if (zoneProfil && u.data.user) {
+    zoneProfil.innerHTML = "<h2 style='color:#fff;font-family:sans-serif;margin:16px'>👤 Mon profil</h2><div style='background:#16213a;border-radius:14px;padding:14px;margin:12px;color:#fff;font-family:sans-serif'>" + u.data.user.email + "</div>";
+  }
+}
+setTimeout(chargerTout, 1200);
+setInterval(chargerTout, 20000);
