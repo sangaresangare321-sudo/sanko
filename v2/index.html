@@ -69,7 +69,7 @@ var b=e.target.closest("button");if(!b)return;
 if((b.textContent||"").trim().indexOf("Publier")==-1)return;
 var z=document.querySelector("textarea");
 var texte=z?z.value.trim():"";if(!texte)return;
-e.stopPropagation();e.preventDefault();
+e.preventDefault();
 var carte=document.createElement("div");
 carte.style.cssText="background:#16213a;border:1px solid #2a3a5f;border-radius:16px;padding:16px;margin:12px;color:#fff;font-family:sans-serif";
 carte.innerHTML="<b>👤 Moi</b><p style='margin:10px 0 0'></p>";
