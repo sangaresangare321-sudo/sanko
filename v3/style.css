@@ -53,3 +53,10 @@ main h2{margin:16px}
 #barreBas button span{font-size:11px}
 #barreBas button.actif{color:#22c55e}
 #btnPlus{background:#22c55e!important;color:#fff!important;width:48px;height:48px;border-radius:50%;font-size:28px!important;justify-content:center}
+body { font-family: sans-serif; margin: 0; background: #f2f2f2; }
+main { max-width: 600px; margin: auto; padding: 16px; }
+input, textarea { width: 100%; padding: 12px; margin: 6px 0;
+  box-sizing: border-box; border: 1px solid #ccc; border-radius: 8px; }
+button { padding: 10px 16px; margin: 6px 4px 6px 0; border: 0;
+  border-radius: 8px; background: #1877f2; color: white; cursor: pointer; }
+article { background: white; padding: 12px; margin: 10px 0; border-radius: 8px; }
