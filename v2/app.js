@@ -325,7 +325,7 @@ async function accueil(user) {
     .from("profiles").select("*").eq("id", user.id).maybeSingle();
   if (error) throw error;
   monProfil = profil;
-  message.textContent = "Bonjour " + (profil ? nomDe(profil) : user.email) + " 👋";
+  message.textContent = "";
   for (const id of ["champEmail", "champMotDePasse", "btnConnexion"]) {
     document.getElementById(id).style.display = "none";
   }
