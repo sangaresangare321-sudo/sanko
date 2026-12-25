@@ -64,6 +64,20 @@ document.getElementById("navAmis").onclick=function(){cacher("menuSanko");cacher
 document.getElementById("navPublier").onclick=function(){cacher("menuSanko");cacher("panneauSanko");montrer("zonePubli");window.scrollTo(0,0);};
 document.getElementById("navNotifs").onclick=function(){cacher("menuSanko");panneau("🔔 Notifications","Aucune notification pour le moment.");};
 document.getElementById("navProfil").onclick=function(){cacher("panneauSanko");var m=document.getElementById("menuSanko");if(m)m.style.display=(m.style.display==="none"||!m.style.display)?"block":"none";window.scrollTo(0,0);};
+  document.addEventListener("click",function(e){
+var b=e.target.closest("button");if(!b)return;
+if((b.textContent||"").trim().indexOf("Publier")==-1)return;
+var z=document.querySelector("textarea");
+var texte=z?z.value.trim():"";if(!texte)return;
+e.stopPropagation();e.preventDefault();
+var carte=document.createElement("div");
+carte.style.cssText="background:#16213a;border:1px solid #2a3a5f;border-radius:16px;padding:16px;margin:12px;color:#fff;font-family:sans-serif";
+carte.innerHTML="<b>👤 Moi</b><p style='margin:10px 0 0'></p>";
+carte.querySelector("p").textContent=texte;
+var fil=document.getElementById("fil")||document.querySelector("main");
+if(fil)fil.insertBefore(carte,fil.firstChild);
+if(z)z.value="";cacher("zonePubli");window.scrollTo(0,0);
+},true);
 </script>
   <script type="module">
 import { supabase } from "../supabase-config.js";
