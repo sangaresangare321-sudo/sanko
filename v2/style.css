@@ -67,3 +67,5 @@ body { padding-bottom: 84px; }
 h1 { text-align: left; font-size: 28px; margin: 6px 2px; }
 #message { min-height: 0; text-align: left; font-size: 13px; margin: 0 2px 6px; }
 #btnMenu { position: fixed !important; top: 10px; right: 12px; width: auto !important; padding: 8px 14px !important; z-index: 50; }
+main { margin-top: 0; }
+body { padding-top: 6px; }
