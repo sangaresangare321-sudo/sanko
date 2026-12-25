@@ -399,3 +399,16 @@ document.getElementById("navAmis").onclick=()=>document.getElementById("btnAmis"
 document.getElementById("navPublier").onclick=()=>{zoneProfil.style.display="none";zonePubli.style.display="block";window.scrollTo(0,0)};
 document.getElementById("navNotifs").onclick=()=>document.getElementById("btnNotif")?.click();
 document.getElementById("navProfil").onclick=()=>document.getElementById("btnMenu")?.click();
+(async function(){
+const r = await supabase.from("posts").select("*").order("created_at",{ascending:false});
+if (r.error) { alert("Lecture posts : " + r.error.message); return; }
+var fil = document.getElementById("fil");
+if (!fil || !r.data) return;
+r.data.forEach(function(p){
+var c = document.createElement("div");
+c.style.cssText = "background:#16213a;border:1px solid #2a3a5f;border-radius:16px;padding:16px;margin:12px;color:#fff;font-family:sans-serif";
+c.innerHTML = "<b>👤 Sanko</b><p style='margin:10px 0 0'></p>";
+c.querySelector("p").textContent = p.content || p.texte || "";
+fil.appendChild(c);
+});
+})();
