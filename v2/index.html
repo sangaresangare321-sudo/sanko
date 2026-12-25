@@ -45,8 +45,8 @@
 <script type="module" src="core.js?v=12"></script><script>
 document.getElementById("navPublier").onclick=()=>{document.getElementById("zonePubli").style.display="block";window.scrollTo(0,0)};
 document.getElementById("navAccueil").onclick=()=>{document.getElementById("zonePubli").style.display="none";window.scrollTo(0,0)};
-document.getElementById("navProfil").onclick=()=>document.getElementById("btnMenu").click();
-document.getElementById("navAmis").onclick=()=>document.getElementById("menuAmis").click();
+document.getElementById("navProfil").onclick=()=>{document.getElementById("zonePubli").style.display="none";document.getElementById("zoneProfil").style.display="block";window.scrollTo(0,0)};
+document.getElementById("navAmis").onclick=()=>{document.getElementById("zonePubli").style.display="none";document.getElementById("zoneProfil").style.display="block";window.scrollTo(0,0)};
 document.getElementById("navNotifs").onclick=()=>document.getElementById("btnNotif")?.click();
 </script>
 <script type="module">
