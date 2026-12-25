@@ -73,3 +73,6 @@ body { padding-top: 6px; }
 #zonePubli input, #zonePubli button { display: none; }
 #zonePubli:focus-within input, #zonePubli:focus-within button { display: block; }
 #zonePubli:focus-within textarea { height: 80px; border-radius: 14px; }
+#menuBas { background: #0b1220; border-top: 1px solid #1f2937; }
+#menuBas button { color: #9ca3af; }
+#menuBas .boutonPlus { background: #16a34a; color: #fff; }
