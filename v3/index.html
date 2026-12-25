@@ -3,98 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SANKO</title>
+<title>Sanko</title>
 <link rel="stylesheet" href="style.css">
-  <link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json">
 </head>
 <body>
-
-<div id="ecranConnexion">
-  <h1 class="logo">SANKO</h1>
-  <p class="slogan">Connecter le monde, valoriser nos cultures.</p>
-  <input id="email" type="email" placeholder="Email">
-  <input id="motdepasse" type="password" placeholder="Mot de passe">
-  <button id="btnConnexion">Se connecter</button>
-  <button id="btnInscription" class="secondaire">Créer un compte</button>
-  <p id="msgConnexion"></p>
-</div>
-
-<div id="app" style="display:none">
-  <header>
-    <span class="logoPetit">SANKO</span>
-    <input id="recherche" placeholder="Rechercher sur Sanko">
-    <button id="btnNotif">🔔</button>
-    <button id="btnMenu">☰</button>
-  </header>
-
-  <main id="ecranAccueil">
-    <div id="stories"></div>
-    <div class="composer">
-      <textarea id="textePost" placeholder="Partagez un moment..."></textarea>
-      <img id="apercuPhoto" style="display:none">
-      <div class="actionsComposer">
-        <label>📷 Photo<input id="photoPost" type="file" accept="image/*" hidden></label>
-        <label>🎥 Vidéo<input id="videoPost" type="file" accept="video/*" hidden></label>
-        <button id="btnHumeur">😊 Humeur</button>
-        <button id="btnLieu">📍 Lieu</button>
-        <button id="btnPublier">Publier</button>
-      </div>
-    </div>
-    <div id="onglets">
-      <button data-onglet="pourtoi" class="actif">Pour toi</button>
-      <button data-onglet="amis">Amis</button>
-      <button data-onglet="abonnements">Abonnements</button>
-      <button data-onglet="decouverte">Découverte</button>
-    </div>
-    <div id="fil"></div>
-  </main>
-
-  <main id="ecranExplorer" style="display:none"><h2>🧭 Explorer</h2><div id="filExplorer"></div></main>
-  <main id="ecranTV" style="display:none"><h2>📺 SANKO TV</h2><p class="vide">Les vidéos courtes arrivent ici.</p></main>
-  <main id="ecranMessages" style="display:none">
-    <h2>💬 Messages</h2>
-    <div id="listeAmis"></div>
-    <div id="conversation" style="display:none">
-      <h3 id="nomConversation"></h3>
-      <div id="messages"></div>
-      <div class="envoiMessage">
-        <input id="texteMessage" placeholder="Écrire un message...">
-        <button id="btnEnvoyer">Envoyer</button>
-      </div>
-    </div>
-  </main>
-  <main id="ecranProfil" style="display:none">
-    <h2>👤 Mon profil</h2>
-    <p id="profilEmail"></p>
-    <div id="mesPosts"></div>
-  </main>
-  <main id="ecranMenu" style="display:none">
-    <h2>☰ Menu</h2>
-    <button class="menuItem" data-menu="profil">Mon profil</button>
-    <button class="menuItem" data-menu="pages">Mes pages</button>
-    <button class="menuItem" data-menu="amis">Mes amis</button>
-    <button class="menuItem" data-menu="suggestions">Suggestions</button>
-    <button class="menuItem" data-menu="parametres">Paramètres généraux</button>
-    <button class="menuItem" data-menu="securite">Sécurité et confidentialité</button>
-    <button class="menuItem" data-menu="notifications">Notifications</button>
-    <button class="menuItem" data-menu="aide">Aide et assistance</button>
-    <button class="menuItem" data-menu="politique">Politique d'utilisation et confidentialité</button>
-    <button class="menuItem" data-menu="donnees">Télécharger mes données</button>
-    <button class="menuItem" data-menu="supprimer">Désactiver ou supprimer mon compte</button>
-    <button class="menuItem" id="btnDeconnexion">Déconnexion</button>
-    <p id="msgMenu"></p>
-  </main>
-
-  <nav id="barreBas">
-    <button data-ecran="ecranAccueil" class="actif">🏠<span>Accueil</span></button>
-    <button data-ecran="ecranExplorer">🧭<span>Explorer</span></button>
-    <button id="btnPlus">＋</button>
-    <button data-ecran="ecranTV">📺<span>SANKO TV</span></button>
-    <button data-ecran="ecranMessages">💬<span>Messages</span></button>
-    <button data-ecran="ecranProfil">👤<span>Profil</span></button>
-  </nav>
-</div>
-
+  <header><h1>Sanko</h1></header>
+<main>
+<section id="authSection">
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Mot de passe">
+<button id="loginBtn">Se connecter</button>
+<button id="signupBtn">Créer un compte</button>
+<p id="msg"></p>
+</section>
+<section id="appSection" hidden>
+<button id="logoutBtn">Se déconnecter</button>
+<textarea id="postText" placeholder="Quoi de neuf ?"></textarea>
+<button id="publishBtn">Publier</button>
+<div id="feed"></div>
+</section>
+</main>
 <script type="module" src="app.js"></script>
 </body>
 </html>
