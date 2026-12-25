@@ -182,4 +182,37 @@ if (location.hash.includes("type=recovery")) {
 }
 </script>
 </body>
+  <script>
+// ===== SANKO ECRANS =====
+(function(){
+function panneau(id){
+  var p = document.getElementById(id);
+  if (!p) {
+    p = document.createElement("div");
+    p.id = id;
+    p.style.cssText = "display:none;padding-bottom:90px";
+    document.body.appendChild(p);
+  }
+  return p;
+}
+var ecrans = {
+  navAccueil: null,
+  navAmis: panneau("ecranAmis"),
+  navNotifs: panneau("ecranNotifs"),
+  navProfil: panneau("ecranProfil")
+};
+function montrer(id){
+  var fil = document.getElementById("fil");
+  Object.keys(ecrans).forEach(function(k){
+    if (ecrans[k]) ecrans[k].style.display = (k === id) ? "block" : "none";
+  });
+  if (fil) fil.style.display = (id === "navAccueil") ? "" : "none";
+  window.scrollTo(0,0);
+}
+Object.keys(ecrans).forEach(function(id){
+  var b = document.getElementById(id);
+  if (b) b.addEventListener("click", function(){ montrer(id); });
+});
+})();
+  </script>
 </html>
