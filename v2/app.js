@@ -98,6 +98,8 @@ const nomDe = a => (a && (a.prenom || a.full_name || a.username)) || "Utilisateu
 async function publier() {
   const texte = champTexte.value.trim();
   if (!texte && !champMedia.value.trim()) return;
+  if (!moi) { const r = await supabase.auth.getUser(); moi = r.data.user; }
+if (!moi) { message.textContent = "Non connecté"; return; }
   btnPublier.textContent = "Publication...";
   const essais = [
     { author_id: moi.id, content: texte, media_url: champMedia.value.trim() || null },
