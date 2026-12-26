@@ -82,8 +82,7 @@
     "Aucune publication pour le moment.": ["No posts yet.", "Todavía no hay publicaciones.", "Ainda não há publicações."],
     "Compte créé avec succès.": ["Account created successfully.", "Cuenta creada correctamente.", "Conta criada com sucesso."],
     "Préférences enregistrées sur cet appareil et ce compte.": ["Preferences saved on this device and account.", "Preferencias guardadas en este dispositivo y cuenta.", "Preferências guardadas neste dispositivo e conta."],
-    "Le monde se connecte.": ["The world connects.", "El mundo se conecta.", "O mundo conecta-se."]
-  };
+    "Le monde se connecte.": ["The world connects.", "El mundo se conecta.", "O mundo conecta-se."],
     "👤 Mon profil": ["👤 My profile", "👤 Mi perfil", "👤 Meu perfil"],
     "👥 Mes amis": ["👥 My friends", "👥 Mis amigos", "👥 Meus amigos"],
     "💬 Messages": ["💬 Messages", "💬 Mensajes", "💬 Mensagens"],
@@ -96,6 +95,7 @@
     "🚪 Se déconnecter": ["🚪 Log out", "🚪 Cerrar sesión", "🚪 Terminar sessão"],
     "🌍 Langue / Language": ["🌍 Language / Idioma", "🌍 Idioma / Language", "🌍 Idioma / Language"],
     "👤 Compte": ["👤 Account", "👤 Cuenta", "👤 Conta"],
+  };
   const languageNames = { fr: "Français", en: "English", es: "Español", pt: "Português" };
   const originalText = new WeakMap();
   const originalAttrs = new WeakMap();
