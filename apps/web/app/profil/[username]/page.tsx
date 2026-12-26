@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import FollowButton from "@/components/FollowButton";
 
 type Profile = {
   id:string; username:string|null; full_name:string|null; avatar_url:string|null;
@@ -15,9 +16,10 @@ export default async function ProfilePage({params}:{params:Promise<{username:str
   if(error) notFound();
   const profile=(profiles as Profile[]|null)?.find(item=>item.username===username || item.id===username);
   if(!profile) notFound();
-  const [{data:posts},{data:{user}}]=await Promise.all([
+  const [{data:posts},{data:{user}},{data:follows}]=await Promise.all([
     supabase.from("posts").select("id,content,texte,media_url,media,media_type,type_media,created_at,likes").or(`author_id.eq.${profile.id},user_id.eq.${profile.id}`).order("created_at",{ascending:false}).limit(30),
     supabase.auth.getUser(),
+    supabase.from("follows").select("follower_id,following_id").or(`follower_id.eq.${profile.id},following_id.eq.${profile.id}`),
   ]);
   const name=profile.full_name?.trim() || [profile.prenom,profile.nom].filter(Boolean).join(" ") || profile.username || "Membre Sanko";
   const avatar=profile.avatar_url || profile.photo;
@@ -34,6 +36,11 @@ export default async function ProfilePage({params}:{params:Promise<{username:str
           <h1 style={{margin:"14px 0 4px",fontSize:30}}>{name}</h1>
           <p style={{margin:"0 0 12px",color:"#8fa096"}}>@{profile.username || "membre"}</p>
           {profile.bio&&<p style={{lineHeight:1.6}}>{profile.bio}</p>}
+          <div style={{display:"flex",gap:22,marginTop:16,color:"#c6d3ca",fontSize:14}}>
+            <span><b style={{color:"#f4f8f5"}}>{followersCount}</b> abonnés</span>
+            <span><b style={{color:"#f4f8f5"}}>{followingCount}</b> abonnements</span>
+          </div>
+          {user?.id!==profile.id&&<FollowButton profileId={profile.id} initialFollowing={isFollowing} signedIn={Boolean(user)}/ >}
           {profile.ville&&<p style={{color:"#9baaa1",fontSize:13}}>⌖ {profile.ville}</p>}
           {user?.id===profile.id&&<Link href="/parametres/profil" style={{display:"inline-block",marginTop:12,padding:"10px 14px",borderRadius:10,background:"#20d58a",color:"#062014",textDecoration:"none",fontWeight:800}}>Modifier mon profil</Link>}
         </div>
