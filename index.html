@@ -863,8 +863,9 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
             : '<img src="' + esc(mediaUrl) + '" data-preview="' + esc(mediaUrl) + '" style="cursor:pointer" alt="Média">')
         : "";
       const comsHtml = pComs.map((c) =>
-        '<div class="com"><b>' + esc(getNomUser(c.user_id)) + ' :</b> ' + esc(c.texte) + '</div>'
+        '<div class="com"><b>' + esc(getNomUser(c.user_id)) + ' :</b> ' + esc(c.texte || c.content || "") + '</div>'
       ).join("");
+      const textePost = p.texte || p.content || "";
       return (
         '<div class="carte post">' +
           '<div class="ligne" style="border:0">' +
@@ -873,7 +874,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
               ? '<button type="button" class="btn gris petit" data-suppr-post="' + esc(p.id) + '">🗑️</button>'
               : '<button type="button" class="btn gris petit" data-signaler-post="' + esc(p.id) + '">🚩</button>') +
           '</div>' +
-          (p.texte ? '<p style="margin:6px 0">' + esc(p.texte) + '</p>' : '') +
+          (textePost ? '<p style="margin:6px 0">' + esc(textePost) + '</p>' : '') +
           mediaHtml +
           '<div class="actions">' +
             '<button type="button" class="btn ' + (jaiLike ? '' : 'gris') + ' petit" data-like-post="' + esc(p.id) + '" data-owner="' + esc(p.user_id) + '">👍 ' + pLikes.length + '</button>' +
@@ -1099,7 +1100,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     }
     e("mesPosts").innerHTML = miens.map((p) =>
       '<div class="carte post">' +
-        (p.texte ? '<p>' + esc(p.texte) + '</p>' : '') +
+        ((p.texte || p.content) ? '<p>' + esc(p.texte || p.content) + '</p>' : '') +
         ((p.mediaAffiche || p.media_url || p.media) ? ((p.media_type || p.type_media) === "video" ? '<video controls playsinline src="' + esc(p.mediaAffiche || p.media_url || p.media) + '"></video>' : '<img src="' + esc(p.mediaAffiche || p.media_url || p.media) + '" alt="Média">') : '') +
         '<button type="button" class="btn gris petit" style="margin-top:8px" data-suppr-post="' + esc(p.id) + '">🗑️ Supprimer</button>' +
       '</div>'
