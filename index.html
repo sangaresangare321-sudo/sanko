@@ -73,6 +73,14 @@ body.sombre .reglage-groupe{border-color:#444}
 .reglage-ligne select{max-width:58%;margin:0}
   
 .live-tuile{border:1px solid #ddd;border-radius:12px;padding:14px;margin:10px 0;background:#fff}body.sombre .live-tuile{background:#242526;border-color:#444}#mediaLive video{width:100%;max-height:65vh;object-fit:contain;background:#000;border-radius:8px}.live-commentaire{padding:8px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}
+
+.fondateur-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.fondateur-stats>div{background:#f0f2f5;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.fondateur-stats strong{font-size:19px;color:#087f5b;overflow-wrap:anywhere}
+body.sombre .fondateur-stats>div{background:#303236}
+.fondateur-ligne{padding:10px 0;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.fondateur-ligne:last-child{border-bottom:0}
+.fondateur-ligne small{display:block;opacity:.75;margin-top:3px}
 </style>
 </head>
 <body>
@@ -90,6 +98,7 @@ body.sombre .reglage-groupe{border-color:#444}
   <button type="button" data-aller="ecranParametres">⚙️ Paramètres généraux</button>
   <button type="button" data-aller="ecranConfid">🔒 Confidentialité et sécurité</button>
   <button type="button" data-aller="ecranBloques">🚫 Personnes bloquées</button>
+  <button type="button" data-aller="ecranFondateur" id="btnMenuFondateur" style="display:none">💚 Espace Fondateur</button>
   <button type="button" data-aller="ecranAide">❓ Aide</button>
   <button type="button" id="btnMenuDeconnexion">🚪 Se déconnecter</button>
 </div>
@@ -319,6 +328,34 @@ body.sombre .reglage-groupe{border-color:#444}
       <p><b>Signaler :</b> bouton 🚩 sur une publication.</p>
     </div>
   </section>
+
+<section id="ecranFondateur" class="ecran">
+  <div class="carte">
+    <h2>💚 Espace Fondateur</h2>
+    <p>Suivi privé des revenus générés par SANKO.</p>
+    <div class="fondateur-stats">
+      <div><small>Solde disponible</small><strong id="fondateurDisponible">—</strong></div>
+      <div><small>En attente</small><strong id="fondateurAttente">—</strong></div>
+      <div><small>Revenus cumulés</small><strong id="fondateurTotal">—</strong></div>
+    </div>
+    <p class="petit" id="fondateurEtat" aria-live="polite">Chargement du portefeuille…</p>
+    <button type="button" class="btn" id="btnActualiserFondateur">Actualiser le portefeuille</button>
+  </div>
+  <div class="carte">
+    <h3>Historique des revenus</h3>
+    <div id="fondateurHistorique"><p class="petit">Aucune opération pour le moment.</p></div>
+  </div>
+  <div class="carte">
+    <h3>Demandes de retrait</h3>
+    <p class="petit">Les retraits par Mobile Money ou virement bancaire seront activés après la mise en place d'un prestataire de paiement compatible. Aucun transfert automatique n'est encore disponible.</p>
+    <div id="fondateurRetraits"><p class="petit">Aucune demande de retrait.</p></div>
+  </div>
+  <div class="carte">
+    <h3>Comment les revenus seront comptabilisés</h3>
+    <p class="petit">Les crédits seront ajoutés uniquement après vérification côté serveur des paiements réels : abonnements, cadeaux Live et autres revenus autorisés. Aucun montant ne sera inventé ou crédité depuis le navigateur.</p>
+  </div>
+</section>
+
 <section id="ecranLive" class="ecran">
 <div class="carte"><h2>🔴 Sanko Live</h2><p>Lance un direct ou regarde celui de la communauté.</p>
 <input id="titreLive" maxlength="120" placeholder="Titre de ton direct">
@@ -676,6 +713,7 @@ var d=document.createElement('div');
     if(id === "ecranAccueil") chargerTout();
     if(id === "ecranVideos") afficherVideos();
     if(id === "ecranLive") chargerLives();
+    if(id === "ecranFondateur") chargerEspaceFondateur();
     if(id === "ecranRecherche") chercher();
     if(id === "ecranNotifs") chargerNotifs();
     if(id === "ecranMessages") voirUsers();
@@ -987,6 +1025,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     e("infosProfil").innerHTML = "<small>" + esc(u.email || "") + " • " + esc(u.telephone || "") + "</small>";
     ecran("ecranAccueil");
     chargerTout();
+    verifierEspaceFondateur();
   }
 
   async function chargerTout(){
@@ -1795,6 +1834,80 @@ e("btnQuitterLive")?.addEventListener("click",async()=>{if(sankoLive&&sankoLive.
 e("btnEnvoyerCommentaireLive")?.addEventListener("click",envoyerComLive);
 e("texteCommentaireLive")?.addEventListener("keydown",ev=>{if(ev.key==="Enter")envoyerComLive();});
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-live-join]");if(b){const c=b.closest(".live-tuile"),t=c?.querySelector("h3")?.textContent.replace(/^🔴\s*/,"")||"Sanko Live";connecterLive(b.dataset.liveJoin,b.dataset.liveRole,t);}});
+
+
+async function appelerPortefeuilleFondateur(){
+  if(!(await assurerJeton())) throw new Error("Session expirée. Reconnecte-toi.");
+  const r = await fetch(SB + "/rest/v1/rpc/founder_wallet_snapshot", {
+    method:"POST",
+    headers:{ apikey:CLE, Authorization:"Bearer "+jeton, "Content-Type":"application/json" },
+    body:"{}"
+  });
+  const data = await r.json().catch(()=>null);
+  if(!r.ok) throw new Error((data && (data.message || data.error || data.hint)) || "Portefeuille indisponible.");
+  return data;
+}
+function formaterXof(n){
+  return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Number(n||0))+" F CFA";
+}
+function dateFondateur(v){
+  try{return new Date(v).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"});}catch(_){return "";}
+}
+function verifierEspaceFondateur(){
+  const b=e("btnMenuFondateur");
+  if(!b || !u) return;
+  appelerPortefeuilleFondateur().then(data=>{
+    b.style.display=data ? "block" : "none";
+  }).catch(err=>{
+    console.warn("Espace Fondateur non vérifié :",err.message);
+    b.style.display="none";
+  });
+}
+async function chargerEspaceFondateur(){
+  const etat=e("fondateurEtat");
+  if(!etat) return;
+  etat.textContent="Chargement sécurisé du portefeuille…";
+  try{
+    const data=await appelerPortefeuilleFondateur();
+    if(!data){
+      e("btnMenuFondateur").style.display="none";
+      etat.textContent="Cet espace n'est pas disponible pour ce compte.";
+      return;
+    }
+    e("btnMenuFondateur").style.display="block";
+    e("fondateurDisponible").textContent=formaterXof(data.available_xof);
+    e("fondateurAttente").textContent=formaterXof(data.pending_xof);
+    e("fondateurTotal").textContent=formaterXof(data.total_earned_xof);
+    etat.textContent="Portefeuille en XOF · données privées du compte connecté.";
+    const hist=e("fondateurHistorique");
+    hist.replaceChildren();
+    const entries=Array.isArray(data.entries)?data.entries:[];
+    if(!entries.length){
+      const p=document.createElement("p");p.className="petit";p.textContent="Aucun revenu enregistré pour le moment.";hist.appendChild(p);
+    }else entries.forEach(item=>{
+      const line=document.createElement("div");line.className="fondateur-ligne";
+      const left=document.createElement("div"), title=document.createElement("strong"), detail=document.createElement("small");
+      title.textContent=item.description || (item.source==="live_gift"?"Cadeau Live":item.source==="subscription"?"Abonnement Sanko":item.source==="advertising"?"Publicité":"Opération Sanko");
+      detail.textContent=(item.status==="pending"?"En attente":item.status==="available"?"Disponible":item.status==="reversed"?"Annulé":"")+(item.created_at?" · "+dateFondateur(item.created_at):"");
+      const amount=document.createElement("strong");amount.textContent=(item.entry_type==="debit"?"−":"+")+formaterXof(item.amount_xof);
+      left.append(title,detail);line.append(left,amount);hist.appendChild(line);
+    });
+    const payouts=e("fondateurRetraits");payouts.replaceChildren();
+    const requests=Array.isArray(data.payouts)?data.payouts:[];
+    if(!requests.length){const p=document.createElement("p");p.className="petit";p.textContent="Aucune demande de retrait.";payouts.appendChild(p);}
+    else requests.forEach(item=>{
+      const line=document.createElement("div");line.className="fondateur-ligne";
+      const left=document.createElement("div"), title=document.createElement("strong"), detail=document.createElement("small");
+      title.textContent=item.method==="mobile_money"?"Mobile Money":"Virement bancaire";
+      detail.textContent=(item.status==="requested"?"Demandé":item.status==="approved"?"Approuvé":item.status==="processing"?"En traitement":item.status==="paid"?"Payé":item.status==="rejected"?"Refusé":item.status==="cancelled"?"Annulé":"Échec")+(item.requested_at?" · "+dateFondateur(item.requested_at):"");
+      const amount=document.createElement("strong");amount.textContent=formaterXof(item.amount_xof);
+      left.append(title,detail);line.append(left,amount);payouts.appendChild(line);
+    });
+  }catch(err){
+    etat.textContent="Impossible de charger le portefeuille : "+err.message;
+  }
+}
+e("btnActualiserFondateur")?.addEventListener("click",chargerEspaceFondateur);
 
 })();
 </script>
