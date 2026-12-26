@@ -396,12 +396,15 @@ async function loadStories() {
     return;
   }
   stories.querySelectorAll(".story-card").forEach((card) => card.remove());
-  for (const story of data || []) {
+  const signedStories = await Promise.all((data || []).map(async (story) => ({
+    story,
+    signed: await obtenirUrlMedia(story.media_url)
+  })));
+  for (const { story, signed } of signedStories) {
     const card = creer("button");
     card.type = "button";
     card.className = "story-card";
     const media = story.media_type === "video" ? creer("video") : creer("img");
-    const signed = await obtenirUrlMedia(story.media_url);
     media.src = signed || "";
     if (media.tagName === "VIDEO") { media.muted = true; media.playsInline = true; }
     else { media.alt = "Story"; }
