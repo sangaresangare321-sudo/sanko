@@ -179,6 +179,8 @@
     "Lire les Conditions d'utilisation": ["Read the Terms of Use", "Leer los Términos de uso", "Ler os Termos de utilização"],
     "Accepter et continuer": ["Accept and continue", "Aceptar y continuar", "Aceitar e continuar"],
     "Coche la case pour accepter les Conditions et continuer.": ["Tick the box to accept the Terms and continue.", "Marca la casilla para aceptar los términos y continuar.", "Assinale a caixa para aceitar os termos e continuar."],
+    "Normes de sécurité des enfants": ["Child Safety Standards", "Normas de seguridad infantil", "Normas de segurança infantil"],
+    "Sécurité des enfants": ["Child safety", "Seguridad infantil", "Segurança infantil"],
     "Enregistrement...": ["Saving...", "Guardando...", "A guardar..."],
   };
   const languageNames = { fr: "Français", en: "English", es: "Español", pt: "Português" };
