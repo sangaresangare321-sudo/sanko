@@ -1187,6 +1187,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       '<div class="story" data-story="' + esc(s.mediaAffiche) + '">' +
         '<img src="' + esc(s.mediaAffiche) + '" alt="Story">' +
         '<div>' + esc(getNomUser(s.author_id).split(" ")[0]) + '</div>' +
+        (s.author_id !== u.id ? '<button type="button" class="btn gris petit" data-report-story="' + esc(s.id) + '" data-owner="' + esc(s.author_id) + '">🚩</button>' : '') +
       '</div>'
     ).join("");
   }
@@ -1288,7 +1289,9 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
             : '<img src="' + esc(mediaUrl) + '" data-preview="' + esc(mediaUrl) + '" style="cursor:pointer" alt="Média">')
         : "";
       const comsHtml = pComs.map((c) =>
-        '<div class="com"><b>' + esc(getNomUser(c.user_id)) + ' :</b> ' + esc(c.texte || c.content || "") + '</div>'
+        '<div class="com"><b>' + esc(getNomUser(c.user_id)) + ' :</b> ' + esc(c.texte || c.content || "") +
+          (c.user_id !== u.id ? ' <button type="button" class="btn gris petit" data-report-comment="' + esc(c.id) + '" data-owner="' + esc(c.user_id) + '">🚩</button>' : '') +
+        '</div>'
       ).join("");
       const textePost = p.texte || p.content || "";
       return (
@@ -1409,6 +1412,34 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     const r = await sb.from("signalements").insert({ post_id: id, user_id: u.id, raison: raison.trim() });
     if(r.error){ alert("Signalement non envoyé : " + r.error.message); return; }
     alert("Signalement envoyé.");
+  }
+
+  async function signalerContenu(type, id, ownerId){
+    if(!u || !id || !ownerId || ownerId === u.id) return;
+    const lang = window.SankoI18n?.getLanguage?.() || "fr";
+    const prompts = {
+      fr:"Pourquoi signales-tu ce contenu ? (5 caractères minimum)",
+      en:"Why are you reporting this content? (at least 5 characters)",
+      es:"¿Por qué denuncias este contenido? (mínimo 5 caracteres)",
+      pt:"Porque está a denunciar este conteúdo? (mínimo 5 caracteres)"
+    };
+    const reason = prompt(prompts[lang] || prompts.fr);
+    if(!reason || reason.trim().length < 5) return;
+    const r = await sb.from("content_reports").insert({
+      reporter_id: u.id,
+      reported_user_id: ownerId,
+      content_type: type,
+      content_id: String(id),
+      reason: reason.trim()
+    });
+    if(r.error){ alert("Signalement non envoyé : " + r.error.message); return; }
+    const messages = {
+      fr:"Signalement envoyé.",
+      en:"Report submitted.",
+      es:"Denuncia enviada.",
+      pt:"Denúncia enviada."
+    };
+    alert(messages[lang] || messages.fr);
   }
 
   async function signalerUtilisateur(id){
@@ -1713,6 +1744,9 @@ try {
       if (el.hasAttribute("data-suppr-post")) return supprimerPost(el.getAttribute("data-suppr-post"));
       if (el.hasAttribute("data-signaler-post")) return signalerPost(el.getAttribute("data-signaler-post"));
       if (el.hasAttribute("data-signaler-user")) return signalerUtilisateur(el.getAttribute("data-signaler-user"));
+      if (el.hasAttribute("data-report-story")) return signalerContenu("story", el.getAttribute("data-report-story"), el.getAttribute("data-owner"));
+      if (el.hasAttribute("data-report-comment")) return signalerContenu("comment", el.getAttribute("data-report-comment"), el.getAttribute("data-owner"));
+      if (el.hasAttribute("data-report-live-comment")) return signalerContenu("live_comment", el.getAttribute("data-report-live-comment"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-like-post")) return toggleLike(el.getAttribute("data-like-post"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-toggle-com")) {
         const z = e("zoneCom" + el.getAttribute("data-toggle-com"));
@@ -1908,7 +1942,9 @@ function ajouterComLive(c){
  const z=e("commentairesLive");if(!z||!c)return;
  const p=document.createElement("p");p.className="live-commentaire";
  const b=document.createElement("b");b.textContent=c.user_id===u.id?"Moi":"Spectateur";
- const t=document.createElement("span");t.textContent=" : "+(c.text||"");p.append(b,t);z.appendChild(p);z.scrollTop=z.scrollHeight;
+ const t=document.createElement("span");t.textContent=" : "+(c.text||"");p.append(b,t);
+ if(c.user_id!==u.id){const report=document.createElement("button");report.type="button";report.className="btn gris petit";report.textContent="🚩";report.setAttribute("data-report-live-comment",c.id);report.setAttribute("data-owner",c.user_id);p.appendChild(report);}
+ z.appendChild(p);z.scrollTop=z.scrollHeight;
 }
 async function chargerComLive(id){
  e("commentairesLive").innerHTML="";
