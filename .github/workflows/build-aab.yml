@@ -2,6 +2,9 @@ name: Build SANKO AAB
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-aab.yml"
 
 jobs:
   build:
