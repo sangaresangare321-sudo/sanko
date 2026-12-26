@@ -6,11 +6,14 @@ import { createClient } from "@/lib/supabase/client";
 type FollowButtonProps = {
   profileId: string;
   initialFollowing: boolean;
+  initialFollowerCount: number;
   signedIn: boolean;
+  isOwnProfile: boolean;
 };
 
-export default function FollowButton({ profileId, initialFollowing, signedIn }: FollowButtonProps) {
+export default function FollowButton({ profileId, initialFollowing, initialFollowerCount, signedIn, isOwnProfile }: FollowButtonProps) {
   const [following, setFollowing] = useState(initialFollowing);
+  const [followerCount, setFollowerCount] = useState(initialFollowerCount);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -25,6 +28,7 @@ export default function FollowButton({ profileId, initialFollowing, signedIn }: 
     setMessage("");
     const previous = following;
     setFollowing(!previous);
+    setFollowerCount(count => Math.max(0, count + (previous ? -1 : 1)));
 
     try {
       const supabase = createClient();
@@ -38,6 +42,7 @@ export default function FollowButton({ profileId, initialFollowing, signedIn }: 
       if (result.error) throw result.error;
     } catch (error) {
       setFollowing(previous);
+      setFollowerCount(initialFollowerCount);
       setMessage(error instanceof Error ? error.message : "Impossible de mettre à jour l’abonnement.");
     } finally {
       setBusy(false);
@@ -45,8 +50,9 @@ export default function FollowButton({ profileId, initialFollowing, signedIn }: 
   }
 
   return (
-    <div>
-      <button
+    <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", marginTop: 12 }}>
+      <span style={{ color: "#c6d3ca", fontSize: 13 }}><b style={{ color: "#f4f8f5" }}>{followerCount}</b> abonnés</span>
+      {!isOwnProfile && <button
         type="button"
         onClick={toggleFollow}
         disabled={busy}
@@ -60,7 +66,7 @@ export default function FollowButton({ profileId, initialFollowing, signedIn }: 
         }}
       >
         {busy ? "…" : following ? "Abonné(e)" : "Suivre"}
-      </button>
+      </button>}
       {message && <small role="status" style={{ display: "block", color: "#e8a3a3", marginTop: 7 }}>{message}</small>}
     </div>
   );
