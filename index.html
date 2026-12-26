@@ -320,6 +320,55 @@ var d=document.createElement('div');
   const SB = "https://nwukbnpbltriuzcjkkly.supabase.co";
   const CLE = "sb_publishable_lDe4qnoQMsqK4uIfksSpFg_PeSPcDTT";
   let jeton = localStorage.getItem("sankoJeton") || "";
+  let refreshToken = localStorage.getItem("sankoRefreshToken") || "";
+
+  function enregistrerSession(session){
+    if(!session || !session.access_token) return;
+    jeton = session.access_token;
+    localStorage.setItem("sankoJeton", jeton);
+    if(session.refresh_token){
+      refreshToken = session.refresh_token;
+      localStorage.setItem("sankoRefreshToken", refreshToken);
+    }
+    if(session.expires_at){
+      localStorage.setItem("sankoExpiresAt", String(Number(session.expires_at) * 1000));
+    }else if(session.expires_in){
+      localStorage.setItem("sankoExpiresAt", String(Date.now() + Number(session.expires_in) * 1000));
+    }
+  }
+
+  function effacerSession(){
+    jeton = "";
+    refreshToken = "";
+    ["sankoJeton","sankoRefreshToken","sankoExpiresAt"].forEach(k => localStorage.removeItem(k));
+  }
+
+  function expirationDuJeton(){
+    const memorisee = Number(localStorage.getItem("sankoExpiresAt") || 0);
+    if(memorisee) return memorisee;
+    try{
+      const partie = jeton.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+      return Number(JSON.parse(atob(partie)).exp || 0) * 1000;
+    }catch(_){ return 0; }
+  }
+
+  async function assurerJeton(){
+    if(!jeton) return false;
+    const expiration = expirationDuJeton();
+    if(expiration && expiration > Date.now() + 90000) return true;
+    if(!refreshToken){ effacerSession(); return false; }
+    try{
+      const r = await fetch(SB + "/auth/v1/token?grant_type=refresh_token", {
+        method:"POST",
+        headers:{ apikey:CLE, Authorization:"Bearer " + CLE, "Content-Type":"application/json" },
+        body:JSON.stringify({ refresh_token:refreshToken })
+      });
+      const data = await r.json().catch(() => ({}));
+      if(!r.ok || !data.access_token){ effacerSession(); return false; }
+      enregistrerSession(data);
+      return true;
+    }catch(_){ return false; }
+  }
 
   const ok = (data) => ({ data, error: null });
   const ko = (message) => ({ data: null, error: { message } });
@@ -356,10 +405,7 @@ var d=document.createElement('div');
           data: (options && options.data) || {}
         });
         if(r.error) return r;
-        if(r.data.access_token){
-          jeton = r.data.access_token;
-          localStorage.setItem("sankoJeton", jeton);
-        }
+        if(r.data.access_token) enregistrerSession(r.data);
         return ok({
           user: r.data.user || r.data,
           session: r.data.access_token ? r.data : null
@@ -368,16 +414,25 @@ var d=document.createElement('div');
       async signInWithPassword({ email, password }){
         const r = await appelAuth("/auth/v1/token?grant_type=password", { email, password });
         if(r.error) return r;
-        jeton = r.data.access_token;
-        localStorage.setItem("sankoJeton", jeton);
+        enregistrerSession(r.data);
         return ok({ user: r.data.user, session: r.data });
       },
       async signOut(){
-        jeton = "";
-        localStorage.removeItem("sankoJeton");
+        if(jeton){
+          try{
+            await fetch(SB + "/auth/v1/logout", {
+              method:"POST",
+              headers:{ apikey:CLE, Authorization:"Bearer " + jeton }
+            });
+          }catch(_){}
+        }
+        effacerSession();
       },
       async resetPasswordForEmail(email){
-        return appelAuth("/auth/v1/recover", { email });
+        return appelAuth("/auth/v1/recover", {
+          email,
+          redirect_to: location.origin + location.pathname
+        });
       }
     },
     from(table){
@@ -408,6 +463,7 @@ var d=document.createElement('div');
           if(this.ou) url += "&or=" + encodeURIComponent("(" + this.ou + ")");
           if(this.ordre) url += "&order=" + this.ordre;
           if(this.limite) url += "&limit=" + this.limite;
+          await assurerJeton();
           const h = entetes();
           h.Prefer = "return=representation" + (this.up ? ",resolution=merge-duplicates" : "");
           try{
@@ -494,6 +550,32 @@ var d=document.createElement('div');
     });
   }
 
+  async function envoyerMedia(file, dossier){
+    if(!u || !u.id) throw new Error("Connecte-toi avant d'envoyer un média.");
+    if(!file || !file.type) throw new Error("Fichier média invalide.");
+    if(file.size > 8 * 1024 * 1024) throw new Error("Le média doit faire 8 Mo maximum.");
+    const autorises = ["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm"];
+    if(!autorises.includes(file.type)) throw new Error("Format non pris en charge. Utilise JPG, PNG, WEBP, GIF, MP4 ou WEBM.");
+    if(!(await assurerJeton())) throw new Error("Ta session a expiré. Reconnecte-toi.");
+    const extension = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g,"");
+    const nom = Date.now() + "-" + Math.random().toString(36).slice(2,10) + "." + extension;
+    const chemin = u.id + "/" + dossier + "/" + nom;
+    const cheminUrl = chemin.split("/").map(encodeURIComponent).join("/");
+    const r = await fetch(SB + "/storage/v1/object/media/" + cheminUrl, {
+      method:"POST",
+      headers:{
+        apikey:CLE,
+        Authorization:"Bearer " + jeton,
+        "Content-Type":file.type,
+        "x-upsert":"false"
+      },
+      body:file
+    });
+    const data = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(data.message || data.error || "Envoi du média impossible.");
+    return SB + "/storage/v1/object/public/media/" + cheminUrl;
+  }
+
   async function notifier(cible, texte){
     if(u && cible && cible !== u.id){
       await sb.from("notifications").insert({ user_id: cible, acteur_id: u.id, texte });
@@ -521,8 +603,8 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       bio: ""
     };
     const mdp = e("mdp").value;
-    if(!p.nom || !p.prenom || !p.telephone || !p.email || !p.genre || !p.age || mdp.length < 6){
-      e("etatInscription").textContent = "Remplis tout, mot de passe 6 caractères minimum.";
+    if(!p.nom || !p.prenom || !p.telephone || !p.email || !p.genre || !p.age || p.age < 13 || p.age > 120 || mdp.length < 8){
+      e("etatInscription").textContent = "Remplis tous les champs. Âge requis : 13 à 120 ans. Mot de passe : 8 caractères minimum.";
       return;
     }
     localStorage.setItem("sankoProfilAttente", JSON.stringify(p));
@@ -660,7 +742,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     const f = inp.files && inp.files[0];
     if(!f) return;
     try{
-      const img = await lireFichier(f);
+      const img = await envoyerMedia(f, "stories");
       const { error } = await sb.from("stories").insert({
         author_id: u.id,
         media_url: img,
@@ -706,14 +788,17 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     let type_media = null;
     if(f){
       try{
-        media = await lireFichier(f);
-        type_media = f.type.startsWith("video") ? "video" : "image";
+        media = await envoyerMedia(f, "posts");
+        type_media = f.type.startsWith("video/") ? "video" : "image";
       }catch(err){
         e("etatPost").textContent = "Erreur : " + err.message;
         return;
       }
     }
-    const r = await sb.from("posts").insert({ user_id: u.id, texte, media, type_media });
+    const r = await sb.from("posts").insert({
+      author_id:u.id, user_id:u.id, texte, media, media_url:media,
+      type_media, media_type:type_media
+    });
     if(r.error){
       e("etatPost").textContent = "Erreur : " + r.error.message;
       return;
@@ -734,10 +819,12 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       const pLikes = likes.filter((l) => l.post_id === p.id);
       const jaiLike = pLikes.some((l) => l.user_id === u.id);
       const pComs = coms.filter((c) => c.post_id === p.id);
-      const mediaHtml = p.media
-        ? (p.type_media === "video"
-            ? '<video controls src="' + esc(p.media) + '"></video>'
-            : '<img src="' + esc(p.media) + '" data-preview="' + esc(p.media) + '" style="cursor:pointer" alt="Média">')
+      const mediaUrl = p.media_url || p.media;
+      const mediaType = p.media_type || p.type_media;
+      const mediaHtml = mediaUrl
+        ? (mediaType === "video"
+            ? '<video controls playsinline src="' + esc(mediaUrl) + '"></video>'
+            : '<img src="' + esc(mediaUrl) + '" data-preview="' + esc(mediaUrl) + '" style="cursor:pointer" alt="Média">')
         : "";
       const comsHtml = pComs.map((c) =>
         '<div class="com"><b>' + esc(getNomUser(c.user_id)) + ' :</b> ' + esc(c.texte) + '</div>'
@@ -1051,6 +1138,8 @@ try {
   async function restaurerSession() {
     if (!jeton) return;
     try {
+      await assurerJeton();
+      if(!jeton) return;
       const r = await fetch(SB + "/auth/v1/user", {
         headers: { apikey: CLE, Authorization: "Bearer " + jeton }
       });
