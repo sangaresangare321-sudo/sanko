@@ -33,6 +33,7 @@ Les comptes ordinaires peuvent créer des signalements mais ne peuvent pas lire 
 - Ne jamais partager ou conserver des copies inutiles de contenu illégal.
 - Limiter l'accès aux signalements au personnel autorisé.
 - Réexaminer régulièrement les règles, les moyens de signalement et les procédures de réponse.
+- Avant la production, valider un mécanisme de filtrage efficace des contenus UGC interdits, notamment des contenus sexuels explicites et des médias mettant en danger des mineurs. La file de signalements actuelle est réactive ; elle ne remplace pas à elle seule un filtrage préalable lorsque celui-ci est requis par la politique Google Play.
 - Garder le contact de sécurité actif et surveillé.
 
 ## Limite actuelle à lever avant la production
