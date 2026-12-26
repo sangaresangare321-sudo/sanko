@@ -1,0 +1,64 @@
+# Préparation Google Play — SANKO
+
+Dernière revue : 26 décembre 2026
+
+Ce document est une liste de contrôle interne. Il ne constitue pas une approbation Google Play et ne remplace pas les déclarations à effectuer dans Play Console.
+
+## Changements déjà préparés dans le dépôt
+
+- Politique de confidentialité révisée et reliée depuis l'application.
+- Page publique de demande de suppression de compte : `delete-account.html`.
+- Suppression du compte déjà proposée dans les paramètres de l'application ; la page externe permet aussi de préparer une demande par e-mail.
+- Acceptation explicite des Conditions d'utilisation et des Règles de la communauté ajoutée à l'inscription.
+- Conditions d'utilisation mises à jour avec les règles de conduite et les moyens de signalement/blocage existants.
+- Package Android harmonisé entre les workflows de génération et `.well-known/assetlinks.json` : `io.github.sangaresangare321_sudo.sanko`.
+- Workflows Android configurés pour installer Android SDK Platform 36 et Build Tools 36.0.0, conformément à l'exigence API 36 applicable aux nouvelles applications depuis le 31 août 2026.
+
+## Bloqueurs avant toute soumission en production
+
+1. **Signature Android et Digital Asset Links**
+   - Le fichier `.well-known/assetlinks.json` contient encore une empreinte SHA-256 de remplacement.
+   - Il faut y mettre l'empreinte du certificat de signature réellement utilisé par l'application distribuée via Google Play.
+   - Si Play App Signing est activé, vérifier le certificat de signature de l'application dans Play Console ; l'empreinte du certificat d'upload seule peut être différente.
+   - Les secrets de signature restent dans GitHub Actions Secrets. Ne jamais les publier dans le dépôt ou dans un chat.
+
+2. **Génération et validation de l'AAB**
+   - Les workflows de build Android sont manuels et n'ont pas encore de résultat de build vérifié dans cette revue.
+   - Générer l'AAB signé, vérifier le package ID, le versionCode, le targetSdkVersion 36 et installer la version de test sur de vrais appareils Android.
+   - Lancer Bubblewrap/TWA validation et vérifier le plein écran, les liens externes, le retour Android, l'authentification, les médias, le Live et les pages légales.
+
+3. **Suppression des données**
+   - La page externe de demande de suppression prépare un e-mail ; l'utilisateur doit l'envoyer. Il s'agit d'un traitement par le support, pas d'une suppression web instantanée.
+   - Le chemin de suppression intégré et la fonction serveur doivent être testés de bout en bout sur un compte de test, avec contrôle de toutes les tables, médias, messages, commentaires, stories, Lives et données liées.
+   - Ne pas tester la suppression sur le compte fondateur ou sur un compte réel sans autorisation explicite.
+
+4. **Contenus générés par les utilisateurs**
+   - Les Conditions et l'acceptation à l'inscription sont en place.
+   - Le signalement de publications et le blocage de comptes existent, mais leur couverture doit encore être vérifiée pour les profils, messages privés, groupes, stories et commentaires Live.
+   - Prévoir une procédure opérationnelle de modération, de traitement des signalements et de retrait des contenus interdits avant l'ouverture au public.
+
+5. **Déclarations Play Console**
+   - Remplir le formulaire Sécurité des données à partir des données réellement traitées par l'application et ses SDK/prestataires.
+   - Déclarer correctement le public cible, la classification du contenu, les annonces (si elles sont ajoutées), les permissions et les identifiants de connexion destinés aux examinateurs.
+   - Renseigner l'URL de confidentialité et l'URL externe de suppression du compte.
+   - Préparer une fiche Play Store exacte : nom, description, captures d'écran réelles, icône, coordonnées et accès de démonstration.
+
+6. **Tests de compte développeur**
+   - Si le compte Play Console est un compte personnel créé après le 13 novembre 2023, Google exige un test fermé avec au moins 12 testeurs inscrits en continu pendant 14 jours avant de demander l'accès à la production.
+   - Vérifier la règle applicable au type et à la date de création du compte du propriétaire Play Console.
+
+## Ne pas soumettre tant que
+
+- l'empreinte Digital Asset Links n'est pas remplacée et vérifiée ;
+- un AAB signé avec le bon package et API cible n'a pas été construit et contrôlé ;
+- le rapport de pré-lancement et les tests réels n'ont pas été examinés ;
+- la suppression des données et la modération n'ont pas été vérifiées de bout en bout ;
+- les formulaires Play Console ne correspondent pas exactement au comportement réel de SANKO.
+
+## Références officielles
+
+- https://support.google.com/googleplay/android-developer/answer/11926878
+- https://support.google.com/googleplay/android-developer/answer/10144311
+- https://support.google.com/googleplay/android-developer/answer/10787469
+- https://support.google.com/googleplay/android-developer/answer/14151465
+- https://support.google.com/googleplay/android-developer/answer/9859455
