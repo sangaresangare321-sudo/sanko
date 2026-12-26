@@ -289,28 +289,37 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
 
   <section id="ecranProfil" class="ecran">
     <div class="carte" style="text-align:center">
+      <img id="couvertureProfil" src="" alt="Couverture du profil" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px">
       <img class="avatar" id="photoProfil" src="" alt="Avatar">
-      <input type="file" id="fichierPhotoProfil" accept="image/*">
-      <input id="profilPrenom" placeholder="Prénom" disabled aria-label="Prénom (lecture seule)">
-      <input id="profilNom" placeholder="Nom" disabled aria-label="Nom (lecture seule)">
-      <button type="button" class="btn gris" id="btnModifierNom">✏️ Modifier mon nom</button>
-      <textarea id="profilBio" rows="2" placeholder="Ta biographie..."></textarea><input id="profilVille" placeholder="Ville">
-<select id="profilVisibilite">
-<option value="amis">Amis seulement</option>
-  <option value="public">Profil public</option>
-  <option value="prive">Profil privé</option>
-</select>
-<img id="couvertureProfil" style="width:100%;border-radius:12px">
-<label>Changer la couverture
-  <input type="file" id="fichierCouverture" accept="image/*" hidden>
-</label>
-<p id="membreDepuis" class="petit"></p>
-<button id="btnTelecharger" class="btn gris">Télécharger mes données</button>
+      <h2 id="nomProfilAffiche"></h2>
+      <p id="bioProfilAffiche" class="petit"></p>
       <p id="infosProfil"><small></small></p>
-      <button type="button" class="btn" id="btnSauverProfil">Enregistrer le profil</button>
+      <p id="membreDepuis" class="petit"></p>
     </div>
-    <h3 style="margin:12px 4px">Mes publications</h3>
-    <div id="mesPosts"></div>
+    <details class="carte" id="menuOptionsProfil" style="margin-top:10px">
+      <summary style="cursor:pointer;font-weight:700;padding:8px">☰ Menu du profil — Modifier et gérer mon compte</summary>
+      <div style="display:grid;gap:10px;margin-top:12px">
+        <h3 style="margin:4px 0">👤 Informations personnelles</h3>
+        <label>Prénom<input id="profilPrenom" placeholder="Prénom" disabled aria-label="Prénom (lecture seule)"></label>
+        <label>Nom<input id="profilNom" placeholder="Nom" disabled aria-label="Nom (lecture seule)"></label>
+        <button type="button" class="btn gris" id="btnModifierNom">✏️ Modifier mon nom</button>
+        <label>Biographie<textarea id="profilBio" rows="2" placeholder="Ta biographie..."></textarea></label>
+        <label>Ville<input id="profilVille" placeholder="Ville"></label>
+        <label>Visibilité du profil<select id="profilVisibilite">
+          <option value="amis">Amis seulement</option>
+          <option value="public">Profil public</option>
+          <option value="prive">Profil privé</option>
+        </select></label>
+        <button type="button" class="btn" id="btnSauverProfil">Enregistrer les modifications</button>
+        <hr>
+        <h3 style="margin:4px 0">🖼️ Photos et couverture</h3>
+        <label>Changer ma photo de profil<input type="file" id="fichierPhotoProfil" accept="image/*"></label>
+        <label>Changer ma couverture<input type="file" id="fichierCouverture" accept="image/*"></label>
+        <button type="button" class="btn gris" id="btnTelecharger">⬇️ Télécharger mes données</button>
+      </div>
+    </details>
+    <h3 style="margin:16px 4px 8px">📝 Mes publications</h3>
+    <div id="mesPosts"><div class="carte"><small>Chargement de tes publications…</small></div></div>
   </section>
 
   <section id="ecranParametres" class="ecran">
@@ -1192,6 +1201,8 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     e("barre").style.display = "flex";
     e("bienvenue").textContent = "Bonjour " + (u.prenom || u.nom || "membre") + " 👋";
     e("photoProfil").src = (u.photo && u.photo.indexOf("via.placeholder.com") === -1) ? u.photo : AVATAR_DEFAUT;
+    e("nomProfilAffiche").textContent = ((u.prenom || "") + " " + (u.nom || "")).trim() || "Mon profil";
+    e("bioProfilAffiche").textContent = u.bio || "";
     e("profilPrenom").value = u.prenom || "";
     e("profilNom").value = u.nom || "";
     e("profilBio").value = u.bio || "";
@@ -1320,6 +1331,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       const url=new URL(location.href);url.searchParams.delete("profile");history.replaceState(history.state,"",url.pathname+url.search+url.hash);
       await ouvrirProfilMembre(profilPartage);
     }
+    voirMesPosts();
     await afficherStories();
     afficherFil();
     afficherVideos();
@@ -1836,6 +1848,8 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   u.prenom = prenom; u.nom = nom; u.bio = bio;
   u.ville = ville; u.visibilite = visibilite;
   e("bienvenue").textContent = "Bonjour " + (u.prenom || u.nom || "membre") + " 👋";
+  e("nomProfilAffiche").textContent = (prenom + " " + nom).trim() || "Mon profil";
+  e("bioProfilAffiche").textContent = bio;
   alert("Profil enregistré !");
   e("profilPrenom").disabled = true;
   e("profilNom").disabled = true;
@@ -1846,7 +1860,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   
 
   function voirMesPosts(){
-    const miens = posts.filter((p) => p.user_id === u.id);
+    const miens = posts.filter((p) => (p.user_id || p.author_id) === u.id);
     if(!miens.length){
       e("mesPosts").innerHTML = '<div class="carte"><small>Tu n\'as rien publié.</small></div>';
       return;
