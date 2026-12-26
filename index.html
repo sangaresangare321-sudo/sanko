@@ -363,7 +363,7 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
       <h2>🛡️ Modération SANKO</h2>
       <p>Traite les signalements sans délai. En cas de contenu impliquant un enfant ou de danger immédiat, applique les procédures de sécurité et contacte les autorités compétentes si nécessaire.</p>
       <p class="petit">Pour une demande de suppression externe : vérifie d’abord la propriété du compte. N’indique « Suppression effectuée » qu’après avoir réellement supprimé le compte et ses données associées.</p>
-      <p class="petit"><strong>Important :</strong> changer le statut d’un signalement ne retire pas automatiquement un contenu ni ne suspend un compte. Pour une publication signalée, utilise « Retirer cette publication » après vérification. Pour un compte, une story, un commentaire ou un message, examine le cas et applique séparément la mesure appropriée avant de le marquer comme traité.</p>
+      <p class="petit"><strong>Important :</strong> changer le statut d’un signalement ne retire pas automatiquement un contenu ni ne suspend un compte. Pour une publication signalée, utilise « Retirer cette publication » après vérification. Pour un compte signalé, le bouton « Suspendre 7 jours » applique une suspension temporaire. Pour une story, un commentaire ou un message, examine le cas et applique séparément la mesure appropriée avant de le marquer comme traité.</p>
       <p class="etat" id="etatModeration" aria-live="polite"></p>
       <button type="button" class="btn gris" id="btnActualiserModeration">Actualiser les signalements</button>
     </div>
@@ -1219,12 +1219,22 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       '<button type="button" class="btn petit" data-mod-status="completed" data-mod-kind="deletion" data-mod-id="' + esc(x.id) + '">Suppression effectuée</button>' +
       '<button type="button" class="btn gris petit" data-mod-status="rejected" data-mod-kind="deletion" data-mod-id="' + esc(x.id) + '">Refuser</button></div></article>'
     ).join("") : "<small>Aucune demande de suppression.</small>";
-    e("listeSignalementsComptes").innerHTML = usersR.data.length ? usersR.data.map(x=>render(x,"user")).join("") : "<small>Aucun signalement de compte.</small>";
+    const renderUser = (item) => render(item,"user")
+      .replace('</div></article>', '<button type="button" class="btn petit" data-suspend-user="' + esc(item.reported_user_id) + '" data-suspend-report="' + esc(item.id) + '">Suspendre 7 jours</button></div></article>');
+    e("listeSignalementsComptes").innerHTML = usersR.data.length ? usersR.data.map(renderUser).join("") : "<small>Aucun signalement de compte.</small>";
     const renderPost = (item) => render({id:item.id,reported_user_id:item.user_id,content_type:"publication",content_id:item.post_id,reason:item.raison,status:item.status,created_at:item.created_at},"post")
       .replace('</div></article>', '<button type="button" class="btn petit" data-hide-post="' + esc(item.post_id) + '" data-hide-report="' + esc(item.id) + '">Retirer cette publication</button></div></article>');
     e("listeSignalementsPosts").innerHTML = postsR.data.length ? postsR.data.map(renderPost).join("") : "<small>Aucun signalement de publication.</small>";
     e("listeSignalementsContenus").innerHTML = contentR.data.length ? contentR.data.map(x=>render(x,"content")).join("") : "<small>Aucun signalement de contenu.</small>";
     e("etatModeration").textContent = deletionR.data.length + " demande(s) de suppression et " + (usersR.data.length + postsR.data.length + contentR.data.length) + " signalement(s) chargé(s).";
+  }
+
+  async function suspendreCompte(userId, reportId){
+    if(!userId || !reportId || !confirm("Suspendre ce compte pendant 7 jours ? La personne ne pourra pas utiliser les fonctions protégées de SANKO pendant cette période.")) return;
+    const result = await sb.rpc("suspend_reported_user", { target_user_id: userId });
+    if(result.error){ alert("Suspension impossible : " + result.error.message); return; }
+    await changerStatutSignalement("user", reportId, "actioned");
+    alert("Compte suspendu pour 7 jours. La mesure et son motif de modération sont enregistrés.");
   }
 
   async function masquerPublication(postId, reportId){
@@ -1877,6 +1887,7 @@ try {
       if (el.hasAttribute("data-report-comment")) return signalerContenu("comment", el.getAttribute("data-report-comment"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-report-live-comment")) return signalerContenu("live_comment", el.getAttribute("data-report-live-comment"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-report-message")) return signalerContenu("message", el.getAttribute("data-report-message"), el.getAttribute("data-owner"));
+      if (el.hasAttribute("data-suspend-user")) return suspendreCompte(el.getAttribute("data-suspend-user"), el.getAttribute("data-suspend-report"));
       if (el.hasAttribute("data-hide-post")) return masquerPublication(el.getAttribute("data-hide-post"), el.getAttribute("data-hide-report"));
       if (el.hasAttribute("data-mod-status")) return changerStatutSignalement(el.getAttribute("data-mod-kind"),el.getAttribute("data-mod-id"),el.getAttribute("data-mod-status"));
       if (el.hasAttribute("data-like-post")) return toggleLike(el.getAttribute("data-like-post"), el.getAttribute("data-owner"));
