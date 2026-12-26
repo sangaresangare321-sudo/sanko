@@ -4,14 +4,13 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      GRADLE_OPTS: "-Xmx2g -Dorg.gradle.jvmargs=-Xmx2g"
       ANDROID_HOME: "/usr/local/lib/android/sdk"
       ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
     steps:
@@ -26,17 +25,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Decode keystore
+      - name: Decode signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           set -e
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '\r\n' | base64 -d > sanko.keystore
-          ls -lh sanko.keystore
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > sanko.keystore
+          test -s sanko.keystore
 
-      - name: Install Android SDK & Bubblewrap
+      - name: Install Android SDK and Bubblewrap
         run: |
           set -e
           npm install -g @bubblewrap/cli
-
           mkdir -p "$ANDROID_HOME/cmdline-tools"
           if [ ! -d "$ANDROID_HOME/cmdline-tools/latest" ]; then
             curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o cmdline-tools.zip
@@ -44,11 +44,8 @@ jobs:
             mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
             rm -f cmdline-tools.zip
           fi
-
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
-            "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
           mkdir -p "$HOME/.bubblewrap"
           cat > "$HOME/.bubblewrap/config.json" <<EOF
           {
@@ -57,19 +54,24 @@ jobs:
           }
           EOF
 
-      - name: Build TWA APK with Bubblewrap
+      - name: Build signed APK with Bubblewrap
         env:
-          ANDROID_HOME: "/usr/local/lib/android/sdk"
-          ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -e
-          mkdir -p twa
           python3 - <<'PYEOF'
-          import json, os
-
+          import json, os, subprocess
+          key = os.path.join(os.environ["GITHUB_WORKSPACE"], "sanko.keystore")
+          result = subprocess.check_output([
+              "keytool", "-list", "-v", "-keystore", key,
+              "-alias", os.environ["KEY_ALIAS"],
+              "-storepass:env", "KEY_STORE_PASSWORD"
+          ], text=True, stderr=subprocess.STDOUT)
+          fingerprint = next(line.split("SHA256:", 1)[1].strip() for line in result.splitlines() if "SHA256:" in line)
           manifest = {
               "packageId": "io.github.sangaresangare321_sudo.sanko",
               "host": "sangaresangare321-sudo.github.io",
@@ -87,12 +89,9 @@ jobs:
               "iconUrl": "https://sangaresangare321-sudo.github.io/sanko/icon-512.png",
               "maskableIconUrl": "https://sangaresangare321-sudo.github.io/sanko/icon-512.png",
               "splashScreenFadeOutDuration": 300,
-              "signingKey": {
-                  "path": os.path.join(os.environ["GITHUB_WORKSPACE"], "sanko.keystore"),
-                  "alias": os.environ["KEY_ALIAS"],
-              },
-              "appVersionName": "1.0.0",
-              "appVersionCode": 1,
+              "signingKey": {"path": key, "alias": os.environ["KEY_ALIAS"]},
+              "appVersion": "1.0.0",
+              "appVersionCode": int(os.environ["VERSION_CODE"]),
               "shortcuts": [],
               "generatorApp": "bubblewrap-cli",
               "webManifestUrl": "https://sangaresangare321-sudo.github.io/sanko/manifest.json",
@@ -105,47 +104,31 @@ jobs:
               "fullScopeUrl": "https://sangaresangare321-sudo.github.io/sanko/",
               "minSdkVersion": 24,
               "orientation": "default",
-              "fingerprints": [],
+              "fingerprints": [{"name": "SANKO signing certificate", "value": fingerprint}],
               "additionalTrustedOrigins": [],
               "retainedBundles": [],
               "protocolHandlers": [],
               "fileHandlers": [],
               "launchHandlerClientMode": "",
-              "displayOverride": [],
+              "displayOverride": []
           }
-
+          os.makedirs("twa", exist_ok=True)
           with open("twa/twa-manifest.json", "w", encoding="utf-8") as f:
               json.dump(manifest, f, indent=2)
           PYEOF
-
           cd twa
-          bubblewrap update --appVersionName="1.0.0" --appVersionCode=1 --skipPgpVerify
-          chmod +x ./gradlew
-          ./gradlew assembleRelease \
-            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/sanko.keystore" \
-            -Pandroid.injected.signing.store.password="$KEY_STORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          bubblewrap update --skipVersionUpgrade
+          bubblewrap fingerprint generateAssetLinks
+          bubblewrap build --signingKeyPath="../sanko.keystore" --signingKeyAlias="$KEY_ALIAS"
+          test -s app-release-signed.apk
+          test -s app-release-bundle.aab
+          test -s assetlinks.json
 
-      - name: Upload APK artifact
+      - name: Upload Android test artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: sanko-release-apk
-          path: twa/**/*.apk
-
-      - name: Download APK artifact for release
-        uses: actions/download-artifact@v4
-        with:
-          name: sanko-release-apk
-          path: release-assets
-
-      - name: Attach APK to v1.0.0 release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.0
-          name: SANKO v1.0.0
-          body: |
-            Version initiale Android (APK) de SANKO. Téléchargez le fichier .apk sous Assets, ouvrez-le et autorisez l'installation depuis Chrome si Android le demande.
-          draft: false
-          prerelease: false
-          files: release-assets/**/*.apk
+          name: sanko-android-test
+          path: |
+            twa/app-release-signed.apk
+            twa/app-release-bundle.aab
+            twa/assetlinks.json
