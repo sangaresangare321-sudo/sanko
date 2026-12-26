@@ -1,60 +1,49 @@
-# SANKO AI — Assistant virtuel
+# SANKO AI — Assistant virtuel local
 
-## Vision
-SANKO AI est l'assistant intégré de SANKO. Il aide les membres à utiliser le réseau, créer du contenu, découvrir des communautés et protéger leur compte. Il complète les fonctions sociales sans se substituer au jugement de l'utilisateur.
+## Décision produit
+Première version sans fournisseur d'IA externe, sans clé API et sans frais d'API. Il s'agit d'un assistant guidé, déterministe et local, pas d'un modèle génératif. Il ne doit jamais prétendre comprendre librement une demande ni inventer une réponse.
 
-## Expérience dans l'application
-- Accès depuis la navigation principale et depuis les écrans de création.
-- Conversation en français, anglais, espagnol et portugais au lancement, avec détection de la langue du membre.
-- Suggestions de démarrage : « Aide-moi à utiliser SANKO », « Améliore ma publication », « Traduis ce texte », « Trouve des communautés ».
-- Historique contrôlable par le membre : démarrer une nouvelle conversation et supprimer une conversation.
-- Indication claire lorsqu'une réponse est générée par l'IA.
+## Fonctions du MVP
+- Centre d'aide interactif alimenté par une FAQ validée sur les fonctions réellement disponibles dans SANKO.
+- Parcours guidés : créer une publication, gérer son profil, utiliser les paramètres, signaler un contenu et bloquer un compte.
+- Modèles de textes réutilisables pour biographies, publications, annonces et messages de bienvenue.
+- Aide à la rédaction par modèles et champs guidés ; aucune génération libre n'est promise.
+- Réponses d'aide disponibles dans les quatre langues déjà prévues par SANKO (français, anglais, espagnol, portugais), à condition que chaque traduction soit relue.
+- Recherche par mots-clés dans la FAQ et propositions de questions associées.
+- Bouton pour contacter le support lorsqu'aucune réponse fiable n'est trouvée.
 
-## Capacités du MVP
-1. **Guide SANKO** : expliquer les écrans et les réglages à partir d'une documentation validée.
-2. **Écriture** : proposer, reformuler, résumer et traduire des textes. L'utilisateur valide avant toute publication ou tout envoi.
-3. **Découverte assistée** : aider à formuler une recherche de membres, de publications, de vidéos et de communautés. Les résultats restent soumis aux règles de visibilité de SANKO.
-4. **Sécurité et assistance** : expliquer comment signaler, bloquer et gérer la confidentialité. Orienter vers l'équipe d'assistance pour les situations sensibles.
-5. **Aide aux créateurs** : proposer des idées, des calendriers éditoriaux et des conseils généraux, sans promettre de portée ni de revenus.
+## Limites explicites
+- Pas de conversation libre comparable à ChatGPT.
+- Pas de traduction libre de n'importe quel texte ; les traductions portent uniquement sur les contenus de l'aide et les modèles validés.
+- Pas de recherche intelligente personnalisée ni d'analyse automatique des publications.
+- Pas d'accès aux messages privés, aux données personnelles ou aux secrets.
+- Pas d'action à la place du membre : l'assistant ne publie pas, n'envoie pas de message, ne suit personne et n'effectue aucun paiement.
 
-## Garde-fous indispensables
+## Principes de sécurité et confidentialité
+- Fonctionnement local côté client pour la FAQ et les modèles statiques ; aucune transmission de texte saisi à un fournisseur externe.
 - Ne jamais demander, afficher ou enregistrer un mot de passe, une clé privée, un jeton ou un secret.
-- Ne jamais publier, envoyer un message, suivre un compte, acheter ou effectuer un paiement sans action explicite et confirmation du membre.
-- Respecter les autorisations et règles RLS : l'assistant ne doit accéder qu'aux données nécessaires et autorisées pour le membre connecté.
-- Ne pas utiliser les messages privés, contenus non publics ou données personnelles pour entraîner un modèle.
-- Ne pas révéler les conversations d'un membre à un autre membre.
-- Prévoir des limites d'utilisation, une protection contre l'abus, une journalisation minimale et une procédure de signalement.
-- Signaler les limites et incertitudes ; ne pas se présenter comme un professionnel médical, juridique ou financier.
-- Protéger les mineurs et appliquer les règles de sécurité et de modération de SANKO.
+- Ne jamais afficher à un membre les données ou conversations d'un autre.
+- N'exposer que des instructions validées et correspondant aux fonctions réellement présentes dans la version de l'application.
+- Ajouter un message clair lorsque la demande n'est pas comprise et proposer l'aide humaine.
+- Prévoir un moyen de signaler une réponse incorrecte.
 
-## Architecture technique prévue
-- Interface de conversation intégrée à l'application web/PWA, réutilisable dans les futures applications Android et iOS.
-- Appels IA exclusivement côté serveur via une fonction Edge authentifiée ; aucune clé de fournisseur IA dans le navigateur, le dépôt GitHub ou l'application mobile.
-- Secrets du fournisseur conservés uniquement dans le gestionnaire de secrets Supabase.
-- Vérification de l'identité, des droits, des quotas et de la taille des entrées avant tout appel au fournisseur.
-- Réponses en flux si le fournisseur retenu et l'environnement le permettent ; sinon réponse classique.
-- Aucun accès direct à la base de données par le modèle. Les recherches éventuelles passent par des fonctions explicitement autorisées et limitées.
-- Fournisseur IA, coût par requête, conservation des données et disponibilité à confirmer avant activation.
+## Architecture proposée
+- Interface accessible depuis la navigation principale et les écrans d'aide.
+- Base de connaissances versionnée dans les fichiers publics de l'application, structurée par sujet, langue, mots-clés et étapes.
+- Moteur de recherche local simple (normalisation des accents et recherche par mots-clés), sans appel réseau.
+- Modèles de contenu statiques et localisés ; l'utilisateur garde le contrôle et valide toute copie.
+- Aucune Edge Function, aucun secret fournisseur et aucun accès direct à Supabase nécessaires pour le MVP.
+- L'historique des recherches peut rester en mémoire de session ; ne pas conserver de texte personnel sans nécessité et consentement.
 
-## Déploiement par étapes
-### Étape 1 — Assistant d'aide et d'écriture
-Interface, conversations, aide produit, reformulation et traduction. Pas d'action autonome sur le compte.
+## Déploiement progressif
+1. Vérifier les fonctions existantes et rédiger une FAQ exacte, sans documenter des fonctions non disponibles.
+2. Construire l'interface de l'assistant et les parcours guidés, avec état vide et réponse « Je n'ai pas trouvé ».
+3. Ajouter les traductions relues en français, anglais, espagnol et portugais.
+4. Tester recherche, accessibilité, affichage mobile, mode sombre, langues et absence d'appels réseau.
+5. Ajouter ensuite des fiches d'aide à mesure que les fonctions sociales sont réellement livrées.
 
-### Étape 2 — Découverte contrôlée
-Recherche assistée de contenu et de communautés, en respectant strictement les règles de visibilité.
-
-### Étape 3 — Outils créateurs et assistance avancée
-Idées de contenu, aide à la gestion de communauté et orientation vers le support.
-
-### Étape 4 — Voix et fonctions avancées
-Étudier la voix et d'autres fonctions seulement après validation de la sécurité, des coûts, de la qualité et de la compatibilité mobile.
-
-## Conditions avant mise en production
-- Choisir un fournisseur IA et vérifier ses conditions, sa disponibilité dans les pays visés et sa politique de données.
-- Ajouter les secrets côté serveur, sans les communiquer dans le chat ni les committer.
-- Tester l'authentification, les accès non autorisés, les quotas, les langues, les erreurs et les abus.
-- Tester sur navigateur et appareils Android/iOS réels.
-- Publier une information de confidentialité claire sur le traitement des conversations et les durées de conservation.
+## Évolutions éventuelles
+Un modèle local embarqué pourrait être étudié plus tard, mais il exige une analyse de taille, performances, compatibilité Android/iOS, consommation batterie et qualité linguistique. Il n'est pas inclus dans ce MVP et ne doit pas être promis avant validation.
 
 ## État
-Spécification produit et sécurité créée. L'assistant IA n'est pas encore connecté à un fournisseur et n'est pas présenté comme opérationnel. L'activation attend la sélection du fournisseur, la configuration sécurisée côté serveur et les tests.
+Décision prise : assistant guidé sans fournisseur externe. Cette spécification décrit le périmètre ; elle ne signifie pas que l'interface ou les fonctions sont déjà implémentées dans l'application.
