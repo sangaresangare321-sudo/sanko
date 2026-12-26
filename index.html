@@ -1209,7 +1209,9 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' +
       '<button type="button" class="btn gris petit" data-mod-status="reviewing" data-mod-kind="' + kind + '" data-mod-id="' + esc(item.id) + '">Examiner</button>' +
       '<button type="button" class="btn petit" data-mod-status="actioned" data-mod-kind="' + kind + '" data-mod-id="' + esc(item.id) + '">Traité</button>' +
-      '<button type="button" class="btn gris petit" data-mod-status="dismissed" data-mod-kind="' + kind + '" data-mod-id="' + esc(item.id) + '">Classer sans suite</button></div></article>';
+      '<button type="button" class="btn gris petit" data-mod-status="dismissed" data-mod-kind="' + kind + '" data-mod-id="' + esc(item.id) + '">Classer sans suite</button>' +
+      (kind === "content" && ["story","comment","live_comment","message"].includes(item.content_type) ? '<button type="button" class="btn petit" data-hide-content="' + esc(item.id) + '">Masquer ce contenu</button>' : '') +
+      '</div></article>';
     e("listeDemandesSuppression").innerHTML = deletionR.data.length ? deletionR.data.map(x =>
       '<article class="ligne" style="display:block;margin:10px 0;padding:12px;border:1px solid #dce5df;border-radius:10px">' +
       '<b>' + esc(x.email) + '</b><div class="petit">' + esc(x.username || "Nom d’utilisateur non fourni") + '</div>' +
@@ -1244,6 +1246,15 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     await changerStatutSignalement("post", reportId, "actioned");
     await chargerTout();
     alert("Publication masquée et action de modération enregistrée.");
+  }
+
+  async function masquerContenuSignale(reportId){
+    if(!reportId || !confirm("Masquer ce contenu signalé ? Il ne sera plus visible par les utilisateurs concernés, mais sera conservé dans la base pour la traçabilité de modération.")) return;
+    const result = await sb.rpc("hide_reported_content", { target_report_id: reportId });
+    if(result.error){ alert("Masquage impossible : " + result.error.message); return; }
+    await chargerModeration();
+    await chargerTout();
+    alert("Contenu masqué et action enregistrée dans le journal de modération.");
   }
 
   async function changerStatutSignalement(kind,id,status){
@@ -1889,6 +1900,7 @@ try {
       if (el.hasAttribute("data-report-message")) return signalerContenu("message", el.getAttribute("data-report-message"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-suspend-user")) return suspendreCompte(el.getAttribute("data-suspend-user"), el.getAttribute("data-suspend-report"));
       if (el.hasAttribute("data-hide-post")) return masquerPublication(el.getAttribute("data-hide-post"), el.getAttribute("data-hide-report"));
+      if (el.hasAttribute("data-hide-content")) return masquerContenuSignale(el.getAttribute("data-hide-content"));
       if (el.hasAttribute("data-mod-status")) return changerStatutSignalement(el.getAttribute("data-mod-kind"),el.getAttribute("data-mod-id"),el.getAttribute("data-mod-status"));
       if (el.hasAttribute("data-like-post")) return toggleLike(el.getAttribute("data-like-post"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-toggle-com")) {
