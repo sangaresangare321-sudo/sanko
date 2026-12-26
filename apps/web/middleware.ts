@@ -19,7 +19,16 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user && !request.nextUrl.pathname.startsWith("/connexion") && !request.nextUrl.pathname.startsWith("/auth/")) {
+    const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/connexion";
+      loginUrl.searchParams.set("next", request.nextUrl.pathname + request.nextUrl.search);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
   return response;
 }
 
