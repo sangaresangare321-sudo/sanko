@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#2455d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>window.addEventListener("error",function(e){try{var j=JSON.parse(localStorage.getItem("sankoErreurs")||"[]");j.push({date:new Date().toISOString(),ligne:e.lineno,message:e.message});localStorage.setItem("sankoErreurs",JSON.stringify(j.slice(-20)));}catch(x){}console.error("SANKO",e.lineno,e.message);});</script>
   
 <style>
@@ -291,15 +295,12 @@ document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;bottom:
     if(ev && ev.message) afficherErreurGlobale(ev.message);
   });
 
-  if("serviceWorker" in navigator){
-    navigator.serviceWorker.getRegistrations().then((regs) => {
-      regs.forEach((r) => r.unregister());
-    }).catch(() => {});
-  }
-  if(window.caches){
-    caches.keys().then((keys) => {
-      keys.forEach((k) => caches.delete(k));
-    }).catch(() => {});
+  // Enregistrement du service worker pour l'installation et le cache hors ligne.
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" })
+        .catch(function (err) { console.warn("SANKO : service worker indisponible", err); });
+    }, { once: true });
   }
 
   if(localStorage.getItem("sankoTheme") === "sombre"){
@@ -1116,23 +1117,6 @@ document.getElementById("btnCreerGroupe")?.addEventListener("click", async () =>
 afficherGroupes();
 </script>
 
-  
-  import {
-    supabase,
-    MEDIA_BUCKET,
-    detectMediaType,
-    renderMediaHtml,
-    uploadMediaFile
-  } from "./supabase-config.js";
 
-  window.SankoMedia = {
-    supabase,
-    bucket: MEDIA_BUCKET,
-    detectMediaType,
-    renderMediaHtml,
-    uploadMediaFile
-  };
-
-</script>
 </body>
 </html>
