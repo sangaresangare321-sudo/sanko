@@ -26,6 +26,7 @@ export default function SecurityPage() {
     setLoading(false);
   }
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { void load(); }, []);
 
   async function startSetup() {
@@ -96,11 +97,11 @@ export default function SecurityPage() {
       {qrCode && <div style={s.qr}>
         <img src={qrCode} alt="QR code de configuration de l’authentification à deux facteurs" style={{width:190,height:190,background:"#fff",padding:8,borderRadius:10}}/>
         <p style={s.copy}>Clé de secours à conserver dans un endroit sûr :</p><code style={s.secret}>{secret}</code>
-        <label style={s.label}>Code à 6 chiffres<input style={s.input} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e=>setCode(e.target.value.replace(/\\D/g,""))}/></label>
+        <label style={s.label}>Code à 6 chiffres<input style={s.input} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,""))}/></label>
         <button disabled={busy || code.length!==6} onClick={confirmSetup} style={s.button}>Confirmer l’activation</button>
       </div>}
       {factorId && !qrCode && <>
-        <label style={s.label}>Code de votre application<input style={s.input} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e=>setCode(e.target.value.replace(/\\D/g,""))}/></label>
+        <label style={s.label}>Code de votre application<input style={s.input} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,""))}/></label>
         <button disabled={busy || code.length!==6} onClick={disableMfa} style={s.secondary}>Désactiver la double authentification</button>
       </>}
     </section>}
