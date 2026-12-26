@@ -24,6 +24,10 @@ export default async function ProfilePage({params}:{params:Promise<{username:str
   const name=profile.full_name?.trim() || [profile.prenom,profile.nom].filter(Boolean).join(" ") || profile.username || "Membre Sanko";
   const avatar=profile.avatar_url || profile.photo;
   const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+  const followRows=follows ?? [];
+  const followersCount=followRows.filter((row:{follower_id:string;following_id:string})=>row.following_id===profile.id).length;
+  const followingCount=followRows.filter((row:{follower_id:string;following_id:string})=>row.follower_id===profile.id).length;
+  const isFollowing=Boolean(user && followRows.some((row:{follower_id:string;following_id:string})=>row.follower_id===user.id && row.following_id===profile.id));
   return <main style={{minHeight:"100vh",background:"#080d0b",color:"#f4f8f5",padding:24}}>
     <div style={{maxWidth:850,margin:"0 auto"}}>
       <Link href="/" style={{color:"#42d995",textDecoration:"none"}}>← Retour à Sanko</Link>
