@@ -1,0 +1,49 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+type Profile = {
+  id:string; username:string|null; full_name:string|null; avatar_url:string|null;
+  bio:string|null; nom:string|null; prenom:string|null; photo:string|null;
+  ville:string|null; created_at:string;
+};
+
+export default async function ProfilePage({params}:{params:Promise<{username:string}>}) {
+  const {username}=await params;
+  const supabase=await createClient();
+  const {data:profiles,error}=await supabase.rpc("get_visible_profiles");
+  if(error) notFound();
+  const profile=(profiles as Profile[]|null)?.find(item=>item.username===username || item.id===username);
+  if(!profile) notFound();
+  const [{data:posts},{data:{user}}]=await Promise.all([
+    supabase.from("posts").select("id,content,texte,media_url,media,media_type,type_media,created_at,likes").or(`author_id.eq.${profile.id},user_id.eq.${profile.id}`).order("created_at",{ascending:false}).limit(30),
+    supabase.auth.getUser(),
+  ]);
+  const name=profile.full_name?.trim() || [profile.prenom,profile.nom].filter(Boolean).join(" ") || profile.username || "Membre Sanko";
+  const avatar=profile.avatar_url || profile.photo;
+  const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+  return <main style={{minHeight:"100vh",background:"#080d0b",color:"#f4f8f5",padding:24}}>
+    <div style={{maxWidth:850,margin:"0 auto"}}>
+      <Link href="/" style={{color:"#42d995",textDecoration:"none"}}>← Retour à Sanko</Link>
+      <section style={{marginTop:24,border:"1px solid #263c32",borderRadius:22,overflow:"hidden",background:"#101914"}}>
+        <div style={{height:130,background:"linear-gradient(120deg,#14583b,#10251b 55%,#1e382b)"}}/>
+        <div style={{padding:"0 28px 28px"}}>
+          <div style={{marginTop:-38,width:82,height:82,borderRadius:24,border:"4px solid #101914",background:"#1b3d2d",display:"grid",placeItems:"center",fontSize:25,fontWeight:800,overflow:"hidden"}}>
+            {avatar?<img src={avatar} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:initials}
+          </div>
+          <h1 style={{margin:"14px 0 4px",fontSize:30}}>{name}</h1>
+          <p style={{margin:"0 0 12px",color:"#8fa096"}}>@{profile.username || "membre"}</p>
+          {profile.bio&&<p style={{lineHeight:1.6}}>{profile.bio}</p>}
+          {profile.ville&&<p style={{color:"#9baaa1",fontSize:13}}>⌖ {profile.ville}</p>}
+          {user?.id===profile.id&&<Link href="/parametres/profil" style={{display:"inline-block",marginTop:12,padding:"10px 14px",borderRadius:10,background:"#20d58a",color:"#062014",textDecoration:"none",fontWeight:800}}>Modifier mon profil</Link>}
+        </div>
+      </section>
+      <h2 style={{marginTop:30}}>Publications</h2>
+      {(posts??[]).length===0?<p style={{color:"#91a198"}}>Aucune publication visible pour le moment.</p>:(posts??[]).map((post:any)=><article key={post.id} style={{padding:20,marginTop:14,border:"1px solid #263c32",borderRadius:16,background:"#101914"}}>
+        {(post.content||post.texte)&&<p style={{whiteSpace:"pre-wrap",lineHeight:1.6}}>{post.content||post.texte}</p>}
+        {(post.media_url||post.media)&&((post.media_type||post.type_media)==="video"?<video controls src={post.media_url||post.media} style={{width:"100%",maxHeight:500,borderRadius:12}}/>:<img src={post.media_url||post.media} alt="Publication" style={{width:"100%",maxHeight:500,objectFit:"contain",borderRadius:12}}/>)}
+        <small style={{color:"#8fa096"}}>{new Date(post.created_at).toLocaleString("fr-FR")} · ♥ {post.likes??0}</small>
+      </article>)}
+    </div>
+  </main>;
+}
