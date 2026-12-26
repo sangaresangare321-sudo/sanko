@@ -537,7 +537,23 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       return;
     }
     p.id = r.data.user.id;
-    await sb.from("profiles").upsert(p);
+    const { error: profileError } = await sb.from("profiles")
+      .update({
+        nom: p.nom,
+        prenom: p.prenom,
+        telephone: p.telephone,
+        email: p.email,
+        genre: p.genre,
+        age: p.age,
+        photo: p.photo,
+        bio: p.bio,
+        full_name: (p.prenom + " " + p.nom).trim()
+      })
+      .eq("id", p.id);
+    if(profileError){
+      e("etatInscription").textContent = "Compte créé, mais profil à compléter : " + profileError.message;
+      return;
+    }
     u = p;
     e("etatInscription").textContent = "";
     accueil();
@@ -564,6 +580,8 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       if(!p.nom) p = r.data.user.user_metadata || {};
       u = {
         id: r.data.user.id,
+        username: (r.data.user.email || "membre").split("@")[0] + "_" + r.data.user.id.slice(0, 6),
+        full_name: ((p.prenom || "") + " " + (p.nom || "")).trim(),
         nom: p.nom || "",
         prenom: p.prenom || "",
         telephone: p.telephone || "",
@@ -573,7 +591,11 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
         photo: AVATAR_DEFAUT,
         bio: p.bio || ""
       };
-      await sb.from("profiles").upsert(u);
+      const { error: profileError } = await sb.from("profiles").upsert(u);
+      if(profileError){
+        e("etatConnexion").textContent = "Profil indisponible : " + profileError.message;
+        return;
+      }
     }
     e("etatConnexion").textContent = "";
     accueil();
