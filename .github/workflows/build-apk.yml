@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -135,3 +135,17 @@ jobs:
             twa/app-release-signed.apk
             twa/app-release-bundle.aab
             twa/assetlinks.json
+
+      - name: Publish signed APK as a public GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: SANKO Android 1.0.0
+          body: |
+            Version Android officielle de SANKO.
+            Téléchargez le fichier APK signé et vérifiez que l'éditeur/source correspond au projet officiel SANKO.
+          files: twa/app-release-signed.apk
+          overwrite_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
