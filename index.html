@@ -243,6 +243,10 @@ body.sombre .fondateur-stats>div{background:#303236}
       <div id="listeUsers"></div>
       <hr style="border:0;border-top:1px solid #eee;margin:12px 0">
       <h3 id="titreChat" style="margin:6px 0">Choisis une personne pour discuter</h3>
+      <div id="actionsSecuriteChat" style="display:none;gap:6px;flex-wrap:wrap;margin:8px 0">
+        <button type="button" class="btn gris petit" id="btnSignalerChatUser">🚩 Signaler ce compte</button>
+        <button type="button" class="btn gris petit" id="btnBloquerChatUser">🚫 Bloquer ce compte</button>
+      </div>
       <div id="chat" style="max-height:320px;overflow-y:auto;padding:4px"></div>
       <input id="texteMessage" placeholder="Écris un message...">
       <button type="button" class="btn" id="btnEnvoyerMessage">Envoyer</button>
@@ -1644,6 +1648,9 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     destinataire = id;
     ecran("ecranMessages");
     e("titreChat").textContent = "Chat avec " + getNomUser(id);
+    e("actionsSecuriteChat").style.display = "flex";
+    e("btnSignalerChatUser").setAttribute("data-signaler-user",id);
+    e("btnBloquerChatUser").setAttribute("data-bloquer",id);
     const r = await sb.from("messages")
       .select("*")
       .or("and(expediteur_id.eq." + u.id + ",destinataire_id.eq." + id + "),and(expediteur_id.eq." + id + ",destinataire_id.eq." + u.id + ")")
