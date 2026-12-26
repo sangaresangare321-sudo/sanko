@@ -35,8 +35,8 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 
 4. **Contenus générés par les utilisateurs**
    - Les Conditions et l'acceptation à l'inscription sont en place.
-   - Le signalement des publications et des comptes, ainsi que le blocage depuis la recherche et la liste des conversations, sont ajoutés.
-   - La couverture doit encore être vérifiée pour les stories, commentaires, groupes et commentaires Live ; une interface de revue/modération et une procédure opérationnelle de traitement des signalements restent nécessaires avant l'ouverture au public.
+   - Le signalement des publications, des comptes, des stories, des commentaires et des commentaires Live est ajouté. Le blocage est accessible depuis la recherche et la liste des conversations.
+   - Les signalements sont enregistrés dans des tables protégées par RLS et non lisibles par les comptes ordinaires. Une interface de revue/modération, des délais de traitement et une procédure opérationnelle restent nécessaires avant l'ouverture au public.
 
 5. **Déclarations Play Console**
    - Remplir le formulaire Sécurité des données à partir des données réellement traitées par l'application et ses SDK/prestataires.
