@@ -84,6 +84,18 @@
     "Préférences enregistrées sur cet appareil et ce compte.": ["Preferences saved on this device and account.", "Preferencias guardadas en este dispositivo y cuenta.", "Preferências guardadas neste dispositivo e conta."],
     "Le monde se connecte.": ["The world connects.", "El mundo se conecta.", "O mundo conecta-se."]
   };
+    "👤 Mon profil": ["👤 My profile", "👤 Mi perfil", "👤 Meu perfil"],
+    "👥 Mes amis": ["👥 My friends", "👥 Mis amigos", "👥 Meus amigos"],
+    "💬 Messages": ["💬 Messages", "💬 Mensajes", "💬 Mensagens"],
+    "👨‍👩‍👧 Groupes": ["👨‍👩‍👧 Groups", "👨‍👩‍👧 Grupos", "👨‍👩‍👧 Grupos"],
+    "⚙️ Paramètres généraux": ["⚙️ General settings", "⚙️ Ajustes generales", "⚙️ Configurações gerais"],
+    "🔒 Confidentialité et sécurité": ["🔒 Privacy and security", "🔒 Privacidad y seguridad", "🔒 Privacidade e segurança"],
+    "🚫 Personnes bloquées": ["🚫 Blocked people", "🚫 Personas bloqueadas", "🚫 Pessoas bloqueadas"],
+    "💚 Espace Fondateur": ["💚 Founder area", "💚 Espacio del fundador", "💚 Área do fundador"],
+    "❓ Aide": ["❓ Help", "❓ Ayuda", "❓ Ajuda"],
+    "🚪 Se déconnecter": ["🚪 Log out", "🚪 Cerrar sesión", "🚪 Terminar sessão"],
+    "🌍 Langue / Language": ["🌍 Language / Idioma", "🌍 Idioma / Language", "🌍 Idioma / Language"],
+    "👤 Compte": ["👤 Account", "👤 Cuenta", "👤 Conta"],
   const languageNames = { fr: "Français", en: "English", es: "Español", pt: "Português" };
   const originalText = new WeakMap();
   const originalAttrs = new WeakMap();
