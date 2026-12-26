@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 type Section={title:string;paragraphs?:string[];items?:string[]};
-const common={editor:"[Nom légal de l'éditeur de SANKO]",address:"[Adresse professionnelle]",email:"[Adresse e-mail officielle]",site:"[Adresse officielle de SANKO]"};
+const common={editor:"[Nom légal de l'éditeur de SANKO]",address:"[Adresse professionnelle]",email:"sangaresangare321@gmail.com",site:"[Adresse officielle de SANKO]"};
 export function LegalDocument({kind}:{kind:"confidentialite"|"conditions"}) {
  const privacy:Section[]=[
  {title:"1. Notre engagement",paragraphs:["SANKO est un réseau social pour publier, découvrir, échanger et participer à des communautés. Notre principe : tu es un membre, pas un produit. Nous ne vendons ni ne louons les données personnelles de nos membres."]},
