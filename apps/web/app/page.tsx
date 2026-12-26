@@ -2,6 +2,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import LikeButton from "@/components/LikeButton";
 import CommentSection from "@/components/CommentSection";
+import SaveButton from "@/components/SaveButton";
+import ShareButton from "@/components/ShareButton";
 
 type Profile = {
   id: string; username: string | null; full_name: string | null;
@@ -44,7 +46,11 @@ export default async function Home() {
   const byId=new Map(profiles.map(profile=>[profile.id,profile]));
   const posts=(postsResult.data ?? []) as Post[];
   const postIds=posts.map(post=>post.id);
-  const likesResult=postIds.length ? await supabase.from("likes").select("post_id,user_id").in("post_id",postIds) : {data:[],error:null};
+  const [likesResult,savedResult]=await Promise.all([
+    postIds.length ? supabase.from("likes").select("post_id,user_id").in("post_id",postIds) : Promise.resolve({data:[],error:null}),
+    user && postIds.length ? supabase.from("saved_posts").select("post_id").eq("user_id",user.id).in("post_id",postIds) : Promise.resolve({data:[],error:null}),
+  ]);
+  const savedPostIds=new Set((savedResult.data ?? []).map((row:{post_id:string})=>row.post_id));
   const likes=(likesResult.data ?? []) as {post_id:string;user_id:string}[];
   const commentsResult=postIds.length ? await supabase.from("commentaires").select("id,post_id,user_id,texte,created_at").in("post_id",postIds).order("created_at",{ascending:true}) : {data:[],error:null};
   const comments=(commentsResult.data ?? []) as {id:string;post_id:string;user_id:string;texte:string;created_at:string}[];
@@ -62,10 +68,10 @@ export default async function Home() {
       <div className="side-label">MENU</div>
       <nav className="nav-list">
         <a className="nav-item active" href="#feed"><span>⌂</span> Accueil</a>
-        <a className="nav-item" href="#explore"><span>⌕</span> Explorer</a>
-        <a className="nav-item" href="#messages"><span>✉</span> Messages</a>
-        <a className="nav-item" href="#sanko-tv"><span>▷</span> Sanko TV</a>
-        <a className="nav-item" href="#saved"><span>♡</span> Enregistrés</a>
+        <Link className="nav-item" href="/publier"><span>＋</span> Publier</Link>
+        {user && <Link className="nav-item" href={`/profil/${me?.username || user.id}`}><span>◎</span> Mon profil</Link>}
+        {user && <Link className="nav-item" href="/parametres/profil"><span>⚙</span> Paramètres</Link>}
+        {!user && <Link className="nav-item" href="/inscription"><span>＋</span> Rejoindre Sanko</Link>}
       </nav>
       <div className="sidebar-bottom"><div className="avatar small">{initials(ownName)}</div><div><b>{user ? ownName : "Visiteur"}</b><small>{me?.username ? `@${me.username}` : user ? user.email : "Bienvenue sur Sanko"}</small></div><span className="more">•••</span></div>
     </aside>
@@ -77,8 +83,8 @@ export default async function Home() {
         {visibleStories.map(story=>{const author=byId.get(story.author_id);const name=displayName(author);return <div className="story" key={story.id}><div className="story-ring"><div className="story-avatar">{initials(name)}</div></div><small>{name}</small></div>;})}
         {!user && visibleStories.length===0 && <p style={{color:"#87958c",fontSize:13}}>Connectez-vous pour partager vos stories.</p>}
       </div></div>
-      <div className="composer"><div className="avatar">{initials(ownName)}</div><div className="composer-content"><input aria-label="Créer une publication" placeholder={user ? "Quoi de neuf dans votre monde ?" : "Connectez-vous pour publier"} readOnly/><div className="composer-actions"><div><button>▧ <span>Photo</span></button><button>▷ <span>Vidéo</span></button><button>☺ <span>Humeur</span></button></div>{user ? <Link className="post-button" href="/publier">Créer un post <span>↗</span></Link> : <Link className="post-button" href="/connexion">Se connecter <span>↗</span></Link>}</div></div></div>
-      <div className="feed-heading"><div><span className="eyebrow">THE LATEST</span><h2>Votre fil</h2></div><button className="filter-button">Récent⌄</button></div>
+      <div className="composer"><div className="avatar">{initials(ownName)}</div><div className="composer-content"><input aria-label="Créer une publication" placeholder={user ? "Quoi de neuf dans votre monde ?" : "Connectez-vous pour publier"} readOnly/><div className="composer-actions"><span className="composer-hint">Partagez une idée, une photo ou une vidéo.</span>{user ? <Link className="post-button" href="/publier">Créer un post <span>↗</span></Link> : <Link className="post-button" href="/connexion">Se connecter <span>↗</span></Link>}</div></div></div>
+      <div className="feed-heading"><div><span className="eyebrow">THE LATEST</span><h2>Votre fil</h2></div><span className="feed-note">Les publications les plus récentes</span></div>
       {posts.length===0 ? <div className="post-card"><p style={{color:"#9baaa1"}}>{postsResult.error ? "Le fil n’a pas pu être chargé pour le moment." : "Pas encore de publication visible. Soyez le premier à partager un moment !"}</p></div> : posts.map(post=>{
         const authorId=post.author_id || post.user_id;
         const author=authorId ? byId.get(authorId) : undefined;
@@ -93,7 +99,7 @@ export default async function Home() {
           {text && <p>{text}</p>}
           {mediaUrl && (mediaType==="video" ? <video className="post-image" src={mediaUrl} controls playsInline /> : <img className="post-image" src={mediaUrl} alt={`Publication de ${name}`} />)}
           <div className="post-stats"><span>Publication Sanko</span></div>
-          <div className="post-actions"><LikeButton postId={post.id} initialCount={likesResult.error ? (post.likes ?? 0) : likes.filter(like=>like.post_id===post.id).length} initialLiked={Boolean(user && likes.some(like=>like.post_id===post.id && like.user_id===user.id))} signedIn={Boolean(user)} /><span>▢ <span>Commentaires</span></span><button>↗ <span>Partager</span></button><button className="save" aria-label="Enregistrer">⌑</button></div>
+          <div className="post-actions"><LikeButton postId={post.id} initialCount={likesResult.error ? (post.likes ?? 0) : likes.filter(like=>like.post_id===post.id).length} initialLiked={Boolean(user && likes.some(like=>like.post_id===post.id && like.user_id===user.id))} signedIn={Boolean(user)} /><span className="comment-label">▢ <span>Commentaires</span></span><ShareButton postId={post.id} /><SaveButton postId={post.id} signedIn={Boolean(user)} initialSaved={savedPostIds.has(post.id)} /></div>
           <CommentSection postId={post.id} initialComments={comments.filter(comment=>comment.post_id===post.id).map(comment=>({id:comment.id,text:comment.texte,createdAt:comment.created_at,authorName:displayName(byId.get(comment.user_id))}))} signedIn={Boolean(user)} ownName={ownName} />
         </article>;
       })}
