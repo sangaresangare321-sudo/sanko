@@ -10,7 +10,7 @@ export default function CookieConsent(){
  function save(v:typeof base){const choice={...v,savedAt:new Date().toISOString()};try{localStorage.setItem(KEY,JSON.stringify(choice))}catch{}setSaved(choice);setOpen(false)}
  if(saved&&!open)return null;
  return <div role="region" aria-label="Choix des cookies" style={s.backdrop}><section role="dialog" aria-modal="true" aria-labelledby="cookie-title" style={s.panel}>
- <div style={s.top}><b style={{color:"#42d995",fontSize:10,letterSpacing:2}}>SANKO · VOTRE CONFIDENTIALITÉ</b><button onClick={()=>setOpen(false)} aria-label="Fermer" style={s.close}>×</button></div>
+ <div style={s.top}><b style={{color:"#42d995",fontSize:10,letterSpacing:2}}>SANKO · VOTRE CONFIDENTIALITÉ</b><button onClick={()=>save(base)} aria-label="Refuser et fermer" style={s.close}>×</button></div>
  <h2 id="cookie-title" style={s.title}>Vos choix en matière de cookies</h2><p style={s.copy}>Les éléments nécessaires à la connexion et à la sécurité restent actifs. Les catégories facultatives sont désactivées tant que vous ne les avez pas acceptées.</p>
  <div style={s.list}><div style={s.item}><span><b>Essentiels</b><small>Connexion, session et sécurité.</small></span><b style={{color:"#42d995",fontSize:11}}>Toujours actifs</b></div>
  {([["preferences","Préférences","Langue et affichage."],["analytics","Mesure d’audience","Statistiques d’utilisation."],["advertising","Publicité","Mesure et personnalisation publicitaire, si ces outils sont ajoutés."]] as const).map(([key,label,desc])=><label key={key} style={s.item}><span><b>{label}</b><small>{desc}</small></span><input type="checkbox" checked={draft[key]} onChange={e=>setDraft(v=>({...v,[key]:e.target.checked}))} style={{width:19,height:19,accentColor:"#20d58a"}}/></label>)}</div>
