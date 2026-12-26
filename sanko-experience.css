@@ -133,3 +133,6 @@ body.sombre #texteMessage{background:#20362a;color:#fff;border-color:#3a5042}
 #visionneuse video{width:min(100%,560px)}
 #visionneuse #btnFermerVisionneuse{min-width:120px}
 body.sombre .story{background:#263b2d}
+
+.sanko-moments-note{display:block;margin:5px 2px 0;color:var(--sanko-muted);font-size:11px}
+body.sombre .sanko-moments-note{color:#b9c8bd}
