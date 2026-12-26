@@ -2309,10 +2309,10 @@ e("btnDemanderRetrait")?.addEventListener("click",demanderRetraitFondateur);
   function langueQuestionAssistant(q){
     const scores={fr:0,en:0,es:0,pt:0};
     const indices={
-      fr:["bonjour","salut","comment","pourquoi","publier","message","langue","aide","bloquer","signaler","compte","securite"],
-      en:["hello","hi","how","why","publish","message","language","help","block","report","account","security"],
-      es:["hola","como","por que","publicar","mensaje","idioma","ayuda","bloquear","denunciar","cuenta","seguridad"],
-      pt:["ola","como","porque","publicar","mensagem","idioma","ajuda","bloquear","denunciar","conta","seguranca"]
+      fr:["bonjour","salut","comment","pourquoi","publier","publication","message","messagerie","langue","aide","bloquer","signaler","compte","securite","story","ami","suivre"],
+      en:["hello","hi","how","why","publish","post","message","messaging","language","help","block","report","account","security","story","friend","follow"],
+      es:["hola","como","por que","publicar","publicacion","mensaje","mensajeria","idioma","ayuda","bloquear","denunciar","cuenta","seguridad","historia","amigo","seguir"],
+      pt:["ola","como","porque","publicar","postagem","mensagem","mensagens","idioma","ajuda","bloquear","denunciar","conta","seguranca","story","amigo","seguir"]
     };
     for(const lang of Object.keys(indices)) for(const word of indices[lang]) if(q.includes(word)) scores[lang]++;
     const best=Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0];
@@ -2347,12 +2347,19 @@ e("btnDemanderRetrait")?.addEventListener("click",demanderRetraitFondateur);
   function parlerReponseAssistant(){
     const sortie=e("sankoAssistantReponse"), etat=e("etatVoixAssistant");
     if(!sortie||!etat) return;
+    const messagesVoix={
+      fr:{unsupported:"La lecture vocale n'est pas prise en charge par ce navigateur.",empty:"Aucune réponse à lire pour le moment.",start:"Lecture vocale en cours…",end:"Lecture terminée.",error:"La lecture vocale a été interrompue ou n'a pas pu démarrer."},
+      en:{unsupported:"Voice playback is not supported by this browser.",empty:"There is no answer to read yet.",start:"Voice playback in progress…",end:"Playback finished.",error:"Voice playback was interrupted or could not start."},
+      es:{unsupported:"Este navegador no admite la reproducción de voz.",empty:"Todavía no hay ninguna respuesta para leer.",start:"Lectura en voz alta en curso…",end:"Lectura terminada.",error:"La lectura en voz alta se interrumpió o no pudo iniciarse."},
+      pt:{unsupported:"Este navegador não suporta a reprodução de voz.",empty:"Ainda não há resposta para ler.",start:"Leitura em voz alta em curso…",end:"Leitura terminada.",error:"A leitura em voz alta foi interrompida ou não pôde começar."}
+    };
+    const msg=messagesVoix[langueReponseAssistant]||messagesVoix.fr;
     if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
-      etat.textContent="La lecture vocale n'est pas prise en charge par ce navigateur. Tu peux utiliser la fonction de lecture vocale de ton appareil.";
+      etat.textContent=msg.unsupported;
       return;
     }
     const texte=(sortie.textContent||"").trim();
-    if(!texte) { etat.textContent="Aucune réponse à lire pour le moment."; return; }
+    if(!texte) { etat.textContent=msg.empty; return; }
     window.speechSynthesis.cancel();
     const codesLangue={fr:"fr-FR",en:"en-US",es:"es-ES",pt:"pt-PT"};
     const code=codesLangue[langueReponseAssistant]||"fr-FR";
@@ -2362,9 +2369,9 @@ e("btnDemanderRetrait")?.addEventListener("click",demanderRetraitFondateur);
     voix.voice=voixDisponibles.find(v=>v.lang&&v.lang.toLowerCase().startsWith(langueReponseAssistant))||null;
     voix.rate=1;
     voix.pitch=1;
-    voix.onstart=()=>{etat.textContent="Lecture vocale en cours…";};
-    voix.onend=()=>{etat.textContent="Lecture terminée.";};
-    voix.onerror=()=>{etat.textContent="La lecture vocale a été interrompue ou n'a pas pu démarrer.";};
+    voix.onstart=()=>{etat.textContent=msg.start;};
+    voix.onend=()=>{etat.textContent=msg.end;};
+    voix.onerror=()=>{etat.textContent=msg.error;};
     window.speechSynthesis.speak(voix);
   }
   function arreterVoixAssistant(){
