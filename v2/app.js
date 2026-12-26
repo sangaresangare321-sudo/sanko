@@ -249,10 +249,21 @@ function dessiner(liste) {
       const btnSuivre = creer("button", "Suivre");
       btnSuivre.className = "suivre";
       btnSuivre.onclick = async () => {
-        const { error } = await supabase.from("follows")
-          .insert({ follower_id: moi.id, following_id: auteurId(post) });
-        btnSuivre.textContent = error ? "Erreur" : "Suivi ✅";
-        if (error) message.textContent = "Suivre : " + error.message;
+        btnSuivre.disabled = true;
+        const cible = auteurId(post);
+        const { data: relation, error: lectureErreur } = await supabase.from("follows")
+          .select("follower_id").eq("follower_id", moi.id).eq("following_id", cible).maybeSingle();
+        if (lectureErreur) {
+          message.textContent = "Suivi : " + lectureErreur.message;
+          btnSuivre.disabled = false;
+          return;
+        }
+        const resultat = relation
+          ? await supabase.from("follows").delete().eq("follower_id", moi.id).eq("following_id", cible)
+          : await supabase.from("follows").insert({ follower_id: moi.id, following_id: cible });
+        if (resultat.error) message.textContent = "Suivi : " + resultat.error.message;
+        else btnSuivre.textContent = relation ? "Suivre" : "Suivi ✓";
+        btnSuivre.disabled = false;
       };
       entete.appendChild(btnSuivre);
     }
@@ -266,9 +277,20 @@ function dessiner(liste) {
     const actions = creer("div"); actions.className = "actions";
     const btnLike = creer("button", "❤️ J'aime");
     btnLike.onclick = async () => {
-      const { error } = await supabase.from("likes").insert({ user_id: moi.id, post_id: post.id });
-      btnLike.textContent = error ? "❤️ Erreur" : "❤️ Aimé";
-      if (error) message.textContent = "J'aime : " + error.message;
+      btnLike.disabled = true;
+      const { data: relation, error: lectureErreur } = await supabase.from("likes")
+        .select("id").eq("user_id", moi.id).eq("post_id", post.id).maybeSingle();
+      if (lectureErreur) {
+        message.textContent = "J'aime : " + lectureErreur.message;
+        btnLike.disabled = false;
+        return;
+      }
+      const resultat = relation
+        ? await supabase.from("likes").delete().eq("id", relation.id)
+        : await supabase.from("likes").insert({ user_id: moi.id, post_id: post.id });
+      if (resultat.error) message.textContent = "J'aime : " + resultat.error.message;
+      else btnLike.textContent = relation ? "🤍 J'aime" : "❤️ Aimé";
+      btnLike.disabled = false;
     };
     const btnCom = creer("button", "💬 Commenter");
     const zoneComs = creer("div"); zoneComs.className = "commentaires";
