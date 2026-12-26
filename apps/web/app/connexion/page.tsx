@@ -38,7 +38,8 @@ export default function ConnexionPage() {
         setMessage("Saisissez le code à 6 chiffres de votre application d’authentification.");
         return;
       }
-      router.replace("/");
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.replace(next && next.startsWith("/") ? next : "/");
       router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Connexion impossible. Réessayez.");
