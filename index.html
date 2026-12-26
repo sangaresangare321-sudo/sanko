@@ -124,6 +124,10 @@ body.sombre .fondateur-stats>div{background:#303236}
       <button type="button" class="btn" id="btnConnexion">Se connecter</button>
       <button type="button" class="btn gris" id="btnAllerInscription">Créer un compte</button>
       <button type="button" class="btn gris" id="btnOublie">Mot de passe oublié</button>
+      <p style="font-size:12px;text-align:center;margin-top:14px">
+        <a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a> ·
+        <a href="delete-account.html" target="_blank" rel="noopener">Suppression du compte</a>
+      </p>
     </div>
   </section>
 
@@ -142,6 +146,14 @@ body.sombre .fondateur-stats>div{background:#303236}
       <input id="age" type="number" placeholder="Âge" min="13" max="120"><button type="button" class="btn gris" onclick="mdp.type=mdp.type=='password'?'text':'password'">👁️ Voir / masquer le mot de passe</button>
       <input id="mdp" type="password" placeholder="Mot de passe (8 caractères minimum)">
       <p class="etat" id="etatInscription"></p>
+      <label style="display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.4;margin:10px 0">
+        <input id="acceptConditions" type="checkbox" required style="width:auto;min-width:18px;margin:2px 0">
+        <span>J'accepte les Conditions d'utilisation et les Règles de la communauté de SANKO.</span>
+      </label>
+      <p style="font-size:12px;text-align:center">
+        <a href="terms.html" target="_blank" rel="noopener">Conditions d'utilisation</a> ·
+        <a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a>
+      </p>
       <button type="button" class="btn" id="btnInscription">S'inscrire</button>
       <button type="button" class="btn gris" id="btnAllerConnexion">J'ai déjà un compte</button>
     </div>
@@ -323,8 +335,9 @@ body.sombre .fondateur-stats>div{background:#303236}
       <p>✅ Personne ne peut publier ou supprimer à ta place.</p>
       <p>✅ Mot de passe chiffré. Ne le partage jamais.</p>
    <div style="margin-top:16px;font-size:14px;text-align:center;">
-  <a href="privacy.html" target="_blank" style="color:#00c875;text-decoration:none;margin-right:12px;">Confidentialité</a>
-  <a href="terms.html" target="_blank" style="color:#00c875;text-decoration:none;">Conditions d'utilisation</a>
+  <a href="privacy.html" target="_blank" rel="noopener" style="color:#00c875;text-decoration:none;margin-right:12px;">Confidentialité</a>
+  <a href="terms.html" target="_blank" rel="noopener" style="color:#00c875;text-decoration:none;margin-right:12px;">Conditions d'utilisation</a>
+  <a href="delete-account.html" target="_blank" rel="noopener" style="color:#00c875;text-decoration:none;">Suppression du compte</a>
    </div>
     </div>
   </section>
@@ -946,6 +959,10 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       bio: ""
     };
     const mdp = e("mdp").value;
+    if(!e("acceptConditions") || !e("acceptConditions").checked){
+      e("etatInscription").textContent = "Tu dois accepter les Conditions d'utilisation et les Règles de la communauté pour créer un compte.";
+      return;
+    }
     if(!p.nom || !p.prenom || !p.telephone || !p.email || !p.genre || !p.age || p.age < 13 || p.age > 120 || mdp.length < 8){
       e("etatInscription").textContent = "Remplis tous les champs. Âge requis : 13 à 120 ans. Mot de passe : 8 caractères minimum.";
       return;
