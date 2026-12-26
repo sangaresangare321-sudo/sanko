@@ -2075,6 +2075,7 @@ try {
       if (el.hasAttribute("data-report-comment")) return signalerContenu("comment", el.getAttribute("data-report-comment"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-report-live-comment")) return signalerContenu("live_comment", el.getAttribute("data-report-live-comment"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-report-message")) return signalerContenu("message", el.getAttribute("data-report-message"), el.getAttribute("data-owner"));
+      if (el.hasAttribute("data-report-group-message")) return signalerContenu("group_message", el.getAttribute("data-report-group-message"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-suspend-user")) return suspendreCompte(el.getAttribute("data-suspend-user"), el.getAttribute("data-suspend-report"));
       if (el.hasAttribute("data-hide-post")) return masquerPublication(el.getAttribute("data-hide-post"), el.getAttribute("data-hide-report"));
       if (el.hasAttribute("data-hide-content")) return masquerContenuSignale(el.getAttribute("data-hide-content"));
@@ -2279,6 +2280,15 @@ function ajouterMessageGroupe(message){
     heure.textContent = date.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
   }
   article.append(auteur,texte);
+  if(message.sender_id !== (u && u.id)){
+    const signaler=document.createElement("button");
+    signaler.type="button";
+    signaler.className="sanko-group-report";
+    signaler.textContent="Signaler";
+    signaler.dataset.reportGroupMessage=message.id;
+    signaler.dataset.owner=message.sender_id;
+    article.appendChild(signaler);
+  }
   if(heure.textContent) article.appendChild(heure);
   zone.appendChild(article);
   zone.scrollTop = zone.scrollHeight;
