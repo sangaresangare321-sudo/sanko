@@ -52,7 +52,7 @@ export default function MessagesInbox({ currentUserId, profiles, initialMessages
   }, [messages, profiles, currentUserId]);
   const contacts = [...conversations, ...profiles.filter(profile => !conversations.some(conversation => conversation.id === profile.id))];
   const filteredContacts = contacts.filter(profile => profileName(profile).toLocaleLowerCase("fr").includes(search.toLocaleLowerCase("fr")) || (profile.username ?? "").toLocaleLowerCase("fr").includes(search.toLocaleLowerCase("fr")));
-  const activeId = selectedId && contacts.some(profile => profile.id === selectedId) ? selectedId : filteredContacts[0]?.id ?? contacts[0]?.id ?? "";
+  const activeId = selectedId && filteredContacts.some(profile => profile.id === selectedId) ? selectedId : filteredContacts[0]?.id ?? "";
   const activeProfile = profileById.get(activeId);
   const thread = messages.filter(message =>
     (message.expediteur_id === currentUserId && message.destinataire_id === activeId) ||
