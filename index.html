@@ -249,9 +249,16 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
 
   <section id="ecranRecherche" class="ecran">
     <div class="carte">
-      <h2>🔍 Recherche</h2>
-      <input id="recherche" placeholder="Chercher une personne...">
+      <h2>🔍 Découvrir SANKO</h2>
+      <input id="recherche" placeholder="Personnes, publications, #tendances...">
+      <section class="sanko-trends-block">
+        <div class="sanko-trends-heading"><span class="sanko-eyebrow">CE QUI FAIT PARLER</span><b>Tendances de la communauté</b></div>
+        <div id="sankoTendances" class="sanko-trends"></div>
+      </section>
+      <h3 class="sanko-search-label">Personnes</h3>
       <div id="resultats"></div>
+      <h3 class="sanko-search-label">Publications</h3>
+      <div id="resultatsPosts"></div>
     </div>
   </section>
 
@@ -1372,6 +1379,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     await afficherStories();
     afficherFil();
     afficherVideos();
+    afficherTendances();
   }
 
   async function ajouterStory(inp){
@@ -1524,7 +1532,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       ).join("");
       const textePost = p.texte || p.content || "";
       return (
-        '<div class="carte post">' +
+        '<div class="carte post" data-post-card="' + esc(p.id) + '">' +
           '<div class="ligne" style="border:0">' +
             '<div><img class="mini" src="' + esc(getPhotoUser(p.user_id)) + '" alt=""><b>' + esc(getNomUser(p.user_id)) + '</b></div>' +
             (p.user_id === u.id
@@ -1724,23 +1732,51 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     alert(messages[lang] || messages.fr);
   }
 
-  function chercher(){
-    const q = e("recherche").value.trim().toLowerCase();
-    const liste = users.filter((x) =>
-      x.id !== u.id &&
-      !bloques.includes(x.id) &&
-      ((x.nom || "") + " " + (x.prenom || "")).toLowerCase().includes(q)
-    );
-    if(!liste.length){
-      e("resultats").innerHTML = "<small>Aucun résultat.</small>";
-      return;
+  function afficherTendances(){
+    const zone=e("sankoTendances");
+    if(!zone)return;
+    const compte=new Map();
+    for(const post of posts){
+      const texte=String(post.texte||post.content||"");
+      for(const match of texte.matchAll(/#([\\p{L}\\p{N}_]{2,30})/gu)){
+        const tag=match[1].toLocaleLowerCase();
+        compte.set(tag,(compte.get(tag)||0)+1);
+      }
     }
-    e("resultats").innerHTML = liste.map((x) => {
-      const estAmi = amis.includes(x.id);
+    const tendances=Array.from(compte.entries()).sort((a,b)=>b[1]-a[1]).slice(0,8);
+    zone.innerHTML=tendances.length?tendances.map(([tag,n])=>
+      '<button type="button" class="sanko-trend-chip" data-trend="' + esc(tag) + '"><b>#' + esc(tag) + '</b><small>' + n + ' publication' + (n>1?'s':'') + '</small></button>'
+    ).join(""):'<p class="petit">Les hashtags les plus partagés apparaîtront ici au fil des publications.</p>';
+  }
+
+  function chercher(){
+    const q=e("recherche").value.trim().toLocaleLowerCase();
+    const terme=q.replace(/^#/,"");
+    const liste=users.filter(x=>
+      x.id!==u.id&&!bloques.includes(x.id)&&
+      (!q.startsWith("#")&&((x.nom||"")+" "+(x.prenom||"")).toLocaleLowerCase().includes(terme))
+    ).slice(0,20);
+    e("resultats").innerHTML=liste.length?liste.map(x=>{
+      const estAmi=amis.includes(x.id);
       return '<div class="ligne">' +
-        '<button type="button" class="btn gris petit" style="text-align:left;flex:1" data-open-profile="' + esc(x.id) + '"><img class="mini" src="' + esc(getPhotoUser(x.id)) + '" alt=""><b>' + esc(((x.prenom || "") + " " + (x.nom || "")).trim()) + '</b></button>' +
-        '<button type="button" class="btn ' + (estAmi ? 'gris' : '') + ' petit" data-toggle-ami="' + esc(x.id) + '">' + (estAmi ? 'Suivi' : 'Suivre') + '</button></div>';
-    }).join("");
+        '<button type="button" class="btn gris petit" style="text-align:left;flex:1" data-open-profile="' + esc(x.id) + '"><img class="mini" src="' + esc(getPhotoUser(x.id)) + '" alt=""><b>' + esc(((x.prenom||"")+" "+(x.nom||"")).trim()) + '</b></button>' +
+        '<button type="button" class="btn ' + (estAmi?'gris':'') + ' petit" data-toggle-ami="' + esc(x.id) + '">' + (estAmi?'Suivi':'Suivre') + '</button></div>';
+    }).join(""):'<small>Aucun profil correspondant.</small>';
+
+    const publications=posts.filter(p=>{
+      const auteur=p.user_id||p.author_id;
+      const texte=String(p.texte||p.content||"").toLocaleLowerCase();
+      return !bloques.includes(auteur)&&(!terme||texte.includes(terme));
+    }).slice(0,12);
+    e("resultatsPosts").innerHTML=publications.length?publications.map(p=>{
+      const auteur=p.user_id||p.author_id;
+      const texte=p.texte||p.content||"";
+      const media=p.mediaAffiche||p.media_url||p.media;
+      const mediaHtml=media?(estVideo(p)?'<video controls playsinline preload="metadata" src="'+esc(media)+'"></video>':'<img src="'+esc(media)+'" alt="Média de publication">'):"";
+      return '<article class="carte sanko-search-post"><div class="sanko-search-author"><img src="'+esc(getPhotoUser(auteur))+'" alt=""><b>'+esc(getNomUser(auteur))+'</b></div>' +
+        (texte?'<p>'+esc(texte)+'</p>':'')+mediaHtml+
+        '<button type="button" class="btn gris petit" data-open-post="'+esc(p.id)+'">Voir la publication</button></article>';
+    }).join(""):'<small>Aucune publication correspondante.</small>';
   }
 
   async function toggleAmi(id){
@@ -2099,6 +2135,16 @@ try {
       }
       if (el.hasAttribute("data-send-com")) return commenter(el.getAttribute("data-send-com"), el.getAttribute("data-owner"));
       if (el.id === "btnFermerProfilMembre" || el.id === "profilMembreModal") { e("profilMembreModal").style.display = "none"; return; }
+      if (el.hasAttribute("data-trend")) { e("recherche").value="#" + el.getAttribute("data-trend"); chercher(); return; }
+      if (el.hasAttribute("data-open-post")) {
+        const id=el.getAttribute("data-open-post");
+        aller("ecranAccueil");
+        window.setTimeout(()=>{
+          const card=Array.from(document.querySelectorAll("[data-post-card]")).find(node=>node.dataset.postCard===id);
+          if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.classList.add("sanko-post-highlight");window.setTimeout(()=>card.classList.remove("sanko-post-highlight"),1800);}
+        },220);
+        return;
+      }
       if (el.hasAttribute("data-open-group")) return ouvrirGroupe(el.getAttribute("data-open-group"),el.getAttribute("data-group-name"));
       if (el.hasAttribute("data-open-profile")) return ouvrirProfilMembre(el.getAttribute("data-open-profile"));
       if (el.hasAttribute("data-toggle-ami")) { const id=el.getAttribute("data-toggle-ami"); await toggleAmi(id); if(e("profilMembreModal").style.display==="block") e("btnSuivreProfilMembre").textContent=amis.includes(id)?"✓ Suivi":"➕ Suivre"; return; }
