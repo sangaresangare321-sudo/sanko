@@ -35,6 +35,38 @@ jobs:
           print("PROTECTION : tout est propre")
           PY
 
+      - name: Verifier les scripts JavaScript de la version principale
+        run: |
+          python3 - << 'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess, sys
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.current=None; self.scripts=[]
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script":
+                      attrs=dict(attrs)
+                      self.current=[] if "src" not in attrs else None
+              def handle_data(self, data):
+                  if self.current is not None: self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.current is not None:
+                      self.scripts.append("".join(self.current)); self.current=None
+          parser=Scripts()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          if not parser.scripts:
+              print("Aucun script JavaScript intégré trouvé"); sys.exit(1)
+          for i, script in enumerate(parser.scripts, 1):
+              path=Path(f"/tmp/sanko-inline-{i}.js")
+              path.write_text(script, encoding="utf-8")
+              result=subprocess.run(["node", "--check", str(path)], text=True, capture_output=True)
+              if result.returncode:
+                  print(f"Erreur de syntaxe dans le script intégré {i}:")
+                  print(result.stdout); print(result.stderr); sys.exit(result.returncode)
+          print(f"{len(parser.scripts)} script(s) intégré(s) de la version principale : syntaxe valide")
+          PY
+
       - name: Verifier le JavaScript de v3
         run: node --check v3/app.js
       - name: Verifier les identifiants HTML de v3
