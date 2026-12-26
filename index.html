@@ -27,6 +27,8 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccd
 body.sombre input,body.sombre select,body.sombre textarea{background:#3a3b3c;color:#e4e6eb;border-color:#555}
 .btn{background:#00c875;color:#fff;border:0;padding:12px;border-radius:8px;width:100%;font-size:15px;font-weight:700;margin:6px 0;cursor:pointer}
 .btn:hover{filter:brightness(.95)}
+.google-btn{background:#fff!important;color:#202124!important;border:1px solid #dadce0!important;font-weight:650}
+.google-btn:hover{background:#f8faff!important}
 .gris{background:#e4e6eb!important;color:#111!important}
 body.sombre .gris{background:#3a3b3c!important;color:#e4e6eb!important}
 .rouge{background:#d33!important;color:#fff!important}
@@ -152,6 +154,7 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
       <input id="mdpConnexion" type="password" placeholder="Mot de passe" autocomplete="current-password"><button type="button" class="btn gris" onclick="mdpConnexion.type=mdpConnexion.type=='password'?'text':'password'">👁️ Voir / masquer le mot de passe</button>
       <p class="etat" id="etatConnexion"></p>
       <button type="button" class="btn" id="btnConnexion">Se connecter</button>
+      <button type="button" class="btn google-btn" id="btnGoogleConnexion">G&nbsp; Continuer avec Google</button>
       <button type="button" class="btn gris" id="btnAllerInscription">Créer un compte</button>
       <button type="button" class="btn gris" id="btnOublie">Mot de passe oublié</button>
       <p style="font-size:12px;text-align:center;margin-top:14px">
@@ -186,11 +189,25 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
         <a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a> ·
         <a href="child-safety.html" target="_blank" rel="noopener">Normes de sécurité des enfants</a>
       </p>
+      <button type="button" class="btn google-btn" id="btnGoogleInscription">G&nbsp; Créer un compte avec Google</button>
       <button type="button" class="btn" id="btnInscription">S'inscrire</button>
       <button type="button" class="btn gris" id="btnAllerConnexion">J'ai déjà un compte</button>
     </div>
   </section>
 
+  <section id="ecranCompleterProfilGoogle" class="ecran">
+    <div class="carte">
+      <h2>Finaliser ton compte SANKO</h2><p>Ton compte Google est connecté. Complète ces informations pour terminer ton inscription.</p>
+      <input id="googleTelephone" type="tel" autocomplete="tel" placeholder="Téléphone (privé)">
+      <select id="googleGenre"><option value="">Genre</option><option value="Homme">Homme</option><option value="Femme">Femme</option></select>
+      <input id="googleAge" type="number" min="13" max="120" placeholder="Âge (13 ans minimum)">
+      <label style="display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.4;margin:10px 0"><input id="acceptConditionsGoogle" type="checkbox" style="width:auto;min-width:18px;margin:2px 0"><span>J'accepte les Conditions d'utilisation et les Règles de la communauté de SANKO.</span></label>
+      <p style="font-size:12px;text-align:center"><a href="terms.html" target="_blank" rel="noopener">Conditions d'utilisation</a> · <a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a></p>
+      <p class="etat" id="etatProfilGoogle" aria-live="polite"></p>
+      <button type="button" class="btn" id="btnCompleterProfilGoogle">Terminer l'inscription</button>
+      <button type="button" class="btn gris" id="btnAnnulerGoogle">Se déconnecter</button>
+    </div>
+  </section>
   <section id="ecranAcceptationConditions" class="ecran">
     <div class="carte">
       <h2>Conditions et règles de la communauté</h2>
@@ -627,15 +644,44 @@ var d=document.createElement('div');
     if(!session || !session.access_token) return;
     jeton = session.access_token;
     localStorage.setItem("sankoJeton", jeton);
-    if(session.refresh_token){
-      refreshToken = session.refresh_token;
-      localStorage.setItem("sankoRefreshToken", refreshToken);
+    if(session.refresh_token){refreshToken=session.refresh_token;localStorage.setItem("sankoRefreshToken",refreshToken);}
+    if(session.expires_at){localStorage.setItem("sankoExpiresAt",String(Number(session.expires_at)*1000));}
+    else if(session.expires_in){localStorage.setItem("sankoExpiresAt",String(Date.now()+Number(session.expires_in)*1000));}
+  }
+  function recupererRetourGoogle(){
+    const params=new URLSearchParams((location.hash||"").replace(/^#/,""));
+    const accessToken=params.get("access_token"),refresh=params.get("refresh_token");
+    if(accessToken&&refresh){
+      enregistrerSession({access_token:accessToken,refresh_token:refresh,expires_in:params.get("expires_in")});
+      localStorage.setItem("sankoGoogleOAuthPending","1");
+      history.replaceState({},document.title,location.pathname+location.search);
+      return true;
     }
-    if(session.expires_at){
-      localStorage.setItem("sankoExpiresAt", String(Number(session.expires_at) * 1000));
-    }else if(session.expires_in){
-      localStorage.setItem("sankoExpiresAt", String(Date.now() + Number(session.expires_in) * 1000));
-    }
+    const erreur=params.get("error_description")||params.get("error");
+    if(erreur){history.replaceState({},document.title,location.pathname+location.search);const etat=document.getElementById("etatConnexion");if(etat)etat.textContent="Connexion Google impossible : "+erreur;}
+    return false;
+  }
+  function commencerConnexionGoogle(){
+    if(!navigator.onLine){const etat=document.getElementById("etatConnexion");if(etat)etat.textContent="Une connexion Internet est nécessaire.";return;}
+    localStorage.setItem("sankoGoogleOAuthPending","1");
+    const redirectTo=location.origin+location.pathname+location.search;
+    location.assign(SB+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(redirectTo));
+  }
+  async function completerProfilGoogle(){
+    const etat=document.getElementById("etatProfilGoogle");
+    const telephone=document.getElementById("googleTelephone").value.trim();
+    const genre=document.getElementById("googleGenre").value;
+    const age=parseInt(document.getElementById("googleAge").value,10)||null;
+    if(!u||!u.id){if(etat)etat.textContent="Session Google introuvable. Recommence la connexion.";return;}
+    if(!telephone||!genre||!age||age<13||age>120){if(etat)etat.textContent="Renseigne ton téléphone, ton genre et ton âge (13 à 120 ans).";return;}
+    if(!document.getElementById("acceptConditionsGoogle").checked){if(etat)etat.textContent="Tu dois accepter les Conditions et les Règles de la communauté.";return;}
+    if(etat)etat.textContent="Enregistrement...";
+    const r=await sb.from("profiles").update({telephone,genre,age}).eq("id",u.id);
+    if(r.error){if(etat)etat.textContent="Profil non enregistré : "+r.error.message;return;}
+    const accepted=await sb.rpc("accept_sanko_terms");
+    if(accepted.error){if(etat)etat.textContent="Conditions non enregistrées : "+accepted.error.message;return;}
+    u.telephone=telephone;u.genre=genre;u.age=age;u.terms_accepted_at=new Date().toISOString();u.terms_version=VERSION_CONDITIONS;
+    localStorage.removeItem("sankoGoogleOAuthPending");accueil();
   }
 
   function effacerSession(){
@@ -1220,6 +1266,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     }
     u.terms_accepted_at = new Date().toISOString();
     u.terms_version = VERSION_CONDITIONS;
+    localStorage.removeItem("sankoGoogleOAuthPending");
     accueil();
   }
 
@@ -2087,6 +2134,10 @@ try {
 
 try {
   e("btnConnexion")?.addEventListener("click", connexion);
+  e("btnGoogleConnexion")?.addEventListener("click", commencerConnexionGoogle);
+  e("btnGoogleInscription")?.addEventListener("click", commencerConnexionGoogle);
+  e("btnCompleterProfilGoogle")?.addEventListener("click", completerProfilGoogle);
+  e("btnAnnulerGoogle")?.addEventListener("click", deconnexion);
   e("btnAllerInscription")?.addEventListener("click", () => ecran("ecranInscription"));
   e("btnOublie")?.addEventListener("click", oublie);
   e("btnInscription")?.addEventListener("click", creerCompte);
@@ -2226,24 +2277,42 @@ try {
   }
 
   async function restaurerSession() {
-    if (!jeton) return;
-    try {
-      await assurerJeton();
-      if(!jeton) return;
-      const r = await fetch(SB + "/auth/v1/user", {
-        headers: { apikey: CLE, Authorization: "Bearer " + jeton }
-      });
-      if (!r.ok) return;
-      const user = await r.json();
-      if (!user || !user.id) return;
-      const rProf = await sb.from("profiles")
-        .select("id,nom,prenom,telephone,email,genre,age,photo,bio")
-        .eq("id", user.id)
-        .single();
-      u = rProf.data || { id: user.id, email: user.email || "", photo: AVATAR_DEFAUT };
+    if(!jeton)return;
+    try{
+      await assurerJeton();if(!jeton)return;
+      const r=await fetch(SB+"/auth/v1/user",{headers:{apikey:CLE,Authorization:"Bearer "+jeton}});
+      if(!r.ok)return;
+      const user=await r.json();if(!user||!user.id)return;
+      const googlePending=localStorage.getItem("sankoGoogleOAuthPending")==="1";
+      const rProf=await sb.from("profiles").select("id,nom,prenom,telephone,email,genre,age,photo,bio,terms_accepted_at,terms_version").eq("id",user.id).single();
+      let profile=rProf.data;
+      if(googlePending){
+        const metadata=user.user_metadata||{},displayName=String(metadata.full_name||metadata.name||"").trim(),parts=displayName.split(/\s+/);
+        const gp={id:user.id,nom:(profile&&profile.nom)||parts.slice(1).join(" ")||"",prenom:(profile&&profile.prenom)||parts[0]||"",telephone:(profile&&profile.telephone)||"",email:user.email||"",genre:(profile&&profile.genre)||"",age:(profile&&profile.age)||null,photo:(profile&&profile.photo)||metadata.avatar_url||metadata.picture||AVATAR_DEFAUT,bio:(profile&&profile.bio)||"",full_name:displayName};
+        const saved=profile?await sb.from("profiles").update({nom:gp.nom,prenom:gp.prenom,email:gp.email,photo:gp.photo}).eq("id",user.id):await sb.from("profiles").upsert(gp);
+        if(saved.error)throw new Error("Profil Google : "+saved.error.message);
+        profile=Object.assign({},profile||{},gp);
+      }
+      u=profile||{id:user.id,email:user.email||"",photo:AVATAR_DEFAUT};
+      if(googlePending){
+        if(!u.telephone||!u.genre||!u.age){
+          document.getElementById("googleTelephone").value=u.telephone||"";
+          document.getElementById("googleGenre").value=u.genre||"";
+          document.getElementById("googleAge").value=u.age||"";
+          ecran("ecranCompleterProfilGoogle");return;
+        }
+        if(u.terms_version!==VERSION_CONDITIONS){
+          document.getElementById("acceptConditionsExistants").checked=false;
+          document.getElementById("etatAcceptationConditions").textContent="";
+          ecran("ecranAcceptationConditions");return;
+        }
+        localStorage.removeItem("sankoGoogleOAuthPending");
+      }
       accueil();
-    } catch (e) {
-      console.warn("Restauration session ignorée :", e);
+    }catch(err){
+      console.warn("Restauration session ignorée :",err);
+      const etat=document.getElementById("etatProfilGoogle");
+      if(etat&&localStorage.getItem("sankoGoogleOAuthPending")==="1")etat.textContent=err.message;
     }
   }
 
@@ -2314,6 +2383,7 @@ if(ecranIns){
 // Ne pas afficher brièvement l'écran de connexion pendant la restauration
 // de la session déjà enregistrée sur cet appareil.
 let recuperationEnCours = false;
+recupererRetourGoogle();
 traiterLienRecuperation()
   .then(async (recoveryHandled) => {
     recuperationEnCours = !!recoveryHandled;
