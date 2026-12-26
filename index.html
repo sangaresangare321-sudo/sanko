@@ -639,9 +639,14 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     if(!f) return;
     try{
       const img = await lireFichier(f);
-      await sb.from("stories").insert({ user_id: u.id, image: img });
+      const { error } = await sb.from("stories").insert({
+        author_id: u.id,
+        media_url: img,
+        media_type: "image"
+      });
+      if(error) throw error;
       inp.value = "";
-      afficherStories();
+      await afficherStories();
     }catch(err){
       alert(err.message);
     }
@@ -654,15 +659,15 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       e("stories").textContent = "Stories indisponibles pour le moment.";
       return;
     }
-    const liste = (r.data || []).filter((s) => !bloques.includes(s.user_id));
+    const liste = (r.data || []).filter((s) => !bloques.includes(s.author_id));
     if(!liste.length){
       e("stories").innerHTML = "<small>Aucune story pour l'instant.</small>";
       return;
     }
     e("stories").innerHTML = liste.map((s) =>
-      '<div class="story" data-story="' + esc(s.image) + '">' +
-        '<img src="' + esc(s.image) + '" alt="Story">' +
-        '<div>' + esc(getNomUser(s.user_id).split(" ")[0]) + '</div>' +
+      '<div class="story" data-story="' + esc(s.media_url) + '">' +
+        '<img src="' + esc(s.media_url) + '" alt="Story">' +
+        '<div>' + esc(getNomUser(s.author_id).split(" ")[0]) + '</div>' +
       '</div>'
     ).join("");
   }
