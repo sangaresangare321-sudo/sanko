@@ -15,7 +15,7 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 - Signalement des profils, publications, stories, commentaires, messages et commentaires Live ; blocage accessible depuis la recherche et les conversations.
 - Conditions d'utilisation mises à jour avec les règles de conduite et les moyens de signalement/blocage existants.
 - Package Android harmonisé entre les workflows de génération et `.well-known/assetlinks.json` : `io.github.sangaresangare321_sudo.sanko`.
-- Workflows Android configurés avec Bubblewrap 1.27.0, Android SDK Platform 36 et Build Tools 36.1.0. La version publiée de Bubblewrap 1.27.0 génère un targetSdkVersion 36 ; le build doit encore le confirmer dans l'AAB produit.
+- Workflows Android configurés avec Bubblewrap 1.27.0, Android SDK Platform 36 et Build Tools 36.1.0. La version publiée de Bubblewrap 1.27.0 génère un targetSdkVersion 36 ; un AAB signé précédent a déjà confirmé le package ID, targetSdkVersion 36 et les signatures APK/AAB. Le build final après les derniers changements est en cours.
 
 ## Bloqueurs avant toute soumission en production
 
@@ -27,13 +27,15 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
    - Les secrets de signature restent dans GitHub Actions Secrets. Ne jamais les publier dans le dépôt ou dans un chat.
 
 2. **Génération et validation de l'AAB**
-   - Le workflow Android AAB a échoué une première fois parce que Bubblewrap ne reconnaissait pas la racine du SDK Android. Le chemin de compatibilité a été corrigé et un nouveau build est en cours ; aucun AAB signé ne doit être considéré comme validé avant la réussite complète du workflow.
+   - Le workflow Android AAB a échoué une première fois parce que Bubblewrap ne reconnaissait pas la racine du SDK Android ; le correctif a été appliqué.
+   - Un AAB précédent a été construit et signé avec succès. Le journal confirme le package `io.github.sangaresangare321_sudo.sanko`, `targetSdkVersion 36`, la vérification des signatures APK v2/v3 et la signature du bundle AAB.
+   - Un build final correspondant aux derniers changements de modération et au formulaire de suppression doit encore finir et être contrôlé.
    - Générer l'AAB signé, vérifier le package ID, le versionCode, le targetSdkVersion 36 et installer la version de test sur de vrais appareils Android.
    - Lancer Bubblewrap/TWA validation et vérifier le plein écran, les liens externes, le retour Android, l'authentification, les médias, le Live et les pages légales.
 
 3. **Suppression des données**
-   - La page externe de demande de suppression prépare un e-mail ; l'utilisateur doit l'envoyer. Il s'agit d'un traitement par le support, pas d'une suppression web instantanée.
-   - Le formulaire externe enregistre maintenant les demandes dans une table protégée par RLS ; la file apparaît dans la console de modération privée.
+   - Le formulaire externe enregistre directement les demandes dans une table protégée par RLS via une fonction serveur ; l'utilisateur voit une confirmation après enregistrement.
+   - La file apparaît dans la console de modération privée. Le traitement final reste manuel après vérification de l'identité.
    - Le chemin de suppression intégré et la fonction serveur doivent être testés de bout en bout sur un compte de test, avec contrôle de toutes les tables, médias, messages, commentaires, stories, Lives et données liées.
    - Le traitement final des demandes externes reste manuel après vérification de l'identité ; ne marquer une demande comme terminée qu'après suppression réelle des données.
    - Ne pas tester la suppression sur le compte fondateur ou sur un compte réel sans autorisation explicite.
@@ -42,13 +44,14 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
    - Les Conditions, l'acceptation des règles et la page publique de sécurité des enfants sont en place.
    - Le signalement des publications, comptes, stories, commentaires, messages et commentaires Live est ajouté. Le blocage est accessible depuis la recherche et la liste des conversations.
    - Les signalements sont enregistrés dans des tables protégées par RLS et non lisibles par les comptes ordinaires.
-   - SANKO doit réellement appliquer la procédure de revue documentée dans `docs/child-safety-operations.md`. Il n'existe pas encore de tableau de modération intégré ni d'alertes automatiques ; la modération reste manuelle. Ne pas s'auto-certifier sur la sécurité des enfants tant que le point de contact et le traitement quotidien des signalements ne sont pas opérationnels.
+   - Une file de modération intégrée, réservée au compte administrateur autorisé, couvre les signalements de comptes, publications, stories, commentaires, messages et commentaires Live, ainsi que les demandes externes de suppression.
+   - La suppression/suspension effective d'un contenu ou d'un compte reste une décision humaine ; il n'y a pas encore d'alertes automatiques. Appliquer la procédure quotidienne documentée dans `docs/child-safety-operations.md`.
 
 5. **Paiements et monétisation**
    - Les abonnements numériques, cadeaux virtuels, monnaies virtuelles et fonctions Premium vendus dans l'application Android doivent utiliser Google Play Billing, sauf exception officielle applicable.
    - Ne pas activer de paiement numérique externe dans la version distribuée sur Google Play sans vérifier l'exception autorisée. Les intégrations de paiement physiques ou de services réels doivent être séparées.
 6. **Déclarations Play Console**
-   - Remplir le formulaire Sécurité des données à partir des données réellement traitées par l'application et ses SDK/prestataires.
+   - Utiliser `docs/google-play-data-safety.md` comme inventaire de départ, puis remplir le formulaire Sécurité des données à partir des données réellement traitées par l'AAB final et ses SDK/prestataires.
    - Déclarer correctement le public cible, la classification du contenu, les annonces (si elles sont ajoutées), les permissions et les identifiants de connexion destinés aux examinateurs.
    - Renseigner l'URL de confidentialité (https://sangaresangare321-sudo.github.io/sanko/privacy.html) et l'URL externe de suppression du compte (https://sangaresangare321-sudo.github.io/sanko/delete-account.html).
    - Préparer une fiche Play Store exacte : nom, description, captures d'écran réelles, icône, coordonnées et accès de démonstration.
