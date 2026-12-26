@@ -212,6 +212,7 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
       <h3 id="bienvenue" style="margin-top:0"></h3>
       <div class="stories" id="stories"></div>
       <button type="button" class="btn gris" id="btnAjouterStory">+ Ajouter une story</button>
+      <small class="sanko-moments-note">Tes moments disparaissent automatiquement après 24 heures.</small>
       <input type="file" id="fichierStory" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden>
     </div>
 
@@ -1386,7 +1387,8 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       e("stories").textContent = "Stories indisponibles pour le moment.";
       return;
     }
-    const liste = (r.data || []).filter((s) => !bloques.includes(s.author_id));
+    const limiteStory = Date.now() - 24 * 60 * 60 * 1000;
+    const liste = (r.data || []).filter((s) => !bloques.includes(s.author_id) && (!s.created_at || new Date(s.created_at).getTime() >= limiteStory));
     await Promise.all(liste.map(async (s) => { s.mediaAffiche = await obtenirUrlMedia(s.media_url); }));
     if(!liste.length){
       e("stories").innerHTML = "<small>Aucune story pour l'instant.</small>";
