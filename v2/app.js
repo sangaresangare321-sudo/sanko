@@ -1,4 +1,4 @@
-import { supabase } from "../supabase-config.js";
+import { supabase, uploadMediaFile } from "../supabase-config.js";
 
 const message = document.getElementById("message");
 const fil = document.getElementById("fil");
@@ -13,6 +13,10 @@ style.textContent = `
 .carte img.media{max-height:420px;object-fit:cover}
 .vide{text-align:center;color:#94a3b8;padding:30px 10px}
 .zone{background:#1e293b;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+#stories{display:flex;gap:10px;overflow-x:auto;padding:8px 2px}
+.story-card{min-width:92px;max-width:92px;border:0;border-radius:14px;background:#1e293b;color:#fff;padding:6px;display:flex;flex-direction:column;gap:6px}
+.story-card img,.story-card video{width:80px;height:100px;object-fit:cover;border-radius:10px}
+.story-add{min-width:92px;height:130px;border:1px dashed #64748b;border-radius:14px;background:#1e293b;color:#fff}
 .zone textarea,.zone input{padding:12px;border-radius:10px;border:0;font-size:16px;background:#0f172a;color:#fff}
 .actions{display:flex;gap:8px;margin-top:10px}
 .actions button{flex:1;padding:10px;border-radius:10px;background:#0f172a;color:#e2e8f0;font-size:14px}
@@ -40,7 +44,15 @@ barre.style.display = "none";
 champRecherche.oninput = () => { recherche = champRecherche.value.toLowerCase(); afficher(); };
 btnNotif.onclick = voirNotifications;
 const stories = creer("div"); stories.id = "stories";
-stories.innerHTML = '<div class="story"><div class="storyCercle storyPlus">+</div><span>Votre story</span></div>' + ["A","B","C","D","E"].map(l => '<div class="story"><div class="storyCercle">' + l + '</div><span>Story</span></div>').join("");
+const ajouterStoryBtn = creer("button", "＋ Ajouter une story");
+ajouterStoryBtn.className = "story-add";
+const storyInput = creer("input");
+storyInput.type = "file";
+storyInput.accept = "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm";
+storyInput.hidden = true;
+ajouterStoryBtn.onclick = () => storyInput.click();
+storyInput.onchange = publierStory;
+stories.append(ajouterStoryBtn, storyInput);
 fil.before(stories);
 // Publier
 const zonePubli = creer("div"); zonePubli.className = "zone"; zonePubli.id = "zonePubli";
@@ -321,6 +333,57 @@ async function charger() {
   await afficher();
 }
 
+async function loadStories() {
+  const { data, error } = await supabase
+    .from("stories")
+    .select("id,author_id,media_url,media_type,created_at,expires_at")
+    .gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending: false })
+    .limit(30);
+  if (error) {
+    showMessage("Stories indisponibles : " + error.message, true);
+    return;
+  }
+  stories.querySelectorAll(".story-card").forEach((card) => card.remove());
+  for (const story of data || []) {
+    const card = creer("button");
+    card.type = "button";
+    card.className = "story-card";
+    const media = story.media_type === "video" ? creer("video") : creer("img");
+    media.src = story.media_url;
+    if (media.tagName === "VIDEO") { media.muted = true; media.playsInline = true; }
+    else { media.alt = "Story"; }
+    const caption = creer("small", story.author_id === moi?.id ? "Votre story" : "Story SANKO");
+    card.append(media, caption);
+    card.onclick = () => window.open(story.media_url, "_blank", "noopener");
+    stories.appendChild(card);
+  }
+}
+
+async function publierStory() {
+  const file = storyInput.files && storyInput.files[0];
+  if (!file || !moi) return;
+  ajouterStoryBtn.disabled = true;
+  showMessage("Envoi de la story...");
+  try {
+    const uploaded = await uploadMediaFile(file, "stories");
+    const { error } = await supabase.from("stories").insert({
+      author_id: moi.id,
+      media_url: uploaded.publicUrl,
+      media_type: uploaded.mediaType
+    });
+    if (error) throw error;
+    showMessage("Story publiée.");
+    await loadStories();
+  } catch (error) {
+    showMessage("Story impossible : " + (error.message || "erreur inconnue"), true);
+  } finally {
+    storyInput.value = "";
+    ajouterStoryBtn.disabled = false;
+  }
+}
+
+
 async function accueil(user) {
   moi = user;
   const { data: profil, error } = await supabase
@@ -336,6 +399,7 @@ async function accueil(user) {
       zoneProfil.style.display = "none";
   onglets.style.display = "flex";
   await charger();
+  await loadStories();
 }
 
 document.getElementById("btnConnexion").addEventListener("click", async () => {
