@@ -62,6 +62,5 @@ export async function uploadMediaFile(file, folder = "posts") {
 
   if (uploadError) throw uploadError;
 
-  const { data } = supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path);
-  return { publicUrl: data.publicUrl, mediaType, path };
+  return { path, mediaType };
 }
