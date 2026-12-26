@@ -1,8 +1,8 @@
 /* SANKO service worker — versioned, non-destructive PWA lifecycle. */
 "use strict";
 
-const CACHE_NAME = "sanko-shell-v29";
-const APP_SHELL = ["./", "./index.html", "./manifest.json", "./i18n.js", "./privacy.html", "./terms.html", "./delete-account.html", "./child-safety.html", "./telecharger.html"];
+const CACHE_NAME = "sanko-shell-v30";
+const APP_SHELL = ["./", "./index.html", "./sanko-experience.css", "./manifest.json", "./i18n.js", "./privacy.html", "./terms.html", "./delete-account.html", "./child-safety.html", "./telecharger.html"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
