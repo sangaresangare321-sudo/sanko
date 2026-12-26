@@ -185,3 +185,32 @@ body.sombre .sanko-trends-block{background:linear-gradient(135deg,#20372a,#30271
 body.sombre .sanko-trends-heading>b,body.sombre .sanko-search-label{color:#eef4ee}
 body.sombre .sanko-trend-chip{background:#25372c;color:#eef4ee;border-color:#3a5042}
 body.sombre .sanko-trend-chip small{color:#b9c8bd}
+
+/* SANKO Notifications — centre d'activité et état de lecture */
+#menu [data-aller="ecranNotifs"]{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sanko-notif-badge{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:var(--sanko-clay);color:#fff;font-size:10px;font-weight:850}
+.sanko-notif-badge[hidden]{display:none}
+.sanko-notifications{padding:20px!important}
+.sanko-notifications-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.sanko-notifications-heading h2{margin:5px 0;color:var(--sanko-forest);font-size:24px}
+.sanko-notifications-heading p{margin:0;color:var(--sanko-muted);font-size:12px}
+.sanko-notifications-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:17px;background:#f7e9e1;color:var(--sanko-clay);font-size:25px}
+.sanko-notifications-toolbar{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #e5ebe3}
+.sanko-notifications-toolbar .btn{width:auto}
+.sanko-notif-item{display:flex;align-items:center;gap:11px;padding:14px 5px;border-bottom:1px solid #edf0eb}
+.sanko-notif-item.is-unread{background:linear-gradient(90deg,rgba(201,111,75,.08),transparent);padding-inline:10px;border-radius:12px}
+.sanko-notif-dot{flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--sanko-clay)}
+.sanko-notif-item.is-read .sanko-notif-dot{background:#cbd4cc}
+.sanko-notif-content{min-width:0;flex:1}
+.sanko-notif-content p{margin:0 0 4px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.sanko-notif-content small{font-size:10px;color:var(--sanko-muted)}
+.sanko-notif-read{flex:0 0 34px;width:34px;height:34px;border:1px solid #dce7dc;border-radius:11px;background:#eff5ed;color:var(--sanko-forest);font-weight:900;cursor:pointer}
+.sanko-notifs-empty{padding:28px 12px;text-align:center;color:var(--sanko-muted);font-size:13px}
+body.sombre .sanko-notifications-heading h2{color:#eef4ee}
+body.sombre .sanko-notifications-heading p,body.sombre .sanko-notif-content small{color:#b9c8bd}
+body.sombre .sanko-notifications-icon{background:#3b2b24;color:#efad91}
+body.sombre .sanko-notifications-toolbar{border-color:#34483c}
+body.sombre .sanko-notif-item{border-color:#2c4035}
+body.sombre .sanko-notif-item.is-unread{background:linear-gradient(90deg,rgba(201,111,75,.13),transparent)}
+body.sombre .sanko-notif-read{background:#263b2d;border-color:#405846;color:#e8eee9}
+@media(max-width:420px){.sanko-notifications{padding:15px!important}.sanko-notifications-heading h2{font-size:21px}.sanko-notifications-toolbar .btn{flex:1 1 auto}}
