@@ -25,7 +25,7 @@ export default function ConnexionPage() {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (error) throw error;
       const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (assurance.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
+      if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
         const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
         if (factorsError) throw factorsError;
         const factor = factors.totp.find(item => item.status === "verified");
