@@ -10,10 +10,11 @@ Cette procédure accompagne la page publique `child-safety.html` et les formulai
 
 ## File de signalements
 
-Les signalements sont stockés dans les tables suivantes :
+Les signalements et demandes de suppression sont stockés dans les tables suivantes :
 - `public.user_reports` : signalements de comptes.
 - `public.content_reports` : stories, commentaires, messages et commentaires Live.
 - `public.signalements` : signalements de publications existants.
+- `public.account_deletion_requests` : demandes externes de suppression de compte, avec statut et date de demande.
 
 Les comptes ordinaires peuvent créer des signalements mais ne peuvent pas lire ces tables. La revue doit être effectuée avec un accès administrateur sécurisé au projet Supabase. Ne jamais exposer une clé de service dans l'application, dans le dépôt ou dans une conversation.
 
@@ -36,4 +37,4 @@ Les comptes ordinaires peuvent créer des signalements mais ne peuvent pas lire 
 
 ## Limite actuelle à lever avant la production
 
-La collecte des signalements et les actions de signalement/blocage sont en place, mais SANKO ne dispose pas encore d'un tableau de modération intégré ni d'alertes automatiques. La file de modération intégrée dans Paramètres → Modération SANKO est réservée au compte administrateur autorisé et couvre les signalements de comptes, publications, stories, commentaires, messages et commentaires Live. Elle permet de consulter les signalements et de mettre à jour leur état. La suppression effective du contenu ou la suspension d'un compte doit encore être réalisée séparément par un responsable autorisé, puis le signalement peut être marqué comme traité. Il n'existe pas encore d'alertes automatiques : la revue doit être effectuée chaque jour et les signalements urgents traités immédiatement. Ne pas s'auto-certifier dans Play Console tant que cette procédure n'est pas réellement organisée et appliquée.
+La collecte des signalements et les actions de signalement/blocage sont en place, mais SANKO ne dispose pas encore d'un tableau de modération intégré ni d'alertes automatiques. La file intégrée dans Paramètres → Modération SANKO est réservée au compte administrateur autorisé. Elle couvre les demandes externes de suppression ainsi que les signalements de comptes, publications, stories, commentaires, messages et commentaires Live. Elle permet de consulter les signalements et de mettre à jour leur état. La suppression effective du contenu, la suppression des données du compte et la suspension d'un compte doivent encore être réalisées séparément par un responsable autorisé, puis la demande ou le signalement peut être marqué comme terminé/traité. Il n'existe pas encore d'alertes automatiques : la revue doit être effectuée chaque jour et les signalements urgents traités immédiatement. Ne pas s'auto-certifier dans Play Console tant que cette procédure n'est pas réellement organisée et appliquée.
