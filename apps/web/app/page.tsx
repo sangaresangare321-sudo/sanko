@@ -42,6 +42,9 @@ export default async function Home() {
   const profiles=(profilesResult.data ?? []) as Profile[];
   const byId=new Map(profiles.map(profile=>[profile.id,profile]));
   const posts=(postsResult.data ?? []) as Post[];
+  const postIds=posts.map(post=>post.id);
+  const likesResult=postIds.length ? await supabase.from("likes").select("post_id,user_id").in("post_id",postIds) : {data:[],error:null};
+  const likes=(likesResult.data ?? []) as {post_id:string;user_id:string}[];
   const stories=(storiesResult.data ?? []) as Story[];
   const ownProfile=user ? await supabase.from("profiles").select("id,username,full_name,avatar_url,bio,nom,prenom,photo,ville").eq("id",user.id).maybeSingle() : {data:null};
   const me=(ownProfile.data as Profile | null) ?? (user ? byId.get(user.id) : undefined);
@@ -86,8 +89,8 @@ export default async function Home() {
           <div className="post-header"><div className="avatar">{initials(name)}</div><div className="post-author"><b>{name}</b><small>{handle}{location} · {timeAgo(post.created_at)}</small></div><button className="more" aria-label="Plus d’options">•••</button></div>
           {text && <p>{text}</p>}
           {mediaUrl && (mediaType==="video" ? <video className="post-image" src={mediaUrl} controls playsInline /> : <img className="post-image" src={mediaUrl} alt={`Publication de ${name}`} />)}
-          <div className="post-stats"><span>♥ {post.likes ?? 0} J’aime</span><span>Publication Sanko</span></div>
-          <div className="post-actions"><button>♡ <span>J’aime</span></button><button>▢ <span>Commenter</span></button><button>↗ <span>Partager</span></button><button className="save" aria-label="Enregistrer">⌑</button></div>
+          <div className="post-stats"><span>♥ {likes.filter(like=>like.post_id===post.id).length || post.likes || 0} J’aime</span><span>Publication Sanko</span></div>
+          <div className="post-actions"><LikeButton postId={post.id} initialCount={likes.filter(like=>like.post_id===post.id).length || post.likes || 0} initialLiked={Boolean(user && likes.some(like=>like.post_id===post.id && like.user_id===user.id))} signedIn={Boolean(user)} /><button>▢ <span>Commenter</span></button><button>↗ <span>Partager</span></button><button className="save" aria-label="Enregistrer">⌑</button></div>
         </article>;
       })}
       <footer>© 2026 Sanko · Le monde se connecte.</footer>
