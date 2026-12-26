@@ -578,7 +578,13 @@ var d=document.createElement('div');
     if(id === "ecranMessages") voirUsers();
     if(id === "ecranAmis") voirAmis();
     if(id === "ecranBloques") voirBloques();
-    if(id === "ecranParametres" && localStorage.getItem("telSanko")) e("telParametres").value = localStorage.getItem("telSanko");
+    if(id === "ecranParametres"){
+      if(localStorage.getItem("telSanko")) e("telParametres").value = localStorage.getItem("telSanko");
+      e("flowModePref").value = modeFlow;
+      e("flowRelationsPref").checked = !!preferencesFlow.relations;
+      e("flowMediaPref").checked = !!preferencesFlow.medias;
+      e("flowDiversitePref").checked = !!preferencesFlow.diversite;
+    }
   }
 
   function getNomUser(id){
@@ -943,11 +949,11 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
         return {...p, _flowScore:p._flowScore - rang * 17};
       }).sort((a,b) => b._flowScore - a._flowScore);
     }
-    if(!visibles.length){
-      e("fil").innerHTML = '<div class="carte"><small>Aucune publication pour le moment.</small></div>';
+    if(!classement.length){
+      e("fil").innerHTML = '<div class="carte"><small>Aucune publication dans cette sélection pour le moment.</small></div>';
       return;
     }
-    e("fil").innerHTML = visibles.map((p) => {
+    e("fil").innerHTML = classement.map((p) => {
       const pLikes = likes.filter((l) => l.post_id === p.id);
       const jaiLike = pLikes.some((l) => l.user_id === u.id);
       const pComs = coms.filter((c) => c.post_id === p.id);
