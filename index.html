@@ -488,6 +488,7 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
 <div id="listeLives"></div>
 <div id="zoneLiveActif" class="carte" style="display:none"><h3 id="titreLiveActif">Direct</h3>
 <p id="etatConnexionLive" class="etat"></p><div id="mediaLive" style="display:grid;gap:8px;background:#080808;border-radius:12px;min-height:180px;padding:6px"></div>
+<button type="button" class="btn gris" id="btnChangerCameraLive" style="display:none;margin-top:8px">🔄 Passer à la caméra arrière</button>
 <div style="display:flex;gap:8px;margin-top:10px"><input id="texteCommentaireLive" maxlength="500" placeholder="Commentaire..." style="margin:0"><button type="button" class="btn petit" id="btnEnvoyerCommentaireLive" style="width:auto">Envoyer</button></div>
 <div id="commentairesLive" style="max-height:220px;overflow:auto;margin-top:10px"></div>
 <button type="button" class="btn rouge" id="btnTerminerLive" style="display:none">Terminer mon direct</button>
@@ -2112,6 +2113,7 @@ afficherGroupes();
 // SANKO LIVE — WebRTC direct via Supabase Realtime (sans compte ni clé LiveKit).
 // Mode P2P : un hôte et jusqu'à 4 spectateurs recommandés. Aucun serveur média externe.
 let sankoPeers=new Map(),sankoChannel=null,sankoRtClient=null,sankoLive=null,sankoRtSdk=null,sankoLocalStream=null;
+let sankoCameraFacing="user";
 async function rtSdk(){if(!sankoRtSdk)sankoRtSdk=import("https://esm.sh/@supabase/supabase-js@2");return sankoRtSdk;}
 function configIceLive(){return {iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};}
 async function envoyerSignalLive(to,kind,data={}){
@@ -2223,6 +2225,35 @@ async function chargerLives(){
  z.innerHTML="";if(!r.data||!r.data.length){z.innerHTML='<div class="carte">Aucun direct pour le moment. Lance le premier !</div>';return;}
  r.data.forEach(l=>{const c=document.createElement("div");c.className="live-tuile";const h=document.createElement("h3");h.textContent="🔴 "+l.title;const small=document.createElement("small");small.textContent=new Date(l.started_at).toLocaleString("fr-FR");const b=document.createElement("button");b.className="btn";b.textContent=l.host_id===u.id?"Reprendre mon direct":"Regarder";b.dataset.liveJoin=l.id;b.dataset.liveRole=l.host_id===u.id?"host":"viewer";b.dataset.liveHost=l.host_id;c.append(h,small,b);z.append(c);});
 }
+async function changerCameraLive(){
+ if(!sankoLive||sankoLive.role!=="host"||!sankoLocalStream)return;
+ const bouton=e("btnChangerCameraLive");
+ const prochain=sankoCameraFacing==="user"?"environment":"user";
+ if(bouton){bouton.disabled=true;bouton.textContent="Changement de caméra…";}
+ let nouveauTrack=null;
+ try{
+  const nouveauFlux=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:prochain}},audio:false});
+  nouveauTrack=nouveauFlux.getVideoTracks()[0];
+  if(!nouveauTrack)throw new Error("Aucune autre caméra disponible sur cet appareil.");
+  const anciens=sankoLocalStream.getVideoTracks();
+  for(const pc of sankoPeers.values()){
+   const sender=pc.getSenders().find(x=>x.track&&x.track.kind==="video");
+   if(sender)await sender.replaceTrack(nouveauTrack);
+  }
+  anciens.forEach(track=>{sankoLocalStream.removeTrack(track);track.stop();});
+  sankoLocalStream.addTrack(nouveauTrack);
+  sankoCameraFacing=prochain;
+  const preview=e("mediaLive")?.querySelector('video[data-local-live]');
+  if(preview){preview.srcObject=sankoLocalStream;await preview.play().catch(()=>{});}
+  if(bouton)bouton.textContent=prochain==="user"?"🔄 Passer à la caméra arrière":"🔄 Passer à la caméra avant";
+  if(e("etatConnexionLive"))e("etatConnexionLive").textContent=prochain==="environment"?"Caméra arrière activée.":"Caméra avant activée.";
+ }catch(err){
+  if(nouveauTrack)nouveauTrack.stop();
+  console.error("Changement caméra Sanko Live:",err);
+  if(e("etatConnexionLive"))e("etatConnexionLive").textContent="Impossible de changer de caméra : "+(err.message||"caméra indisponible")+".";
+  if(bouton) bouton.textContent=sankoCameraFacing==="user"?"🔄 Passer à la caméra arrière":"🔄 Passer à la caméra avant";
+ }finally{if(bouton)bouton.disabled=false;}
+}
 async function connecterLive(id,role,titre,hostId){
  await quitterLive(false);e("etatLive").textContent="Connexion au direct…";
  try{
@@ -2230,9 +2261,11 @@ async function connecterLive(id,role,titre,hostId){
   e("mediaLive").innerHTML="";
   if(role==="host"){
    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("La caméra nécessite une connexion HTTPS et un navigateur compatible.");
-   sankoLocalStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:true});
+   sankoCameraFacing="user";
+   sankoLocalStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"user"}},audio:true});
    const preview=document.createElement("video");preview.dataset.localLive="1";preview.autoplay=true;preview.muted=true;preview.playsInline=true;preview.srcObject=sankoLocalStream;e("mediaLive").appendChild(preview);
-  }
+   const cameraButton=e("btnChangerCameraLive");if(cameraButton){cameraButton.style.display="block";cameraButton.textContent="🔄 Passer à la caméra arrière";}
+  } else {const cameraButton=e("btnChangerCameraLive");if(cameraButton)cameraButton.style.display="none";}
   await chargerComLive(id);
   e("titreLiveActif").textContent=(role==="host"?"🔴 Ton direct : ":"🔴 En direct : ")+titre;
   e("zoneLiveActif").style.display="block";e("btnTerminerLive").style.display=role==="host"?"block":"none";
@@ -2266,6 +2299,7 @@ async function quitterLive(cacher=true){
  for(const pc of sankoPeers.values()){try{pc.close();}catch(_){}}
  sankoPeers.clear();
  if(sankoLocalStream){sankoLocalStream.getTracks().forEach(track=>track.stop());sankoLocalStream=null;}
+ sankoCameraFacing="user";const cameraButton=e("btnChangerCameraLive");if(cameraButton){cameraButton.style.display="none";cameraButton.disabled=false;}
  if(sankoRtClient&&sankoChannel){try{await sankoRtClient.removeChannel(sankoChannel);}catch(_){}}
  sankoChannel=null;sankoRtClient=null;sankoLive=null;
  if(cacher&&e("zoneLiveActif"))e("zoneLiveActif").style.display="none";
@@ -2283,6 +2317,7 @@ async function envoyerComLive(){
 e("btnDemarrerLive")?.addEventListener("click",demarrerLive);
 e("btnRafraichirLives")?.addEventListener("click",chargerLives);
 e("btnTerminerLive")?.addEventListener("click",terminerLive);
+e("btnChangerCameraLive")?.addEventListener("click",changerCameraLive);
 e("btnQuitterLive")?.addEventListener("click",async()=>{if(sankoLive&&sankoLive.role==="host"){await terminerLive();}else{await quitterLive(true);await chargerLives();}});
 e("btnEnvoyerCommentaireLive")?.addEventListener("click",envoyerComLive);
 e("texteCommentaireLive")?.addEventListener("keydown",ev=>{if(ev.key==="Enter")envoyerComLive();});
