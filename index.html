@@ -321,6 +321,7 @@ var d=document.createElement('div');
   const CLE = "sb_publishable_lDe4qnoQMsqK4uIfksSpFg_PeSPcDTT";
   let jeton = localStorage.getItem("sankoJeton") || "";
   let refreshToken = localStorage.getItem("sankoRefreshToken") || "";
+  let refreshEnCours = null;
 
   function enregistrerSession(session){
     if(!session || !session.access_token) return;
@@ -357,17 +358,22 @@ var d=document.createElement('div');
     const expiration = expirationDuJeton();
     if(expiration && expiration > Date.now() + 90000) return true;
     if(!refreshToken){ effacerSession(); return false; }
-    try{
-      const r = await fetch(SB + "/auth/v1/token?grant_type=refresh_token", {
-        method:"POST",
-        headers:{ apikey:CLE, Authorization:"Bearer " + CLE, "Content-Type":"application/json" },
-        body:JSON.stringify({ refresh_token:refreshToken })
-      });
-      const data = await r.json().catch(() => ({}));
-      if(!r.ok || !data.access_token){ effacerSession(); return false; }
-      enregistrerSession(data);
-      return true;
-    }catch(_){ return false; }
+    if(refreshEnCours) return refreshEnCours;
+    refreshEnCours = (async () => {
+      try{
+        const r = await fetch(SB + "/auth/v1/token?grant_type=refresh_token", {
+          method:"POST",
+          headers:{ apikey:CLE, Authorization:"Bearer " + CLE, "Content-Type":"application/json" },
+          body:JSON.stringify({ refresh_token:refreshToken })
+        });
+        const data = await r.json().catch(() => ({}));
+        if(!r.ok || !data.access_token){ effacerSession(); return false; }
+        enregistrerSession(data);
+        return true;
+      }catch(_){ return false; }
+    })();
+    try{ return await refreshEnCours; }
+    finally{ refreshEnCours = null; }
   }
 
   const ok = (data) => ({ data, error: null });
@@ -385,7 +391,7 @@ var d=document.createElement('div');
     try{
       const r = await fetch(SB + chemin, {
         method: "POST",
-        headers: entetes(),
+        headers: { apikey:CLE, Authorization:"Bearer " + CLE, "Content-Type":"application/json" },
         body: JSON.stringify(corps)
       });
       const d = await r.json().catch(() => ({}));
