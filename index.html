@@ -1721,7 +1721,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       .order("created_at", { ascending: true });
     const msgs = r.data || [];
     e("chat").innerHTML = msgs.length
-      ? msgs.map((m) => '<div class="msg ' + (m.expediteur_id === u.id ? 'moi' : 'autre') + '">' + esc(m.texte) + '</div>').join("")
+      ? msgs.map((m) => '<div class="msg ' + (m.expediteur_id === u.id ? 'moi' : 'autre') + '">' + esc(m.texte) + (m.expediteur_id !== u.id ? ' <button type="button" class="btn gris petit" data-report-message="' + esc(m.id) + '" data-owner="' + esc(m.expediteur_id) + '">🚩 Signaler</button>' : '') + '</div>').join("")
       : "<small>Aucun message. Dis bonjour !</small>";
     e("chat").scrollTop = e("chat").scrollHeight;
   }
