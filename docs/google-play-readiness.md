@@ -9,6 +9,7 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 - Politique de confidentialité révisée et reliée depuis l'application.
 - Page publique de demande de suppression de compte : `delete-account.html`.
 - Suppression du compte déjà proposée dans les paramètres de l'application ; la page externe permet aussi de préparer une demande par e-mail.
+- Fonction serveur de suppression renforcée pour retirer également les données du portefeuille privé, les demandes de retrait, les vues de stories, les favoris et les données Live. La fonction reste à valider de bout en bout avec un compte de test.
 - Acceptation explicite des Conditions d'utilisation et des Règles de la communauté ajoutée à l'inscription.
 - Conditions d'utilisation mises à jour avec les règles de conduite et les moyens de signalement/blocage existants.
 - Package Android harmonisé entre les workflows de génération et `.well-known/assetlinks.json` : `io.github.sangaresangare321_sudo.sanko`.
@@ -34,13 +35,13 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 
 4. **Contenus générés par les utilisateurs**
    - Les Conditions et l'acceptation à l'inscription sont en place.
-   - Le signalement de publications et le blocage de comptes existent, mais leur couverture doit encore être vérifiée pour les profils, messages privés, groupes, stories et commentaires Live.
-   - Prévoir une procédure opérationnelle de modération, de traitement des signalements et de retrait des contenus interdits avant l'ouverture au public.
+   - Le signalement des publications et des comptes, ainsi que le blocage depuis la recherche et la liste des conversations, sont ajoutés.
+   - La couverture doit encore être vérifiée pour les stories, commentaires, groupes et commentaires Live ; une interface de revue/modération et une procédure opérationnelle de traitement des signalements restent nécessaires avant l'ouverture au public.
 
 5. **Déclarations Play Console**
    - Remplir le formulaire Sécurité des données à partir des données réellement traitées par l'application et ses SDK/prestataires.
    - Déclarer correctement le public cible, la classification du contenu, les annonces (si elles sont ajoutées), les permissions et les identifiants de connexion destinés aux examinateurs.
-   - Renseigner l'URL de confidentialité et l'URL externe de suppression du compte.
+   - Renseigner l'URL de confidentialité (https://sangaresangare321-sudo.github.io/sanko/privacy.html) et l'URL externe de suppression du compte (https://sangaresangare321-sudo.github.io/sanko/delete-account.html).
    - Préparer une fiche Play Store exacte : nom, description, captures d'écran réelles, icône, coordonnées et accès de démonstration.
 
 6. **Tests de compte développeur**
