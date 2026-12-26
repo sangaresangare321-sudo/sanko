@@ -1,12 +1,25 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+function addSecurityHeaders(response: NextResponse) {
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set(
+    "Permissions-Policy",
+    "camera=(self), microphone=(self), geolocation=(), payment=()",
+  );
+
+  return response;
+}
+
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  if (!url || !key) return response;
+  if (!url || !key) return addSecurityHeaders(response);
 
   const supabase = createServerClient(url, key, {
     cookies: {
@@ -28,10 +41,10 @@ export async function middleware(request: NextRequest) {
       loginUrl.searchParams.set("next", request.nextUrl.pathname + request.nextUrl.search);
       const redirectResponse = NextResponse.redirect(loginUrl);
       response.cookies.getAll().forEach(cookie => redirectResponse.cookies.set(cookie));
-      return redirectResponse;
+      return addSecurityHeaders(redirectResponse);
     }
   }
-  return response;
+  return addSecurityHeaders(response);
 }
 
 export const config = {
