@@ -25,6 +25,17 @@ Dernière vérification : 26 décembre 2026.
 - La protection Supabase contre les mots de passe compromis est encore désactivée et doit être activée dans les paramètres Auth du projet.
 - Les règles de protection des enfants, le traitement des demandes de suppression et la procédure d'escalade légale doivent être opérés réellement par l'équipe, pas seulement publiés sur une page.
 
+## Détection des médias — choix techniques à valider
+
+Aucun fournisseur de détection de médias n'est encore connecté. Il ne faut donc pas annoncer que les images ou vidéos sont automatiquement analysées.
+
+Pistes documentées :
+- Microsoft PhotoDNA Cloud Service : gratuit pour les organisations qualifiées après validation, utile pour comparer les images aux empreintes connues de contenus d'exploitation. Le service Cloud décrit par Microsoft traite les images fixes, pas les vidéos ; ce n'est pas un détecteur universel de nudité.
+- OpenAI CSAM Image Classifier : accès API gratuit pour les organisations approuvées ; analyse des images susceptibles de représenter du CSAM, y compris du contenu généré par IA. L'accès nécessite une approbation. C'est un service de modération distinct de l'assistant conversationnel SANKO.
+- Google Video Intelligence : analyse le contenu explicite visuel d'une vidéo image par image, mais Google précise que la précision n'est pas garantie. Cette détection générique de contenu adulte ne remplace pas un dispositif dédié au CSAM et le service peut entraîner des coûts.
+
+Avant toute intégration, le responsable doit autoriser le transfert des médias à un prestataire externe, valider les conditions de traitement et la conservation, obtenir les accès approuvés, définir la procédure d'escalade et de signalement aux autorités compétentes. Ne jamais utiliser de véritables images illégales pour les tests ; utiliser uniquement les environnements de test et contenus bénins fournis par les prestataires.
+
 ## Contrôles Supabase observés
 
 - Aucun doublon de politiques RLS permissives par table et action n'a été détecté lors du dernier audit.
