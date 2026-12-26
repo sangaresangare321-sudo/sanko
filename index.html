@@ -400,10 +400,10 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
       <h2>✨ SANKO AI</h2>
       <p class="petit">Ton assistant local : aide guidée et réponses issues de la FAQ SANKO. Il ne s'agit pas d'une IA générative.</p>
       <div class="assistant-suggestions">
-        <button type="button" class="btn gris petit" data-assistant-question="Comment publier ?">Créer une publication</button>
-        <button type="button" class="btn gris petit" data-assistant-question="Comment sécuriser mon compte ?">Sécuriser mon compte</button>
-        <button type="button" class="btn gris petit" data-assistant-question="Comment signaler un contenu ?">Signaler un contenu</button>
-        <button type="button" class="btn gris petit" data-assistant-question="Comment utiliser les messages ?">Utiliser les messages</button>
+        <button type="button" class="btn gris petit" data-assistant-question="publication">Créer une publication</button>
+        <button type="button" class="btn gris petit" data-assistant-question="security">Sécuriser mon compte</button>
+        <button type="button" class="btn gris petit" data-assistant-question="report">Signaler un contenu</button>
+        <button type="button" class="btn gris petit" data-assistant-question="messages">Utiliser les messages</button>
       </div>
       <label for="sankoAssistantQuestion">Pose une question</label>
       <input id="sankoAssistantQuestion" type="text" maxlength="240" placeholder="Ex. : comment publier une photo ?">
@@ -2382,7 +2382,17 @@ e("btnDemanderRetrait")?.addEventListener("click",demanderRetraitFondateur);
   e("btnEcouterAssistant")?.addEventListener("click",parlerReponseAssistant);
   e("btnArreterAssistant")?.addEventListener("click",arreterVoixAssistant);
   e("sankoAssistantQuestion")?.addEventListener("keydown",ev=>{if(ev.key==="Enter") lancerQuestionAssistant();});
-  document.querySelectorAll("[data-assistant-question]").forEach(btn=>btn.addEventListener("click",()=>lancerQuestionAssistant(btn.getAttribute("data-assistant-question"))));
+  const questionsSuggestionsAssistant={
+    fr:{publication:"Comment publier ?",security:"Comment sécuriser mon compte ?",report:"Comment signaler un contenu ?",messages:"Comment utiliser les messages ?"},
+    en:{publication:"How do I publish a post?",security:"How do I secure my account?",report:"How do I report content?",messages:"How do I use messages?"},
+    es:{publication:"¿Cómo publico una publicación?",security:"¿Cómo protejo mi cuenta?",report:"¿Cómo denuncio contenido?",messages:"¿Cómo uso los mensajes?"},
+    pt:{publication:"Como faço uma publicação?",security:"Como protejo a minha conta?",report:"Como denuncio conteúdo?",messages:"Como utilizo as mensagens?"}
+  };
+  document.querySelectorAll("[data-assistant-question]").forEach(btn=>btn.addEventListener("click",()=>{
+    const lang=(document.documentElement.lang||"fr").slice(0,2);
+    const id=btn.getAttribute("data-assistant-question");
+    lancerQuestionAssistant((questionsSuggestionsAssistant[lang]||questionsSuggestionsAssistant.fr)[id]||"");
+  }));
 
 })();
 </script>
