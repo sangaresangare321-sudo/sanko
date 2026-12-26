@@ -119,7 +119,7 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
     <button type="button" id="btnFermerProfilMembre" class="btn gris petit" style="float:right">✕ Fermer</button>
     <div style="text-align:center;clear:both;padding-top:8px">
       <img id="photoProfilMembre" class="avatar" alt="Photo du membre">
-      <h2 id="nomProfilMembre"></h2><p id="villeProfilMembre"></p><p id="bioProfilMembre"></p>
+      <h2 id="nomProfilMembre"></h2><p id="villeProfilMembre"></p><p id="bioProfilMembre"></p><p id="emailProfilMembre" style="overflow-wrap:anywhere"></p>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
       <button type="button" class="btn" id="btnMessageProfilMembre">💬 Discuter</button>
@@ -310,6 +310,7 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
           <option value="public">Profil public</option>
           <option value="prive">Profil privé</option>
         </select></label>
+        <label style="display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.4"><input id="profilEmailPublic" type="checkbox" style="width:auto;min-width:18px;margin:2px 0"><span>Partager mon adresse e-mail sur mon profil public. Mon numéro de téléphone restera toujours privé.</span></label>
         <button type="button" class="btn" id="btnSauverProfil">Enregistrer les modifications</button>
         <hr>
         <h3 style="margin:4px 0">🖼️ Photos et couverture</h3>
@@ -1206,7 +1207,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     e("profilPrenom").value = u.prenom || "";
     e("profilNom").value = u.nom || "";
     e("profilBio").value = u.bio || "";
-    e("infosProfil").innerHTML = "<small>" + esc(u.email || "") + " • " + esc(u.telephone || "") + "</small>";
+    e("infosProfil").textContent = "";
     ecran("ecranAccueil");
     chargerTout();
     verifierEspaceFondateur();
@@ -1305,7 +1306,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
 
   async function chargerTout(){
     const res = await Promise.all([
-      sb.from("profils_publics").select("id,nom,prenom,photo,bio"),
+      sb.from("profils_publics").select("id,nom,prenom,photo,bio,email_public"),
       sb.from("posts").select("*").order("created_at", { ascending: false }).limit(50),
       sb.from("likes").select("*"),
       sb.from("commentaires").select("*").order("created_at", { ascending: true }),
@@ -1727,6 +1728,8 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     e("nomProfilMembre").textContent = ((profil.prenom || "") + " " + (profil.nom || "")).trim() || "Membre SANKO";
     e("villeProfilMembre").textContent = profil.ville || "";
     e("bioProfilMembre").textContent = profil.bio || "Aucune biographie pour le moment.";
+    let emailZone = e("emailProfilMembre");
+    if(emailZone) emailZone.textContent = profil.email_public || "";
     e("btnMessageProfilMembre").setAttribute("data-chat", id);
     e("btnSuivreProfilMembre").setAttribute("data-toggle-ami", id);
     e("btnSuivreProfilMembre").textContent = amis.includes(id) ? "✓ Suivi" : "➕ Suivre";
@@ -1841,12 +1844,13 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   const bio = e("profilBio").value.trim();
   const ville = e("profilVille").value.trim();
   const visibilite = e("profilVisibilite").value;
+  const email_public = e("profilEmailPublic").checked;
   const r = await sb.from("profiles")
-    .update({ prenom, nom, full_name: (prenom + " " + nom).trim(), bio, ville, visibilite })
+    .update({ prenom, nom, full_name: (prenom + " " + nom).trim(), bio, ville, visibilite, email_public })
     .eq("id", u.id);
   if(r.error){ alert("Profil non enregistré : " + r.error.message); return; }
   u.prenom = prenom; u.nom = nom; u.bio = bio;
-  u.ville = ville; u.visibilite = visibilite;
+  u.ville = ville; u.visibilite = visibilite; u.email_public = email_public;
   e("bienvenue").textContent = "Bonjour " + (u.prenom || u.nom || "membre") + " 👋";
   e("nomProfilAffiche").textContent = (prenom + " " + nom).trim() || "Mon profil";
   e("bioProfilAffiche").textContent = bio;
@@ -2072,12 +2076,13 @@ let extraChargePour = null;
 async function chargerExtra(){
   if(!u || !u.id || extraChargePour === u.id) return;
   const { data } = await sb.from("profiles")
-    .select("ville, visibilite, couverture, created_at")
+    .select("ville, visibilite, couverture, created_at, email_public")
     .eq("id", u.id).single();
   if(!data) return;
   extraChargePour = u.id;
   e("profilVille").value = data.ville || "";
   e("profilVisibilite").value = data.visibilite || "public";
+  e("profilEmailPublic").checked = data.email_public === true;
   if(data.couverture) e("couvertureProfil").src = await obtenirUrlMedia(data.couverture);
   e("membreDepuis").textContent = "Membre depuis le " +
     new Date(data.created_at).toLocaleDateString("fr-FR");
