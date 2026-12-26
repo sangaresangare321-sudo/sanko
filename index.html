@@ -72,6 +72,7 @@ body.sombre .reglage-groupe{border-color:#444}
 .reglage-ligne input[type=checkbox]{width:auto;min-width:20px}
 .reglage-ligne select{max-width:58%;margin:0}
   
+.live-tuile{border:1px solid #ddd;border-radius:12px;padding:14px;margin:10px 0;background:#fff}body.sombre .live-tuile{background:#242526;border-color:#444}#mediaLive video{width:100%;max-height:65vh;object-fit:contain;background:#000;border-radius:8px}.live-commentaire{padding:8px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -318,12 +319,26 @@ body.sombre .reglage-groupe{border-color:#444}
       <p><b>Signaler :</b> bouton 🚩 sur une publication.</p>
     </div>
   </section>
+<section id="ecranLive" class="ecran">
+<div class="carte"><h2>🔴 Sanko Live</h2><p>Lance un direct ou regarde celui de la communauté.</p>
+<input id="titreLive" maxlength="120" placeholder="Titre de ton direct">
+<button type="button" class="btn" id="btnDemarrerLive">🔴 Démarrer mon direct</button>
+<button type="button" class="btn gris" id="btnRafraichirLives">Actualiser</button><p class="etat" id="etatLive"></p></div>
+<div id="listeLives"></div>
+<div id="zoneLiveActif" class="carte" style="display:none"><h3 id="titreLiveActif">Direct</h3>
+<p id="etatConnexionLive" class="etat"></p><div id="mediaLive" style="display:grid;gap:8px;background:#080808;border-radius:12px;min-height:180px;padding:6px"></div>
+<div style="display:flex;gap:8px;margin-top:10px"><input id="texteCommentaireLive" maxlength="500" placeholder="Commentaire..." style="margin:0"><button type="button" class="btn petit" id="btnEnvoyerCommentaireLive" style="width:auto">Envoyer</button></div>
+<div id="commentairesLive" style="max-height:220px;overflow:auto;margin-top:10px"></div>
+<button type="button" class="btn rouge" id="btnTerminerLive" style="display:none">Terminer mon direct</button>
+<button type="button" class="btn gris" id="btnQuitterLive">Quitter</button></div></section>
+
 </main>
 
 <nav id="barre" style="display:none">
   <button type="button" data-aller="ecranAccueil">🏠<span>Accueil</span></button>
   <button type="button" data-aller="ecranRecherche">🔍<span>Recherche</span></button>
   <button type="button" data-aller="ecranVideos">🎬<span>Vidéos</span></button>
+  <button type="button" data-aller="ecranLive">🔴<span>Live</span></button>
   <button type="button" data-aller="ecranAmis">👥<span>Amis</span></button>
   <button type="button" data-aller="ecranNotifs">🔔<span>Alertes</span></button>
   <button type="button" data-aller="ecranMessages">💬<span>Messages</span></button>
@@ -660,6 +675,7 @@ var d=document.createElement('div');
     if(!u) return;
     if(id === "ecranAccueil") chargerTout();
     if(id === "ecranVideos") afficherVideos();
+    if(id === "ecranLive") chargerLives();
     if(id === "ecranRecherche") chercher();
     if(id === "ecranNotifs") chargerNotifs();
     if(id === "ecranMessages") voirUsers();
@@ -1708,6 +1724,77 @@ document.getElementById("btnCreerGroupe")?.addEventListener("click", async () =>
 });
 
 afficherGroupes();
+
+
+// SANKO LIVE — LiveKit pour l'audio/vidéo, Supabase Realtime pour le chat.
+let sankoRoom=null,sankoChannel=null,sankoRtClient=null,sankoLive=null,sankoLkSdk=null,sankoRtSdk=null;
+async function lkSdk(){if(!sankoLkSdk)sankoLkSdk=import("https://esm.sh/livekit-client@2");return sankoLkSdk;}
+async function rtSdk(){if(!sankoRtSdk)sankoRtSdk=import("https://esm.sh/@supabase/supabase-js@2");return sankoRtSdk;}
+async function liveToken(id,role){
+ await assurerJeton();
+ const r=await fetch(SB+"/functions/v1/live-token",{method:"POST",headers:{apikey:CLE,Authorization:"Bearer "+jeton,"Content-Type":"application/json"},body:JSON.stringify({live_id:id,role})});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Service Live indisponible ("+r.status+")");return d;
+}
+function ajouterComLive(c){
+ const z=e("commentairesLive");if(!z||!c)return;
+ const p=document.createElement("p");p.className="live-commentaire";
+ const b=document.createElement("b");b.textContent=c.user_id===u.id?"Moi":"Spectateur";
+ const t=document.createElement("span");t.textContent=" : "+(c.text||"");p.append(b,t);z.appendChild(p);z.scrollTop=z.scrollHeight;
+}
+async function chargerComLive(id){
+ e("commentairesLive").innerHTML="";
+ const r=await sb.from("live_comments").select("id,user_id,text,created_at").eq("live_id",id).order("created_at",{ascending:true}).limit(100);
+ if(r.error)throw new Error(r.error.message);(r.data||[]).forEach(ajouterComLive);
+ const sdk=await rtSdk();sankoRtClient=sdk.createClient(SB,CLE,{global:{headers:{Authorization:"Bearer "+jeton}},auth:{persistSession:false,autoRefreshToken:false}});
+ sankoChannel=sankoRtClient.channel("sanko-live-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"live_comments",filter:"live_id=eq."+id},p=>ajouterComLive(p.new)).subscribe();
+}
+async function chargerLives(){
+ const z=e("listeLives");if(!z||!u)return;z.innerHTML='<div class="carte">Chargement…</div>';
+ const r=await sb.from("lives").select("id,host_id,title,started_at,status").eq("status","live").order("started_at",{ascending:false}).limit(30);
+ if(r.error){z.textContent="Erreur : "+r.error.message;return;}
+ z.innerHTML="";if(!r.data||!r.data.length){z.innerHTML='<div class="carte">Aucun direct pour le moment. Lance le premier !</div>';return;}
+ r.data.forEach(l=>{const c=document.createElement("div");c.className="live-tuile";const h=document.createElement("h3");h.textContent="🔴 "+l.title;const small=document.createElement("small");small.textContent=new Date(l.started_at).toLocaleString("fr-FR");const b=document.createElement("button");b.className="btn";b.textContent=l.host_id===u.id?"Reprendre mon direct":"Regarder";b.dataset.liveJoin=l.id;b.dataset.liveRole=l.host_id===u.id?"host":"viewer";c.append(h,small,b);z.append(c);});
+}
+async function connecterLive(id,role,titre){
+ await quitterLive(false);e("etatLive").textContent="Connexion au direct…";
+ try{
+  const d=await liveToken(id,role),sdk=await lkSdk(),room=new sdk.Room({adaptiveStream:true,dynacast:true}),media=e("mediaLive");media.innerHTML="";
+  room.on(sdk.RoomEvent.TrackSubscribed,(track)=>{const el=track.attach();el.autoplay=true;if(track.kind==="video")el.playsInline=true;media.appendChild(el);});
+  room.on(sdk.RoomEvent.TrackUnsubscribed,track=>track.detach().forEach(el=>el.remove()));
+  await room.connect(d.url,d.token);sankoRoom=room;sankoLive={id,role,titre};
+  e("titreLiveActif").textContent=(role==="host"?"🔴 Ton direct : ":"🔴 En direct : ")+titre;e("zoneLiveActif").style.display="block";e("btnTerminerLive").style.display=role==="host"?"block":"none";
+  if(role==="host"){await room.localParticipant.setCameraEnabled(true);await room.localParticipant.setMicrophoneEnabled(true);room.localParticipant.videoTrackPublications.forEach(p=>{if(p.track){const el=p.track.attach();el.autoplay=true;el.playsInline=true;media.prepend(el);}});e("etatConnexionLive").textContent="Tu es en direct. Caméra et micro activés.";}
+  else e("etatConnexionLive").textContent="Tu regardes le direct.";
+  await chargerComLive(id);e("etatLive").textContent="";e("zoneLiveActif").scrollIntoView({behavior:"smooth"});
+ }catch(err){console.error(err);e("etatLive").textContent=err.message||"Connexion impossible.";await quitterLive(true);}
+}
+async function demarrerLive(){
+ if(!u)return alert("Connecte-toi d'abord.");const titre=(e("titreLive").value||"").trim()||"Mon direct Sanko";
+ e("btnDemarrerLive").disabled=true;
+ try{const r=await sb.from("lives").insert({host_id:u.id,title:titre,room_name:"sanko-"+crypto.randomUUID(),status:"live"}).select("id").single();if(r.error||!r.data)throw new Error(r.error?.message||"Création impossible.");await connecterLive(r.data.id,"host",titre);await chargerLives();}
+ catch(err){e("etatLive").textContent=err.message;}finally{e("btnDemarrerLive").disabled=false;}
+}
+async function quitterLive(cacher=true){
+ if(sankoRoom){try{await sankoRoom.disconnect();}catch(_){}sankoRoom=null;}
+ if(sankoRtClient&&sankoChannel){try{await sankoRtClient.removeChannel(sankoChannel);}catch(_){}}
+ sankoChannel=null;sankoRtClient=null;sankoLive=null;if(cacher&&e("zoneLiveActif"))e("zoneLiveActif").style.display="none";
+}
+async function terminerLive(){
+ if(!sankoLive||sankoLive.role!=="host")return;const id=sankoLive.id;
+ const r=await sb.from("lives").update({status:"ended",ended_at:new Date().toISOString()}).eq("id",id);
+ if(r.error)return alert("Erreur : "+r.error.message);await quitterLive(true);e("etatLive").textContent="Direct terminé.";await chargerLives();
+}
+async function envoyerComLive(){
+ if(!sankoLive||!u)return;const input=e("texteCommentaireLive"),txt=(input.value||"").trim();if(!txt)return;input.value="";
+ const r=await sb.from("live_comments").insert({live_id:sankoLive.id,user_id:u.id,text:txt});if(r.error){input.value=txt;alert("Commentaire non envoyé : "+r.error.message);}
+}
+e("btnDemarrerLive")?.addEventListener("click",demarrerLive);
+e("btnRafraichirLives")?.addEventListener("click",chargerLives);
+e("btnTerminerLive")?.addEventListener("click",terminerLive);
+e("btnQuitterLive")?.addEventListener("click",async()=>{await quitterLive(true);await chargerLives();});
+e("btnEnvoyerCommentaireLive")?.addEventListener("click",envoyerComLive);
+e("texteCommentaireLive")?.addEventListener("keydown",ev=>{if(ev.key==="Enter")envoyerComLive();});
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-live-join]");if(b){const c=b.closest(".live-tuile"),t=c?.querySelector("h3")?.textContent.replace(/^🔴\s*/,"")||"Sanko Live";connecterLive(b.dataset.liveJoin,b.dataset.liveRole,t);}});
 
 })();
 </script>
