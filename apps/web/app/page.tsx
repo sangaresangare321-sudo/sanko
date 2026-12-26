@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import LikeButton from "@/components/LikeButton";
+import CommentSection from "@/components/CommentSection";
 
 type Profile = {
   id: string; username: string | null; full_name: string | null;
@@ -45,6 +46,8 @@ export default async function Home() {
   const postIds=posts.map(post=>post.id);
   const likesResult=postIds.length ? await supabase.from("likes").select("post_id,user_id").in("post_id",postIds) : {data:[],error:null};
   const likes=(likesResult.data ?? []) as {post_id:string;user_id:string}[];
+  const commentsResult=postIds.length ? await supabase.from("commentaires").select("id,post_id,user_id,texte,created_at").in("post_id",postIds).order("created_at",{ascending:true}) : {data:[],error:null};
+  const comments=(commentsResult.data ?? []) as {id:string;post_id:string;user_id:string;texte:string;created_at:string}[];
   const stories=(storiesResult.data ?? []) as Story[];
   const ownProfile=user ? await supabase.from("profiles").select("id,username,full_name,avatar_url,bio,nom,prenom,photo,ville").eq("id",user.id).maybeSingle() : {data:null};
   const me=(ownProfile.data as Profile | null) ?? (user ? byId.get(user.id) : undefined);
@@ -89,8 +92,9 @@ export default async function Home() {
           <div className="post-header"><div className="avatar">{initials(name)}</div><div className="post-author"><b>{name}</b><small>{handle}{location} · {timeAgo(post.created_at)}</small></div><button className="more" aria-label="Plus d’options">•••</button></div>
           {text && <p>{text}</p>}
           {mediaUrl && (mediaType==="video" ? <video className="post-image" src={mediaUrl} controls playsInline /> : <img className="post-image" src={mediaUrl} alt={`Publication de ${name}`} />)}
-          <div className="post-stats"><span>♥ {likes.filter(like=>like.post_id===post.id).length || post.likes || 0} J’aime</span><span>Publication Sanko</span></div>
-          <div className="post-actions"><LikeButton postId={post.id} initialCount={likes.filter(like=>like.post_id===post.id).length || post.likes || 0} initialLiked={Boolean(user && likes.some(like=>like.post_id===post.id && like.user_id===user.id))} signedIn={Boolean(user)} /><button>▢ <span>Commenter</span></button><button>↗ <span>Partager</span></button><button className="save" aria-label="Enregistrer">⌑</button></div>
+          <div className="post-stats"><span>{comments.filter(comment=>comment.post_id===post.id).length} commentaire(s)</span><span>Publication Sanko</span></div>
+          <div className="post-actions"><LikeButton postId={post.id} initialCount={likesResult.error ? (post.likes ?? 0) : likes.filter(like=>like.post_id===post.id).length} initialLiked={Boolean(user && likes.some(like=>like.post_id===post.id && like.user_id===user.id))} signedIn={Boolean(user)} /><span>▢ <span>Commentaires</span></span><button>↗ <span>Partager</span></button><button className="save" aria-label="Enregistrer">⌑</button></div>
+          <CommentSection postId={post.id} initialComments={comments.filter(comment=>comment.post_id===post.id).map(comment=>({id:comment.id,text:comment.texte,createdAt:comment.created_at,authorName:displayName(byId.get(comment.user_id))}))} signedIn={Boolean(user)} ownName={ownName} />
         </article>;
       })}
       <footer>© 2026 Sanko · Le monde se connecte.</footer>
