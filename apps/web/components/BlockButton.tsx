@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export default function BlockButton({ profileId, initialBlocked, signedIn, isOwnProfile }: {
-  profileId:string; initialBlocked:boolean; signedIn:boolean; isOwnProfile:boolean;
+export default function BlockButton({ profileId, currentUserId, initialBlocked, signedIn, isOwnProfile }: {
+  profileId:string; currentUserId:string|null; initialBlocked:boolean; signedIn:boolean; isOwnProfile:boolean;
 }) {
   const [blocked,setBlocked]=useState(initialBlocked);
   const [busy,setBusy]=useState(false);
@@ -17,7 +17,7 @@ export default function BlockButton({ profileId, initialBlocked, signedIn, isOwn
     const supabase=createClient();
     const result=blocked
       ? await supabase.from("bloques").delete().eq("bloque_id",profileId)
-      : await supabase.from("bloques").insert({bloque_id:profileId});
+      : await supabase.from("bloques").insert({user_id:currentUserId, bloque_id:profileId});
     if(result.error) setError("Impossible de modifier ce blocage. Réessaie.");
     else setBlocked(!blocked);
     setBusy(false);
