@@ -1061,16 +1061,21 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   }async function toutEffacerNotifs(){ if(!confirm("Effacer toutes les notifications ?")) return; await sb.from("notifications").delete().eq("user_id", u.id); chargerNotifs(); }
 
   async function changerPhoto(inp){
-    const f = inp.files && inp.files[0];
-    if(!f) return;
+    const file = inp.files && inp.files[0];
+    if(!file) return;
+    if(!u) return alert("Connecte-toi avant de modifier ta photo.");
+    if(!file.type.startsWith("image/")) return alert("Choisis une image pour ta photo de profil.");
     try{
-      const photo = await lireFichier(f);
-      e("photoProfil").src = photo;
+      const photo = await envoyerMedia(file, "profiles");
+      const r = await sb.from("profiles").update({ photo }).eq("id", u.id);
+      if(r.error) throw new Error(r.error.message);
       u.photo = photo;
-      await sb.from("profiles").update({ photo }).eq("id", u.id);
-      chargerTout();
+      e("photoProfil").src = await obtenirUrlMedia(photo);
+      await chargerTout();
     }catch(err){
       alert(err.message);
+    }finally{
+      inp.value = "";
     }
   }
 
