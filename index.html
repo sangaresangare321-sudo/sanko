@@ -123,6 +123,26 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
   <button type="button" data-aller="ecranAide">❓ Aide</button>
   <button type="button" id="btnMenuDeconnexion">🚪 Se déconnecter</button>
 </div>
+<div id="profilMembreModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:80;overflow-y:auto;padding:24px 14px" role="dialog" aria-modal="true" aria-label="Profil du membre">
+  <div class="carte" style="max-width:480px;margin:24px auto">
+    <button type="button" id="btnFermerProfilMembre" class="btn gris petit" style="float:right">✕ Fermer</button>
+    <div style="text-align:center;clear:both;padding-top:8px">
+      <img id="photoProfilMembre" class="avatar" alt="Photo du membre">
+      <h2 id="nomProfilMembre"></h2><p id="villeProfilMembre"></p><p id="bioProfilMembre"></p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
+      <button type="button" class="btn" id="btnMessageProfilMembre">💬 Discuter</button>
+      <button type="button" class="btn gris" id="btnSuivreProfilMembre">➕ Suivre</button>
+    </div>
+    <details style="margin-top:12px;border-top:1px solid #ddd;padding-top:12px">
+      <summary style="cursor:pointer;font-weight:700;padding:8px">⋯ Plus d’options</summary>
+      <div style="display:grid;gap:7px;margin-top:10px">
+        <button type="button" class="btn gris" id="btnSignalerProfilMembre">🚩 Signaler ce profil</button>
+        <button type="button" class="btn gris" id="btnBloquerProfilMembre">🚫 Bloquer ce membre</button>
+      </div>
+    </details>
+  </div>
+</div>
 <div id="visionneuse">
   <img id="imgVisionneuse" src="" alt="Aperçu" style="display:none;">
   <video id="vidVisionneuse" src="" controls playsinline preload="metadata" style="display:none;"></video>
@@ -258,10 +278,7 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
       <div id="listeUsers"></div>
       <hr style="border:0;border-top:1px solid #eee;margin:12px 0">
       <h3 id="titreChat" style="margin:6px 0">Choisis une personne pour discuter</h3>
-      <div id="actionsSecuriteChat" style="display:none;gap:6px;flex-wrap:wrap;margin:8px 0">
-        <button type="button" class="btn gris petit" id="btnSignalerChatUser">🚩 Signaler ce compte</button>
-        <button type="button" class="btn gris petit" id="btnBloquerChatUser">🚫 Bloquer ce compte</button>
-      </div>
+      <div id="actionsSecuriteChat" style="display:none"></div>
       <div id="chat" style="max-height:320px;overflow-y:auto;padding:4px"></div>
       <input id="texteMessage" placeholder="Écris un message...">
       <button type="button" class="btn" id="btnEnvoyerMessage">Envoyer</button>
@@ -1637,16 +1654,9 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     }
     e("resultats").innerHTML = liste.map((x) => {
       const estAmi = amis.includes(x.id);
-      return (
-        '<div class="ligne">' +
-          '<div><img class="mini" src="' + esc(getPhotoUser(x.id)) + '" alt=""><b>' + esc(((x.prenom || "") + " " + (x.nom || "")).trim()) + '</b></div>' +
-          '<div style="display:flex;gap:4px">' +
-            '<button type="button" class="btn ' + (estAmi ? 'gris' : '') + ' petit" data-toggle-ami="' + esc(x.id) + '">' + (estAmi ? 'Retirer' : 'Suivre') + '</button>' +
-            '<button type="button" class="btn gris petit" data-signaler-user="' + esc(x.id) + '">🚩 Signaler</button>' +
-            '<button type="button" class="btn gris petit" data-bloquer="' + esc(x.id) + '">🚫 Bloquer</button>' +
-          '</div>' +
-        '</div>'
-      );
+      return '<div class="ligne">' +
+        '<button type="button" class="btn gris petit" style="text-align:left;flex:1" data-open-profile="' + esc(x.id) + '"><img class="mini" src="' + esc(getPhotoUser(x.id)) + '" alt=""><b>' + esc(((x.prenom || "") + " " + (x.nom || "")).trim()) + '</b></button>' +
+        '<button type="button" class="btn ' + (estAmi ? 'gris' : '') + ' petit" data-toggle-ami="' + esc(x.id) + '">' + (estAmi ? 'Suivi' : 'Suivre') + '</button></div>';
     }).join("");
   }
 
@@ -1671,6 +1681,21 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
         '<button type="button" class="btn gris petit" data-chat="' + esc(id) + '">💬 Message</button>' +
       '</div>'
     ).join("");
+  }
+
+  async function ouvrirProfilMembre(id){
+    const profil = users.find(x => x.id === id);
+    if(!profil || id === u.id) return;
+    e("photoProfilMembre").src = getPhotoUser(id);
+    e("nomProfilMembre").textContent = ((profil.prenom || "") + " " + (profil.nom || "")).trim() || "Membre SANKO";
+    e("villeProfilMembre").textContent = profil.ville || "";
+    e("bioProfilMembre").textContent = profil.bio || "Aucune biographie pour le moment.";
+    e("btnMessageProfilMembre").setAttribute("data-chat", id);
+    e("btnSuivreProfilMembre").setAttribute("data-toggle-ami", id);
+    e("btnSuivreProfilMembre").textContent = amis.includes(id) ? "✓ Suivi" : "➕ Suivre";
+    e("btnSignalerProfilMembre").setAttribute("data-signaler-user", id);
+    e("btnBloquerProfilMembre").setAttribute("data-bloquer", id);
+    e("profilMembreModal").style.display = "block";
   }
 
   async function bloquer(id){
@@ -1703,19 +1728,11 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
 
   function voirUsers(){
     const liste = users.filter((x) => x.id !== u.id && !bloques.includes(x.id));
-    if(!liste.length){
-      e("listeUsers").innerHTML = "<small>Aucun utilisateur disponible.</small>";
-      return;
-    }
+    if(!liste.length){ e("listeUsers").innerHTML = "<small>Aucun utilisateur disponible.</small>"; return; }
     e("listeUsers").innerHTML = liste.map((x) =>
       '<div class="ligne">' +
-        '<div><img class="mini" src="' + esc(getPhotoUser(x.id)) + '" alt=""><b>' + esc(((x.prenom || "") + " " + (x.nom || "")).trim()) + '</b></div>' +
-        '<div style="display:flex;gap:4px;flex-wrap:wrap">' +
-          '<button type="button" class="btn petit" data-chat="' + esc(x.id) + '">Discuter</button>' +
-          '<button type="button" class="btn gris petit" data-signaler-user="' + esc(x.id) + '">🚩 Signaler</button>' +
-          '<button type="button" class="btn gris petit" data-bloquer="' + esc(x.id) + '">🚫 Bloquer</button>' +
-        '</div>' +
-      '</div>'
+      '<button type="button" class="btn gris petit" style="text-align:left;flex:1" data-open-profile="' + esc(x.id) + '"><img class="mini" src="' + esc(getPhotoUser(x.id)) + '" alt=""><b>' + esc(((x.prenom || "") + " " + (x.nom || "")).trim()) + '</b></button>' +
+      '<button type="button" class="btn petit" data-chat="' + esc(x.id) + '">Discuter</button></div>'
     ).join("");
   }
 
@@ -1723,16 +1740,14 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     destinataire = id;
     ecran("ecranMessages");
     e("titreChat").textContent = "Chat avec " + getNomUser(id);
-    e("actionsSecuriteChat").style.display = "flex";
-    e("btnSignalerChatUser").setAttribute("data-signaler-user",id);
-    e("btnBloquerChatUser").setAttribute("data-bloquer",id);
+    e("actionsSecuriteChat").style.display = "none";
     const r = await sb.from("messages")
       .select("*")
       .or("and(expediteur_id.eq." + u.id + ",destinataire_id.eq." + id + "),and(expediteur_id.eq." + id + ",destinataire_id.eq." + u.id + ")")
       .order("created_at", { ascending: true });
     const msgs = r.data || [];
     e("chat").innerHTML = msgs.length
-      ? msgs.map((m) => '<div class="msg ' + (m.expediteur_id === u.id ? 'moi' : 'autre') + '">' + esc(m.texte) + (m.expediteur_id !== u.id ? ' <button type="button" class="btn gris petit" data-report-message="' + esc(m.id) + '" data-owner="' + esc(m.expediteur_id) + '">🚩 Signaler</button>' : '') + '</div>').join("")
+      ? msgs.map((m) => '<div class="msg ' + (m.expediteur_id === u.id ? 'moi' : 'autre') + '">' + esc(m.texte) + '</div>').join("")
       : "<small>Aucun message. Dis bonjour !</small>";
     e("chat").scrollTop = e("chat").scrollHeight;
   }
@@ -1881,6 +1896,8 @@ try {
   e("btnPublier")?.addEventListener("click", publier);
   e("recherche")?.addEventListener("input", chercher);
   e("btnEnvoyerMessage")?.addEventListener("click", envoyerMessage);
+  e("btnFermerProfilMembre")?.addEventListener("click", () => { e("profilMembreModal").style.display="none"; });
+  e("profilMembreModal")?.addEventListener("click", ev => { if(ev.target.id==="profilMembreModal") e("profilMembreModal").style.display="none"; });
   e("fichierPhotoProfil")?.addEventListener("change", function () { changerPhoto(this); });
   e("btnSauverProfil")?.addEventListener("click", sauverProfil);
   e("btnTheme")?.addEventListener("click", basculerTheme);
@@ -1904,7 +1921,7 @@ try {
       if (el.hasAttribute("data-download-video")) return telechargerVideo(el.getAttribute("data-download-video"), el.getAttribute("data-video-name"));
       if (el.hasAttribute("data-suppr-post")) return supprimerPost(el.getAttribute("data-suppr-post"));
       if (el.hasAttribute("data-signaler-post")) return signalerPost(el.getAttribute("data-signaler-post"));
-      if (el.hasAttribute("data-signaler-user")) return signalerUtilisateur(el.getAttribute("data-signaler-user"));
+      if (el.hasAttribute("data-signaler-user")) { e("profilMembreModal").style.display="none"; return signalerUtilisateur(el.getAttribute("data-signaler-user")); }
       if (el.hasAttribute("data-report-story")) return signalerContenu("story", el.getAttribute("data-report-story"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-report-comment")) return signalerContenu("comment", el.getAttribute("data-report-comment"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-report-live-comment")) return signalerContenu("live_comment", el.getAttribute("data-report-live-comment"), el.getAttribute("data-owner"));
@@ -1921,8 +1938,10 @@ try {
       }
       if (el.hasAttribute("data-partager-post")) return partagerPost(el.getAttribute("data-partager-post"));
       if (el.hasAttribute("data-send-com")) return commenter(el.getAttribute("data-send-com"), el.getAttribute("data-owner"));
-      if (el.hasAttribute("data-toggle-ami")) return toggleAmi(el.getAttribute("data-toggle-ami"));
-      if (el.hasAttribute("data-bloquer")) return bloquer(el.getAttribute("data-bloquer"));
+      if (el.id === "btnFermerProfilMembre" || el.id === "profilMembreModal") { e("profilMembreModal").style.display = "none"; return; }
+      if (el.hasAttribute("data-open-profile")) return ouvrirProfilMembre(el.getAttribute("data-open-profile"));
+      if (el.hasAttribute("data-toggle-ami")) { const id=el.getAttribute("data-toggle-ami"); await toggleAmi(id); if(e("profilMembreModal").style.display==="block") e("btnSuivreProfilMembre").textContent=amis.includes(id)?"✓ Suivi":"➕ Suivre"; return; }
+      if (el.hasAttribute("data-bloquer")) { e("profilMembreModal").style.display="none"; return bloquer(el.getAttribute("data-bloquer")); }
       if (el.hasAttribute("data-debloquer")) return debloquer(el.getAttribute("data-debloquer"));
       if (el.hasAttribute("data-chat")) return ouvrirChat(el.getAttribute("data-chat"));
     });
