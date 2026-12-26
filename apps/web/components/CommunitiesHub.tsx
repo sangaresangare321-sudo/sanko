@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import type { FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -65,7 +66,7 @@ export default function CommunitiesHub({ currentUserId, initialGroups, initialMe
 
   return <main style={{minHeight:"100vh",background:"#080d0b",color:"#f4f8f5",padding:"28px 16px"}}>
     <div style={{maxWidth:1120,margin:"0 auto"}}>
-      <a href="/" style={{color:"#42d995",textDecoration:"none"}}>← Retour à l’accueil</a>
+      <Link href="/" style={{color:"#42d995",textDecoration:"none"}}>← Retour à l’accueil</Link>
       <header style={{margin:"22px 0"}}><span style={{color:"#8fa096",fontSize:11,letterSpacing:2,fontWeight:800}}>ENSEMBLE, PLUS LOIN</span><h1 style={{fontSize:34,margin:"6px 0"}}>Communautés SANKO</h1><p style={{color:"#9baaa1",margin:0}}>Rejoins des espaces publics autour de tes centres d’intérêt, ou crée le tien.</p></header>
       <div style={{display:"grid",gridTemplateColumns:"minmax(240px,340px) minmax(0,1fr)",minHeight:650,border:"1px solid #263c32",borderRadius:20,overflow:"hidden",background:"#101914"}}>
         <aside style={{padding:16,borderRight:"1px solid #263c32"}}>
