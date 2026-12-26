@@ -4,6 +4,7 @@ import LikeButton from "@/components/LikeButton";
 import CommentSection from "@/components/CommentSection";
 import SaveButton from "@/components/SaveButton";
 import ShareButton from "@/components/ShareButton";
+import ReportButton from "@/components/ReportButton";
 
 type Profile = {
   id: string; username: string | null; full_name: string | null;
@@ -58,6 +59,7 @@ export default async function Home() {
   const ownProfile=user ? await supabase.from("profiles").select("id,username,full_name,avatar_url,bio,nom,prenom,photo,ville").eq("id",user.id).maybeSingle() : {data:null};
   const me=(ownProfile.data as Profile | null) ?? (user ? byId.get(user.id) : undefined);
   const ownName=displayName(me,user?.email?.split("@")[0]);
+  const {count:unreadNotifications}=user ? await supabase.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).eq("lu",false) : {count:0};
   const seenStoryAuthors=new Set<string>();
   const visibleStories=stories.filter(story=>{if(seenStoryAuthors.has(story.author_id)) return false;seenStoryAuthors.add(story.author_id);return true;});
 
@@ -68,6 +70,9 @@ export default async function Home() {
       <nav className="nav-list">
         <a className="nav-item active" href="#feed"><span>⌂</span> Accueil</a>
         <Link className="nav-item" href="/decouvrir"><span>⌕</span> Découvrir</Link>
+        {user && <Link className="nav-item" href="/messages"><span>✉</span> Messages</Link>}
+        {user && <Link className="nav-item" href="/notifications"><span>♧</span> Notifications {Boolean(unreadNotifications) && <small style={{marginLeft:"auto",background:"#20d58a",color:"#062014",borderRadius:99,padding:"2px 7px",fontWeight:900}}>{unreadNotifications}</small>}</Link>}
+        {user && <Link className="nav-item" href="/communautes"><span>♧</span> Communautés</Link>}
         <Link className="nav-item" href="/publier"><span>＋</span> Publier</Link>
         {user && <Link className="nav-item" href={`/profil/${me?.username || user.id}`}><span>◎</span> Mon profil</Link>}
         {user && <Link className="nav-item" href="/enregistres"><span>♡</span> Enregistrés</Link>}
@@ -100,7 +105,7 @@ export default async function Home() {
           {text && <p>{text}</p>}
           {mediaUrl && (mediaType==="video" ? <video className="post-image" src={mediaUrl} controls playsInline /> : <img className="post-image" src={mediaUrl} alt={`Publication de ${name}`} />)}
           <div className="post-stats"><span>Publication Sanko</span></div>
-          <div className="post-actions"><LikeButton postId={post.id} initialCount={likesResult.error ? (post.likes ?? 0) : likes.filter(like=>like.post_id===post.id).length} initialLiked={Boolean(user && likes.some(like=>like.post_id===post.id && like.user_id===user.id))} signedIn={Boolean(user)} /><a className="comment-label" href={`#comments-${post.id}`}>▢ <span>Commentaires</span></a><ShareButton postId={post.id} /><SaveButton postId={post.id} signedIn={Boolean(user)} initialSaved={savedPostIds.has(post.id)} /></div>
+          <div className="post-actions"><LikeButton postId={post.id} initialCount={likesResult.error ? (post.likes ?? 0) : likes.filter(like=>like.post_id===post.id).length} initialLiked={Boolean(user && likes.some(like=>like.post_id===post.id && like.user_id===user.id))} signedIn={Boolean(user)} /><a className="comment-label" href={`#comments-${post.id}`}>▢ <span>Commentaires</span></a><ShareButton postId={post.id} /><SaveButton postId={post.id} signedIn={Boolean(user)} initialSaved={savedPostIds.has(post.id)} /><ReportButton targetId={post.id} targetType="post" currentUserId={user?.id ?? null} /></div>
           <CommentSection postId={post.id} initialComments={comments.filter(comment=>comment.post_id===post.id).map(comment=>({id:comment.id,text:comment.texte,createdAt:comment.created_at,authorName:displayName(byId.get(comment.user_id))}))} signedIn={Boolean(user)} ownName={ownName} />
         </article>;
       })}

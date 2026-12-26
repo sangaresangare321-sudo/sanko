@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import FollowButton from "@/components/FollowButton";
+import ReportButton from "@/components/ReportButton";
+import BlockButton from "@/components/BlockButton";
 
 type ProfilePost = { id: string; content: string | null; texte: string | null; media_url: string | null; media: string | null; media_type: string | null; type_media: string | null; created_at: string; likes: number | null };
 
@@ -18,10 +20,12 @@ export default async function ProfilePage({params}:{params:Promise<{username:str
   if(error) notFound();
   const profile=(profiles as Profile[]|null)?.find(item=>item.username===username || item.id===username);
   if(!profile) notFound();
-  const [{data:posts},{data:{user}},{data:follows}]=await Promise.all([
+  const {data:{user}}=await supabase.auth.getUser();
+  const [{data:posts},{data:follows},{data:blocked},{data:legacyBlocked}]=await Promise.all([
     supabase.from("posts").select("id,content,texte,media_url,media,media_type,type_media,created_at,likes").or(`author_id.eq.${profile.id},user_id.eq.${profile.id}`).order("created_at",{ascending:false}).limit(30),
-    supabase.auth.getUser(),
     supabase.from("follows").select("follower_id,following_id").or(`follower_id.eq.${profile.id},following_id.eq.${profile.id}`),
+    user && user.id!==profile.id ? supabase.from("bloques").select("id").eq("user_id",user.id).eq("bloque_id",profile.id).maybeSingle() : Promise.resolve({data:null,error:null}),
+    user && user.id!==profile.id ? supabase.from("blocages").select("bloque_id").eq("user_id",user.id).eq("bloque_id",profile.id).maybeSingle() : Promise.resolve({data:null,error:null}),
   ]);
   const name=profile.full_name?.trim() || [profile.prenom,profile.nom].filter(Boolean).join(" ") || profile.username || "Membre Sanko";
   const avatar=profile.avatar_url || profile.photo;
@@ -47,6 +51,7 @@ export default async function ProfilePage({params}:{params:Promise<{username:str
             <span><b style={{color:"#f4f8f5"}}>{followingCount}</b> abonnements</span>
           </div>
           <FollowButton profileId={profile.id} initialFollowing={isFollowing} initialFollowerCount={followersCount} signedIn={Boolean(user)} isOwnProfile={user?.id===profile.id} />
+          <div style={{marginTop:10,display:"flex",alignItems:"start",gap:8,flexWrap:"wrap"}}><ReportButton targetId={profile.id} targetType="profile" currentUserId={user?.id ?? null} /><BlockButton profileId={profile.id} currentUserId={user?.id ?? null} initialBlocked={Boolean(blocked || legacyBlocked)} signedIn={Boolean(user)} isOwnProfile={user?.id===profile.id} /></div>
           {profile.ville&&<p style={{color:"#9baaa1",fontSize:13}}>⌖ {profile.ville}</p>}
           {user?.id===profile.id&&<Link href="/parametres/profil" style={{display:"inline-block",marginTop:12,padding:"10px 14px",borderRadius:10,background:"#20d58a",color:"#062014",textDecoration:"none",fontWeight:800}}>Modifier mon profil</Link>}
         </div>
