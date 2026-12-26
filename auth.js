@@ -226,6 +226,8 @@ async function creerCompte() {
   }
 
   p.id = r.data.user.id;
+  p.username = (p.email || "membre").split("@")[0] + "_" + p.id.slice(0, 6);
+  p.full_name = ((p.prenom || "") + " " + (p.nom || "")).trim();
   var r2 = await sb.from("profiles").upsert(p);
   if (r2.error) {
     if (elEtat) elEtat.textContent = "Erreur : " + r2.error.message;
