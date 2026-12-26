@@ -72,7 +72,6 @@ export default async function Home() {
         {user && <Link className="nav-item" href={`/profil/${me?.username || user.id}`}><span>◎</span> Mon profil</Link>}
         {user && <Link className="nav-item" href="/enregistres"><span>♡</span> Enregistrés</Link>}
         {user && <Link className="nav-item" href="/parametres/profil"><span>⚙</span> Paramètres</Link>
-        <Link className="nav-item" href="/securite"><span>♙</span> Sécurité du compte</Link>
         <Link className="nav-item" href="/securite"><span>♙</span> Sécurité du compte</Link>}
         {!user && <Link className="nav-item" href="/inscription"><span>＋</span> Rejoindre Sanko</Link>}
       </nav>
