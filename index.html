@@ -202,6 +202,14 @@ body.sombre .reglage-groupe{border-color:#444}
     </div>
   </section>
 
+  <section id="ecranVideos" class="ecran">
+    <div class="carte">
+      <h2 style="margin:0">🎬 Sanko Vidéos</h2>
+      <p class="etat">Regarde les vidéos publiées par la communauté, directement dans Sanko.</p>
+    </div>
+    <div id="filVideos"></div>
+  </section>
+
   <section id="ecranProfil" class="ecran">
     <div class="carte" style="text-align:center">
       <img class="avatar" id="photoProfil" src="" alt="Avatar">
@@ -314,6 +322,7 @@ body.sombre .reglage-groupe{border-color:#444}
 <nav id="barre" style="display:none">
   <button type="button" data-aller="ecranAccueil">🏠<span>Accueil</span></button>
   <button type="button" data-aller="ecranRecherche">🔍<span>Recherche</span></button>
+  <button type="button" data-aller="ecranVideos">🎬<span>Vidéos</span></button>
   <button type="button" data-aller="ecranAmis">👥<span>Amis</span></button>
   <button type="button" data-aller="ecranNotifs">🔔<span>Alertes</span></button>
   <button type="button" data-aller="ecranMessages">💬<span>Messages</span></button>
@@ -649,6 +658,7 @@ var d=document.createElement('div');
     ecran(id);
     if(!u) return;
     if(id === "ecranAccueil") chargerTout();
+    if(id === "ecranVideos") afficherVideos();
     if(id === "ecranRecherche") chercher();
     if(id === "ecranNotifs") chargerNotifs();
     if(id === "ecranMessages") voirUsers();
@@ -930,6 +940,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     bloques = (res[5].data || []).map((x) => x.bloque_id);
     await afficherStories();
     afficherFil();
+    afficherVideos();
   }
 
   async function ajouterStory(inp){
@@ -1093,6 +1104,30 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
           '</div>' +
         '</div>'
       );
+    }).join("");
+  }
+
+  function estVideo(post){
+    const type = String(post.media_type || post.type_media || "").toLowerCase();
+    const media = String(post.media_url || post.media || "").toLowerCase().split("?")[0];
+    return type === "video" || type.startsWith("video/") || /\\.(mp4|webm|mov|m4v)$/.test(media);
+  }
+
+  function afficherVideos(){
+    const zone = e("filVideos");
+    if(!zone) return;
+    const liste = posts.filter(p => estVideo(p) && !bloques.includes(p.user_id || p.author_id));
+    if(!liste.length){
+      zone.innerHTML = '<div class="carte"><p>Aucune vidéo pour le moment.</p><small>Les vidéos publiées dans le fil apparaîtront ici automatiquement.</small></div>';
+      return;
+    }
+    zone.innerHTML = liste.map(p => {
+      const src = p.mediaAffiche || p.media_url || p.media;
+      return '<article class="carte post">' +
+        '<div class="ligne" style="border:0"><div><img class="mini" src="' + esc(getPhotoUser(p.user_id || p.author_id)) + '" alt=""><b>' + esc(getNomUser(p.user_id || p.author_id)) + '</b></div></div>' +
+        (p.texte ? '<p>' + esc(p.texte) + '</p>' : '') +
+        '<video controls playsinline preload="metadata" controlslist="nodownload" style="width:100%;max-height:70vh;object-fit:contain;background:#000;border-radius:12px" src="' + esc(src) + '">Ton téléphone ne prend pas en charge cette vidéo.</video>' +
+        '</article>';
     }).join("");
   }
 
