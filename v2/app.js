@@ -102,9 +102,23 @@ function ilYA(date) {
   if (s < 86400) return "il y a " + Math.floor(s / 3600) + " h";
   return "il y a " + Math.floor(s / 86400) + " j";
 }
+async function obtenirUrlMedia(value) {
+  if (!value || typeof value !== "string" || value.startsWith("data:")) return value || "";
+  const marker = "/storage/v1/object/public/media/";
+  let path = value;
+  const index = value.indexOf(marker);
+  if (index >= 0) {
+    try { path = decodeURIComponent(value.slice(index + marker.length).split("?")[0]); }
+    catch (_) { path = value.slice(index + marker.length).split("?")[0]; }
+  } else if (/^https?:\/\//i.test(value)) {
+    return value;
+  }
+  const { data, error } = await supabase.storage.from("media").createSignedUrl(path, 3600);
+  return error ? "" : data.signedUrl;
+}
 const auteurId = p => p.author_id || p.user_id;
 const texteDe = p => p.content || p.texte || "";
-const mediaDe = p => p.media_url || p.media;
+const mediaDe = p => p._media_signed_url || p.media_url || p.media;
 const nomDe = a => (a && (a.prenom || a.full_name || a.username)) || "Utilisateur Sanko";
 
 async function publier() {
@@ -231,7 +245,7 @@ function dessiner(liste) {
     const auteur = auteurs[auteurId(post)] || {};
     const carte = creer("article"); carte.className = "carte";
     const entete = creer("div"); entete.className = "entete";
-    const photo = auteur.photo || auteur.avatar_url;
+    const photo = auteur._photo_signed_url || auteur.photo || auteur.avatar_url;
     if (photo) {
       const img = creer("img"); img.className = "avatar"; img.src = photo;
       entete.appendChild(img);
@@ -269,10 +283,19 @@ function dessiner(liste) {
     }
     carte.appendChild(entete);
     if (texteDe(post)) carte.appendChild(creer("p", texteDe(post)));
-    if (mediaDe(post) && (post.media_type || post.type) !== "video") {
-      const img = creer("img");
-      img.className = "media"; img.src = mediaDe(post); img.loading = "lazy";
-      carte.appendChild(img);
+    if (mediaDe(post)) {
+      if ((post.media_type || post.type_media || post.type) === "video") {
+        const video = creer("video");
+        video.className = "media";
+        video.src = mediaDe(post);
+        video.controls = true;
+        video.playsInline = true;
+        carte.appendChild(video);
+      } else {
+        const img = creer("img");
+        img.className = "media"; img.src = mediaDe(post); img.loading = "lazy";
+        carte.appendChild(img);
+      }
     }
     const actions = creer("div"); actions.className = "actions";
     const btnLike = creer("button", "❤️ J'aime");
@@ -339,11 +362,17 @@ async function charger() {
     .from("posts").select("*").order("created_at", { ascending: false }).limit(50);
   if (error) throw error;
   tousPosts = posts;
+  await Promise.all(tousPosts.map(async (p) => {
+    p._media_signed_url = await obtenirUrlMedia(p.media_url || p.media);
+  }));
   const ids = [...new Set(posts.map(auteurId).filter(Boolean))];
   if (ids.length) {
     const { data: profils } = await supabase.from("profils_publics")
       .select("id,nom,prenom,photo,bio,ville,visibilite").in("id", ids);
-    for (const p of profils || []) auteurs[p.id] = p;
+    for (const p of profils || []) {
+      p._photo_signed_url = await obtenirUrlMedia(p.photo || p.avatar_url);
+      auteurs[p.id] = p;
+    }
   }
   const { data: profil } = await supabase.from("profiles").select("*").eq("id", moi.id).maybeSingle();
   monProfil = profil;
@@ -372,12 +401,13 @@ async function loadStories() {
     card.type = "button";
     card.className = "story-card";
     const media = story.media_type === "video" ? creer("video") : creer("img");
-    media.src = story.media_url;
+    const signed = await obtenirUrlMedia(story.media_url);
+    media.src = signed || "";
     if (media.tagName === "VIDEO") { media.muted = true; media.playsInline = true; }
     else { media.alt = "Story"; }
     const caption = creer("small", story.author_id === moi?.id ? "Votre story" : "Story SANKO");
     card.append(media, caption);
-    card.onclick = () => window.open(story.media_url, "_blank", "noopener");
+    card.onclick = () => { if(signed) window.open(signed, "_blank", "noopener"); };
     stories.appendChild(card);
   }
 }
@@ -391,7 +421,7 @@ async function publierStory() {
     const uploaded = await uploadMediaFile(file, "stories");
     const { error } = await supabase.from("stories").insert({
       author_id: moi.id,
-      media_url: uploaded.publicUrl,
+      media_url: uploaded.path,
       media_type: uploaded.mediaType
     });
     if (error) throw error;
