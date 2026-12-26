@@ -1,0 +1,20 @@
+"use client";
+
+import { useState } from "react";
+
+export default function ShareButton({postId}:{postId:string}) {
+  const [message,setMessage]=useState("");
+  async function share() {
+    const url=new URL("/",window.location.origin);
+    url.hash="post-"+postId;
+    try {
+      if(navigator.share) await navigator.share({title:"Publication sur Sanko",url:url.toString()});
+      else {await navigator.clipboard.writeText(url.toString());setMessage("Lien copié.");}
+    } catch(error) {
+      if(error instanceof Error && error.name==="AbortError")return;
+      try {await navigator.clipboard.writeText(url.toString());setMessage("Lien copié.");}
+      catch {setMessage("Partage indisponible sur cet appareil.");}
+    }
+  }
+  return <div className="action-with-message"><button type="button" className="share-action" onClick={share}>↗ <span>Partager</span></button>{message&&<small role="status">{message}</small>}</div>;
+}
