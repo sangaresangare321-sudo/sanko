@@ -136,6 +136,9 @@ Deno.serve(async (req) => {
     const ownedFiles = await collectFolderFiles(admin, userId);
     for (const path of ownedFiles) mediaPaths.add(path);
     mediaPaths.delete(userId + "/");
+
+    const { error: profileError } = await admin.from("profiles").delete().eq("id", userId);
+    if (profileError) throw new Error("Suppression du profil impossible : " + profileError.message);
     const paths = [...mediaPaths];
     for (let i = 0; i < paths.length; i += 100) {
       const { error } = await admin.storage.from("media").remove(paths.slice(i, i + 100));
@@ -182,9 +185,6 @@ Deno.serve(async (req) => {
     await removeOwned("stories", "author_id");
     await removeOwned("groupes", "createur");
     await removeOwned("audit_logs", "user_id");
-
-    const { error: profileError } = await admin.from("profiles").delete().eq("id", userId);
-    if (profileError) throw new Error("Suppression du profil impossible : " + profileError.message);
 
     const { error: deleteUserError } = await admin.auth.admin.deleteUser(userId);
     if (deleteUserError) throw new Error("Suppression du compte Auth impossible : " + deleteUserError.message);
