@@ -5,6 +5,15 @@ on:
   push:
     paths:
       - ".github/workflows/build-aab.yml"
+      - "index.html"
+      - "manifest.json"
+      - "sw.js"
+      - "i18n.js"
+      - "privacy.html"
+      - "terms.html"
+      - "delete-account.html"
+      - "child-safety.html"
+      - ".well-known/assetlinks.json"
 
 jobs:
   build:
@@ -148,6 +157,12 @@ jobs:
           test -s app-release-bundle.aab
           test -s app-release-signed.apk
           test -s assetlinks.json
+          # Confirm package ID and the Play-required target API in the APK manifest.
+          "$ANDROID_HOME/build-tools/36.1.0/aapt" dump badging app-release-signed.apk | tee apk-manifest-check.txt
+          grep -F "package: name='io.github.sangaresangare321_sudo.sanko'" apk-manifest-check.txt
+          grep -F "targetSdkVersion:'36'" apk-manifest-check.txt
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose app-release-signed.apk
+          jarsigner -verify app-release-bundle.aab
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
         with:
