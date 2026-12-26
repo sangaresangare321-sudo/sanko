@@ -103,7 +103,7 @@ export default function ConnexionPage() {
         <button type="button" onClick={resetPassword} style={styles.forgot}>Mot de passe oublié ?</button>
         {message && <p role="status" style={styles.message}>{message}</p>}
         <button disabled={loading} style={styles.submit}>{loading ? "Connexion…" : "Se connecter"} <span>↗</span></button>
-      </form>
+      </form>}
       <p style={styles.bottom}>Pas encore de compte ? <Link href="/inscription" style={styles.link}>Créer un compte</Link></p>
       <Link href="/" style={styles.back}>← Retour à l’accueil</Link>
     </section>
