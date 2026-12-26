@@ -2,7 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="description" content="SANKO — Le monde se connecte. Un espace pour partager, communiquer, créer et se retrouver partout dans le monde.">\n<meta property="og:title" content="SANKO — Le monde se connecte">\n<meta property="og:description" content="Partagez, échangez et créez des communautés avec SANKO.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SANKO — Le monde se connecte. Un espace pour partager, communiquer, créer et se retrouver partout dans le monde.">
+<meta property="og:title" content="SANKO — Le monde se connecte">
+<meta property="og:description" content="Partagez, échangez et créez des communautés avec SANKO.">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#00b86b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -87,6 +90,9 @@ body.sombre .fondateur-stats>div{background:#303236}
 
 <header>
   <b id="logoSanko">SANKO</b>
+  <select id="langueSankoRapide" aria-label="Application language" style="width:auto;max-width:132px;margin:0;padding:7px 8px;font-size:13px;background:#1c2922;color:#fff;border:1px solid #3c5948;border-radius:8px">
+    <option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option>
+  </select>
   <button id="btnMenu" type="button" style="display:none" aria-label="Menu">☰</button>
 </header>
 
@@ -1978,5 +1984,6 @@ e("btnDemanderRetrait")?.addEventListener("click",demanderRetraitFondateur);
 </script>
 
 
-<script src="./i18n.js"></script>\n</body>
+<script src="./i18n.js"></script>
+</body>
 </html>
