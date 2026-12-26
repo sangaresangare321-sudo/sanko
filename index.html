@@ -357,6 +357,7 @@ body.sombre .fondateur-stats>div{background:#303236}
     <div class="carte">
       <h2>🛡️ Modération SANKO</h2>
       <p>Traite les signalements sans délai. En cas de contenu impliquant un enfant ou de danger immédiat, applique les procédures de sécurité et contacte les autorités compétentes si nécessaire.</p>
+      <p class="petit">Pour une demande de suppression externe : vérifie d’abord la propriété du compte. N’indique « Suppression effectuée » qu’après avoir réellement supprimé le compte et ses données associées.</p>
       <p class="etat" id="etatModeration" aria-live="polite"></p>
       <button type="button" class="btn gris" id="btnActualiserModeration">Actualiser les signalements</button>
     </div>
@@ -1200,7 +1201,10 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     const allowed = kind === "deletion" ? ["reviewing","completed","rejected"] : ["reviewing","actioned","dismissed"];
     if(!allowed.includes(status)) return;
     const table = kind === "deletion" ? "account_deletion_requests" : (kind === "user" ? "user_reports" : (kind === "post" ? "signalements" : "content_reports"));
-    const r = await sb.from(table).update({status}).eq("id",id);
+    const update = kind === "deletion" && status !== "reviewing"
+      ? {status,processed_at:new Date().toISOString()}
+      : {status};
+    const r = await sb.from(table).update(update).eq("id",id);
     if(r.error){ alert("Mise à jour impossible : " + r.error.message); return; }
     await chargerModeration();
   }
