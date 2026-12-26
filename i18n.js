@@ -135,8 +135,7 @@
     if (persist) {
       try { localStorage.setItem(STORAGE_KEY, currentLanguage); } catch (_) {}
     }
-    const select = document.getElementById("langueSanko");
-    if (select && select.value !== currentLanguage) select.value = currentLanguage;
+    for (const select of document.querySelectorAll("#langueSanko, #langueSankoRapide")) { if (select.value !== currentLanguage) select.value = currentLanguage; }
     translateTree(document.body);
     const status = document.getElementById("etatLangue");
     if (status) status.textContent = currentLanguage === "fr" ? "Langue enregistrée." :
@@ -150,8 +149,7 @@
     const browserLanguage = (navigator.language || "fr").slice(0, 2).toLowerCase();
     const initial = saved || (languageNames[browserLanguage] ? browserLanguage : "fr");
     setLanguage(initial, false);
-    const select = document.getElementById("langueSanko");
-    if (select) select.addEventListener("change", () => setLanguage(select.value, true));
+    document.querySelectorAll("#langueSanko, #langueSankoRapide").forEach(select => select.addEventListener("change", () => setLanguage(select.value, true)));
     if (observer) observer.disconnect();
     observer = new MutationObserver(records => {
       for (const record of records) {
