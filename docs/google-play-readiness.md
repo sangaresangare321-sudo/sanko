@@ -15,18 +15,19 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 - Signalement des profils, publications, stories, commentaires, messages et commentaires Live ; blocage accessible depuis la recherche et les conversations.
 - Conditions d'utilisation mises à jour avec les règles de conduite et les moyens de signalement/blocage existants.
 - Package Android harmonisé entre les workflows de génération et `.well-known/assetlinks.json` : `io.github.sangaresangare321_sudo.sanko`.
-- Workflows Android configurés pour installer Android SDK Platform 36 et Build Tools 36.0.0, conformément à l'exigence API 36 applicable aux nouvelles applications depuis le 31 août 2026.
+- Workflows Android configurés avec Bubblewrap 1.27.0, Android SDK Platform 36 et Build Tools 36.1.0. La version publiée de Bubblewrap 1.27.0 génère un targetSdkVersion 36 ; le build doit encore le confirmer dans l'AAB produit.
 
 ## Bloqueurs avant toute soumission en production
 
 1. **Signature Android et Digital Asset Links**
    - Le fichier `.well-known/assetlinks.json` contient encore une empreinte SHA-256 de remplacement.
-   - Il faut y mettre l'empreinte du certificat de signature réellement utilisé par l'application distribuée via Google Play.
+   - Le site actuel est un GitHub Pages de projet (`...github.io/sanko/`) : il ne contrôle pas le chemin racine `https://sangaresangare321-sudo.github.io/.well-known/assetlinks.json`, qui est celui vérifié pour l'origine TWA.
+   - Il faut un hébergement contrôlant le chemin `/.well-known/assetlinks.json` sur la même origine que l'application, puis y publier l'empreinte SHA-256 du certificat de signature réellement utilisé par l'application distribuée via Google Play.
    - Si Play App Signing est activé, vérifier le certificat de signature de l'application dans Play Console ; l'empreinte du certificat d'upload seule peut être différente.
    - Les secrets de signature restent dans GitHub Actions Secrets. Ne jamais les publier dans le dépôt ou dans un chat.
 
 2. **Génération et validation de l'AAB**
-   - Les workflows de build Android sont manuels et n'ont pas encore de résultat de build vérifié dans cette revue.
+   - Le workflow Android AAB a échoué une première fois parce que Bubblewrap ne reconnaissait pas la racine du SDK Android. Le chemin de compatibilité a été corrigé et un nouveau build est en cours ; aucun AAB signé ne doit être considéré comme validé avant la réussite complète du workflow.
    - Générer l'AAB signé, vérifier le package ID, le versionCode, le targetSdkVersion 36 et installer la version de test sur de vrais appareils Android.
    - Lancer Bubblewrap/TWA validation et vérifier le plein écran, les liens externes, le retour Android, l'authentification, les médias, le Live et les pages légales.
 
