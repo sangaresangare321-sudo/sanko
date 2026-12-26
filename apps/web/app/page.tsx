@@ -71,6 +71,8 @@ export default async function Home() {
       <nav className="nav-list">
         <a className="nav-item active" href="#feed"><span>⌂</span> Accueil</a>
         <Link className="nav-item" href="/decouvrir"><span>⌕</span> Découvrir</Link>
+        <Link className="nav-item" href="/videos"><span>▶</span> SANKO Vidéos</Link>
+        <Link className="nav-item" href="/marche"><span>▦</span> SANKO Marché</Link>
         {user && <Link className="nav-item" href="/messages"><span>✉</span> Messages</Link>}
         {user && <Link className="nav-item" href="/notifications"><span>♧</span> Notifications {Boolean(unreadNotifications) && <small style={{marginLeft:"auto",background:"#20d58a",color:"#062014",borderRadius:99,padding:"2px 7px",fontWeight:900}}>{unreadNotifications}</small>}</Link>}
         {user && <Link className="nav-item" href="/communautes"><span>♧</span> Communautés</Link>}
