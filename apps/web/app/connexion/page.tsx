@@ -39,7 +39,7 @@ export default function ConnexionPage() {
         return;
       }
       const next = new URLSearchParams(window.location.search).get("next");
-      router.replace(next && next.startsWith("/") ? next : "/");
+      router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
       router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Connexion impossible. Réessayez.");
