@@ -14,11 +14,12 @@ on:
       - "delete-account.html"
       - "child-safety.html"
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   build:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -26,6 +27,8 @@ jobs:
       ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -41,6 +44,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           set -e
+          trap 'rm -f "$GITHUB_WORKSPACE/sanko.keystore"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > sanko.keystore
           test -s sanko.keystore
 
@@ -142,6 +146,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sanko-android-test
+          retention-days: 7
           path: |
             twa/app-release-signed.apk
             twa/app-release-bundle.aab
