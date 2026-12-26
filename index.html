@@ -2244,7 +2244,7 @@ e("btnDemanderRetrait")?.addEventListener("click",demanderRetraitFondateur);
     {keys:["aide","support","contacter"],answer:"Consulte la rubrique Aide dans le menu. Si tu ne trouves pas de solution, contacte l'équipe SANKO par les coordonnées officielles publiées dans l'application."}
   ];
   function normaliserQuestionAssistant(v){
-    return String(v||"").toLocaleLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\\s+/g," ").trim();
+    return String(v||"").toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
   }
   function repondreAssistant(question){
     const q=normaliserQuestionAssistant(question);
