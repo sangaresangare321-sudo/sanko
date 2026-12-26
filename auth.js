@@ -203,19 +203,27 @@ async function creerCompte() {
   };
   var mdp = elMdp ? elMdp.value : "";
 
-  if (!p.nom || !p.prenom || !p.telephone || !p.email || !p.genre || !p.age || !mdp) {
-    alert("Remplis tous les champs");
+  if (!p.nom || !p.prenom || !p.telephone || !p.email || !p.genre || !p.age || p.age < 13 || p.age > 120 || !mdp) {
+    alert("Remplis tous les champs. Âge requis : 13 à 120 ans.");
     return;
   }
-  if (mdp.length < 6) {
-    alert("6 caractères minimum");
+  if (mdp.length < 8) {
+    alert("8 caractères minimum");
     return;
   }
 
+  p.photo = "";
+  p.bio = "";
+  p.username = (p.email || "membre").split("@")[0];
+  p.full_name = ((p.prenom || "") + " " + (p.nom || "")).trim();
   garder("sankoProfilAttente", p);
   if (elEtat) elEtat.textContent = "Création...";
 
-  var r = await sb.auth.signUp({ email: p.email, password: mdp });
+  var r = await sb.auth.signUp({
+    email: p.email,
+    password: mdp,
+    options: { data: p }
+  });
   if (r.error) {
     if (elEtat) elEtat.textContent = "Erreur : " + r.error.message;
     return;
