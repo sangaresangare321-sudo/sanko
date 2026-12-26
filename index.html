@@ -1566,9 +1566,6 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       }, {threshold:[0,.35,.65,1]});
       videos.forEach(video => observer.observe(video));
     }
-    document.addEventListener("visibilitychange", function(){
-      if(document.hidden) videos.forEach(video => video.pause());
-    }, {once:true});
   }
 
   async function telechargerVideo(url, nom){
@@ -2043,7 +2040,7 @@ try {
       if (el.hasAttribute("data-partager-post")) return partagerPost(el.getAttribute("data-partager-post"));
       if (el.hasAttribute("data-open-discussion")) {
         const id = el.getAttribute("data-open-discussion");
-        aller("ecranAccueil");
+        ecran("ecranAccueil");
         window.setTimeout(() => {
           const zone = e("zoneCom" + id);
           if(zone){zone.style.display="block";zone.scrollIntoView({behavior:"smooth",block:"center"});const champ=e("inCom"+id);if(champ)champ.focus();}
