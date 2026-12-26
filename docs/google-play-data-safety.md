@@ -1,0 +1,49 @@
+# Préparation du formulaire Sécurité des données — SANKO
+
+Ce document est un inventaire de préparation, pas une déclaration à copier aveuglément. Les réponses finales dans Play Console doivent correspondre exactement à la version AAB effectivement envoyée et aux SDK/prestataires qui y sont actifs.
+
+## Données identifiées dans la version web principale
+
+| Donnée / catégorie Play | Utilisation identifiée | À déclarer / point de contrôle |
+|---|---|---|
+| Adresse e-mail | Création et connexion du compte, support et demandes de suppression | Informations personnelles — e-mail |
+| Nom et prénom | Profil membre | Informations personnelles — nom |
+| Numéro de téléphone | Profil, fourni par le membre | Informations personnelles — numéro de téléphone |
+| Identifiant de compte | Identifiant Supabase associé au profil et aux contenus | Informations personnelles — identifiants utilisateur |
+| Âge et genre | Champs de profil et contrôle d'âge minimum 13 ans | Informations personnelles — autres informations personnelles ; confirmer la catégorie exacte du formulaire |
+| Photos et vidéos | Photo de profil, couverture, publications, stories et médias choisis par l'utilisateur | Photos et vidéos |
+| Messages | Conversations privées et messages publiés par les utilisateurs | Messages — autres messages intégrés à l'application |
+| Commentaires et publications | Contenus UGC, commentaires, réactions et interactions | Activité dans l'application — interactions ; contenus générés par l'utilisateur |
+| Signalements et blocages | Sécurité, modération et prévention des abus | Activité dans l'application — autres actions ; vérifier les choix proposés dans le formulaire |
+| Demande de suppression | E-mail, nom d'utilisateur et précisions facultatives envoyés sur la page externe | Traité par SANKO via Supabase ; décrire dans la politique de confidentialité |
+
+## Prestataires et transferts
+
+- Supabase : authentification, base de données, stockage et enregistrement des demandes de suppression. Projet configuré dans la région UE/Irlande.
+- LiveKit : service prévu pour le transport audio/vidéo des fonctions Live, région UE/Francfort. Vérifier si les fonctions caméra/microphone sont effectivement présentes et accessibles dans l'AAB soumis ; ne déclarer les catégories audio/vidéo correspondantes que si elles sont utilisées par cette version.
+- Aucun SDK publicitaire ni intégration de paiement numérique n'a été identifié dans la version principale inspectée. Vérifier le contenu réel de l'AAB et tous les SDK avant de répondre « non » aux questions sur les annonces et les achats.
+
+## Contrôles avant de remplir Play Console
+
+1. Refaire l'inventaire des données de l'AAB final, y compris les bibliothèques natives, les SDK et les fonctions activées.
+2. Vérifier chaque donnée collectée ou partagée, sa finalité, si elle est obligatoire ou facultative, et si elle est chiffrée en transit.
+3. Déclarer le partage avec les prestataires techniques conformément à leur rôle et aux exigences de Google.
+4. Renseigner la politique de confidentialité publique : `https://sangaresangare321-sudo.github.io/sanko/privacy.html`.
+5. Renseigner la page de demande de suppression : `https://sangaresangare321-sudo.github.io/sanko/delete-account.html`.
+6. Indiquer que les membres peuvent demander la suppression dans l'application et via la page web. Les demandes externes sont vérifiées et traitées par un responsable ; les données sont supprimées, sous réserve des exceptions légales expliquées dans la politique.
+7. Ne pas déclarer que les données ne sont pas partagées ou que l'application ne collecte rien : ces réponses seraient inexactes.
+
+## Public et contenu
+
+- Âge minimum déclaré dans les Conditions : 13 ans.
+- Ne pas sélectionner de tranche d'âge inférieure à 13 ans si l'application n'est pas conçue pour les enfants.
+- Déclarer honnêtement les contenus créés par les utilisateurs, les interactions sociales, les messages, les photos/vidéos et les fonctions Live réellement actives.
+- Déclarer la présence de publicités seulement si des annonces sont réellement intégrées à la version soumise.
+- Déclarer les achats et abonnements seulement selon le fonctionnement effectivement livré ; les flux de revenus encore planifiés ne sont pas des fonctionnalités actives.
+
+## Références officielles
+
+- Sécurité des données : https://support.google.com/googleplay/android-developer/answer/10787469
+- Données utilisateur et confidentialité : https://support.google.com/googleplay/android-developer/answer/10144311
+- Public cible et contenu : https://support.google.com/googleplay/android-developer/answer/9867159
+- Préparation de l'application pour examen : https://support.google.com/googleplay/android-developer/answer/9859455
