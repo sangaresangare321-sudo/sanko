@@ -106,7 +106,7 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
   <button type="button" data-aller="ecranProfil">👤 Mon profil</button>
   <button type="button" data-aller="ecranAmis">👥 Mes amis</button>
   <button type="button" data-aller="ecranMessages">💬 Messages</button><button type="button" data-aller="ecranGroupes">👨‍👩‍👧 Groupes</button>
-  <button type="button" data-aller="ecranNotifs">🔔 Notifications</button>
+  <button type="button" data-aller="ecranNotifs">🔔 Notifications <span id="badgeNotifsMenu" class="sanko-notif-badge" hidden>0</span></button>
   <button type="button" data-aller="ecranParametres">⚙️ Paramètres généraux</button>
   <button type="button" data-aller="ecranConfid">🔒 Confidentialité et sécurité</button>
   <button type="button" data-aller="ecranBloques">🚫 Personnes bloquées</button>
@@ -291,9 +291,11 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
 </section>
 
   <section id="ecranNotifs" class="ecran">
-    <div class="carte">
-      <h2>🔔 Notifications</h2><button type="button" class="btn gris" onclick="toutEffacerNotifs()">🗑️ Tout effacer</button>
-      <div id="listeNotifs"></div>
+    <div class="carte sanko-notifications">
+      <div class="sanko-notifications-heading"><div><span class="sanko-eyebrow">TON ACTIVITÉ</span><h2>Notifications</h2><p id="compteurNotifs">Tes nouvelles interactions apparaîtront ici.</p></div><span class="sanko-notifications-icon">♧</span></div>
+      <div class="sanko-notifications-toolbar"><button type="button" class="btn gris petit" id="btnToutMarquerLu">✓ Tout marquer comme lu</button><button type="button" class="btn gris petit" id="btnEffacerNotifs">🗑️ Tout effacer</button></div>
+      <p id="etatNotifs" class="etat" role="status" aria-live="polite"></p>
+      <div id="listeNotifs" aria-live="polite"></div>
     </div>
   </section>
 
@@ -1922,17 +1924,46 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   }
 
   async function chargerNotifs(){
-    const r = await sb.from("notifications")
-      .select("*")
-      .eq("user_id", u.id)
-      .order("created_at", { ascending: false })
-      .limit(30);
+    const zone=e("listeNotifs");
+    if(!u){zone.innerHTML="<p class='sanko-notifs-empty'>Connecte-toi pour consulter tes notifications.</p>";return;}
+    const r=await sb.from("notifications").select("id,acteur_id,texte,lu,created_at").eq("user_id",u.id).order("created_at",{ascending:false}).limit(50);
+    if(r.error){zone.innerHTML="<p class='sanko-notifs-empty'>Impossible de charger les notifications.</p>";e("etatNotifs").textContent=r.error.message;return;}
     const silencieux=profilsSilencieux();
-    const liste = (r.data || []).filter(n=>!n.acteur_id || !silencieux.includes(n.acteur_id));
-    e("listeNotifs").innerHTML = liste.length
-      ? liste.map((n) => '<div class="ligne"><span>' + esc(n.texte) + '</span></div>').join("")
-      : "<small>Aucune notification.</small>";
-  }async function toutEffacerNotifs(){ if(!confirm("Effacer toutes les notifications ?")) return; await sb.from("notifications").delete().eq("user_id", u.id); chargerNotifs(); }
+    const liste=(r.data||[]).filter(n=>!n.acteur_id||!silencieux.includes(n.acteur_id));
+    const nonLues=liste.filter(n=>!n.lu).length;
+    const badge=e("badgeNotifsMenu");
+    if(badge){badge.textContent=nonLues>99?"99+":String(nonLues);badge.hidden=nonLues===0;badge.setAttribute("aria-label",nonLues+" notifications non lues");}
+    e("compteurNotifs").textContent=nonLues?nonLues+" notification"+(nonLues>1?"s":"")+" non lue"+(nonLues>1?"s":""):"Tu es à jour.";
+    e("btnToutMarquerLu").disabled=nonLues===0;
+    zone.innerHTML=liste.length?liste.map(n=>'<article class="sanko-notif-item '+(n.lu?'is-read':'is-unread')+'"><div class="sanko-notif-dot" aria-hidden="true"></div><div class="sanko-notif-content"><p>'+esc(n.texte)+'</p><small>'+new Date(n.created_at).toLocaleString(document.documentElement.lang||"fr-FR",{dateStyle:"medium",timeStyle:"short"})+'</small></div>'+(n.lu?'':'<button type="button" class="sanko-notif-read" data-notif-lue="'+esc(n.id)+'" aria-label="Marquer comme lu">✓</button>')+'</article>').join(""):"<p class='sanko-notifs-empty'>Aucune notification pour le moment. Les réactions et messages reçus apparaîtront ici.</p>";
+  }
+  async function marquerNotifLue(id){
+    if(!u||!id)return;
+    const r=await sb.from("notifications").update({lu:true}).eq("id",id).eq("user_id",u.id);
+    if(r.error){e("etatNotifs").textContent="Impossible de marquer cette notification comme lue : "+r.error.message;return;}
+    e("etatNotifs").textContent="Notification marquée comme lue.";
+    await chargerNotifs();
+  }
+  async function toutMarquerLu(){
+    if(!u)return;
+    const r=await sb.from("notifications").update({lu:true}).eq("user_id",u.id).eq("lu",false);
+    if(r.error){e("etatNotifs").textContent="Impossible de mettre à jour les notifications : "+r.error.message;return;}
+    e("etatNotifs").textContent="Toutes les notifications sont marquées comme lues.";
+    await chargerNotifs();
+  }
+  async function toutEffacerNotifs(){
+    if(!u||!confirm("Effacer toutes les notifications ?"))return;
+    const r=await sb.from("notifications").delete().eq("user_id",u.id);
+    if(r.error){e("etatNotifs").textContent="Impossible d'effacer les notifications : "+r.error.message;return;}
+    e("etatNotifs").textContent="Notifications effacées.";
+    await chargerNotifs();
+  }
+  e("listeNotifs")?.addEventListener("click",ev=>{
+    const button=ev.target.closest("[data-notif-lue]");
+    if(button)marquerNotifLue(button.getAttribute("data-notif-lue"));
+  });
+  e("btnToutMarquerLu")?.addEventListener("click",toutMarquerLu);
+  e("btnEffacerNotifs")?.addEventListener("click",toutEffacerNotifs);
 
   async function changerPhoto(inp){
     const file = inp.files && inp.files[0];
