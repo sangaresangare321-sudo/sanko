@@ -90,3 +90,32 @@ body.sombre .sanko-reels-intro{color:#eef4ee}
 body.sombre .sanko-reels-intro>small{color:#b9c8bd}
 @media(max-width:480px){.sanko-reel{height:calc(78svh - 10px);min-height:420px;border-radius:18px;margin-inline:-2px}.sanko-reel-actions{right:8px;gap:10px}.sanko-reel-action{width:46px;min-height:44px}.sanko-reel-caption{font-size:13px;bottom:61px}}
 @media(prefers-reduced-motion:reduce){.sanko-reel{scroll-behavior:auto}}
+
+/* SANKO Direct — conversations lisibles et adaptées au tactile */
+#ecranMessages>.carte{padding:16px}
+#listeUsers{display:flex;gap:8px;overflow-x:auto;padding:8px 0 12px;scrollbar-width:thin}
+#listeUsers>.ligne{flex:0 0 auto;min-width:185px;max-width:245px;margin:0;padding:5px;border-radius:15px;background:#f0f3ed;border:1px solid #e1e9df}
+#listeUsers .btn{min-height:42px}
+#listeUsers .btn img{width:30px;height:30px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:7px}
+#titreChat{padding:12px 0;border-top:1px solid rgba(21,61,50,.1);color:var(--sanko-forest)}
+.sanko-chat-log{display:flex;flex-direction:column;gap:9px;max-height:min(52svh,520px)!important;min-height:220px;overflow-y:auto;padding:14px 9px!important;border-radius:18px;background:#f0f3ed;scroll-behavior:smooth}
+.sanko-chat-log .msg{display:flex;flex-direction:column;gap:4px;width:fit-content;max-width:min(84%,520px);padding:10px 13px;border-radius:16px;box-shadow:0 2px 8px rgba(22,45,32,.06);font-size:14px;line-height:1.45}
+.sanko-chat-log .msg .msg-texte{white-space:pre-wrap;overflow-wrap:anywhere}
+.sanko-chat-log .msg time{font-size:10px;align-self:flex-end;opacity:.68}
+.sanko-chat-log .msg.moi{align-self:flex-end;background:var(--sanko-forest);color:#fff;border-bottom-right-radius:5px}
+.sanko-chat-log .msg.autre{align-self:flex-start;background:#fffefa;color:var(--sanko-ink);border:1px solid #e4eae2;border-bottom-left-radius:5px}
+.sanko-chat-empty{margin:auto;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;color:var(--sanko-muted);padding:20px}
+.sanko-chat-empty span{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:#e2ebe1;color:var(--sanko-forest);font-size:23px}
+.sanko-chat-empty b{color:var(--sanko-forest);font-size:14px}
+.sanko-chat-empty small{font-size:12px}
+#texteMessage{display:block;width:100%;min-height:48px;max-height:130px;resize:vertical;margin-top:12px;border:1px solid #dce5dc;border-radius:15px;background:#fffefa;padding:13px 14px;font:inherit;line-height:1.4}
+#btnEnvoyerMessage{width:100%;margin-top:8px;min-height:46px}
+body.sombre #listeUsers>.ligne{background:#24382c;border-color:#34483c}
+body.sombre #titreChat{color:#e8eee9}
+body.sombre .sanko-chat-log{background:#101a15}
+body.sombre .sanko-chat-log .msg.autre{background:#25372c;color:#eef4ee;border-color:#34483c}
+body.sombre .sanko-chat-empty{color:#b9c8bd}
+body.sombre .sanko-chat-empty b{color:#eef4ee}
+body.sombre .sanko-chat-empty span{background:#304b3a;color:#fff}
+body.sombre #texteMessage{background:#20362a;color:#fff;border-color:#3a5042}
+@media(max-width:480px){.sanko-chat-log{max-height:56svh!important;min-height:200px}.sanko-chat-log .msg{max-width:90%}}

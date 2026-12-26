@@ -286,9 +286,9 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
       <hr style="border:0;border-top:1px solid #eee;margin:12px 0">
       <h3 id="titreChat" style="margin:6px 0">Choisis une personne pour discuter</h3>
       <div id="actionsSecuriteChat" style="display:none"></div>
-      <div id="chat" style="max-height:320px;overflow-y:auto;padding:4px"></div>
-      <input id="texteMessage" placeholder="Écris un message...">
-      <button type="button" class="btn" id="btnEnvoyerMessage">Envoyer</button>
+      <div id="chat" class="sanko-chat-log" role="log" aria-live="polite" aria-label="Conversation"></div>
+      <textarea id="texteMessage" rows="1" maxlength="4000" placeholder="Écris un message..." aria-label="Écrire un message"></textarea>
+      <button type="button" class="btn" id="btnEnvoyerMessage" aria-label="Envoyer le message">Envoyer</button>
     </div>
   </section>
 
@@ -1829,8 +1829,17 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       .order("created_at", { ascending: true });
     const msgs = r.data || [];
     e("chat").innerHTML = msgs.length
-      ? msgs.map((m) => '<div class="msg ' + (m.expediteur_id === u.id ? 'moi' : 'autre') + '">' + esc(m.texte) + '</div>').join("")
-      : "<small>Aucun message. Dis bonjour !</small>";
+      ? msgs.map((m) => {
+          const dateMessage = m.created_at ? new Date(m.created_at) : null;
+          const heureMessage = dateMessage && !Number.isNaN(dateMessage.getTime())
+            ? dateMessage.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})
+            : "";
+          return '<article class="msg ' + (m.expediteur_id === u.id ? 'moi' : 'autre') + '">' +
+            '<div class="msg-texte">' + esc(m.texte) + '</div>' +
+            (heureMessage ? '<time datetime="' + esc(m.created_at) + '">' + esc(heureMessage) + '</time>' : '') +
+          '</article>';
+        }).join("")
+      : '<div class="sanko-chat-empty"><span>✉</span><b>Votre conversation commence ici</b><small>Envoie un premier message pour démarrer l’échange.</small></div>';
     e("chat").scrollTop = e("chat").scrollHeight;
   }
 
@@ -1986,6 +1995,12 @@ try {
   e("btnPublier")?.addEventListener("click", publier);
   e("recherche")?.addEventListener("input", chercher);
   e("btnEnvoyerMessage")?.addEventListener("click", envoyerMessage);
+  e("texteMessage")?.addEventListener("keydown", function(ev){
+    if(ev.key === "Enter" && !ev.shiftKey){
+      ev.preventDefault();
+      envoyerMessage();
+    }
+  });
   e("btnFermerProfilMembre")?.addEventListener("click", () => { e("profilMembreModal").style.display="none"; });
   e("profilMembreModal")?.addEventListener("click", ev => { if(ev.target.id==="profilMembreModal") e("profilMembreModal").style.display="none"; });
   e("fichierPhotoProfil")?.addEventListener("change", function () { changerPhoto(this); });
