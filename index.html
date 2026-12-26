@@ -58,6 +58,19 @@ body.sombre .ligne{border-bottom-color:#3a3b3c}
 body.sombre .com{background:#3a3b3c}
 #visionneuse{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:50;justify-content:center;align-items:center;flex-direction:column;padding:16px}
 #visionneuse img,#visionneuse video{max-width:100%;max-height:80vh;border-radius:10px;background:#000}
+#flowNav{display:flex;gap:8px;overflow-x:auto;padding:8px 2px;scrollbar-width:none}
+#flowNav button{flex:0 0 auto;border:1px solid #d8deea;background:#fff;color:#27334a;border-radius:999px;padding:9px 14px;font-weight:650}
+#flowNav button.actif{background:#2455d6;color:#fff;border-color:#2455d6}
+body.sombre #flowNav button{background:#242526;color:#e4e6eb;border-color:#555}
+body.sombre #flowNav button.actif{background:#2455d6;color:#fff}
+.flow-note{font-size:12px;color:#687386;padding:2px 5px 8px}
+body.sombre .flow-note{color:#b0b3b8}
+.reglage-groupe{margin:12px 0;padding:14px;border:1px solid #e3e7ef;border-radius:12px}
+body.sombre .reglage-groupe{border-color:#444}
+.reglage-groupe h3{margin:0 0 8px}
+.reglage-ligne{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0}
+.reglage-ligne input[type=checkbox]{width:auto;min-width:20px}
+.reglage-ligne select{max-width:58%;margin:0}
   
 </style>
 </head>
@@ -73,7 +86,7 @@ body.sombre .com{background:#3a3b3c}
   <button type="button" data-aller="ecranAmis">👥 Mes amis</button>
   <button type="button" data-aller="ecranMessages">💬 Messages</button><button type="button" data-aller="ecranGroupes">👨‍👩‍👧 Groupes</button>
   <button type="button" data-aller="ecranNotifs">🔔 Notifications</button>
-  <button type="button" data-aller="ecranParametres">⚙️ Paramètres</button>
+  <button type="button" data-aller="ecranParametres">⚙️ Paramètres généraux</button>
   <button type="button" data-aller="ecranConfid">🔒 Confidentialité et sécurité</button>
   <button type="button" data-aller="ecranBloques">🚫 Personnes bloquées</button>
   <button type="button" data-aller="ecranAide">❓ Aide</button>
@@ -134,6 +147,13 @@ body.sombre .com{background:#3a3b3c}
       <button type="button" class="btn" id="btnPublier">Publier</button>
     </div>
 
+    <div id="flowNav" aria-label="Modes du fil d'actualité">
+      <button type="button" class="actif" data-flow-mode="pourtoi">✨ Mon Flow</button>
+      <button type="button" data-flow-mode="amis">👥 Communauté</button>
+      <button type="button" data-flow-mode="decouverte">🌍 Découvertes</button>
+      <button type="button" data-flow-mode="recent">🕒 Récent</button>
+    </div>
+    <div class="flow-note" id="flowExplication">Un fil personnalisé selon tes centres d'intérêt et tes relations.</div>
     <div id="fil"></div>
   </section>
 
@@ -209,11 +229,35 @@ body.sombre .com{background:#3a3b3c}
 
   <section id="ecranParametres" class="ecran">
     <div class="carte">
-      <h2>⚙️ Paramètres</h2><input id="telParametres" type="tel" placeholder="📱 Numéro de téléphone (privé)"><button type="button" class="btn gris" onclick="sauverTelephone()">📱 Ajouter / modifier mon numéro</button><p class="etat" id="etatTelephone"></p>
-      <button type="button" class="btn gris" id="btnTheme">🌙 Mode sombre / clair</button>
-      <button type="button" class="btn gris" id="btnChangerMdp">🔑 Changer mon mot de passe</button>
-      <button type="button" class="btn gris" id="btnDeconnexion">🚪 Se déconnecter</button>
-      <button type="button" class="btn rouge" id="btnSupprimerCompte">🗑️ Supprimer mon compte</button>
+      <h2>⚙️ Paramètres généraux</h2>
+      <p><small>Personnalise ton compte et ton expérience SANKO.</small></p>
+      <div class="reglage-groupe">
+        <h3>👤 Compte</h3>
+        <input id="telParametres" type="tel" placeholder="Numéro de téléphone (privé)">
+        <button type="button" class="btn gris" onclick="sauverTelephone()">Enregistrer mon numéro</button>
+        <p class="etat" id="etatTelephone"></p>
+        <button type="button" class="btn gris" id="btnChangerMdp">🔑 Modifier mon mot de passe</button>
+      </div>
+      <div class="reglage-groupe">
+        <h3>✨ Préférences de SANKO FLOW</h3>
+        <label class="reglage-ligne"><span>Fil affiché par défaut</span>
+          <select id="flowModePref"><option value="pourtoi">Mon Flow</option><option value="amis">Communauté</option><option value="decouverte">Découvertes</option><option value="recent">Récent</option></select>
+        </label>
+        <label class="reglage-ligne"><span>Favoriser les personnes suivies</span><input id="flowRelationsPref" type="checkbox" checked></label>
+        <label class="reglage-ligne"><span>Afficher davantage de photos et vidéos</span><input id="flowMediaPref" type="checkbox"></label>
+        <label class="reglage-ligne"><span>Limiter les publications d'une même personne</span><input id="flowDiversitePref" type="checkbox" checked></label>
+        <button type="button" class="btn" id="btnSauverFlowPrefs">Enregistrer mes préférences</button>
+        <p class="etat" id="etatFlowPrefs" aria-live="polite"></p>
+      </div>
+      <div class="reglage-groupe">
+        <h3>🎨 Apparence</h3>
+        <button type="button" class="btn gris" id="btnTheme">🌙 Mode sombre / clair</button>
+      </div>
+      <div class="reglage-groupe">
+        <h3>🔐 Sécurité et compte</h3>
+        <button type="button" class="btn gris" id="btnDeconnexion">🚪 Se déconnecter</button>
+        <button type="button" class="btn rouge" id="btnSupprimerCompte">🗑️ Supprimer mon compte</button>
+      </div>
     </div>
   </section>
 
@@ -502,6 +546,12 @@ var d=document.createElement('div');
   let amis = [];
   let bloques = [];
   let destinataire = null;
+  let modeFlow = localStorage.getItem("sankoFlowMode") || "pourtoi";
+  let preferencesFlow = lirePreferencesFlow();
+  function lirePreferencesFlow(){
+    try { return Object.assign({ relations:true, medias:false, diversite:true }, JSON.parse(localStorage.getItem("sankoFlowPrefs") || "{}")); }
+    catch(_) { return { relations:true, medias:false, diversite:true }; }
+  }
 
   function esc(t){
     return String(t || "")
@@ -528,7 +578,13 @@ var d=document.createElement('div');
     if(id === "ecranMessages") voirUsers();
     if(id === "ecranAmis") voirAmis();
     if(id === "ecranBloques") voirBloques();
-    if(id === "ecranParametres" && localStorage.getItem("telSanko")) e("telParametres").value = localStorage.getItem("telSanko");
+    if(id === "ecranParametres"){
+      if(localStorage.getItem("telSanko")) e("telParametres").value = localStorage.getItem("telSanko");
+      e("flowModePref").value = modeFlow;
+      e("flowRelationsPref").checked = !!preferencesFlow.relations;
+      e("flowMediaPref").checked = !!preferencesFlow.medias;
+      e("flowDiversitePref").checked = !!preferencesFlow.diversite;
+    }
   }
 
   function getNomUser(id){
@@ -845,13 +901,59 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     chargerTout();
   }
 
+  function scoreFlow(post, interets, maintenant){
+    const auteur = post.user_id || post.author_id;
+    const date = new Date(post.created_at || maintenant).getTime();
+    const ageHeures = Math.max(0, (maintenant - (Number.isFinite(date) ? date : maintenant)) / 3600000);
+    const texte = String(post.texte || post.content || "").toLowerCase();
+    let score = 55 / (1 + ageHeures / 18);
+    if (auteur === u.id) score -= 18;
+    if (preferencesFlow.relations && amis.includes(auteur)) score += 24;
+    if (preferencesFlow.medias && (post.media_url || post.media)) score += 14;
+    for (const mot of texte.match(/[a-zà-ÿ0-9]{4,}/gi) || []) if (interets.has(mot)) score += 5;
+    score += Math.min(likes.filter(x => x.post_id === post.id).length, 12) * 1.2;
+    score += Math.min(coms.filter(x => x.post_id === post.id).length, 8) * 2;
+    return score;
+  }
+
   function afficherFil(){
-    const visibles = posts.filter((p) => !bloques.includes(p.user_id));
-    if(!visibles.length){
-      e("fil").innerHTML = '<div class="carte"><small>Aucune publication pour le moment.</small></div>';
+    const visibles = posts.filter((p) => !bloques.includes(p.user_id || p.author_id));
+    const nav = e("flowNav");
+    if(nav) nav.querySelectorAll("[data-flow-mode]").forEach(b => b.classList.toggle("actif", b.dataset.flowMode === modeFlow));
+    const explication = e("flowExplication");
+    if(explication) explication.textContent = ({
+      pourtoi:"Un fil personnalisé selon tes centres d'intérêt, tes relations et la fraîcheur des publications.",
+      amis:"Les publications des personnes de ta communauté.",
+      decouverte:"De nouvelles voix et publications à découvrir sur SANKO.",
+      recent:"Les publications les plus récentes, dans l'ordre chronologique."
+    })[modeFlow] || "Ton fil SANKO.";
+    const maintenant = Date.now();
+    const interets = new Set();
+    const postsInteragis = new Set(likes.filter(l => l.user_id === u.id).map(l => l.post_id));
+    for(const p of posts){
+      if(p.user_id === u.id || postsInteragis.has(p.id)){
+        for(const mot of String(p.texte || p.content || "").toLowerCase().match(/[a-zà-ÿ0-9]{4,}/gi) || []) interets.add(mot);
+      }
+    }
+    let classement = visibles.map(p => ({...p, _flowScore:scoreFlow(p, interets, maintenant)}));
+    if(modeFlow === "amis") classement = classement.filter(p => amis.includes(p.user_id || p.author_id));
+    if(modeFlow === "decouverte") classement = classement.filter(p => (p.user_id || p.author_id) !== u.id && !amis.includes(p.user_id || p.author_id));
+    if(modeFlow === "recent") classement.sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+    else classement.sort((a,b) => b._flowScore - a._flowScore);
+    if(preferencesFlow.diversite && modeFlow !== "recent"){
+      const compteur = new Map();
+      classement = classement.map(p => {
+        const id = p.user_id || p.author_id;
+        const rang = compteur.get(id) || 0;
+        compteur.set(id, rang + 1);
+        return {...p, _flowScore:p._flowScore - rang * 17};
+      }).sort((a,b) => b._flowScore - a._flowScore);
+    }
+    if(!classement.length){
+      e("fil").innerHTML = '<div class="carte"><small>Aucune publication dans cette sélection pour le moment.</small></div>';
       return;
     }
-    e("fil").innerHTML = visibles.map((p) => {
+    e("fil").innerHTML = classement.map((p) => {
       const pLikes = likes.filter((l) => l.post_id === p.id);
       const jaiLike = pLikes.some((l) => l.user_id === u.id);
       const pComs = coms.filter((c) => c.post_id === p.id);
@@ -1137,6 +1239,23 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   }
 try {
   e("logoSanko")?.addEventListener("click", () => { if (u) aller("ecranAccueil"); });
+  document.querySelectorAll("[data-flow-mode]").forEach(btn => btn.addEventListener("click", () => {
+    modeFlow = btn.dataset.flowMode;
+    localStorage.setItem("sankoFlowMode", modeFlow);
+    afficherFil();
+  }));
+  e("btnSauverFlowPrefs")?.addEventListener("click", () => {
+    preferencesFlow = {
+      relations: e("flowRelationsPref").checked,
+      medias: e("flowMediaPref").checked,
+      diversite: e("flowDiversitePref").checked
+    };
+    localStorage.setItem("sankoFlowPrefs", JSON.stringify(preferencesFlow));
+    modeFlow = e("flowModePref").value;
+    localStorage.setItem("sankoFlowMode", modeFlow);
+    e("etatFlowPrefs").textContent = "Préférences enregistrées sur cet appareil.";
+    afficherFil();
+  });
   e("btnMenu")?.addEventListener("click", () => {
     const m = e("menu");
     if (!m) return;
