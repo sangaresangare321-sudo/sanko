@@ -250,6 +250,21 @@ body.sombre .reglage-groupe{border-color:#444}
         <p class="etat" id="etatFlowPrefs" aria-live="polite"></p>
       </div>
       <div class="reglage-groupe">
+        <h3>🔒 Confidentialité</h3>
+        <label class="reglage-ligne"><span>Visibilité de mon profil</span>
+          <select id="reglageVisibilite"><option value="public">Public</option><option value="amis">Amis seulement</option><option value="prive">Privé</option></select>
+        </label>
+        <button type="button" class="btn" id="btnSauverVisibilite">Enregistrer la confidentialité</button>
+        <p class="etat" id="etatVisibilite" aria-live="polite"></p>
+        <button type="button" class="btn gris" data-aller="ecranConfid">Voir les informations de sécurité</button>
+      </div>
+      <div class="reglage-groupe">
+        <h3>🔔 Notifications</h3>
+        <p><small>Consulte les alertes reçues sur tes activités SANKO.</small></p>
+        <button type="button" class="btn gris" data-aller="ecranNotifs">Consulter mes notifications</button>
+        <p><small>Les préférences de notifications par type et les alertes push seront ajoutées dans une prochaine étape.</small></p>
+      </div>
+      <div class="reglage-groupe">
         <h3>🎨 Apparence</h3>
         <button type="button" class="btn gris" id="btnTheme">🌙 Mode sombre / clair</button>
       </div>
@@ -546,11 +561,23 @@ var d=document.createElement('div');
   let amis = [];
   let bloques = [];
   let destinataire = null;
-  let modeFlow = localStorage.getItem("sankoFlowMode") || "pourtoi";
-  let preferencesFlow = lirePreferencesFlow();
-  function lirePreferencesFlow(){
-    try { return Object.assign({ relations:true, medias:false, diversite:true }, JSON.parse(localStorage.getItem("sankoFlowPrefs") || "{}")); }
-    catch(_) { return { relations:true, medias:false, diversite:true }; }
+  let modeFlow = "pourtoi";
+  let preferencesFlow = { relations:true, medias:false, diversite:true };
+  function chargerPreferencesFlow(){
+    const suffixe = u && u.id ? ":" + u.id : "";
+    try {
+      modeFlow = localStorage.getItem("sankoFlowMode" + suffixe) || localStorage.getItem("sankoFlowMode") || "pourtoi";
+      preferencesFlow = Object.assign({ relations:true, medias:false, diversite:true },
+        JSON.parse(localStorage.getItem("sankoFlowPrefs" + suffixe) || localStorage.getItem("sankoFlowPrefs") || "{}"));
+    } catch(_) {
+      modeFlow = "pourtoi";
+      preferencesFlow = { relations:true, medias:false, diversite:true };
+    }
+  }
+  function sauverPreferencesFlow(){
+    const suffixe = u && u.id ? ":" + u.id : "";
+    localStorage.setItem("sankoFlowMode" + suffixe, modeFlow);
+    localStorage.setItem("sankoFlowPrefs" + suffixe, JSON.stringify(preferencesFlow));
   }
 
   function esc(t){
@@ -584,7 +611,33 @@ var d=document.createElement('div');
       e("flowRelationsPref").checked = !!preferencesFlow.relations;
       e("flowMediaPref").checked = !!preferencesFlow.medias;
       e("flowDiversitePref").checked = !!preferencesFlow.diversite;
+      chargerReglageConfidentialite();
     }
+  }
+
+  async function chargerReglageConfidentialite(){
+    const sel = e("reglageVisibilite");
+    const statut = e("etatVisibilite");
+    if(!u || !sel) return;
+    const r = await sb.from("profiles").select("visibilite").eq("id", u.id).single();
+    if(r.error){
+      statut.textContent = "Impossible de charger la confidentialité : " + r.error.message;
+      return;
+    }
+    sel.value = r.data.visibilite || "public";
+  }
+
+  async function sauverReglageConfidentialite(){
+    if(!u) return;
+    const visibilite = e("reglageVisibilite").value;
+    e("etatVisibilite").textContent = "Enregistrement...";
+    const r = await sb.from("profiles").update({ visibilite }).eq("id", u.id);
+    if(r.error){
+      e("etatVisibilite").textContent = "Erreur : " + r.error.message;
+      return;
+    }
+    u.visibilite = visibilite;
+    e("etatVisibilite").textContent = "Confidentialité enregistrée.";
   }
 
   function getNomUser(id){
@@ -790,6 +843,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   }
 
   function accueil(){
+    chargerPreferencesFlow();
     e("btnMenu").style.display = "block";
     e("barre").style.display = "flex";
     e("bienvenue").textContent = "Bonjour " + (u.prenom || u.nom || "membre") + " 👋";
@@ -1241,7 +1295,7 @@ try {
   e("logoSanko")?.addEventListener("click", () => { if (u) aller("ecranAccueil"); });
   document.querySelectorAll("[data-flow-mode]").forEach(btn => btn.addEventListener("click", () => {
     modeFlow = btn.dataset.flowMode;
-    localStorage.setItem("sankoFlowMode", modeFlow);
+    sauverPreferencesFlow();
     afficherFil();
   }));
   e("btnSauverFlowPrefs")?.addEventListener("click", () => {
@@ -1250,12 +1304,12 @@ try {
       medias: e("flowMediaPref").checked,
       diversite: e("flowDiversitePref").checked
     };
-    localStorage.setItem("sankoFlowPrefs", JSON.stringify(preferencesFlow));
     modeFlow = e("flowModePref").value;
-    localStorage.setItem("sankoFlowMode", modeFlow);
-    e("etatFlowPrefs").textContent = "Préférences enregistrées sur cet appareil.";
+    sauverPreferencesFlow();
+    e("etatFlowPrefs").textContent = "Préférences enregistrées sur cet appareil et ce compte.";
     afficherFil();
   });
+  e("btnSauverVisibilite")?.addEventListener("click", sauverReglageConfidentialite);
   e("btnMenu")?.addEventListener("click", () => {
     const m = e("menu");
     if (!m) return;
