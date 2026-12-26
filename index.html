@@ -126,7 +126,8 @@ body.sombre .fondateur-stats>div{background:#303236}
       <button type="button" class="btn gris" id="btnOublie">Mot de passe oublié</button>
       <p style="font-size:12px;text-align:center;margin-top:14px">
         <a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a> ·
-        <a href="delete-account.html" target="_blank" rel="noopener">Suppression du compte</a>
+        <a href="delete-account.html" target="_blank" rel="noopener">Suppression du compte</a> ·
+        <a href="child-safety.html" target="_blank" rel="noopener">Sécurité des enfants</a>
       </p>
     </div>
   </section>
@@ -152,7 +153,8 @@ body.sombre .fondateur-stats>div{background:#303236}
       </label>
       <p style="font-size:12px;text-align:center">
         <a href="terms.html" target="_blank" rel="noopener">Conditions d'utilisation</a> ·
-        <a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a>
+        <a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a> ·
+        <a href="child-safety.html" target="_blank" rel="noopener">Normes de sécurité des enfants</a>
       </p>
       <button type="button" class="btn" id="btnInscription">S'inscrire</button>
       <button type="button" class="btn gris" id="btnAllerConnexion">J'ai déjà un compte</button>
@@ -1747,6 +1749,7 @@ try {
       if (el.hasAttribute("data-report-story")) return signalerContenu("story", el.getAttribute("data-report-story"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-report-comment")) return signalerContenu("comment", el.getAttribute("data-report-comment"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-report-live-comment")) return signalerContenu("live_comment", el.getAttribute("data-report-live-comment"), el.getAttribute("data-owner"));
+      if (el.hasAttribute("data-report-message")) return signalerContenu("message", el.getAttribute("data-report-message"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-like-post")) return toggleLike(el.getAttribute("data-like-post"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-toggle-com")) {
         const z = e("zoneCom" + el.getAttribute("data-toggle-com"));
