@@ -2237,32 +2237,104 @@ e("btnDemanderRetrait")?.addEventListener("click",demanderRetraitFondateur);
 
 
   // SANKO AI v1 : FAQ locale déterministe, sans fournisseur externe.
+  let langueReponseAssistant = "fr";
   const baseAssistant = [
-    {keys:["publier","publication","post","photo","video"],answer:"Pour publier : ouvre l'accueil, saisis ton texte ou ajoute un média, puis utilise le bouton Publier. Vérifie ton contenu avant de confirmer."},
-    {keys:["ami","suivre","abonne","personne"],answer:"Pour trouver une personne, utilise la recherche de SANKO puis ouvre son profil. Tu peux ensuite choisir de la suivre si cette fonction est disponible sur son profil."},
-    {keys:["message","messagerie","chat"],answer:"Pour envoyer un message, ouvre la messagerie depuis l'icône 💬, choisis une conversation et rédige ton message. Vérifie le destinataire avant l'envoi."},
-    {keys:["story","stories","statut"],answer:"Pour ajouter une story, ouvre l'accueil et utilise l'option d'ajout de story si elle est disponible sur ton compte."},
-    {keys:["bloquer","blocage"],answer:"Pour bloquer un compte, ouvre le profil ou la conversation concernée et utilise l'option de blocage lorsqu'elle est proposée. Tu peux consulter les personnes bloquées dans le menu."},
-    {keys:["signaler","signalement","abus","harcele"],answer:"Pour signaler un contenu ou un compte, utilise le bouton de signalement associé. Fournis des informations exactes. En cas de danger immédiat, contacte les services d'urgence locaux."},
-    {keys:["securite","confidentialite","prive","proteger","compte"],answer:"Consulte Paramètres puis Confidentialité et sécurité. Utilise un mot de passe unique, ne partage jamais tes codes et déconnecte-toi des appareils que tu ne reconnais pas."},
-    {keys:["langue","traduire","english","espanol","portug"],answer:"SANKO propose un choix de langue dans les paramètres et, selon l'écran, dans l'interface. Sélectionne la langue souhaitée."},
-    {keys:["aide","support","contacter"],answer:"Consulte la rubrique Aide dans le menu. Si tu ne trouves pas de solution, contacte l'équipe SANKO par les coordonnées officielles publiées dans l'application."}
+    {id:"publication",keys:{
+      fr:["publier","publication","post","photo","video"],en:["publish","publication","post","photo","video"],es:["publicar","publicacion","publicacion","foto","video"],pt:["publicar","publicacao","postagem","foto","video"]},
+      answers:{
+      fr:"Pour publier : ouvre l'accueil, saisis ton texte ou ajoute un média, puis utilise le bouton Publier. Vérifie ton contenu avant de confirmer.",
+      en:"To publish: open the home screen, enter your text or add media, then use the Publish button. Review your content before confirming.",
+      es:"Para publicar: abre el inicio, escribe tu texto o añade un archivo multimedia y pulsa Publicar. Revisa el contenido antes de confirmar.",
+      pt:"Para publicar: abre o início, escreve o teu texto ou adiciona um ficheiro multimédia e seleciona Publicar. Revê o conteúdo antes de confirmar."}},
+    {id:"follow",keys:{
+      fr:["ami","suivre","abonne","personne"],en:["friend","follow","following","person"],es:["amigo","seguir","siguiendo","persona"],pt:["amigo","seguir","seguindo","pessoa"]},
+      answers:{
+      fr:"Pour trouver une personne, utilise la recherche de SANKO puis ouvre son profil. Tu peux ensuite choisir de la suivre si cette fonction est disponible sur son profil.",
+      en:"To find someone, use SANKO search and open their profile. You can then choose to follow them if that option is available on their profile.",
+      es:"Para encontrar a alguien, usa la búsqueda de SANKO y abre su perfil. Después puedes seguirle si esa opción está disponible en su perfil.",
+      pt:"Para encontrares alguém, utiliza a pesquisa da SANKO e abre o perfil. Depois podes seguir essa pessoa se essa opção estiver disponível."}},
+    {id:"messages",keys:{
+      fr:["message","messagerie","chat","envoyer"],en:["message","messaging","chat","send"],es:["mensaje","mensajes","chat","enviar"],pt:["mensagem","mensagens","chat","enviar"]},
+      answers:{
+      fr:"Pour envoyer un message, ouvre la messagerie depuis l'icône 💬, choisis une conversation et rédige ton message. Vérifie le destinataire avant l'envoi.",
+      en:"To send a message, open messaging from the 💬 icon, choose a conversation and write your message. Check the recipient before sending.",
+      es:"Para enviar un mensaje, abre la mensajería desde el icono 💬, elige una conversación y escribe tu mensaje. Comprueba el destinatario antes de enviarlo.",
+      pt:"Para enviar uma mensagem, abre a área de mensagens através do ícone 💬, escolhe uma conversa e escreve a mensagem. Confirma o destinatário antes de enviar."}},
+    {id:"stories",keys:{
+      fr:["story","stories","statut","histoire"],en:["story","stories","status"],es:["historia","historias","estado"],pt:["story","stories","estado"]},
+      answers:{
+      fr:"Pour ajouter une story, ouvre l'accueil et utilise l'option d'ajout de story si elle est disponible sur ton compte.",
+      en:"To add a story, open the home screen and use the add-story option if it is available on your account.",
+      es:"Para añadir una historia, abre el inicio y utiliza la opción para añadir una historia si está disponible en tu cuenta.",
+      pt:"Para adicionar uma story, abre o início e utiliza a opção de adicionar story, se estiver disponível na tua conta."}},
+    {id:"block",keys:{
+      fr:["bloquer","blocage"],en:["block","blocking"],es:["bloquear","bloqueo"],pt:["bloquear","bloqueio"]},
+      answers:{
+      fr:"Pour bloquer un compte, ouvre le profil ou la conversation concernée et utilise l'option de blocage lorsqu'elle est proposée. Tu peux consulter les personnes bloquées dans le menu.",
+      en:"To block an account, open the relevant profile or conversation and use the Block option when shown. You can review blocked accounts in the menu.",
+      es:"Para bloquear una cuenta, abre el perfil o la conversación correspondiente y utiliza la opción Bloquear cuando aparezca. Puedes consultar las cuentas bloqueadas en el menú.",
+      pt:"Para bloquear uma conta, abre o perfil ou a conversa em questão e utiliza a opção Bloquear quando estiver disponível. Podes consultar as contas bloqueadas no menu."}},
+    {id:"report",keys:{
+      fr:["signaler","signalement","abus","harcele"],en:["report","reporting","abuse","harassment"],es:["denunciar","reporte","abuso","acoso"],pt:["denunciar","denuncia","abuso","assédio"]},
+      answers:{
+      fr:"Pour signaler un contenu ou un compte, utilise le bouton de signalement associé. Fournis des informations exactes. En cas de danger immédiat, contacte les services d'urgence locaux.",
+      en:"To report content or an account, use the associated Report button and provide accurate information. If there is immediate danger, contact local emergency services.",
+      es:"Para denunciar contenido o una cuenta, utiliza el botón Denunciar correspondiente y proporciona información precisa. Si existe un peligro inmediato, contacta con los servicios de emergencia locales.",
+      pt:"Para denunciar conteúdo ou uma conta, utiliza o botão Denunciar correspondente e fornece informações exatas. Em caso de perigo imediato, contacta os serviços de emergência locais."}},
+    {id:"security",keys:{
+      fr:["securite","confidentialite","prive","proteger","compte","mot de passe"],en:["security","privacy","private","protect","account","password"],es:["seguridad","privacidad","privado","proteger","cuenta","contrasena"],pt:["seguranca","privacidade","privado","proteger","conta","senha"]},
+      answers:{
+      fr:"Consulte Paramètres puis Confidentialité et sécurité. Utilise un mot de passe unique, ne partage jamais tes codes et déconnecte-toi des appareils que tu ne reconnais pas.",
+      en:"Open Settings, then Privacy and Security. Use a unique password, never share your verification codes, and sign out of devices you do not recognize.",
+      es:"Abre Ajustes y luego Privacidad y seguridad. Utiliza una contraseña única, nunca compartas tus códigos y cierra sesión en los dispositivos que no reconozcas.",
+      pt:"Abre Definições e depois Privacidade e segurança. Utiliza uma palavra-passe única, nunca partilhes os teus códigos e termina sessão nos dispositivos que não reconheces."}},
+    {id:"language",keys:{
+      fr:["langue","traduire","anglais","espagnol","portugais"],en:["language","translate","french","spanish","portuguese"],es:["idioma","traducir","frances","ingles","portugues"],pt:["idioma","traduzir","frances","ingles","espanhol"]},
+      answers:{
+      fr:"Tu peux changer la langue de SANKO dans les paramètres ou avec le sélecteur de langue affiché sur l'écran de connexion. Choisis la langue souhaitée puis continue à utiliser l'application.",
+      en:"You can change SANKO's language in Settings or with the language selector on the login screen. Choose your preferred language and continue using the app.",
+      es:"Puedes cambiar el idioma de SANKO en Ajustes o mediante el selector de idioma de la pantalla de inicio de sesión. Elige el idioma que prefieras.",
+      pt:"Podes alterar o idioma da SANKO nas Definições ou através do seletor de idioma no ecrã de início de sessão. Escolhe o idioma pretendido."}},
+    {id:"help",keys:{
+      fr:["aide","support","contacter"],en:["help","support","contact"],es:["ayuda","soporte","contactar"],pt:["ajuda","suporte","contactar"]},
+      answers:{
+      fr:"Consulte la rubrique Aide dans le menu. Si tu ne trouves pas de solution, contacte l'équipe SANKO par les coordonnées officielles publiées dans l'application.",
+      en:"Check the Help section in the menu. If you cannot find a solution, contact the SANKO team using the official contact details published in the app.",
+      es:"Consulta la sección Ayuda del menú. Si no encuentras una solución, contacta con el equipo de SANKO mediante los datos oficiales publicados en la aplicación.",
+      pt:"Consulta a secção Ajuda no menu. Se não encontrares uma solução, contacta a equipa SANKO através dos contactos oficiais publicados na aplicação."}}
   ];
   function normaliserQuestionAssistant(v){
-    return String(v||"").toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+    return String(v||"").toLocaleLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^\\p{L}\\p{N} ]/gu," ").replace(/\\s+/g," ").trim();
+  }
+  function langueQuestionAssistant(q){
+    const scores={fr:0,en:0,es:0,pt:0};
+    const indices={
+      fr:["bonjour","salut","comment","pourquoi","publier","message","langue","aide","bloquer","signaler","compte","securite"],
+      en:["hello","hi","how","why","publish","message","language","help","block","report","account","security"],
+      es:["hola","como","por que","publicar","mensaje","idioma","ayuda","bloquear","denunciar","cuenta","seguridad"],
+      pt:["ola","como","porque","publicar","mensagem","idioma","ajuda","bloquear","denunciar","conta","seguranca"]
+    };
+    for(const lang of Object.keys(indices)) for(const word of indices[lang]) if(q.includes(word)) scores[lang]++;
+    const best=Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0];
+    const max=scores[best];
+    return max>=2 ? best : (["fr","en","es","pt"].includes((document.documentElement.lang||"fr").slice(0,2)) ? document.documentElement.lang.slice(0,2) : "fr");
   }
   function repondreAssistant(question){
     const q=normaliserQuestionAssistant(question);
-    if(!q) return "Écris une question pour que je puisse chercher dans l'aide SANKO.";
-    const mots=q.split(" ").filter(x=>x.length>2);
-    let meilleur=null, score=0;
-    baseAssistant.forEach(item=>{
-      const s=item.keys.reduce((n,k)=>n+(q.includes(normaliserQuestionAssistant(k))?2:0),0);
-      if(s>score){score=s;meilleur=item;}
-    });
-    if(meilleur) return meilleur.answer;
-    if(mots.some(x=>["bonjour","salut","hello","bonsoir"].includes(x))) return "Bonjour ! Je peux t'aider à utiliser SANKO. Essaie une question sur les publications, les messages, les stories, la sécurité ou les signalements.";
-    return "Je n'ai pas trouvé de réponse fiable dans mon guide pour cette question. Essaie avec d'autres mots-clés ou consulte la rubrique Aide. Je suis un assistant guidé, pas une IA capable de répondre librement.";
+    if(!q) {langueReponseAssistant="fr";return "Écris une question pour que je puisse chercher dans l'aide SANKO.";}
+    langueReponseAssistant=langueQuestionAssistant(q);
+    let meilleur=null, meilleurScore=0;
+    for(const item of baseAssistant){
+      const mots=item.keys[langueReponseAssistant]||item.keys.fr;
+      const score=mots.reduce((n,k)=>n+(q.includes(normaliserQuestionAssistant(k))?2:0),0);
+      if(score>meilleurScore){meilleurScore=score;meilleur=item;}
+    }
+    if(meilleur && meilleurScore>0) return meilleur.answers[langueReponseAssistant]||meilleur.answers.fr;
+    const salutations={fr:"Bonjour ! Je peux t'aider à utiliser SANKO. Pose une question sur les publications, les messages, les stories ou la sécurité.",en:"Hello! I can help you use SANKO. Ask about posts, messages, stories or account security.",es:"¡Hola! Puedo ayudarte a usar SANKO. Pregunta sobre publicaciones, mensajes, historias o seguridad.",pt:"Olá! Posso ajudar-te a utilizar a SANKO. Pergunta sobre publicações, mensagens, stories ou segurança."};
+    const inconnues={fr:"Je n'ai pas trouvé de réponse fiable dans mon guide. Essaie d'autres mots-clés ou consulte la rubrique Aide. Je suis un assistant guidé, pas une IA générative.",en:"I couldn't find a reliable answer in my guide. Try different keywords or check the Help section. I am a guided assistant, not a generative AI.",es:"No he encontrado una respuesta fiable en mi guía. Prueba otras palabras clave o consulta la sección Ayuda. Soy un asistente guiado, no una IA generativa.",pt:"Não encontrei uma resposta fiável no meu guia. Experimenta outras palavras-chave ou consulta a secção Ajuda. Sou um assistente guiado, não uma IA generativa."};
+    const hello={fr:["bonjour","salut","bonsoir"],en:["hello","hi","good morning","good evening"],es:["hola","buenos dias","buenas tardes"],pt:["ola","bom dia","boa tarde"]};
+    if(hello[langueReponseAssistant].some(x=>q.includes(x))) return salutations[langueReponseAssistant];
+    return inconnues[langueReponseAssistant];
   }
   function lancerQuestionAssistant(question){
     const champ=e("sankoAssistantQuestion"), sortie=e("sankoAssistantReponse");
