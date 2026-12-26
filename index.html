@@ -7,7 +7,8 @@
 <meta property="og:title" content="SANKO — Le monde se connecte">
 <meta property="og:description" content="Partagez, échangez et créez des communautés avec SANKO.">
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#00b86b">
+<link rel="stylesheet" href="./sanko-experience.css">
+<meta name="theme-color" content="#153d32">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>window.addEventListener("error",function(e){try{var j=JSON.parse(localStorage.getItem("sankoErreurs")||"[]");j.push({date:new Date().toISOString(),ligne:e.lineno,message:e.message});localStorage.setItem("sankoErreurs",JSON.stringify(j.slice(-20)));}catch(x){}console.error("SANKO",e.lineno,e.message);});</script>
@@ -222,6 +223,18 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
       <p class="etat" id="etatPost"></p>
       <button type="button" class="btn" id="btnPublier">Publier</button>
     </div>
+
+    <section class="sanko-hub carte" aria-label="Espaces SANKO">
+      <div class="sanko-hub-heading"><div><span class="sanko-eyebrow">TON UNIVERS</span><h2>Tout SANKO, au même endroit</h2><p>Retrouve tes communautés, tes vidéos et tes conversations.</p></div><span class="sanko-hub-mark">S</span></div>
+      <div class="sanko-space-grid">
+        <button type="button" class="sanko-space space-community" data-aller="ecranGroupes"><span>◉</span><strong>Communautés</strong><small>Rejoins tes cercles</small></button>
+        <button type="button" class="sanko-space space-video" data-aller="ecranVideos"><span>▶</span><strong>Vidéos</strong><small>À regarder et partager</small></button>
+        <button type="button" class="sanko-space space-chat" data-aller="ecranMessages"><span>✉</span><strong>Messages</strong><small>Reste en contact</small></button>
+        <button type="button" class="sanko-space space-live" data-aller="ecranLive"><span>●</span><strong>SANKO Live</strong><small>Participe en direct</small></button>
+        <button type="button" class="sanko-space space-discover" data-aller="ecranRecherche"><span>⌕</span><strong>Découvrir</strong><small>Personnes et idées</small></button>
+        <button type="button" class="sanko-space space-friends" data-aller="ecranAmis"><span>✳</span><strong>Mon réseau</strong><small>Les personnes suivies</small></button>
+      </div>
+    </section>
 
     <div id="flowNav" aria-label="Modes du fil d'actualité">
       <button type="button" class="actif" data-flow-mode="pourtoi">✨ Mon Flow</button>
@@ -518,14 +531,12 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
 
 </main>
 
-<nav id="barre" style="display:none">
-  <button type="button" data-aller="ecranAccueil">🏠<span>Accueil</span></button>
-  <button type="button" data-aller="ecranRecherche">🔍<span>Recherche</span></button>
-  <button type="button" data-aller="ecranVideos">🎬<span>Vidéos</span></button>
-  <button type="button" data-aller="ecranLive">🔴<span>Live</span></button>
-  <button type="button" data-aller="ecranAmis">👥<span>Amis</span></button>
-  <button type="button" data-aller="ecranNotifs">🔔<span>Alertes</span></button>
-  <button type="button" data-aller="ecranMessages">💬<span>Messages</span></button>
+<nav id="barre" class="sanko-bottom-nav" style="display:none" aria-label="Navigation principale">
+  <button type="button" data-aller="ecranAccueil" aria-label="Accueil"><span class="nav-symbol">⌂</span><span>Accueil</span></button>
+  <button type="button" data-aller="ecranRecherche" aria-label="Découvrir"><span class="nav-symbol">⌕</span><span>Découvrir</span></button>
+  <button type="button" id="navCreer" class="nav-create" aria-label="Créer une publication"><span>＋</span></button>
+  <button type="button" data-aller="ecranMessages" aria-label="Messages"><span class="nav-symbol">✉</span><span>Messages</span></button>
+  <button type="button" data-aller="ecranProfil" aria-label="Mon profil"><span class="nav-symbol">◉</span><span>Profil</span></button>
 </nav>
 
 <script>
@@ -2751,6 +2762,21 @@ e("btnDemanderRetrait")?.addEventListener("click",demanderRetraitFondateur);
 })();
 </script>
 
+
+<script>
+(function(){
+  var createButton=document.getElementById("navCreer");
+  if(createButton) createButton.addEventListener("click",function(){
+    var accueil=document.getElementById("ecranAccueil");
+    var composer=document.getElementById("textePost");
+    if(accueil && !accueil.classList.contains("actif")){
+      document.querySelectorAll(".ecran").forEach(function(screen){screen.classList.remove("actif");});
+      accueil.classList.add("actif");
+    }
+    if(composer){composer.scrollIntoView({behavior:"smooth",block:"center"});composer.focus();}
+  });
+})();
+</script>
 
 <script src="./i18n.js"></script>
 </body>
