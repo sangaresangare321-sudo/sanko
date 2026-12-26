@@ -7,13 +7,6 @@ function journal(action, detail) {
   const logs = JSON.parse(localStorage.getItem("sanko_audit") || "[]");
   logs.push({ action, detail: String(detail || ""), date: new Date().toISOString(), version: VERSION });
   localStorage.setItem("sanko_audit", JSON.stringify(logs.slice(-200)));
-  supabase.auth.getSession().then(({ data }) => {
-    if (data.session) {
-      supabase.from("audit_logs").insert({
-        user_id: data.session.user.id, action, detail: String(detail || "")
-      }).then(() => {});
-    }
-  });
 }
 window.addEventListener("error", e => journal("erreur", e.message));
 window.addEventListener("unhandledrejection", e => journal("erreur", e.reason && e.reason.message));
@@ -28,9 +21,9 @@ localStorage.setItem("sanko_version", VERSION);
 
 // ---------- DOCUMENTS ----------
 const DOCS = {
-  confidentialite: "POLITIQUE DE CONFIDENTIALITÉ\n\nSanko collecte uniquement : ton email (connexion), ton profil (prénom, ville, photo si tu les remplis), tes publications, commentaires, j'aime et abonnements. Ces données servent uniquement à faire fonctionner le fil d'actualité. Elles ne sont ni vendues ni partagées avec des tiers. Tu peux exporter ou supprimer tes données à tout moment depuis le bouton Confidentialité.",
+  confidentialite: "POLITIQUE DE CONFIDENTIALITÉ\n\nSanko collecte ton email de connexion, les informations de ton profil, tes publications, médias, commentaires, réactions, relations, messages et notifications. Ces données servent au fonctionnement du service. La suppression définitive du compte n'est pas encore disponible dans l'application ; l'export de données est disponible dans Confidentialité.",
   conditions: "CONDITIONS D'UTILISATION\n\nEn utilisant Sanko, tu t'engages à ne pas publier de contenu illégal, haineux ou trompeur, et à respecter les autres utilisateurs. Sanko peut retirer tout contenu qui enfreint ces règles. Le service est fourni tel quel, sans garantie de disponibilité permanente.",
-  conservation: "CONSERVATION DES DONNÉES\n\nTon profil et tes publications sont conservés tant que ton compte existe. Si tu supprimes tes données, tes publications et ton profil sont effacés immédiatement de la base. Les journaux d'audit locaux sont limités aux 200 derniers événements sur ton appareil."
+  conservation: "CONSERVATION DES DONNÉES\n\nTon profil et tes publications sont conservés tant que ton compte existe. La suppression définitive du compte n'est pas encore disponible depuis l'application ; ne considère pas l'export comme une suppression. Les journaux locaux sont limités aux 200 derniers événements sur ton appareil."
 };
 
 // ---------- INTERFACE ----------
@@ -88,11 +81,31 @@ async function session() {
 async function exporter() {
   const user = await session();
   if (!user) return alert("Connecte-toi d'abord.");
-  const profil = await supabase.from("profiles").select("*").eq("id", user.id);
-  const posts = await supabase.from("posts").select("*").or("author_id.eq." + user.id + ",user_id.eq." + user.id);
+  const [profil, posts, commentaires, likes, messages, notifications, amis, bloques, follows, stories] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", user.id),
+    supabase.from("posts").select("*").or("author_id.eq." + user.id + ",user_id.eq." + user.id),
+    supabase.from("commentaires").select("*").eq("user_id", user.id),
+    supabase.from("likes").select("*").eq("user_id", user.id),
+    supabase.from("messages").select("*").or("expediteur_id.eq." + user.id + ",destinataire_id.eq." + user.id),
+    supabase.from("notifications").select("*").eq("user_id", user.id),
+    supabase.from("amis").select("*").eq("user_id", user.id),
+    supabase.from("bloques").select("*").eq("user_id", user.id),
+    supabase.from("follows").select("*").or("follower_id.eq." + user.id + ",following_id.eq." + user.id),
+    supabase.from("stories").select("*").eq("author_id", user.id)
+  ]);
   const donnees = {
-    exporte_le: new Date().toISOString(), email: user.email,
-    profil: profil.data, publications: posts.data,
+    exporte_le: new Date().toISOString(),
+    email: user.email,
+    profil: profil.data || [],
+    publications: posts.data || [],
+    commentaires: commentaires.data || [],
+    mentions_j_aime: likes.data || [],
+    messages: messages.data || [],
+    notifications: notifications.data || [],
+    relations: amis.data || [],
+    blocages: bloques.data || [],
+    abonnements: follows.data || [],
+    stories: stories.data || [],
     journal_local: JSON.parse(localStorage.getItem("sanko_audit") || "[]")
   };
   const blob = new Blob([JSON.stringify(donnees, null, 2)], { type: "application/json" });
@@ -102,19 +115,9 @@ async function exporter() {
   a.click();
   journal("export_donnees", "");
 }
-
 async function supprimer() {
-  const user = await session();
-  if (!user) return alert("Connecte-toi d'abord.");
-  if (!confirm("Supprimer définitivement tes publications et ton profil ?")) return;
-  await supabase.from("posts").delete().or("author_id.eq." + user.id + ",user_id.eq." + user.id);
-  await supabase.from("profiles").delete().eq("id", user.id);
-  journal("suppression_donnees", "");
-  localStorage.removeItem("sanko_consentement");
-  alert("Tes données ont été supprimées.");
-  location.reload();
+  alert("La suppression définitive du compte n'est pas encore disponible. Aucune donnée n'a été supprimée. Cette opération nécessite une procédure sécurisée côté serveur pour supprimer aussi le compte d'authentification et les médias.");
 }
-
 async function ouvrirPanneau() {
   boite.innerHTML = "";
   boite.appendChild(el("b", "🛡️ Sanko Core " + VERSION));
