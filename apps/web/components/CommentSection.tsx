@@ -63,6 +63,7 @@ export default function CommentSection({ postId, initialComments, signedIn, ownN
 
   return (
     <section style={{ padding: "0 18px 16px" }}>
+      <small style={{ display: "block", color: "#87958c", marginBottom: 10 }}>{comments.length} commentaire(s)</small>
       {comments.length > 0 && (
         <div style={{ display: "grid", gap: 10, marginBottom: 12 }}>
           {comments.map(comment => (
