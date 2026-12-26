@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import type { FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -90,7 +91,7 @@ export default function MessagesInbox({ currentUserId, profiles, initialMessages
 
   return <main style={{minHeight:"100vh",background:"#080d0b",color:"#f4f8f5",padding:"28px 16px"}}>
     <div style={{maxWidth:1100,margin:"0 auto"}}>
-      <a href="/" style={{color:"#42d995",textDecoration:"none"}}>← Retour à l’accueil</a>
+      <Link href="/" style={{color:"#42d995",textDecoration:"none"}}>← Retour à l’accueil</Link>
       <header style={{margin:"22px 0",display:"flex",justifyContent:"space-between",alignItems:"end",gap:16,flexWrap:"wrap"}}>
         <div><span style={{color:"#8fa096",fontSize:11,letterSpacing:2,fontWeight:800}}>RESTER CONNECTÉ</span><h1 style={{fontSize:34,margin:"6px 0"}}>Messages</h1><p style={{color:"#9baaa1",margin:0}}>Tes conversations privées, au même endroit.</p></div>
       </header>
