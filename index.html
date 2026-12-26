@@ -357,6 +357,7 @@ body.sombre .fondateur-stats>div{background:#303236}
       <button type="button" class="btn gris" id="btnActualiserModeration">Actualiser les signalements</button>
     </div>
     <div class="carte"><h3>Signalements de comptes</h3><div id="listeSignalementsComptes"></div></div>
+    <div class="carte"><h3>Signalements de publications</h3><div id="listeSignalementsPosts"></div></div>
     <div class="carte"><h3>Signalements de contenus et messages</h3><div id="listeSignalementsContenus"></div></div>
   </section>
 
@@ -1156,12 +1157,13 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     const check = await sb.rpc("is_sanko_admin");
     if(check.error || check.data !== true){ alert("Accès refusé."); return; }
     e("etatModeration").textContent = "Chargement des signalements…";
-    const [usersR, contentR] = await Promise.all([
+    const [usersR, postsR, contentR] = await Promise.all([
       sb.from("user_reports").select("id,reported_user_id,reason,status,created_at").order("created_at",{ascending:false}).limit(100),
+      sb.from("signalements").select("id,post_id,user_id,raison,status,created_at").order("created_at",{ascending:false}).limit(100),
       sb.from("content_reports").select("id,reported_user_id,content_type,content_id,reason,status,created_at").order("created_at",{ascending:false}).limit(100)
     ]);
-    if(usersR.error || contentR.error){
-      e("etatModeration").textContent = "Impossible de charger la file : " + (usersR.error?.message || contentR.error?.message || "erreur inconnue");
+    if(usersR.error || postsR.error || contentR.error){
+      e("etatModeration").textContent = "Impossible de charger la file : " + (usersR.error?.message || postsR.error?.message || contentR.error?.message || "erreur inconnue");
       return;
     }
     const render = (item, kind) => '<article class="ligne" style="display:block;margin:10px 0;padding:12px;border:1px solid #dce5df;border-radius:10px">' +
@@ -1173,13 +1175,15 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       '<button type="button" class="btn petit" data-mod-status="actioned" data-mod-kind="' + kind + '" data-mod-id="' + esc(item.id) + '">Traité</button>' +
       '<button type="button" class="btn gris petit" data-mod-status="dismissed" data-mod-kind="' + kind + '" data-mod-id="' + esc(item.id) + '">Classer sans suite</button></div></article>';
     e("listeSignalementsComptes").innerHTML = usersR.data.length ? usersR.data.map(x=>render(x,"user")).join("") : "<small>Aucun signalement de compte.</small>";
+    const renderPost = (item) => render({id:item.id,reported_user_id:item.user_id,content_type:"publication",content_id:item.post_id,reason:item.raison,status:item.status,created_at:item.created_at},"post");
+    e("listeSignalementsPosts").innerHTML = postsR.data.length ? postsR.data.map(renderPost).join("") : "<small>Aucun signalement de publication.</small>";
     e("listeSignalementsContenus").innerHTML = contentR.data.length ? contentR.data.map(x=>render(x,"content")).join("") : "<small>Aucun signalement de contenu.</small>";
-    e("etatModeration").textContent = (usersR.data.length + contentR.data.length) + " signalement(s) chargé(s).";
+    e("etatModeration").textContent = (usersR.data.length + postsR.data.length + contentR.data.length) + " signalement(s) chargé(s).";
   }
 
   async function changerStatutSignalement(kind,id,status){
     if(!["reviewing","actioned","dismissed"].includes(status)) return;
-    const table = kind === "user" ? "user_reports" : "content_reports";
+    const table = kind === "user" ? "user_reports" : (kind === "post" ? "signalements" : "content_reports");
     const r = await sb.from(table).update({status}).eq("id",id);
     if(r.error){ alert("Mise à jour impossible : " + r.error.message); return; }
     await chargerModeration();
