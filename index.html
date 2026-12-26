@@ -618,13 +618,19 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       sb.from("amis").select("*").eq("user_id", u.id),
       sb.from("bloques").select("*").eq("user_id", u.id)
     ]);
+    const erreur = res.find((r) => r.error);
+    if(erreur){
+      console.error("Chargement SANKO impossible :", erreur.error);
+      alert("Impossible de charger certaines données. Vérifie ta connexion puis réessaie. " + erreur.error.message);
+      return;
+    }
     users = res[0].data || [];
     posts = res[1].data || [];
     likes = res[2].data || [];
     coms = res[3].data || [];
     amis = (res[4].data || []).map((x) => x.ami_id);
     bloques = (res[5].data || []).map((x) => x.bloque_id);
-    afficherStories();
+    await afficherStories();
     afficherFil();
   }
 
@@ -643,6 +649,11 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
 
   async function afficherStories(){
     const r = await sb.from("stories").select("*").order("created_at", { ascending: false }).limit(20);
+    if(r.error){
+      console.error("Chargement des stories impossible :", r.error);
+      e("stories").textContent = "Stories indisponibles pour le moment.";
+      return;
+    }
     const liste = (r.data || []).filter((s) => !bloques.includes(s.user_id));
     if(!liste.length){
       e("stories").innerHTML = "<small>Aucune story pour l'instant.</small>";
