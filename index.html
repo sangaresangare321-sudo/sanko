@@ -1126,7 +1126,7 @@ document.getElementById("btnCreerGroupe")?.addEventListener("click", async () =>
   const description = (descEl?.value || "").trim();
   if (!nom) return alert("Écris un nom de groupe");
   if (!u) return alert("Connecte-toi d'abord");
-  const { error } = await sb.from("groupes").insert({ nom, description });
+  const { error } = await sb.from("groupes").insert({ nom, description, createur: u.id });
   if (error) return alert("Erreur : " + error.message);
   alert("Groupe créé ✅");
   if (nomEl) nomEl.value = "";
