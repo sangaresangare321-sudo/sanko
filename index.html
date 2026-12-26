@@ -1219,10 +1219,20 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       '<button type="button" class="btn gris petit" data-mod-status="rejected" data-mod-kind="deletion" data-mod-id="' + esc(x.id) + '">Refuser</button></div></article>'
     ).join("") : "<small>Aucune demande de suppression.</small>";
     e("listeSignalementsComptes").innerHTML = usersR.data.length ? usersR.data.map(x=>render(x,"user")).join("") : "<small>Aucun signalement de compte.</small>";
-    const renderPost = (item) => render({id:item.id,reported_user_id:item.user_id,content_type:"publication",content_id:item.post_id,reason:item.raison,status:item.status,created_at:item.created_at},"post");
+    const renderPost = (item) => render({id:item.id,reported_user_id:item.user_id,content_type:"publication",content_id:item.post_id,reason:item.raison,status:item.status,created_at:item.created_at},"post")
+      .replace('</div></article>', '<button type="button" class="btn petit" data-hide-post="' + esc(item.post_id) + '" data-hide-report="' + esc(item.id) + '">Retirer cette publication</button></div></article>');
     e("listeSignalementsPosts").innerHTML = postsR.data.length ? postsR.data.map(renderPost).join("") : "<small>Aucun signalement de publication.</small>";
     e("listeSignalementsContenus").innerHTML = contentR.data.length ? contentR.data.map(x=>render(x,"content")).join("") : "<small>Aucun signalement de contenu.</small>";
     e("etatModeration").textContent = deletionR.data.length + " demande(s) de suppression et " + (usersR.data.length + postsR.data.length + contentR.data.length) + " signalement(s) chargé(s).";
+  }
+
+  async function masquerPublication(postId, reportId){
+    if(!postId || !reportId || !confirm("Retirer cette publication du fil public ?")) return;
+    const result = await sb.rpc("hide_reported_post", { target_post_id: postId });
+    if(result.error){ alert("Retrait impossible : " + result.error.message); return; }
+    await changerStatutSignalement("post", reportId, "actioned");
+    await chargerTout();
+    alert("Publication masquée et action de modération enregistrée.");
   }
 
   async function changerStatutSignalement(kind,id,status){
@@ -1866,6 +1876,7 @@ try {
       if (el.hasAttribute("data-report-comment")) return signalerContenu("comment", el.getAttribute("data-report-comment"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-report-live-comment")) return signalerContenu("live_comment", el.getAttribute("data-report-live-comment"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-report-message")) return signalerContenu("message", el.getAttribute("data-report-message"), el.getAttribute("data-owner"));
+      if (el.hasAttribute("data-hide-post")) return masquerPublication(el.getAttribute("data-hide-post"), el.getAttribute("data-hide-report"));
       if (el.hasAttribute("data-mod-status")) return changerStatutSignalement(el.getAttribute("data-mod-kind"),el.getAttribute("data-mod-id"),el.getAttribute("data-mod-status"));
       if (el.hasAttribute("data-like-post")) return toggleLike(el.getAttribute("data-like-post"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-toggle-com")) {
