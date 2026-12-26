@@ -341,7 +341,7 @@ async function loadStories() {
     .order("created_at", { ascending: false })
     .limit(30);
   if (error) {
-    showMessage("Stories indisponibles : " + error.message, true);
+    message.textContent = "Stories indisponibles : " + error.message;
     return;
   }
   stories.querySelectorAll(".story-card").forEach((card) => card.remove());
@@ -364,7 +364,7 @@ async function publierStory() {
   const file = storyInput.files && storyInput.files[0];
   if (!file || !moi) return;
   ajouterStoryBtn.disabled = true;
-  showMessage("Envoi de la story...");
+  message.textContent = "Envoi de la story...";
   try {
     const uploaded = await uploadMediaFile(file, "stories");
     const { error } = await supabase.from("stories").insert({
@@ -373,10 +373,10 @@ async function publierStory() {
       media_type: uploaded.mediaType
     });
     if (error) throw error;
-    showMessage("Story publiée.");
+    message.textContent = "Story publiée.";
     await loadStories();
   } catch (error) {
-    showMessage("Story impossible : " + (error.message || "erreur inconnue"), true);
+    message.textContent = "Story impossible : " + (error.message || "erreur inconnue");
   } finally {
     storyInput.value = "";
     ajouterStoryBtn.disabled = false;
