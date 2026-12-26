@@ -250,6 +250,19 @@ body.sombre .fondateur-stats>div{background:#303236}
     <div class="carte">
       <h2>⚙️ Paramètres généraux</h2>
       <p><small>Personnalise ton compte et ton expérience SANKO.</small></p>
+      <div class="reglage-groupe" id="reglageLangue">
+        <h3>🌍 Langue / Language</h3>
+        <p><small>Choisis la langue de ton application SANKO.</small></p>
+        <label class="reglage-ligne" for="langueSanko"><span>Langue de l'application</span>
+          <select id="langueSanko" aria-label="Langue de l'application">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="pt">Português</option>
+          </select>
+        </label>
+        <p class="etat" id="etatLangue" aria-live="polite"></p>
+      </div>
       <div class="reglage-groupe">
         <h3>👤 Compte</h3>
         <input id="telParametres" type="tel" placeholder="Numéro de téléphone (privé)">
@@ -1965,5 +1978,5 @@ e("btnDemanderRetrait")?.addEventListener("click",demanderRetraitFondateur);
 </script>
 
 
-</body>
+<script src="./i18n.js"></script>\n</body>
 </html>
