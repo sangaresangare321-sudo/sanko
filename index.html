@@ -84,6 +84,10 @@ body.sombre .fondateur-stats>div{background:#303236}
 .fondateur-ligne{padding:10px 0;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .fondateur-ligne:last-child{border-bottom:0}
 .fondateur-ligne small{display:block;opacity:.75;margin-top:3px}
+.assistant-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.assistant-suggestions .btn{width:auto;flex:1 1 42%;white-space:normal}
+.assistant-reponse{white-space:pre-wrap;background:#eef8f2;border-left:4px solid #00b86b;border-radius:10px;padding:14px;margin-top:14px;line-height:1.5}
+body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
 </style>
 </head>
 <body>
@@ -105,6 +109,7 @@ body.sombre .fondateur-stats>div{background:#303236}
   <button type="button" data-aller="ecranConfid">🔒 Confidentialité et sécurité</button>
   <button type="button" data-aller="ecranBloques">🚫 Personnes bloquées</button>
   <button type="button" data-aller="ecranFondateur" id="btnMenuFondateur" style="display:none">💚 Espace Fondateur</button>
+  <button type="button" data-aller="ecranAssistant">✨ SANKO AI — Assistant</button>
   <button type="button" data-aller="ecranAide">❓ Aide</button>
   <button type="button" id="btnMenuDeconnexion">🚪 Se déconnecter</button>
 </div>
@@ -387,6 +392,24 @@ body.sombre .fondateur-stats>div{background:#303236}
     <div class="carte">
       <h2>🚫 Personnes bloquées</h2>
       <div id="listeBloques"></div>
+    </div>
+  </section>
+
+  <section id="ecranAssistant" class="ecran">
+    <div class="carte">
+      <h2>✨ SANKO AI</h2>
+      <p class="petit">Ton assistant local : aide guidée et réponses issues de la FAQ SANKO. Il ne s'agit pas d'une IA générative.</p>
+      <div class="assistant-suggestions">
+        <button type="button" class="btn gris petit" data-assistant-question="Comment publier ?">Créer une publication</button>
+        <button type="button" class="btn gris petit" data-assistant-question="Comment sécuriser mon compte ?">Sécuriser mon compte</button>
+        <button type="button" class="btn gris petit" data-assistant-question="Comment signaler un contenu ?">Signaler un contenu</button>
+        <button type="button" class="btn gris petit" data-assistant-question="Comment utiliser les messages ?">Utiliser les messages</button>
+      </div>
+      <label for="sankoAssistantQuestion">Pose une question</label>
+      <input id="sankoAssistantQuestion" type="text" maxlength="240" placeholder="Ex. : comment publier une photo ?">
+      <button type="button" class="btn" id="btnSankoAssistant">Rechercher une réponse</button>
+      <div id="sankoAssistantReponse" class="assistant-reponse" aria-live="polite">Bonjour ! Choisis une suggestion ou écris une question sur l'utilisation de SANKO.</div>
+      <p class="petit">Tes questions sont traitées dans ton navigateur et ne sont pas envoyées à un service d'IA externe.</p>
     </div>
   </section>
 
@@ -2206,6 +2229,45 @@ async function chargerEspaceFondateur(){
 }
 e("btnActualiserFondateur")?.addEventListener("click",chargerEspaceFondateur);
 e("btnDemanderRetrait")?.addEventListener("click",demanderRetraitFondateur);
+
+
+  // SANKO AI v1 : FAQ locale déterministe, sans fournisseur externe.
+  const baseAssistant = [
+    {keys:["publier","publication","post","photo","video"],answer:"Pour publier : ouvre l'accueil, saisis ton texte ou ajoute un média, puis utilise le bouton Publier. Vérifie ton contenu avant de confirmer."},
+    {keys:["ami","suivre","abonne","personne"],answer:"Pour trouver une personne, utilise la recherche de SANKO puis ouvre son profil. Tu peux ensuite choisir de la suivre si cette fonction est disponible sur son profil."},
+    {keys:["message","messagerie","chat"],answer:"Pour envoyer un message, ouvre la messagerie depuis l'icône 💬, choisis une conversation et rédige ton message. Vérifie le destinataire avant l'envoi."},
+    {keys:["story","stories","statut"],answer:"Pour ajouter une story, ouvre l'accueil et utilise l'option d'ajout de story si elle est disponible sur ton compte."},
+    {keys:["bloquer","blocage"],answer:"Pour bloquer un compte, ouvre le profil ou la conversation concernée et utilise l'option de blocage lorsqu'elle est proposée. Tu peux consulter les personnes bloquées dans le menu."},
+    {keys:["signaler","signalement","abus","harcele"],answer:"Pour signaler un contenu ou un compte, utilise le bouton de signalement associé. Fournis des informations exactes. En cas de danger immédiat, contacte les services d'urgence locaux."},
+    {keys:["securite","confidentialite","prive","proteger","compte"],answer:"Consulte Paramètres puis Confidentialité et sécurité. Utilise un mot de passe unique, ne partage jamais tes codes et déconnecte-toi des appareils que tu ne reconnais pas."},
+    {keys:["langue","traduire","english","espanol","portug"],answer:"SANKO propose un choix de langue dans les paramètres et, selon l'écran, dans l'interface. Sélectionne la langue souhaitée."},
+    {keys:["aide","support","contacter"],answer:"Consulte la rubrique Aide dans le menu. Si tu ne trouves pas de solution, contacte l'équipe SANKO par les coordonnées officielles publiées dans l'application."}
+  ];
+  function normaliserQuestionAssistant(v){
+    return String(v||"").toLocaleLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\\s+/g," ").trim();
+  }
+  function repondreAssistant(question){
+    const q=normaliserQuestionAssistant(question);
+    if(!q) return "Écris une question pour que je puisse chercher dans l'aide SANKO.";
+    const mots=q.split(" ").filter(x=>x.length>2);
+    let meilleur=null, score=0;
+    baseAssistant.forEach(item=>{
+      const s=item.keys.reduce((n,k)=>n+(q.includes(normaliserQuestionAssistant(k))?2:0),0);
+      if(s>score){score=s;meilleur=item;}
+    });
+    if(meilleur) return meilleur.answer;
+    if(mots.some(x=>["bonjour","salut","hello","bonsoir"].includes(x))) return "Bonjour ! Je peux t'aider à utiliser SANKO. Essaie une question sur les publications, les messages, les stories, la sécurité ou les signalements.";
+    return "Je n'ai pas trouvé de réponse fiable dans mon guide pour cette question. Essaie avec d'autres mots-clés ou consulte la rubrique Aide. Je suis un assistant guidé, pas une IA capable de répondre librement.";
+  }
+  function lancerQuestionAssistant(question){
+    const champ=e("sankoAssistantQuestion"), sortie=e("sankoAssistantReponse");
+    if(!champ||!sortie) return;
+    champ.value=question||champ.value;
+    sortie.textContent=repondreAssistant(champ.value);
+  }
+  e("btnSankoAssistant")?.addEventListener("click",()=>lancerQuestionAssistant());
+  e("sankoAssistantQuestion")?.addEventListener("keydown",ev=>{if(ev.key==="Enter") lancerQuestionAssistant();});
+  document.querySelectorAll("[data-assistant-question]").forEach(btn=>btn.addEventListener("click",()=>lancerQuestionAssistant(btn.getAttribute("data-assistant-question"))));
 
 })();
 </script>
