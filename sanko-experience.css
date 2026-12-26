@@ -136,3 +136,32 @@ body.sombre .story{background:#263b2d}
 
 .sanko-moments-note{display:block;margin:5px 2px 0;color:var(--sanko-muted);font-size:11px}
 body.sombre .sanko-moments-note{color:#b9c8bd}
+
+/* SANKO Cercles — salons communautaires publics */
+.sanko-group-card{display:grid;gap:8px;padding:16px!important}
+.sanko-group-card>strong{font-size:17px;color:var(--sanko-forest)}
+.sanko-group-card>p{margin:0;color:var(--sanko-muted);font-size:13px}
+.sanko-group-card>small{font-size:10px;letter-spacing:.5px;color:var(--sanko-clay);font-weight:750}
+.sanko-group-open{width:100%;margin-top:3px}
+.sanko-group-room{margin-top:18px!important;border:1px solid rgba(21,61,50,.15)!important}
+.sanko-group-room-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sanko-group-room-head h3{margin:4px 0;color:var(--sanko-forest)}
+.sanko-group-log{display:flex;flex-direction:column;gap:9px;max-height:52svh;min-height:230px;overflow-y:auto;padding:12px 8px;border-radius:17px;background:#f0f3ed}
+.sanko-group-message{width:fit-content;max-width:88%;display:flex;flex-direction:column;gap:4px;padding:10px 13px;border-radius:15px;background:#fffefa;color:var(--sanko-ink);border:1px solid #e3eae1}
+.sanko-group-message.moi{align-self:flex-end;background:var(--sanko-forest);color:#fff;border-color:var(--sanko-forest);border-bottom-right-radius:5px}
+.sanko-group-message.autre{align-self:flex-start;border-bottom-left-radius:5px}
+.sanko-group-message strong{font-size:11px;color:var(--sanko-clay)}
+.sanko-group-message.moi strong{color:#e7c4b5}
+.sanko-group-message p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.4}
+.sanko-group-message time{font-size:9px;opacity:.7;align-self:flex-end}
+#texteMessageGroupe{width:100%;margin-top:10px;padding:12px;border-radius:14px;border:1px solid #dce5dc;background:#fffefa;color:var(--sanko-ink);font:inherit;resize:vertical}
+#btnEnvoyerMessageGroupe{width:100%;margin-top:8px}
+body.sombre .sanko-group-card>strong,body.sombre .sanko-group-room-head h3{color:#eef4ee}
+body.sombre .sanko-group-card>p{color:#b9c8bd}
+body.sombre .sanko-group-log{background:#101a15}
+body.sombre .sanko-group-message.autre{background:#25372c;color:#eef4ee;border-color:#34483c}
+body.sombre #texteMessageGroupe{background:#20362a;color:#fff;border-color:#3a5042}
+@media(max-width:480px){.sanko-group-log{min-height:200px;max-height:56svh}.sanko-group-room-head{align-items:flex-start}}
+
+.sanko-group-report{align-self:flex-end;border:0;background:transparent;color:var(--sanko-muted);font-size:10px;padding:2px 4px;cursor:pointer}
+.sanko-group-report:hover{color:var(--sanko-clay);text-decoration:underline}
