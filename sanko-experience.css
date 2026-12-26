@@ -162,3 +162,6 @@ body.sombre .sanko-group-log{background:#101a15}
 body.sombre .sanko-group-message.autre{background:#25372c;color:#eef4ee;border-color:#34483c}
 body.sombre #texteMessageGroupe{background:#20362a;color:#fff;border-color:#3a5042}
 @media(max-width:480px){.sanko-group-log{min-height:200px;max-height:56svh}.sanko-group-room-head{align-items:flex-start}}
+
+.sanko-group-report{align-self:flex-end;border:0;background:transparent;color:var(--sanko-muted);font-size:10px;padding:2px 4px;cursor:pointer}
+.sanko-group-report:hover{color:var(--sanko-clay);text-decoration:underline}
