@@ -2,6 +2,17 @@ name: Build SANKO APK
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-apk.yml"
+      - "index.html"
+      - "manifest.json"
+      - "sw.js"
+      - "i18n.js"
+      - "privacy.html"
+      - "terms.html"
+      - "delete-account.html"
+      - "child-safety.html"
 
 permissions:
   contents: write
