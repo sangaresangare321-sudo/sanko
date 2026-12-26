@@ -787,6 +787,17 @@ var d=document.createElement('div');
         });
       }
     },
+    async rpc(name,args={}){
+      await assurerJeton();
+      try{
+        const r=await fetch(SB+"/rest/v1/rpc/"+encodeURIComponent(name),{
+          method:"POST",headers:entetes(),body:JSON.stringify(args||{})
+        });
+        const data=await r.json().catch(()=>null);
+        if(!r.ok)return ko((data&&data.message)||("Erreur RPC "+r.status));
+        return ok(data);
+      }catch(err){return ko("Réseau : "+err.message);}
+    },
     from(table){
       const q = {
         table,
@@ -1279,6 +1290,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
 
   async function deconnexion(){
     await fermerCanalGroupe();
+    localStorage.removeItem("sankoGoogleOAuthPending");
     await sb.auth.signOut();
     u = null;
     destinataire = null;
@@ -2288,7 +2300,7 @@ try {
       let profile=rProf.data;
       if(googlePending){
         const metadata=user.user_metadata||{},displayName=String(metadata.full_name||metadata.name||"").trim(),parts=displayName.split(/\s+/);
-        const gp={id:user.id,nom:(profile&&profile.nom)||parts.slice(1).join(" ")||"",prenom:(profile&&profile.prenom)||parts[0]||"",telephone:(profile&&profile.telephone)||"",email:user.email||"",genre:(profile&&profile.genre)||"",age:(profile&&profile.age)||null,photo:(profile&&profile.photo)||metadata.avatar_url||metadata.picture||AVATAR_DEFAUT,bio:(profile&&profile.bio)||"",full_name:displayName};
+        const gp={id:user.id,username:((user.email||"membre").split("@")[0].toLowerCase().replace(/[^a-z0-9._]/g,"").slice(0,23)||"membre")+"_"+user.id.slice(0,6),nom:(profile&&profile.nom)||parts.slice(1).join(" ")||"",prenom:(profile&&profile.prenom)||parts[0]||"",telephone:(profile&&profile.telephone)||"",email:user.email||"",genre:(profile&&profile.genre)||"",age:(profile&&profile.age)||null,photo:(profile&&profile.photo)||metadata.avatar_url||metadata.picture||AVATAR_DEFAUT,bio:(profile&&profile.bio)||"",full_name:displayName};
         const saved=profile?await sb.from("profiles").update({nom:gp.nom,prenom:gp.prenom,email:gp.email,photo:gp.photo}).eq("id",user.id):await sb.from("profiles").upsert(gp);
         if(saved.error)throw new Error("Profil Google : "+saved.error.message);
         profile=Object.assign({},profile||{},gp);
