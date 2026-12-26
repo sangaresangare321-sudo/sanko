@@ -41,6 +41,7 @@ export default async function ProfilePage({params}:{params:Promise<{username:str
           <p style={{margin:"0 0 12px",color:"#8fa096"}}>@{profile.username || "membre"}</p>
           {profile.bio&&<p style={{lineHeight:1.6}}>{profile.bio}</p>}
           <div style={{display:"flex",gap:22,marginTop:16,color:"#c6d3ca",fontSize:14}}>
+            <span><b style={{color:"#f4f8f5"}}>{followersCount}</b> abonnés</span>
             <span><b style={{color:"#f4f8f5"}}>{followingCount}</b> abonnements</span>
           </div>
           <FollowButton profileId={profile.id} initialFollowing={isFollowing} initialFollowerCount={followersCount} signedIn={Boolean(user)} isOwnProfile={user?.id===profile.id} />
