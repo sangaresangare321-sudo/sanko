@@ -1,12 +1,12 @@
 {
   "name": "SANKO",
   "short_name": "SANKO",
-  "description": "Reseau social prive, sans publicite intrusive, multilingue.",
+  "description": "SANKO — Le monde se connecte. Partagez, échangez et créez des communautés.",
   "start_url": "/sanko/",
   "scope": "/sanko/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#101713",
+  "theme_color": "#101713",
   "icons": [
     {
       "src": "./icon-192.png",
