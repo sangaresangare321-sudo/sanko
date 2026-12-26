@@ -1132,8 +1132,8 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       const mediaUrl = p.mediaAffiche || p.media_url || p.media;
       const mediaType = p.media_type || p.type_media;
       const mediaHtml = mediaUrl
-        ? (mediaType === "video"
-            ? '<video controls playsinline src="' + esc(mediaUrl) + '"></video>'
+        ? (estVideo(p)
+            ? '<video controls playsinline preload="metadata" src="' + esc(mediaUrl) + '"></video><button type="button" class="btn gris petit" data-download-video="' + esc(mediaUrl) + '" data-video-name="sanko-video-' + esc(p.id) + '">⬇️ Télécharger la vidéo</button>'
             : '<img src="' + esc(mediaUrl) + '" data-preview="' + esc(mediaUrl) + '" style="cursor:pointer" alt="Média">')
         : "";
       const comsHtml = pComs.map((c) =>
@@ -1184,9 +1184,38 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       return '<article class="carte post">' +
         '<div class="ligne" style="border:0"><div><img class="mini" src="' + esc(getPhotoUser(p.user_id || p.author_id)) + '" alt=""><b>' + esc(getNomUser(p.user_id || p.author_id)) + '</b></div></div>' +
         (p.texte ? '<p>' + esc(p.texte) + '</p>' : '') +
-        '<video controls playsinline preload="metadata" controlslist="nodownload" style="width:100%;max-height:70vh;object-fit:contain;background:#000;border-radius:12px" src="' + esc(src) + '">Ton téléphone ne prend pas en charge cette vidéo.</video>' +
+        '<video controls playsinline preload="metadata" style="width:100%;max-height:70vh;object-fit:contain;background:#000;border-radius:12px" src="' + esc(src) + '">Ton téléphone ne prend pas en charge cette vidéo.</video>' +
+        '<button type="button" class="btn gris petit" data-download-video="' + esc(src) + '" data-video-name="sanko-video-' + esc(p.id) + '">⬇️ Télécharger la vidéo</button>' +
         '</article>';
     }).join("");
+  }
+
+  async function telechargerVideo(url, nom){
+    if(!url) return alert("Adresse de la vidéo introuvable.");
+    const bouton = document.querySelector('[data-download-video][data-video-name="' + CSS.escape(nom || "") + '"]');
+    if(bouton){ bouton.disabled = true; bouton.textContent = "Téléchargement…"; }
+    try{
+      const reponse = await fetch(url);
+      if(!reponse.ok) throw new Error("La vidéo n'est pas accessible (HTTP " + reponse.status + ").");
+      const blob = await reponse.blob();
+      if(!blob.size) throw new Error("Le fichier vidéo est vide.");
+      const type = (blob.type || "").toLowerCase();
+      const extension = type.includes("webm") ? ".webm" : type.includes("quicktime") ? ".mov" : ".mp4";
+      const nomFichier = (String(nom || "sanko-video").replace(/[^a-z0-9_-]/gi, "-").slice(0,80) || "sanko-video") + extension;
+      const blobUrl = URL.createObjectURL(blob);
+      const lien = document.createElement("a");
+      lien.href = blobUrl;
+      lien.download = nomFichier;
+      lien.style.display = "none";
+      document.body.appendChild(lien);
+      lien.click();
+      lien.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    }catch(err){
+      alert("Téléchargement impossible : " + (err.message || "Vérifie ta connexion puis réessaie."));
+    }finally{
+      if(bouton){ bouton.disabled = false; bouton.textContent = "⬇️ Télécharger la vidéo"; }
+    }
   }
 
   async function toggleLike(postId, ownerId){
@@ -1404,7 +1433,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     e("mesPosts").innerHTML = miens.map((p) =>
       '<div class="carte post">' +
         ((p.texte || p.content) ? '<p>' + esc(p.texte || p.content) + '</p>' : '') +
-        ((p.mediaAffiche || p.media_url || p.media) ? ((p.media_type || p.type_media) === "video" ? '<video controls playsinline src="' + esc(p.mediaAffiche || p.media_url || p.media) + '"></video>' : '<img src="' + esc(p.mediaAffiche || p.media_url || p.media) + '" alt="Média">') : '') +
+        ((p.mediaAffiche || p.media_url || p.media) ? (estVideo(p) ? '<video controls playsinline preload="metadata" src="' + esc(p.mediaAffiche || p.media_url || p.media) + '"></video><button type="button" class="btn gris petit" data-download-video="' + esc(p.mediaAffiche || p.media_url || p.media) + '" data-video-name="sanko-video-' + esc(p.id) + '">⬇️ Télécharger la vidéo</button>' : '<img src="' + esc(p.mediaAffiche || p.media_url || p.media) + '" alt="Média">') : '') +
         '<button type="button" class="btn gris petit" style="margin-top:8px" data-suppr-post="' + esc(p.id) + '">🗑️ Supprimer</button>' +
       '</div>'
     ).join("");
@@ -1496,6 +1525,7 @@ try {
       if (!el) return;
       if (el.matches(".story[data-story]")) return ouvrirVisionneuse(el.getAttribute("data-story"));
       if (el.matches("img[data-preview]")) return ouvrirVisionneuse(el.getAttribute("data-preview"));
+      if (el.hasAttribute("data-download-video")) return telechargerVideo(el.getAttribute("data-download-video"), el.getAttribute("data-video-name"));
       if (el.hasAttribute("data-suppr-post")) return supprimerPost(el.getAttribute("data-suppr-post"));
       if (el.hasAttribute("data-signaler-post")) return signalerPost(el.getAttribute("data-signaler-post"));
       if (el.hasAttribute("data-like-post")) return toggleLike(el.getAttribute("data-like-post"), el.getAttribute("data-owner"));
