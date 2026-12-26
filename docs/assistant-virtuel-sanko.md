@@ -8,7 +8,7 @@ Première version sans fournisseur d'IA externe, sans clé API et sans frais d'A
 - Parcours guidés : créer une publication, gérer son profil, utiliser les paramètres, signaler un contenu et bloquer un compte.
 - Modèles de textes réutilisables pour biographies, publications, annonces et messages de bienvenue.
 - Aide à la rédaction par modèles et champs guidés ; aucune génération libre n'est promise.
-- Réponses d'aide disponibles dans les quatre langues déjà prévues par SANKO (français, anglais, espagnol, portugais), à condition que chaque traduction soit relue.
+- Compréhension guidée des questions en français, anglais, espagnol et portugais, avec détection heuristique de la langue et réponses localisées. Cette couverture est limitée à la FAQ et aux mots-clés prévus ; elle ne constitue pas une compréhension universelle de toutes les langues.
 - Recherche par mots-clés dans la FAQ et propositions de questions associées.
 - Lecture vocale facultative des réponses via la synthèse vocale disponible dans le navigateur ou l'appareil ; démarrage uniquement après action de l'utilisateur, avec commande d'arrêt.
 - La langue de lecture suit la langue active de l'application (français, anglais, espagnol ou portugais) lorsque la voix correspondante est disponible.
@@ -53,8 +53,11 @@ Un modèle local embarqué pourrait être étudié plus tard, mais il exige une 
 ## État au 26 décembre 2026
 - Interface de SANKO AI ajoutée au menu principal dans `index.html`.
 - FAQ locale déterministe avec neuf familles de questions et réponse de repli honnête.
-- Normalisation des accents et des espaces corrigée.
-- Lecture vocale facultative ajoutée avec boutons Écouter et Arrêter ; langue basée sur `document.documentElement.lang`.
+- Normalisation Unicode des accents et caractères corrigée.
+- Détection heuristique des langues et réponses FAQ localisées ajoutées pour français, anglais, espagnol et portugais.
+- La voix essaie de sélectionner une voix système correspondant à la langue détectée ; si aucune n'est installée, le navigateur utilise son comportement de repli.
+- Lecture vocale facultative ajoutée avec boutons Écouter et Arrêter ; la langue de la réponse suit la langue détectée et la voix disponible sur l'appareil.
+- Messages d'état de la lecture vocale localisés en français, anglais, espagnol et portugais.
 - Libellés de l'assistant et des commandes vocales ajoutés au dictionnaire de traduction FR/EN/ES/PT.
 - Cache PWA incrémenté pour actualiser les fichiers.
-- Les fichiers ont été enregistrés dans GitHub. Les contrôles CI des commits de la version vocale ne sont pas encore confirmés et aucun test sur appareils Android/iOS n'a été effectué. La reconnaissance vocale par microphone et la conversation générative ne sont pas incluses.
+- Les fichiers ont été enregistrés dans GitHub. Les contrôles CI des commits de la version vocale ne sont pas encore confirmés et aucun test sur appareils Android/iOS n'a été effectué. La reconnaissance vocale par microphone et la conversation générative ne sont pas incluses. Le dioula, le baoulé, le wolof et les autres langues ne sont pas encore pris en charge ; ils nécessitent un contenu validé et des tests linguistiques.
