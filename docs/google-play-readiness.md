@@ -10,7 +10,9 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 - Page publique de demande de suppression de compte : `delete-account.html`.
 - Suppression du compte déjà proposée dans les paramètres de l'application ; la page externe permet aussi de préparer une demande par e-mail.
 - Fonction serveur de suppression renforcée pour retirer également les données du portefeuille privé, les demandes de retrait, les vues de stories, les favoris et les données Live. La fonction reste à valider de bout en bout avec un compte de test.
-- Acceptation explicite des Conditions d'utilisation et des Règles de la communauté ajoutée à l'inscription.
+- Acceptation explicite des Conditions d'utilisation et des Règles de la communauté ajoutée à l'inscription ; les anciens comptes doivent accepter la version actuelle avant d'entrer dans l'application.
+- Page publique de normes de sécurité des enfants avec interdiction CSAE/CSAM et point de contact dédié.
+- Signalement des profils, publications, stories, commentaires, messages et commentaires Live ; blocage accessible depuis la recherche et les conversations.
 - Conditions d'utilisation mises à jour avec les règles de conduite et les moyens de signalement/blocage existants.
 - Package Android harmonisé entre les workflows de génération et `.well-known/assetlinks.json` : `io.github.sangaresangare321_sudo.sanko`.
 - Workflows Android configurés pour installer Android SDK Platform 36 et Build Tools 36.0.0, conformément à l'exigence API 36 applicable aux nouvelles applications depuis le 31 août 2026.
@@ -33,18 +35,22 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
    - Le chemin de suppression intégré et la fonction serveur doivent être testés de bout en bout sur un compte de test, avec contrôle de toutes les tables, médias, messages, commentaires, stories, Lives et données liées.
    - Ne pas tester la suppression sur le compte fondateur ou sur un compte réel sans autorisation explicite.
 
-4. **Contenus générés par les utilisateurs**
-   - Les Conditions et l'acceptation à l'inscription sont en place.
-   - Le signalement des publications, des comptes, des stories, des commentaires et des commentaires Live est ajouté. Le blocage est accessible depuis la recherche et la liste des conversations.
-   - Les signalements sont enregistrés dans des tables protégées par RLS et non lisibles par les comptes ordinaires. Une interface de revue/modération, des délais de traitement et une procédure opérationnelle restent nécessaires avant l'ouverture au public.
+4. **Contenus générés par les utilisateurs et sécurité des enfants**
+   - Les Conditions, l'acceptation des règles et la page publique de sécurité des enfants sont en place.
+   - Le signalement des publications, comptes, stories, commentaires, messages et commentaires Live est ajouté. Le blocage est accessible depuis la recherche et la liste des conversations.
+   - Les signalements sont enregistrés dans des tables protégées par RLS et non lisibles par les comptes ordinaires.
+   - SANKO doit réellement appliquer la procédure de revue documentée dans `docs/child-safety-operations.md`. Il n'existe pas encore de tableau de modération intégré ni d'alertes automatiques ; la modération reste manuelle. Ne pas s'auto-certifier sur la sécurité des enfants tant que le point de contact et le traitement quotidien des signalements ne sont pas opérationnels.
 
-5. **Déclarations Play Console**
+5. **Paiements et monétisation**
+   - Les abonnements numériques, cadeaux virtuels, monnaies virtuelles et fonctions Premium vendus dans l'application Android doivent utiliser Google Play Billing, sauf exception officielle applicable.
+   - Ne pas activer de paiement numérique externe dans la version distribuée sur Google Play sans vérifier l'exception autorisée. Les intégrations de paiement physiques ou de services réels doivent être séparées.
+6. **Déclarations Play Console**
    - Remplir le formulaire Sécurité des données à partir des données réellement traitées par l'application et ses SDK/prestataires.
    - Déclarer correctement le public cible, la classification du contenu, les annonces (si elles sont ajoutées), les permissions et les identifiants de connexion destinés aux examinateurs.
    - Renseigner l'URL de confidentialité (https://sangaresangare321-sudo.github.io/sanko/privacy.html) et l'URL externe de suppression du compte (https://sangaresangare321-sudo.github.io/sanko/delete-account.html).
    - Préparer une fiche Play Store exacte : nom, description, captures d'écran réelles, icône, coordonnées et accès de démonstration.
 
-6. **Tests de compte développeur**
+7. **Tests de compte développeur**
    - Si le compte Play Console est un compte personnel créé après le 13 novembre 2023, Google exige un test fermé avec au moins 12 testeurs inscrits en continu pendant 14 jours avant de demander l'accès à la production.
    - Vérifier la règle applicable au type et à la date de création du compte du propriétaire Play Console.
 
