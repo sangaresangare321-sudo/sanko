@@ -2274,6 +2274,24 @@ async function chargerLives(){
  z.innerHTML="";if(!r.data||!r.data.length){z.innerHTML='<div class="carte">Aucun direct pour le moment. Lance le premier !</div>';return;}
  r.data.forEach(l=>{const c=document.createElement("div");c.className="live-tuile";const h=document.createElement("h3");h.textContent="🔴 "+l.title;const small=document.createElement("small");small.textContent=new Date(l.started_at).toLocaleString("fr-FR");const b=document.createElement("button");b.className="btn";b.textContent=l.host_id===u.id?"Reprendre mon direct":"Regarder";b.dataset.liveJoin=l.id;b.dataset.liveRole=l.host_id===u.id?"host":"viewer";b.dataset.liveHost=l.host_id;c.append(h,small,b);z.append(c);});
 }
+async function optimiserImageLive(piste){
+ if(!piste||typeof piste.applyConstraints!=="function")return;
+ try{
+  const capacites=piste.getCapabilities?.()||{};
+  const reglages={};
+  if(capacites.width)reglages.width={ideal:1280};
+  if(capacites.height)reglages.height={ideal:720};
+  if(capacites.frameRate)reglages.frameRate={ideal:30,max:30};
+  const avance=[];
+  // Laisser le capteur gérer automatiquement l'exposition, la mise au point
+  // et la balance des blancs pour éviter une image sombre ou délavée.
+  if(Array.isArray(capacites.exposureMode)&&capacites.exposureMode.includes("continuous"))avance.push({exposureMode:"continuous"});
+  if(Array.isArray(capacites.focusMode)&&capacites.focusMode.includes("continuous"))avance.push({focusMode:"continuous"});
+  if(Array.isArray(capacites.whiteBalanceMode)&&capacites.whiteBalanceMode.includes("continuous"))avance.push({whiteBalanceMode:"continuous"});
+  if(avance.length)reglages.advanced=avance;
+  if(Object.keys(reglages).length)await piste.applyConstraints(reglages);
+ }catch(err){console.warn("Optimisation image Sanko Live non disponible:",err);}
+}
 async function basculerLampeLive(){
  if(!sankoLive||sankoLive.role!=="host"||!sankoLocalStream)return;
  const bouton=e("btnLampeLive"),piste=sankoLocalStream.getVideoTracks()[0];
@@ -2318,6 +2336,7 @@ async function changerCameraLive(){
    nouveauFlux=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:prochain}},audio:false});
   }
   nouveauTrack=nouveauFlux.getVideoTracks()[0];
+  await optimiserImageLive(nouveauTrack);
   if(!nouveauTrack)throw new Error("Aucune autre caméra disponible sur cet appareil.");
   for(const pc of sankoPeers.values()){
    const sender=pc.getSenders().find(x=>x.track&&x.track.kind==="video");
@@ -2338,6 +2357,7 @@ async function changerCameraLive(){
     const retour=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:ancienDeviceId}},audio:false});
     const pisteRetour=retour.getVideoTracks()[0];
     if(pisteRetour){
+     await optimiserImageLive(pisteRetour);
      for(const pc of sankoPeers.values()){
       const sender=pc.getSenders().find(x=>x.track&&x.track.kind==="video");
       if(sender)await sender.replaceTrack(pisteRetour);
@@ -2361,7 +2381,8 @@ async function connecterLive(id,role,titre,hostId){
   if(role==="host"){
    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("La caméra nécessite une connexion HTTPS et un navigateur compatible.");
    sankoCameraFacing="user";
-   sankoLocalStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"user"}},audio:true});
+   sankoLocalStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}},audio:true});
+   await optimiserImageLive(sankoLocalStream.getVideoTracks()[0]);
    const preview=document.createElement("video");preview.dataset.localLive="1";preview.autoplay=true;preview.muted=true;preview.playsInline=true;preview.srcObject=sankoLocalStream;e("mediaLive").appendChild(preview);
    const cameraButton=e("btnChangerCameraLive");if(cameraButton){cameraButton.style.display="block";cameraButton.textContent="🔄 Passer à la caméra arrière";}const lampe=e("btnLampeLive");if(lampe){lampe.style.display="block";lampe.textContent="🔦 Activer la lampe torche";}
   } else {const cameraButton=e("btnChangerCameraLive");if(cameraButton)cameraButton.style.display="none";}
