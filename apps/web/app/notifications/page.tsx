@@ -13,5 +13,5 @@ export default async function NotificationsPage() {
     supabase.from("notifications").select("id,acteur_id,texte,lu,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(100),
     supabase.rpc("get_visible_profiles"),
   ]);
-  return <NotificationsPanel initialNotifications={(notifications??[]) as Notification[]} actors=((profiles??[]) as Actor[]) />;
+  return <NotificationsPanel initialNotifications={(notifications??[]) as Notification[]} actors={(profiles ?? []) as Actor[]} />;
 }
