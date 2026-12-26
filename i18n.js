@@ -184,6 +184,7 @@
     "✨ SANKO AI": ["✨ SANKO AI", "✨ SANKO AI", "✨ SANKO AI"],
     "SANKO AI — Assistant": ["SANKO AI — Assistant", "SANKO AI — Asistente", "SANKO AI — Assistente"],
     "Ton assistant local : aide guidée et réponses issues de la FAQ SANKO. Il ne s'agit pas d'une IA générative.": ["Your local assistant: guided help and answers from SANKO's FAQ. It is not a generative AI.", "Tu asistente local: ayuda guiada y respuestas de las preguntas frecuentes de SANKO. No es una IA generativa.", "O teu assistente local: ajuda guiada e respostas das perguntas frequentes da SANKO. Não é uma IA generativa."],
+    "Langues prises en charge : français, English, español et português.": ["Supported languages: French, English, Spanish and Portuguese.", "Idiomas disponibles: francés, inglés, español y portugués.", "Idiomas disponíveis: francês, inglês, espanhol e português."],
     "Créer une publication": ["Create a post", "Crear una publicación", "Criar uma publicação"],
     "Sécuriser mon compte": ["Secure my account", "Proteger mi cuenta", "Proteger a minha conta"],
     "Signaler un contenu": ["Report content", "Denunciar contenido", "Denunciar conteúdo"],
