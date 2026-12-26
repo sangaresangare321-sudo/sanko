@@ -26,7 +26,9 @@ export async function middleware(request: NextRequest) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/connexion";
       loginUrl.searchParams.set("next", request.nextUrl.pathname + request.nextUrl.search);
-      return NextResponse.redirect(loginUrl);
+      const redirectResponse = NextResponse.redirect(loginUrl);
+      response.cookies.getAll().forEach(cookie => redirectResponse.cookies.set(cookie));
+      return redirectResponse;
     }
   }
   return response;
