@@ -45,7 +45,9 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
    - Le signalement des publications, comptes, stories, commentaires, messages et commentaires Live est ajouté. Le blocage est accessible depuis la recherche et la liste des conversations.
    - Les signalements sont enregistrés dans des tables protégées par RLS et non lisibles par les comptes ordinaires.
    - Une file de modération intégrée, réservée au compte administrateur autorisé, couvre les signalements de comptes, publications, stories, commentaires, messages et commentaires Live, ainsi que les demandes externes de suppression.
-   - La suppression/suspension effective d'un contenu ou d'un compte reste une décision humaine ; il n'y a pas encore d'alertes automatiques. Appliquer la procédure quotidienne documentée dans `docs/child-safety-operations.md`.
+   - La suppression/suspension effective d'un contenu ou d'un compte reste une décision humaine ; il n'y a pas encore d'alertes automatiques.
+   - **Risque restant important :** aucun filtre automatique de prépublication des contenus textuels et médias n'a été validé. Google exige une modération UGC robuste et, lorsque du contenu sexuel accessoire est admis, un filtrage par défaut et des restrictions adaptées aux mineurs. SANKO interdit tout contenu sexuel explicite ; avant la production, il faut vérifier qu'aucun contenu interdit ne peut être diffusé sans contrôle efficace et que les signalements sont surveillés et traités sans délai.
+   - Appliquer la procédure quotidienne documentée dans `docs/child-safety-operations.md`.
 
 5. **Paiements et monétisation**
    - Les abonnements numériques, cadeaux virtuels, monnaies virtuelles et fonctions Premium vendus dans l'application Android doivent utiliser Google Play Billing, sauf exception officielle applicable.
