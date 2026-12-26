@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 const reasons = [
@@ -25,7 +26,7 @@ export default function ReportButton({ targetId, targetType, currentUserId }: {
 
   if (!currentUserId || !targetId || (targetType === "profile" && targetId === currentUserId)) return null;
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === "sending" || status === "sent") return;
     setStatus("sending");
