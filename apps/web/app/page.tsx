@@ -1,41 +1,97 @@
 import Link from "next/link";
-const stories = [
-  { name: "Votre story", initials: "+", own: true },
-  { name: "Maya", initials: "M" },
-  { name: "Lucas", initials: "L" },
-  { name: "Amira", initials: "A" },
-  { name: "Noah", initials: "N" },
-];
+import { createClient } from "@/lib/supabase/server";
 
-const posts = [
-  { name: "Maya Chen", handle: "@mayachen", place: "Tokyo, Japan", time: "12 min", initials: "MC", text: "A little reminder to look up, slow down, and enjoy where you are. 🌿", tag: "#MomentsThatMatter", image: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=85", likes: "2.4k", comments: "184" },
-  { name: "Lucas Martin", handle: "@lucasm", place: "Lisbon, Portugal", time: "38 min", initials: "LM", text: "Golden hour never gets old.", tag: "#DiscoverTheWorld", image: "https://images.unsplash.com/photo-1555881400-74d7acaacea5?auto=format&fit=crop&w=1200&q=85", likes: "986", comments: "52" },
-];
+type Profile = {
+  id: string; username: string | null; full_name: string | null;
+  avatar_url: string | null; bio: string | null; nom: string | null;
+  prenom: string | null; photo: string | null; ville: string | null;
+};
+type Post = {
+  id: string; author_id: string | null; user_id: string | null;
+  content: string | null; texte: string | null; media_url: string | null;
+  media: string | null; media_type: string | null; type_media: string | null;
+  created_at: string; auteur: string | null; nom: string | null;
+  avatar: string | null; likes: number | null;
+};
+type Story = { id: string; author_id: string; media_url: string; media_type: string; created_at: string };
 
-export default function Home() {
+function initials(name: string) {
+  return name.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]?.toUpperCase()).join("") || "S";
+}
+function displayName(profile?: Profile, fallback?: string | null) {
+  return profile?.full_name?.trim() || [profile?.prenom,profile?.nom].filter(Boolean).join(" ") || profile?.username || fallback || "Membre Sanko";
+}
+function timeAgo(value: string) {
+  const seconds=Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/1000));
+  if(seconds<60) return "à l’instant";
+  if(seconds<3600) return `il y a ${Math.floor(seconds/60)} min`;
+  if(seconds<86400) return `il y a ${Math.floor(seconds/3600)} h`;
+  return `il y a ${Math.floor(seconds/86400)} j`;
+}
+
+export default async function Home() {
+  const supabase=await createClient();
+  const [{data:{user}},postsResult,storiesResult,profilesResult]=await Promise.all([
+    supabase.auth.getUser(),
+    supabase.from("posts").select("id,author_id,user_id,content,texte,media_url,media,media_type,type_media,created_at,auteur,nom,avatar,likes").order("created_at",{ascending:false}).limit(30),
+    supabase.from("stories").select("id,author_id,media_url,media_type,created_at").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(30),
+    supabase.rpc("get_visible_profiles"),
+  ]);
+
+  const profiles=(profilesResult.data ?? []) as Profile[];
+  const byId=new Map(profiles.map(profile=>[profile.id,profile]));
+  const posts=(postsResult.data ?? []) as Post[];
+  const stories=(storiesResult.data ?? []) as Story[];
+  const ownProfile=user ? await supabase.from("profiles").select("id,username,full_name,avatar_url,bio,nom,prenom,photo,ville").eq("id",user.id).maybeSingle() : {data:null};
+  const me=(ownProfile.data as Profile | null) ?? (user ? byId.get(user.id) : undefined);
+  const ownName=displayName(me,user?.email?.split("@")[0]);
+  const storyAuthors=Array.from(new Set(stories.map(story=>story.author_id)));
+  const seenStoryAuthors=new Set<string>();
+  const visibleStories=stories.filter(story=>{if(seenStoryAuthors.has(story.author_id)) return false;seenStoryAuthors.add(story.author_id);return true;});
+
   return <main className="shell">
     <aside className="sidebar">
-      <a className="brand" href="#top"><span className="brand-mark">s</span><span>SANKO</span></a>
+      <Link className="brand" href="/"><span className="brand-mark">s</span><span>SANKO</span></Link>
       <div className="side-label">MENU</div>
       <nav className="nav-list">
-        <a className="nav-item active" href="#feed"><span>⌂</span> Home</a>
-        <a className="nav-item" href="#explore"><span>⌕</span> Explore</a>
-        <a className="nav-item" href="#messages"><span>✉</span> Messages <i>3</i></a>
+        <a className="nav-item active" href="#feed"><span>⌂</span> Accueil</a>
+        <a className="nav-item" href="#explore"><span>⌕</span> Explorer</a>
+        <a className="nav-item" href="#messages"><span>✉</span> Messages</a>
         <a className="nav-item" href="#sanko-tv"><span>▷</span> Sanko TV</a>
-        <a className="nav-item" href="#saved"><span>♡</span> Saved</a>
+        <a className="nav-item" href="#saved"><span>♡</span> Enregistrés</a>
       </nav>
-      <div className="sidebar-bottom"><div className="avatar small">JD</div><div><b>Jordan Davis</b><small>@jordandavis</small></div><span className="more">•••</span></div>
+      <div className="sidebar-bottom"><div className="avatar small">{initials(ownName)}</div><div><b>{user ? ownName : "Visiteur"}</b><small>{me?.username ? `@${me.username}` : user ? user.email : "Bienvenue sur Sanko"}</small></div><span className="more">•••</span></div>
     </aside>
 
     <section className="main-column" id="feed">
-      <header className="topbar"><div><span className="eyebrow">YOUR WORLD, YOUR PEOPLE</span><h1>Home <span className="live-dot" /></h1></div><div style={{display:"flex",alignItems:"center",gap:10}}><Link href="/connexion" style={{color:"#dce5df",textDecoration:"none",fontSize:13,fontWeight:700}}>Connexion</Link><Link href="/inscription" style={{background:"#20d58a",color:"#062014",padding:"10px 14px",borderRadius:10,textDecoration:"none",fontSize:13,fontWeight:800}}>Créer un compte</Link><button className="icon-button" aria-label="Notifications">♧<em /></button></div></header>
-      <div className="stories-card"><div className="section-heading"><b>Stories</b><a href="#stories">See all <span>→</span></a></div><div className="stories">{stories.map((story) => <div className="story" key={story.name}><div className={story.own ? "story-ring own" : "story-ring"}><div className="story-avatar">{story.initials}</div></div><small>{story.name}</small></div>)}</div></div>
-      <div className="composer"><div className="avatar">JD</div><div className="composer-content"><input aria-label="Create a post" placeholder="What’s happening in your world?" /><div className="composer-actions"><div><button>▧ <span>Photo</span></button><button>▷ <span>Video</span></button><button>☺ <span>Feeling</span></button></div><button className="post-button">Create post <span>↗</span></button></div></div></div>
-      <div className="feed-heading"><div><span className="eyebrow">THE LATEST</span><h2>Your feed</h2></div><button className="filter-button">For you⌄</button></div>
-      {posts.map((post) => <article className="post-card" key={post.handle}><div className="post-header"><div className="avatar">{post.initials}</div><div className="post-author"><b>{post.name} <span className="verified">✓</span></b><small>{post.handle} · {post.place} · {post.time}</small></div><button className="more">•••</button></div><p>{post.text} <a href="#tag">{post.tag}</a></p><img className="post-image" src={post.image} alt="Travel moment shared on Sanko"/><div className="post-stats"><span>♥ {post.likes} likes</span><span>{post.comments} comments · 28 shares</span></div><div className="post-actions"><button>♡ <span>Like</span></button><button>▢ <span>Comment</span></button><button>↗ <span>Share</span></button><button className="save">⌑</button></div></article>)}
-      <footer>© 2026 Sanko · The world connects.</footer>
+      <header className="topbar"><div><span className="eyebrow">YOUR WORLD, YOUR PEOPLE</span><h1>Accueil <span className="live-dot" /></h1></div><div style={{display:"flex",alignItems:"center",gap:12}}>{user ? <form action="/auth/signout" method="post"><button className="icon-button" style={{fontSize:12,width:"auto",padding:"0 12px"}}>Déconnexion</button></form> : <><Link href="/connexion" style={{color:"#dce5df",textDecoration:"none",fontSize:13,fontWeight:700}}>Connexion</Link><Link href="/inscription" style={{background:"#20d58a",color:"#062014",padding:"10px 14px",borderRadius:10,textDecoration:"none",fontSize:13,fontWeight:800}}>Créer un compte</Link></>}</div></header>
+      <div className="stories-card"><div className="section-heading"><b>Stories</b><a href="#stories">Actives <span>→</span></a></div><div className="stories">
+        {user && <div className="story"><div className="story-ring own"><div className="story-avatar">{initials(ownName)}</div></div><small>Votre story</small></div>}
+        {visibleStories.map(story=>{const author=byId.get(story.author_id);const name=displayName(author);return <div className="story" key={story.id}><div className="story-ring"><div className="story-avatar">{initials(name)}</div></div><small>{name}</small></div>;})}
+        {!user && visibleStories.length===0 && <p style={{color:"#87958c",fontSize:13}}>Connectez-vous pour partager vos stories.</p>}
+      </div></div>
+      <div className="composer"><div className="avatar">{initials(ownName)}</div><div className="composer-content"><input aria-label="Créer une publication" placeholder={user ? "Quoi de neuf dans votre monde ?" : "Connectez-vous pour publier"} readOnly/><div className="composer-actions"><div><button>▧ <span>Photo</span></button><button>▷ <span>Vidéo</span></button><button>☺ <span>Humeur</span></button></div>{user ? <Link className="post-button" href="/publier">Créer un post <span>↗</span></Link> : <Link className="post-button" href="/connexion">Se connecter <span>↗</span></Link>}</div></div></div>
+      <div className="feed-heading"><div><span className="eyebrow">THE LATEST</span><h2>Votre fil</h2></div><button className="filter-button">Récent⌄</button></div>
+      {posts.length===0 ? <div className="post-card"><p style={{color:"#9baaa1"}}>{postsResult.error ? "Le fil n’a pas pu être chargé pour le moment." : "Pas encore de publication visible. Soyez le premier à partager un moment !"}</p></div> : posts.map(post=>{
+        const authorId=post.author_id || post.user_id;
+        const author=authorId ? byId.get(authorId) : undefined;
+        const name=displayName(author,post.auteur || post.nom);
+        const handle=author?.username ? `@${author.username}` : "";
+        const location=author?.ville ? ` · ${author.ville}` : "";
+        const text=post.content || post.texte || "";
+        const mediaUrl=post.media_url || post.media;
+        const mediaType=post.media_type || post.type_media;
+        return <article className="post-card" key={post.id}>
+          <div className="post-header"><div className="avatar">{initials(name)}</div><div className="post-author"><b>{name}</b><small>{handle}{location} · {timeAgo(post.created_at)}</small></div><button className="more" aria-label="Plus d’options">•••</button></div>
+          {text && <p>{text}</p>}
+          {mediaUrl && (mediaType==="video" ? <video className="post-image" src={mediaUrl} controls playsInline /> : <img className="post-image" src={mediaUrl} alt={`Publication de ${name}`} />)}
+          <div className="post-stats"><span>♥ {post.likes ?? 0} J’aime</span><span>Publication Sanko</span></div>
+          <div className="post-actions"><button>♡ <span>J’aime</span></button><button>▢ <span>Commenter</span></button><button>↗ <span>Partager</span></button><button className="save" aria-label="Enregistrer">⌑</button></div>
+        </article>;
+      })}
+      <footer>© 2026 Sanko · Le monde se connecte.</footer>
     </section>
 
-    <aside className="right-column"><div className="search"><span>⌕</span><input placeholder="Search Sanko" aria-label="Search Sanko"/></div><section className="right-card welcome"><span className="eyebrow">WELCOME TO SANKO</span><h2>The world<br/>connects here.</h2><p>Discover new perspectives, share your moments and find your people — wherever they are.</p><button>Explore the world <span>→</span></button></section><section className="right-card trends"><div className="section-heading"><b>Trending worldwide</b><a href="#trends">•••</a></div><div className="trend"><small>Travel · Trending</small><b>#HiddenGems</b><small>18.2k posts</small></div><div className="trend"><small>Culture · Popular</small><b>#CreativeMinds</b><small>12.8k posts</small></div><div className="trend"><small>Community · Trending</small><b>#GoodThingsEveryday</b><small>9,420 posts</small></div></section><section className="right-card suggestions"><div className="section-heading"><b>People to discover</b><a href="#people">See all</a></div>{[{n:"Amira Hassan",h:"@amirah",i:"AH"},{n:"Noah Williams",h:"@noahw",i:"NW"},{n:"Sofia Rossi",h:"@sofiar",i:"SR"}].map(p=><div className="person" key={p.h}><div className="avatar small">{p.i}</div><div><b>{p.n}</b><small>{p.h}</small></div><button>Follow</button></div>)}</section><div className="legal">About · Privacy · Terms · Languages<br/>English (Global)</div></aside>
+    <aside className="right-column"><div className="search"><span>⌕</span><input placeholder="Rechercher sur Sanko" aria-label="Rechercher sur Sanko"/></div><section className="right-card welcome"><span className="eyebrow">WELCOME TO SANKO</span><h2>The world<br/>connects here.</h2><p>Découvrez de nouvelles perspectives, partagez vos moments et trouvez votre communauté, où qu’elle soit.</p><Link href="/inscription" className="post-button">Rejoindre Sanko <span>→</span></Link></section><section className="right-card trends"><div className="section-heading"><b>Tendances mondiales</b><a href="#trends">•••</a></div><div className="trend"><small>Voyage · Tendance</small><b>#HiddenGems</b><small>À découvrir</small></div><div className="trend"><small>Culture · Populaire</small><b>#CreativeMinds</b><small>À découvrir</small></div><div className="trend"><small>Communauté · Tendance</small><b>#GoodThingsEveryday</b><small>À découvrir</small></div></section><section className="right-card suggestions"><div className="section-heading"><b>À découvrir</b><a href="#people">Voir tout</a></div>{profiles.filter(profile=>profile.id!==user?.id).slice(0,3).map(profile=><div className="person" key={profile.id}><div className="avatar small">{initials(displayName(profile))}</div><div><b>{displayName(profile)}</b><small>{profile.username ? `@${profile.username}` : "Membre Sanko"}</small></div><Link href={`/profil/${profile.username || profile.id}`}>Voir</Link></div>)}</section><div className="legal">À propos · Confidentialité · Conditions<br/>Français / English</div></aside>
   </main>;
 }
