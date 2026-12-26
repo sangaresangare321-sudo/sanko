@@ -28,8 +28,8 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 
 2. **Génération et validation de l'AAB**
    - Le workflow Android AAB a échoué une première fois parce que Bubblewrap ne reconnaissait pas la racine du SDK Android ; le correctif a été appliqué.
-   - Le build final a réussi : package `io.github.sangaresangare321_sudo.sanko`, versionCode `20`, versionName `1.0.0`, `targetSdkVersion 36`, APK signé vérifié par apksigner (v2/v3) et bundle AAB signé vérifié par jarsigner.
-   - Artefact GitHub Actions `sanko-aab` : run `51971746354`. L'archive contient l'AAB, l'APK de test et le fichier assetlinks généré. L'artefact expire le 26 mars 2027.
+   - Le build final a réussi : package `io.github.sangaresangare321_sudo.sanko`, versionCode `21`, versionName `1.0.0`, `targetSdkVersion 36`, APK signé vérifié par apksigner (v2/v3) et bundle AAB signé vérifié par jarsigner.
+   - Artefact GitHub Actions `sanko-aab` : run `51971849822`. L'archive contient l'AAB, l'APK de test et le fichier assetlinks généré. L'artefact expire le 26 mars 2027.
    - Générer l'AAB signé, vérifier le package ID, le versionCode, le targetSdkVersion 36 et installer la version de test sur de vrais appareils Android.
    - Lancer Bubblewrap/TWA validation et vérifier le plein écran, les liens externes, le retour Android, l'authentification, les médias, le Live et les pages légales.
 
