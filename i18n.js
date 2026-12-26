@@ -174,6 +174,12 @@
     "Live": ["Live","Directo","Em direto"],
     "Amis": ["Friends","Amigos","Amigos"],
     "Alertes": ["Alerts","Alertas","Alertas"],
+    "Conditions et règles de la communauté": ["Terms and community guidelines", "Términos y normas de la comunidad", "Termos e regras da comunidade"],
+    "Avant de continuer et de publier du contenu sur SANKO, lis et accepte les règles actuelles.": ["Before continuing and posting on SANKO, read and accept the current rules.", "Antes de continuar y publicar en SANKO, lee y acepta las normas actuales.", "Antes de continuar e publicar no SANKO, leia e aceite as regras atuais."],
+    "Lire les Conditions d'utilisation": ["Read the Terms of Use", "Leer los Términos de uso", "Ler os Termos de utilização"],
+    "Accepter et continuer": ["Accept and continue", "Aceptar y continuar", "Aceitar e continuar"],
+    "Coche la case pour accepter les Conditions et continuer.": ["Tick the box to accept the Terms and continue.", "Marca la casilla para aceptar los términos y continuar.", "Assinale a caixa para aceitar os termos e continuar."],
+    "Enregistrement...": ["Saving...", "Guardando...", "A guardar..."],
   };
   const languageNames = { fr: "Français", en: "English", es: "Español", pt: "Português" };
   const originalText = new WeakMap();
