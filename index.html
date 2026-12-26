@@ -2076,7 +2076,7 @@ let extraChargePour = null;
 async function chargerExtra(){
   if(!u || !u.id || extraChargePour === u.id) return;
   const { data } = await sb.from("profiles")
-    .select("ville, visibilite, couverture, created_at")
+    .select("ville, visibilite, couverture, created_at, email_public")
     .eq("id", u.id).single();
   if(!data) return;
   extraChargePour = u.id;
