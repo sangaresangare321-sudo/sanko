@@ -347,7 +347,13 @@ body.sombre .fondateur-stats>div{background:#303236}
   </div>
   <div class="carte">
     <h3>Demandes de retrait</h3>
-    <p class="petit">Les retraits par Mobile Money ou virement bancaire seront activés après la mise en place d'un prestataire de paiement compatible. Aucun transfert automatique n'est encore disponible.</p>
+    <p class="petit">Tu peux enregistrer une demande lorsque ton solde le permet. Elle sera réservée dans le portefeuille, mais le transfert réel attendra la connexion d'un prestataire de paiement.</p>
+    <label for="fondateurMethodeRetrait">Méthode</label>
+    <select id="fondateurMethodeRetrait"><option value="mobile_money">Mobile Money</option><option value="bank_transfer">Virement bancaire</option></select>
+    <label for="fondateurMontantRetrait">Montant en F CFA</label>
+    <input id="fondateurMontantRetrait" type="number" min="1000" max="100000000" step="1" placeholder="Ex. 5000">
+    <button type="button" class="btn" id="btnDemanderRetrait">Enregistrer une demande de retrait</button>
+    <p class="petit" id="fondateurRetraitEtat" aria-live="polite"></p>
     <div id="fondateurRetraits"><p class="petit">Aucune demande de retrait.</p></div>
   </div>
   <div class="carte">
@@ -1852,6 +1858,29 @@ async function appelerPortefeuilleFondateur(){
   if(!r.ok) throw new Error((data && (data.message || data.error || data.hint)) || "Portefeuille indisponible.");
   return data;
 }
+async function demanderRetraitFondateur(){
+  const status=e("fondateurRetraitEtat");
+  const amount=Number(e("fondateurMontantRetrait").value);
+  const method=e("fondateurMethodeRetrait").value;
+  if(!Number.isSafeInteger(amount) || amount<1000 || amount>100000000){
+    status.textContent="Entre un montant entier compris entre 1 000 et 100 000 000 F CFA.";
+    return;
+  }
+  status.textContent="Enregistrement sécurisé de la demande…";
+  try{
+    if(!(await assurerJeton())) throw new Error("Session expirée. Reconnecte-toi.");
+    const r=await fetch(SB+"/rest/v1/rpc/request_founder_payout",{
+      method:"POST",
+      headers:{apikey:CLE,Authorization:"Bearer "+jeton,"Content-Type":"application/json"},
+      body:JSON.stringify({p_method:method,p_amount_xof:amount})
+    });
+    const data=await r.json().catch(()=>null);
+    if(!r.ok) throw new Error((data&&(data.message||data.error||data.hint))||"Demande impossible.");
+    e("fondateurMontantRetrait").value="";
+    status.textContent="Demande enregistrée. Aucun transfert n'a été effectué.";
+    await chargerEspaceFondateur();
+  }catch(err){status.textContent=err.message;}
+}
 function formaterXof(n){
   return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Number(n||0))+" F CFA";
 }
@@ -1930,6 +1959,7 @@ async function chargerEspaceFondateur(){
   }
 }
 e("btnActualiserFondateur")?.addEventListener("click",chargerEspaceFondateur);
+e("btnDemanderRetrait")?.addEventListener("click",demanderRetraitFondateur);
 
 })();
 </script>
