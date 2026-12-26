@@ -608,13 +608,24 @@ var d=document.createElement('div');
   );
   window.addEventListener("popstate", function(ev){
     const precedent = ev.state && ev.state.sankoScreen;
+    const actuel = document.querySelector(".ecran.actif");
+
+    // Une session connectée ne doit jamais revenir à l'écran de connexion
+    // avec la touche Retour : le fil d'actualité est la racine de navigation.
+    if(u && (!precedent || precedent === "ecranConnexion")){
+      ecran("ecranAccueil", false);
+      history.pushState({sankoScreen:"ecranAccueil"}, "", location.href);
+      return;
+    }
+
     if(precedent && e(precedent) && e(precedent).classList.contains("ecran")){
       ecran(precedent, false);
       return;
     }
-    const actuel = document.querySelector(".ecran.actif");
+
+    // À la racine, conserver l'écran courant au lieu de quitter l'application.
     history.pushState(
-      {sankoScreen:actuel ? actuel.id : "ecranConnexion"},
+      {sankoScreen:actuel ? actuel.id : (u ? "ecranAccueil" : "ecranConnexion")},
       "",
       location.href
     );
