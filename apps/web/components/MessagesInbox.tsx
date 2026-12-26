@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Profile = {
@@ -68,7 +69,7 @@ export default function MessagesInbox({ currentUserId, profiles, initialMessages
     return () => { void supabase.removeChannel(channel); };
   }, [supabase, currentUserId]);
 
-  async function sendMessage(event: React.FormEvent<HTMLFormElement>) {
+  async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = draft.trim();
     if (!text || !activeId || sending) return;
