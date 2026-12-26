@@ -51,3 +51,14 @@ Avant toute intégration, le responsable doit autoriser le transfert des médias
 5. Finaliser les éléments Google Play, les Digital Asset Links et les tests fermés éventuellement exigés pour le compte développeur.
 
 Ce document décrit les contrôles réellement observés ; il ne constitue pas une certification de sécurité ni une garantie d'acceptation par Google Play.
+
+
+## Règles communautaires et recours — ajout du 26 décembre 2026
+
+- Page publique `/standards` structurée en six catégories : violence et criminalité ; sécurité des personnes ; contenus haineux/choquants/sexuels ; intégrité et authenticité ; propriété intellectuelle ; demandes légales.
+- Les conditions d'utilisation référencent explicitement les Standards. L'inscription demande leur lecture et acceptation en plus des conditions et de la politique de confidentialité.
+- Un parcours membre `/appel-moderation` permet de déposer un recours et de consulter son état.
+- Table `public.moderation_appeals` créée avec RLS : un membre ne peut créer et lire que ses propres recours ; les mises à jour sont réservées aux modérateurs vérifiés par `private.is_sanko_admin()` (MFA AAL2).
+- Fonction `public.is_sanko_moderator()` exposée en SECURITY INVOKER pour que l'interface vérifie le rôle sans révéler les tables privées d'administration.
+- Interface modérateur `/admin/recours` : prise en charge, confirmation ou annulation/modification d'une décision, avec note interne et horodatage.
+- Limite : la réception des recours est opérationnelle côté base et application, mais la capacité de réponse dépend d'une équipe de modération qui consulte régulièrement la file. Aucun délai de traitement n'est promis.
