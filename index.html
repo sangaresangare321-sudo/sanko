@@ -1527,18 +1527,45 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     if(!zone) return;
     const liste = posts.filter(p => estVideo(p) && !bloques.includes(p.user_id || p.author_id));
     if(!liste.length){
-      zone.innerHTML = '<div class="carte"><p>Aucune vidéo pour le moment.</p><small>Les vidéos publiées dans le fil apparaîtront ici automatiquement.</small></div>';
+      zone.innerHTML = '<div class="carte sanko-video-empty"><span class="sanko-reel-icon">▶</span><h3>Les vidéos de la communauté arrivent ici</h3><p>Publie une vidéo depuis l’accueil pour lancer le fil SANKO Vidéos.</p><button type="button" class="btn" data-aller="ecranAccueil">Créer une publication</button></div>';
       return;
     }
-    zone.innerHTML = liste.map(p => {
-      const src = p.mediaAffiche || p.media_url || p.media;
-      return '<article class="carte post">' +
-        '<div class="ligne" style="border:0"><div><img class="mini" src="' + esc(getPhotoUser(p.user_id || p.author_id)) + '" alt=""><b>' + esc(getNomUser(p.user_id || p.author_id)) + '</b></div></div>' +
-        (p.texte ? '<p>' + esc(p.texte) + '</p>' : '') +
-        '<video controls playsinline preload="metadata" style="width:100%;max-height:70vh;object-fit:contain;background:#000;border-radius:12px" src="' + esc(src) + '">Ton téléphone ne prend pas en charge cette vidéo.</video>' +
-        '<button type="button" class="btn gris petit" data-download-video="' + esc(src) + '" data-video-name="sanko-video-' + esc(p.id) + '">⬇️ Télécharger la vidéo</button>' +
-        '</article>';
-    }).join("");
+    zone.innerHTML = '<div class="sanko-reels-intro"><span>À LA UNE</span><b>Les vidéos de ta communauté</b><small>Fais défiler pour découvrir la suite · Le son se commande sur chaque vidéo</small></div>' +
+      liste.map(p => {
+        const src = p.mediaAffiche || p.media_url || p.media;
+        const auteur = p.user_id || p.author_id;
+        const pLikes = likes.filter(l => l.post_id === p.id);
+        const jaiLike = pLikes.some(l => l.user_id === u.id);
+        const pComs = coms.filter(c => c.post_id === p.id);
+        return '<article class="sanko-reel" data-reel-card="' + esc(p.id) + '">' +
+          '<video class="sanko-reel-video" controls playsinline muted loop preload="none" src="' + esc(src) + '" aria-label="Vidéo de ' + esc(getNomUser(auteur)) + '">Ton téléphone ne prend pas en charge cette vidéo.</video>' +
+          '<div class="sanko-reel-shade" aria-hidden="true"></div>' +
+          '<div class="sanko-reel-author"><img src="' + esc(getPhotoUser(auteur)) + '" alt=""><b>' + esc(getNomUser(auteur)) + '</b><span>SANKO VIDÉOS</span></div>' +
+          (p.texte ? '<p class="sanko-reel-caption">' + esc(p.texte) + '</p>' : '') +
+          '<div class="sanko-reel-actions">' +
+            '<button type="button" class="sanko-reel-action ' + (jaiLike ? 'is-liked' : '') + '" data-like-post="' + esc(p.id) + '" data-owner="' + esc(auteur) + '"><span>♥</span><small>' + pLikes.length + '</small></button>' +
+            '<button type="button" class="sanko-reel-action" data-open-discussion="' + esc(p.id) + '"><span>▢</span><small>' + pComs.length + '</small></button>' +
+            '<button type="button" class="sanko-reel-action" data-partager-post="' + esc(p.id) + '"><span>↗</span><small>Partager</small></button>' +
+            '<button type="button" class="sanko-reel-action" data-download-video="' + esc(src) + '" data-video-name="sanko-video-' + esc(p.id) + '"><span>↓</span><small>Télécharger</small></button>' +
+          '</div></article>';
+      }).join("");
+    zone.querySelectorAll("[data-aller]").forEach(btn => btn.addEventListener("click", () => aller(btn.getAttribute("data-aller"))));
+    const videos = Array.from(zone.querySelectorAll(".sanko-reel-video"));
+    if("IntersectionObserver" in window){
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          const video = entry.target;
+          if(entry.isIntersecting && entry.intersectionRatio >= .65){
+            videos.forEach(other => { if(other !== video) other.pause(); });
+            const play = video.play();
+            if(play && typeof play.catch === "function") play.catch(() => {});
+          }else{
+            video.pause();
+          }
+        });
+      }, {threshold:[0,.35,.65,1]});
+      videos.forEach(video => observer.observe(video));
+    }
   }
 
   async function telechargerVideo(url, nom){
@@ -2011,6 +2038,15 @@ try {
         return;
       }
       if (el.hasAttribute("data-partager-post")) return partagerPost(el.getAttribute("data-partager-post"));
+      if (el.hasAttribute("data-open-discussion")) {
+        const id = el.getAttribute("data-open-discussion");
+        ecran("ecranAccueil");
+        window.setTimeout(() => {
+          const zone = e("zoneCom" + id);
+          if(zone){zone.style.display="block";zone.scrollIntoView({behavior:"smooth",block:"center"});const champ=e("inCom"+id);if(champ)champ.focus();}
+        }, 180);
+        return;
+      }
       if (el.hasAttribute("data-send-com")) return commenter(el.getAttribute("data-send-com"), el.getAttribute("data-owner"));
       if (el.id === "btnFermerProfilMembre" || el.id === "profilMembreModal") { e("profilMembreModal").style.display = "none"; return; }
       if (el.hasAttribute("data-open-profile")) return ouvrirProfilMembre(el.getAttribute("data-open-profile"));

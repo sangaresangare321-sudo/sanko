@@ -62,3 +62,31 @@ body.sombre .sanko-bottom-nav button[data-aller="ecranAccueil"]{color:#fff}
 body.sombre #textePost{background:#20362a;color:#fff;border-color:#34483c}
 @media(min-width:700px){.sanko-space-grid{gap:13px}.sanko-space{min-height:125px;padding:16px}.sanko-space strong{font-size:14px}.sanko-space small{font-size:11px}}
 @media(max-width:420px){main{padding-left:10px;padding-right:10px}.sanko-hub{padding:15px!important}.sanko-space-grid{gap:7px}.sanko-space{min-height:104px;padding:10px 8px}.sanko-space strong{font-size:12px}.sanko-space small{font-size:9px}.sanko-bottom-nav{height:66px}}
+
+/* SANKO Vidéos — expérience verticale à défilement et lecture contextuelle */
+#ecranVideos{max-width:760px;margin-inline:auto}
+#ecranVideos>.carte:first-child{background:var(--sanko-forest);color:#fff;border:0;border-radius:20px}
+#ecranVideos>.carte:first-child .etat{color:#d7e5dc}
+.sanko-reels-intro{display:flex;flex-direction:column;gap:4px;padding:10px 5px 14px;color:var(--sanko-ink)}
+.sanko-reels-intro>span{font-size:10px;letter-spacing:1.8px;font-weight:850;color:var(--sanko-clay)}
+.sanko-reels-intro>b{font-size:18px}
+.sanko-reels-intro>small{font-size:11px;color:var(--sanko-muted)}
+.sanko-reel{position:relative;isolation:isolate;height:min(76svh,720px);min-height:460px;margin:0 0 18px;border-radius:22px;overflow:hidden;background:#09110e;scroll-margin-top:12px;box-shadow:0 12px 32px rgba(12,28,21,.18)}
+.sanko-reel-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050806}
+.sanko-reel-shade{position:absolute;inset:35% 0 0;z-index:1;pointer-events:none;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.sanko-reel-author{position:absolute;z-index:2;left:15px;right:76px;bottom:18px;display:flex;align-items:center;gap:9px;color:#fff}
+.sanko-reel-author img{width:36px;height:36px;object-fit:cover;border-radius:50%;border:2px solid rgba(255,255,255,.85)}
+.sanko-reel-author b{font-size:13px;text-shadow:0 1px 4px #000}
+.sanko-reel-author span{font-size:9px;letter-spacing:1px;opacity:.8;margin-left:auto}
+.sanko-reel-caption{position:absolute;z-index:2;left:16px;right:78px;bottom:65px;max-height:90px;overflow:auto;color:#fff;font-size:14px;line-height:1.4;text-shadow:0 1px 5px #000}
+.sanko-reel-actions{position:absolute;z-index:3;right:10px;bottom:16px;display:flex;flex-direction:column;gap:13px}
+.sanko-reel-action{width:52px;min-height:48px;border:0;border-radius:15px;background:rgba(15,26,21,.58);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;backdrop-filter:blur(10px);cursor:pointer}
+.sanko-reel-action span{font-size:22px;line-height:1}
+.sanko-reel-action small{font-size:9px}
+.sanko-reel-action.is-liked{color:#ff927e}
+.sanko-video-empty{text-align:center;padding:40px 22px!important}
+.sanko-reel-icon{display:grid;place-items:center;margin:0 auto 12px;width:58px;height:58px;border-radius:20px;background:#e9efe8;color:var(--sanko-forest);font-size:26px}
+body.sombre .sanko-reels-intro{color:#eef4ee}
+body.sombre .sanko-reels-intro>small{color:#b9c8bd}
+@media(max-width:480px){.sanko-reel{height:calc(78svh - 10px);min-height:420px;border-radius:18px;margin-inline:-2px}.sanko-reel-actions{right:8px;gap:10px}.sanko-reel-action{width:46px;min-height:44px}.sanko-reel-caption{font-size:13px;bottom:61px}}
+@media(prefers-reduced-motion:reduce){.sanko-reel{scroll-behavior:auto}}
