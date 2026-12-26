@@ -27,6 +27,7 @@ jobs:
         run: |
           set -e
           echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '\r\n' | base64 -d > sanko.keystore
+          test -s sanko.keystore
           ls -lh sanko.keystore
 
       - name: Install Android SDK & Bubblewrap
@@ -78,7 +79,7 @@ jobs:
               "keytool", "-list", "-v", "-keystore",
               os.path.join(os.environ["GITHUB_WORKSPACE"], "sanko.keystore"),
               "-alias", os.environ["KEY_ALIAS"],
-              "-storepass", os.environ["KEY_STORE_PASSWORD"]
+              "-storepass:env", "KEY_STORE_PASSWORD"
           ], text=True, stderr=subprocess.STDOUT)
           fingerprint = next(
               line.split("SHA256:", 1)[1].strip()
