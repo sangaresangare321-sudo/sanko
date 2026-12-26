@@ -6,6 +6,7 @@ import SaveButton from "@/components/SaveButton";
 import ShareButton from "@/components/ShareButton";
 import CookieSettingsButton from "@/components/CookieSettingsButton";
 import ReportButton from "@/components/ReportButton";
+import { FeedPostControls, FeedPreferenceReset } from "@/components/FeedPostControls";
 
 type Profile = {
   id: string; username: string | null; full_name: string | null;
@@ -38,6 +39,7 @@ function timeAgo(value: string) {
 export default async function Home({ searchParams }: { searchParams: Promise<{ fil?: string }> }) {
   const { fil = "recent" } = await searchParams;
   const subscriptionsOnly = fil === "abonnements";
+  const personalized = fil === "pour-vous";
   const supabase=await createClient();
   const [{data:{user}},storiesResult,profilesResult]=await Promise.all([
     supabase.auth.getUser(),
@@ -58,7 +60,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
   const allPosts = (postsResult.data ?? []) as Post[];
   const posts = subscriptionsOnly
     ? allPosts.filter(post => followedIds.has(post.author_id || post.user_id || ""))
-    : allPosts;
+    : personalized
+      ? [...allPosts].sort((a,b) => {
+          const aFollowed = followedIds.has(a.author_id || a.user_id || "");
+          const bFollowed = followedIds.has(b.author_id || b.user_id || "");
+          return Number(bFollowed) - Number(aFollowed) || new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        })
+      : allPosts;
   const postIds=posts.map(post=>post.id);
   const [likesResult,savedResult]=await Promise.all([
     postIds.length ? supabase.from("likes").select("post_id,user_id").in("post_id",postIds) : Promise.resolve({data:[],error:null}),
@@ -105,11 +113,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
         {!user && visibleStories.length===0 && <p style={{color:"#87958c",fontSize:13}}>Connectez-vous pour partager vos stories.</p>}
       </div></div>
       <div className="composer"><div className="avatar">{initials(ownName)}</div><div className="composer-content"><p className="composer-prompt">{user ? "Quoi de neuf dans votre monde ?" : "Connectez-vous pour publier"}</p><div className="composer-actions"><span className="composer-hint">Partagez une idée, une photo ou une vidéo.</span>{user ? <Link className="post-button" href="/publier">Créer un post <span>↗</span></Link> : <Link className="post-button" href="/connexion">Se connecter <span>↗</span></Link>}</div></div></div>
-      <div className="feed-heading"><div><span className="eyebrow">VOTRE ESPACE</span><h2>Votre fil</h2></div><span className="feed-note">{subscriptionsOnly ? "Publications des membres suivis" : "Les publications les plus récentes"}</span></div>
+      <div className="feed-heading"><div><span className="eyebrow">VOTRE ESPACE</span><h2>Votre fil</h2></div><span className="feed-note">{subscriptionsOnly ? "Publications des membres suivis" : personalized ? "Abonnements en priorité, puis publications récentes" : "Les publications les plus récentes"}</span></div>
       <nav aria-label="Choisir le fil" style={{display:"flex",gap:8,margin:"0 0 18px",flexWrap:"wrap"}}>
         <Link href="/" aria-current={!subscriptionsOnly ? "page" : undefined} style={{padding:"9px 14px",borderRadius:999,textDecoration:"none",fontSize:13,fontWeight:800,background:!subscriptionsOnly?"#20d58a":"#142019",color:!subscriptionsOnly?"#062014":"#dce5df",border:"1px solid #294235"}}>Récent</Link>
         {user && <Link href="/?fil=abonnements" aria-current={subscriptionsOnly ? "page" : undefined} style={{padding:"9px 14px",borderRadius:999,textDecoration:"none",fontSize:13,fontWeight:800,background:subscriptionsOnly?"#20d58a":"#142019",color:subscriptionsOnly?"#062014":"#dce5df",border:"1px solid #294235"}}>Abonnements</Link>}
+        {user && <Link href="/?fil=pour-vous" aria-current={personalized ? "page" : undefined} style={{padding:"9px 14px",borderRadius:999,textDecoration:"none",fontSize:13,fontWeight:800,background:personalized?"#20d58a":"#142019",color:personalized?"#062014":"#dce5df",border:"1px solid #294235"}}>Pour vous</Link>}
       </nav>
+      <div style={{display:"flex",justifyContent:"flex-end",marginBottom:12}}><FeedPreferenceReset /></div>
       {posts.length===0 ? <div className="post-card"><p style={{color:"#9baaa1"}}>{postsResult.error ? "Le fil n’a pas pu être chargé pour le moment." : subscriptionsOnly ? (followedResult.error ? "Vos abonnements n’ont pas pu être chargés." : "Aucune publication récente des membres suivis. Explorez SANKO pour trouver des personnes à suivre.") : "Pas encore de publication visible. Soyez le premier à partager un moment !"}</p>{subscriptionsOnly && <Link href="/decouvrir" className="post-button">Découvrir des membres ↗</Link>}</div> : posts.map(post=>{
         const authorId=post.author_id || post.user_id;
         const author=authorId ? byId.get(authorId) : undefined;
@@ -124,6 +134,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
           {text && <p>{text}</p>}
           {mediaUrl && (mediaType==="video" ? <video className="post-image" src={mediaUrl} controls playsInline /> : <img className="post-image" src={mediaUrl} alt={`Publication de ${name}`} />)}
           <div className="post-stats"><span>Publication Sanko</span></div>
+          {authorId && <FeedPostControls postId={post.id} authorId={authorId} followed={followedIds.has(authorId)} />}
           <div className="post-actions"><LikeButton postId={post.id} initialCount={likesResult.error ? (post.likes ?? 0) : likes.filter(like=>like.post_id===post.id).length} initialLiked={Boolean(user && likes.some(like=>like.post_id===post.id && like.user_id===user.id))} signedIn={Boolean(user)} /><a className="comment-label" href={`#comments-${post.id}`}>▢ <span>Commentaires</span></a><ShareButton postId={post.id} /><SaveButton postId={post.id} signedIn={Boolean(user)} initialSaved={savedPostIds.has(post.id)} /><ReportButton targetId={post.id} targetType="post" currentUserId={user?.id ?? null} /></div>
           <CommentSection postId={post.id} initialComments={comments.filter(comment=>comment.post_id===post.id).map(comment=>({id:comment.id,text:comment.texte,createdAt:comment.created_at,authorName:displayName(byId.get(comment.user_id))}))} signedIn={Boolean(user)} ownName={ownName} />
         </article>;
