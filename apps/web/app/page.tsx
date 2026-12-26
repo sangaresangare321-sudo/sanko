@@ -59,6 +59,7 @@ export default async function Home() {
   const ownProfile=user ? await supabase.from("profiles").select("id,username,full_name,avatar_url,bio,nom,prenom,photo,ville").eq("id",user.id).maybeSingle() : {data:null};
   const me=(ownProfile.data as Profile | null) ?? (user ? byId.get(user.id) : undefined);
   const ownName=displayName(me,user?.email?.split("@")[0]);
+  const {count:unreadNotifications}=user ? await supabase.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).eq("lu",false) : {count:0};
   const seenStoryAuthors=new Set<string>();
   const visibleStories=stories.filter(story=>{if(seenStoryAuthors.has(story.author_id)) return false;seenStoryAuthors.add(story.author_id);return true;});
 
@@ -70,7 +71,7 @@ export default async function Home() {
         <a className="nav-item active" href="#feed"><span>⌂</span> Accueil</a>
         <Link className="nav-item" href="/decouvrir"><span>⌕</span> Découvrir</Link>
         {user && <Link className="nav-item" href="/messages"><span>✉</span> Messages</Link>}
-        {user && <Link className="nav-item" href="/notifications"><span>♧</span> Notifications</Link>}
+        {user && <Link className="nav-item" href="/notifications"><span>♧</span> Notifications {Boolean(unreadNotifications) && <small style={{marginLeft:"auto",background:"#20d58a",color:"#062014",borderRadius:99,padding:"2px 7px",fontWeight:900}}>{unreadNotifications}</small>}</Link>}
         {user && <Link className="nav-item" href="/communautes"><span>♧</span> Communautés</Link>}
         <Link className="nav-item" href="/publier"><span>＋</span> Publier</Link>
         {user && <Link className="nav-item" href={`/profil/${me?.username || user.id}`}><span>◎</span> Mon profil</Link>}
