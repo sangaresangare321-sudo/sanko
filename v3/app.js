@@ -78,7 +78,7 @@ async function loadPosts() {
   feed.setAttribute("aria-busy", "true");
   const { data, error } = await supabase
     .from("posts")
-    .select("id,user_id,texte,content,created_at")
+    .select("*")
     .order("created_at", { ascending: false })
     .limit(100);
 
