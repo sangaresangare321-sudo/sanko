@@ -116,7 +116,25 @@ async function exporter() {
   journal("export_donnees", "");
 }
 async function supprimer() {
-  alert("La suppression définitive du compte n'est pas encore disponible. Aucune donnée n'a été supprimée. Cette opération nécessite une procédure sécurisée côté serveur pour supprimer aussi le compte d'authentification et les médias.");
+  const user = await session();
+  if (!user) return alert("Connecte-toi d'abord.");
+  if (!confirm("Attention : cette action supprimera définitivement ton compte, tes publications, messages, relations, stories et médias. Continuer ?")) return;
+  const confirmation = prompt("Pour confirmer, écris exactement : SUPPRIMER MON COMPTE");
+  if (confirmation !== "SUPPRIMER MON COMPTE") return alert("Confirmation incorrecte. Aucune donnée n'a été supprimée.");
+  const { data, error } = await supabase.functions.invoke("delete-account", {
+    body: { confirm: "DELETE_MY_ACCOUNT" }
+  });
+  if (error || !data?.success) {
+    return alert("Suppression non terminée : " + (error?.message || data?.error || "erreur inconnue"));
+  }
+  try { await supabase.auth.signOut(); } catch (_) {}
+  [
+    "sankoUtilisateur","sankoProfilAttente","sankoNotifications","sankoStories",
+    "sankoJeton","sankoRefreshToken","sankoExpiresAt","sanko_audit",
+    "sanko_consentement","sanko_version","dateNaissance","telSanko"
+  ].forEach((key) => localStorage.removeItem(key));
+  alert("Ton compte et les données associées ont été supprimés.");
+  location.reload();
 }
 async function ouvrirPanneau() {
   boite.innerHTML = "";
