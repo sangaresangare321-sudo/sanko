@@ -27,7 +27,7 @@ jobs:
       - name: Préparer les fichiers publics du site
         run: |
           mkdir -p dist
-          cp index.html auth.js extras.js i18n.js manifest.json sw.js supabase-config.js privacy.html terms.html delete-account.html icon-192.png icon-512.png dist/
+          cp index.html auth.js extras.js i18n.js manifest.json sw.js supabase-config.js privacy.html terms.html delete-account.html child-safety.html icon-192.png icon-512.png dist/
           cp -R v2 v3 .well-known dist/
           touch dist/.nojekyll
 
