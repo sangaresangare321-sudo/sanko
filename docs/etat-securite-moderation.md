@@ -8,6 +8,8 @@ Dernière vérification : 26 décembre 2026.
 - Les règles d'insertion des publications, commentaires, stories et signalements vérifient l'identité du compte actif.
 - Les règles permissives redondantes de plusieurs tables sociales ont été retirées. Le contrôle a confirmé qu'il ne reste pas de paire de politiques permissives sur une même table/action dans le schéma public.
 - Les publications signalées peuvent être masquées du fil public par un RPC réservé aux modérateurs. Les champs de modération sont protégés contre les modifications ordinaires.
+- Les stories, commentaires, commentaires de direct et messages disposent maintenant d'un masquage réservé aux modérateurs depuis la file des signalements. Le contenu masqué reste conservé pour la traçabilité ; les règles RLS l'excluent des lectures ordinaires.
+- Les signalements peuvent être déclenchés depuis les stories, commentaires, commentaires de direct et messages. L'action de masquage met le signalement à l'état traité et ajoute une entrée au journal privé.
 - Les comptes signalés peuvent être suspendus pendant sept jours par un modérateur. La suspension est appliquée dans le contrôle du compte actif et expire automatiquement. Les comptes de modérateurs sont protégés contre cette action.
 - Les retraits et suspensions sont consignés dans une table d'audit privée.
 - La file de modération explique que changer le statut d'un signalement ne réalise pas à lui seul une action sur le contenu ou le compte.
@@ -16,7 +18,7 @@ Dernière vérification : 26 décembre 2026.
 ## Limites restantes — ne pas annoncer une conformité totale
 
 - Aucun système automatique fiable de détection des images/vidéos CSAM, nudité ou contenus dangereux n'a été installé ni testé. Le signalement et la modération humaine ne remplacent pas ce filtrage.
-- Les stories, commentaires et messages peuvent être signalés, mais leurs retraits/suppressions ne sont pas encore automatisés depuis la file de modération.
+- Les actions de masquage sont désormais présentes dans le code et en base ; leur parcours complet reste à tester avec un compte modérateur réel sur navigateur et téléphone.
 - La suspension temporaire de sept jours est disponible ; il n'existe pas encore de flux complet de suspension permanente, d'appel et de rétablissement manuel dans l'interface.
 - Les alertes automatiques aux modérateurs et les engagements de délai de réponse ne sont pas configurés. La file doit être surveillée régulièrement par une personne responsable.
 - La vérification en conditions réelles sur plusieurs appareils et navigateurs n'a pas été réalisée par ce contrôle.
@@ -32,7 +34,7 @@ Dernière vérification : 26 décembre 2026.
 ## Conditions avant lancement public à grande échelle
 
 1. Ajouter et valider un filtrage automatique adapté des images/vidéos et un processus d'escalade CSAE/CSAM.
-2. Finaliser les actions de modération pour stories, commentaires et messages, avec journal d'audit.
+2. Tester en conditions réelles les actions de masquage stories, commentaires, commentaires de direct et messages, ainsi que le journal d'audit.
 3. Activer la protection contre les mots de passe compromis.
 4. Tester inscription, connexion, publication, blocage, signalement, suspension, suppression de compte, messages, Live et lecture vidéo sur de vrais appareils.
 5. Finaliser les éléments Google Play, les Digital Asset Links et les tests fermés éventuellement exigés pour le compte développeur.
