@@ -139,12 +139,11 @@ btnInscription.onclick = async () => {
   if (!prenom || !nom) { msg.textContent = "Écris ton prénom et ton nom."; return; }
   if (!/^[a-z0-9._]{3,30}$/.test(pseudo)) { msg.textContent = "Pseudo : 3 à 30 caractères, lettres, chiffres, point ou _."; return; }
   if (!naissance) { msg.textContent = "Choisis ta date de naissance."; return; }
-  if (!email || password.length < 6) { msg.textContent = "Écris ton email et un mot de passe de 6 caractères minimum."; return; }
+  const age = (Date.now() - new Date(naissance + "T00:00:00").getTime()) / (365.25 * 24 * 3600 * 1000);
+  if (!Number.isFinite(age) || age < 13 || age > 120) { msg.textContent = "SANKO est réservé aux personnes de 13 à 120 ans."; return; }
+  if (!email || password.length < 8) { msg.textContent = "Écris ton email et un mot de passe de 8 caractères minimum."; return; }
   if (password !== confirmation) { msg.textContent = "Les deux mots de passe ne sont pas identiques."; return; }
   if (!conditions) { msg.textContent = "Coche l'acceptation des conditions pour continuer."; return; }
-  msg.textContent = "Vérification du pseudo...";
-  const { data: existe } = await supabase.from("profiles").select("id").ilike("username", pseudo).maybeSingle();
-  if (existe) { msg.textContent = "Ce pseudo est déjà pris, choisis-en un autre."; return; }
   msg.textContent = "Création du compte...";
   const { data, error } = await supabase.auth.signUp({
     email, password,
@@ -155,7 +154,10 @@ btnInscription.onclick = async () => {
   });
   if (error) { msg.textContent = "Erreur : " + error.message; return; }
   if (data.session && data.user) {
-    await supabase.from("profiles").update({ prenom, nom, username: pseudo, telephone, date_naissance: naissance }).eq("id", data.user.id);
+    const { error: profileError } = await supabase.from("profiles")
+      .update({ prenom, nom, username: pseudo, telephone, date_naissance: naissance })
+      .eq("id", data.user.id);
+    if (profileError) { msg.textContent = "Compte créé, mais profil à compléter : " + profileError.message; return; }
     msg.textContent = "Compte créé, bienvenue sur SANKO.";
     setTimeout(() => location.reload(), 800);
   } else {
