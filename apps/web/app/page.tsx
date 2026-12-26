@@ -1,3 +1,4 @@
+import Link from "next/link";
 const stories = [
   { name: "Votre story", initials: "+", own: true },
   { name: "Maya", initials: "M" },
@@ -27,7 +28,7 @@ export default function Home() {
     </aside>
 
     <section className="main-column" id="feed">
-      <header className="topbar"><div><span className="eyebrow">YOUR WORLD, YOUR PEOPLE</span><h1>Home <span className="live-dot" /></h1></div><button className="icon-button" aria-label="Notifications">♧<em /></button></header>
+      <header className="topbar"><div><span className="eyebrow">YOUR WORLD, YOUR PEOPLE</span><h1>Home <span className="live-dot" /></h1></div><div style={{display:"flex",alignItems:"center",gap:10}}><Link href="/connexion" style={{color:"#dce5df",textDecoration:"none",fontSize:13,fontWeight:700}}>Connexion</Link><Link href="/inscription" style={{background:"#20d58a",color:"#062014",padding:"10px 14px",borderRadius:10,textDecoration:"none",fontSize:13,fontWeight:800}}>Créer un compte</Link><button className="icon-button" aria-label="Notifications">♧<em /></button></div></header>
       <div className="stories-card"><div className="section-heading"><b>Stories</b><a href="#stories">See all <span>→</span></a></div><div className="stories">{stories.map((story) => <div className="story" key={story.name}><div className={story.own ? "story-ring own" : "story-ring"}><div className="story-avatar">{story.initials}</div></div><small>{story.name}</small></div>)}</div></div>
       <div className="composer"><div className="avatar">JD</div><div className="composer-content"><input aria-label="Create a post" placeholder="What’s happening in your world?" /><div className="composer-actions"><div><button>▧ <span>Photo</span></button><button>▷ <span>Video</span></button><button>☺ <span>Feeling</span></button></div><button className="post-button">Create post <span>↗</span></button></div></div></div>
       <div className="feed-heading"><div><span className="eyebrow">THE LATEST</span><h2>Your feed</h2></div><button className="filter-button">For you⌄</button></div>
