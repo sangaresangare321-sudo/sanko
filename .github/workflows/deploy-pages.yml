@@ -28,7 +28,9 @@ jobs:
         run: |
           mkdir -p dist
           cp index.html auth.js extras.js i18n.js manifest.json sw.js supabase-config.js privacy.html terms.html delete-account.html child-safety.html icon-192.png icon-512.png dist/
-          cp -R v2 v3 .well-known dist/
+          cp -R v2 v3 dist/
+          mkdir -p dist/.well-known
+          cp .well-known/assetlinks.json dist/.well-known/assetlinks.json
           touch dist/.nojekyll
 
       - name: Configurer GitHub Pages
