@@ -1032,13 +1032,16 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
         age: p.age,
         photo: p.photo,
         bio: p.bio,
-        full_name: (p.prenom + " " + p.nom).trim(),
-        terms_accepted_at: termsAcceptedAt,
-        terms_version: VERSION_CONDITIONS
+        full_name: (p.prenom + " " + p.nom).trim()
       })
       .eq("id", p.id);
     if(profileError){
       e("etatInscription").textContent = "Compte créé, mais profil à compléter : " + profileError.message;
+      return;
+    }
+    const acceptedTerms = await sb.rpc("accept_sanko_terms");
+    if(acceptedTerms.error){
+      e("etatInscription").textContent = "Compte créé, mais l'acceptation des Conditions n'a pas pu être enregistrée : " + acceptedTerms.error.message;
       return;
     }
     p.terms_accepted_at = termsAcceptedAt;
@@ -1103,16 +1106,12 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       return;
     }
     e("etatAcceptationConditions").textContent = "Enregistrement...";
-    const acceptedAt = new Date().toISOString();
-    const r = await sb.from("profiles").update({
-      terms_accepted_at: acceptedAt,
-      terms_version: VERSION_CONDITIONS
-    }).eq("id", u.id);
+    const r = await sb.rpc("accept_sanko_terms");
     if(r.error){
       e("etatAcceptationConditions").textContent = "Impossible d'enregistrer ton acceptation : " + r.error.message;
       return;
     }
-    u.terms_accepted_at = acceptedAt;
+    u.terms_accepted_at = new Date().toISOString();
     u.terms_version = VERSION_CONDITIONS;
     accueil();
   }
