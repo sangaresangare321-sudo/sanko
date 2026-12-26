@@ -2304,7 +2304,7 @@ e("btnDemanderRetrait")?.addEventListener("click",demanderRetraitFondateur);
       pt:"Consulta a secção Ajuda no menu. Se não encontrares uma solução, contacta a equipa SANKO através dos contactos oficiais publicados na aplicação."}}
   ];
   function normaliserQuestionAssistant(v){
-    return String(v||"").toLocaleLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^\\p{L}\\p{N} ]/gu," ").replace(/\\s+/g," ").trim();
+    return String(v||"").toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N} ]/gu," ").replace(/\s+/g," ").trim();
   }
   function langueQuestionAssistant(q){
     const scores={fr:0,en:0,es:0,pt:0};
@@ -2354,8 +2354,12 @@ e("btnDemanderRetrait")?.addEventListener("click",demanderRetraitFondateur);
     const texte=(sortie.textContent||"").trim();
     if(!texte) { etat.textContent="Aucune réponse à lire pour le moment."; return; }
     window.speechSynthesis.cancel();
+    const codesLangue={fr:"fr-FR",en:"en-US",es:"es-ES",pt:"pt-PT"};
+    const code=codesLangue[langueReponseAssistant]||"fr-FR";
     const voix=new SpeechSynthesisUtterance(texte);
-    voix.lang=document.documentElement.lang||"fr";
+    voix.lang=code;
+    const voixDisponibles=window.speechSynthesis.getVoices();
+    voix.voice=voixDisponibles.find(v=>v.lang&&v.lang.toLowerCase().startsWith(langueReponseAssistant))||null;
     voix.rate=1;
     voix.pitch=1;
     voix.onstart=()=>{etat.textContent="Lecture vocale en cours…";};
