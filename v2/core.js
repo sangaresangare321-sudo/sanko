@@ -21,9 +21,9 @@ localStorage.setItem("sanko_version", VERSION);
 
 // ---------- DOCUMENTS ----------
 const DOCS = {
-  confidentialite: "POLITIQUE DE CONFIDENTIALITÉ\n\nSanko collecte ton email de connexion, les informations de ton profil, tes publications, médias, commentaires, réactions, relations, messages et notifications. Ces données servent au fonctionnement du service. La suppression définitive du compte n'est pas encore disponible dans l'application ; l'export de données est disponible dans Confidentialité.",
+  confidentialite: "POLITIQUE DE CONFIDENTIALITÉ\n\nSanko collecte ton email de connexion, les informations de ton profil, tes publications, médias, commentaires, réactions, relations, messages et notifications. Ces données servent au fonctionnement du service. Tu peux exporter tes données ou demander la suppression définitive de ton compte depuis Confidentialité ; la suppression exige une double confirmation et efface les données associées dans la base active et le stockage.",
   conditions: "CONDITIONS D'UTILISATION\n\nEn utilisant Sanko, tu t'engages à ne pas publier de contenu illégal, haineux ou trompeur, et à respecter les autres utilisateurs. Sanko peut retirer tout contenu qui enfreint ces règles. Le service est fourni tel quel, sans garantie de disponibilité permanente.",
-  conservation: "CONSERVATION DES DONNÉES\n\nTon profil et tes publications sont conservés tant que ton compte existe. La suppression définitive du compte n'est pas encore disponible depuis l'application ; ne considère pas l'export comme une suppression. Les journaux locaux sont limités aux 200 derniers événements sur ton appareil."
+  conservation: "CONSERVATION DES DONNÉES\n\nTon profil et tes publications sont conservés tant que ton compte existe. Lorsqu'une suppression de compte est confirmée et réussit, le compte d'authentification, les données associées et les médias liés sont supprimés de la base active et du stockage. Les journaux locaux sont limités aux 200 derniers événements sur ton appareil."
 };
 
 // ---------- INTERFACE ----------
