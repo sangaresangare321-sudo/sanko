@@ -2279,17 +2279,33 @@ async function changerCameraLive(){
  const bouton=e("btnChangerCameraLive");
  const prochain=sankoCameraFacing==="user"?"environment":"user";
  if(bouton){bouton.disabled=true;bouton.textContent="Changement de caméra…";}
+ const anciens=sankoLocalStream.getVideoTracks();
+ const anciennePiste=anciens[0]||null;
+ const ancienDeviceId=anciennePiste?.getSettings?.().deviceId||"";
  let nouveauTrack=null;
  try{
-  const nouveauFlux=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:prochain}},audio:false});
+  // Sur plusieurs téléphones, ouvrir la deuxième caméra avant de libérer la première
+  // provoque NotReadableError / « Could not start video source ».
+  const appareils=await navigator.mediaDevices.enumerateDevices();
+  const cameras=appareils.filter(d=>d.kind==="videoinput");
+  const motif=prochain==="environment"?/back|rear|environment|arrière|trasera|traseira/i:/front|user|facetime|avant|frontal/i;
+  const cible=cameras.find(d=>motif.test(d.label)&&d.deviceId!==ancienDeviceId)
+    ||cameras.find(d=>d.deviceId!==ancienDeviceId);
+  anciens.forEach(track=>track.stop());
+  let nouveauFlux;
+  try{
+   nouveauFlux=await navigator.mediaDevices.getUserMedia({video:cible?{deviceId:{exact:cible.deviceId}}:{facingMode:{exact:prochain}},audio:false});
+  }catch(premiereErreur){
+   // Certains navigateurs masquent les identifiants ou refusent exact : retenter par orientation.
+   nouveauFlux=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:prochain}},audio:false});
+  }
   nouveauTrack=nouveauFlux.getVideoTracks()[0];
   if(!nouveauTrack)throw new Error("Aucune autre caméra disponible sur cet appareil.");
-  const anciens=sankoLocalStream.getVideoTracks();
   for(const pc of sankoPeers.values()){
    const sender=pc.getSenders().find(x=>x.track&&x.track.kind==="video");
    if(sender)await sender.replaceTrack(nouveauTrack);
   }
-  anciens.forEach(track=>{sankoLocalStream.removeTrack(track);track.stop();});
+  anciens.forEach(track=>sankoLocalStream.removeTrack(track));
   sankoLocalStream.addTrack(nouveauTrack);
   sankoCameraFacing=prochain;
   const preview=e("mediaLive")?.querySelector('video[data-local-live]');
@@ -2298,6 +2314,22 @@ async function changerCameraLive(){
   if(e("etatConnexionLive"))e("etatConnexionLive").textContent=prochain==="environment"?"Caméra arrière activée.":"Caméra avant activée.";
  }catch(err){
   if(nouveauTrack)nouveauTrack.stop();
+  // Tenter de restaurer la caméra initiale si le changement échoue.
+  if(anciennePiste&&ancienDeviceId&&sankoLocalStream&&!sankoLocalStream.getVideoTracks().length){
+   try{
+    const retour=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:ancienDeviceId}},audio:false});
+    const pisteRetour=retour.getVideoTracks()[0];
+    if(pisteRetour){
+     for(const pc of sankoPeers.values()){
+      const sender=pc.getSenders().find(x=>x.track&&x.track.kind==="video");
+      if(sender)await sender.replaceTrack(pisteRetour);
+     }
+     sankoLocalStream.addTrack(pisteRetour);
+     const preview=e("mediaLive")?.querySelector('video[data-local-live]');
+     if(preview){preview.srcObject=sankoLocalStream;await preview.play().catch(()=>{});}
+    }
+   }catch(restaurationErreur){console.warn("Restauration caméra impossible:",restaurationErreur);}
+  }
   console.error("Changement caméra Sanko Live:",err);
   if(e("etatConnexionLive"))e("etatConnexionLive").textContent="Impossible de changer de caméra : "+(err.message||"caméra indisponible")+".";
   if(bouton) bouton.textContent=sankoCameraFacing==="user"?"🔄 Passer à la caméra arrière":"🔄 Passer à la caméra avant";
