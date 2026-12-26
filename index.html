@@ -212,7 +212,8 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
       <h3 id="bienvenue" style="margin-top:0"></h3>
       <div class="stories" id="stories"></div>
       <button type="button" class="btn gris" id="btnAjouterStory">+ Ajouter une story</button>
-      <input type="file" id="fichierStory" accept="image/*" hidden>
+      <small class="sanko-moments-note">Tes moments disparaissent automatiquement après 24 heures.</small>
+      <input type="file" id="fichierStory" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden>
     </div>
 
     <div class="carte">
@@ -923,9 +924,20 @@ var d=document.createElement('div');
     return (x && (x.photoAffiche || x.photo) && (x.photoAffiche || x.photo).indexOf("via.placeholder.com") === -1) ? (x.photoAffiche || x.photo) : AVATAR_DEFAUT;
   }
 
-  function ouvrirVisionneuse(src){
+  function ouvrirVisionneuse(src, type){
     if(!src) return;
-    e("imgVisionneuse").src = src;
+    const image = e("imgVisionneuse");
+    const video = e("vidVisionneuse");
+    const estVideoStory = String(type || "").toLowerCase().startsWith("video");
+    if(video){video.pause();video.removeAttribute("src");video.load();video.style.display="none";}
+    if(image){image.style.display=estVideoStory?"none":"block";image.src=estVideoStory?"":src;}
+    if(estVideoStory && video){
+      video.src=src;
+      video.style.display="block";
+      video.currentTime=0;
+      const lecture=video.play();
+      if(lecture && lecture.catch) lecture.catch(()=>{});
+    }
     e("visionneuse").style.display = "flex";
   }
 
@@ -1353,11 +1365,12 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     const f = inp.files && inp.files[0];
     if(!f) return;
     try{
-      const img = await envoyerMedia(f, "stories");
+      const type = f.type.startsWith("video/") ? "video" : "image";
+      const media = await envoyerMedia(f, "stories");
       const { error } = await sb.from("stories").insert({
         author_id: u.id,
-        media_url: img,
-        media_type: "image"
+        media_url: media,
+        media_type: type
       });
       if(error) throw error;
       inp.value = "";
@@ -1374,19 +1387,25 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       e("stories").textContent = "Stories indisponibles pour le moment.";
       return;
     }
-    const liste = (r.data || []).filter((s) => !bloques.includes(s.author_id));
+    const limiteStory = Date.now() - 24 * 60 * 60 * 1000;
+    const liste = (r.data || []).filter((s) => !bloques.includes(s.author_id) && (!s.created_at || new Date(s.created_at).getTime() >= limiteStory));
     await Promise.all(liste.map(async (s) => { s.mediaAffiche = await obtenirUrlMedia(s.media_url); }));
     if(!liste.length){
       e("stories").innerHTML = "<small>Aucune story pour l'instant.</small>";
       return;
     }
-    e("stories").innerHTML = liste.map((s) =>
-      '<div class="story" data-story="' + esc(s.mediaAffiche) + '">' +
-        '<img src="' + esc(s.mediaAffiche) + '" alt="Story">' +
+    e("stories").innerHTML = liste.map((s) => {
+      const type = String(s.media_type || "").toLowerCase();
+      const video = type === "video" || type.startsWith("video/");
+      const media = video
+        ? '<video muted playsinline preload="metadata" src="' + esc(s.mediaAffiche) + '" aria-label="Aperçu vidéo"></video><span class="story-play" aria-hidden="true">▶</span>'
+        : '<img src="' + esc(s.mediaAffiche) + '" alt="Story">';
+      return '<div class="story ' + (video ? 'story-video' : '') + '" data-story="' + esc(s.mediaAffiche) + '" data-story-type="' + esc(type) + '">' +
+        media +
         '<div>' + esc(getNomUser(s.author_id).split(" ")[0]) + '</div>' +
         (s.author_id !== u.id ? '<button type="button" class="btn gris petit" data-report-story="' + esc(s.id) + '" data-owner="' + esc(s.author_id) + '">🚩 Signaler</button>' : '') +
-      '</div>'
-    ).join("");
+      '</div>';
+    }).join("");
   }
 
   async function publier(){
@@ -1980,6 +1999,8 @@ try {
   e("visionneuse")?.addEventListener("click", (ev) => {
     if (ev.target.id === "visionneuse" || ev.target.id === "btnFermerVisionneuse") {
       e("visionneuse").style.display = "none";
+      const video = e("vidVisionneuse");
+      if(video){video.pause();video.removeAttribute("src");video.load();}
     }
   });
 } catch (err) { console.warn(err); }
@@ -2029,7 +2050,7 @@ try {
     document.addEventListener("click", async (ev) => {
       const el = ev.target.closest("button, .story, img[data-preview]");
       if (!el) return;
-      if (el.matches(".story[data-story]")) return ouvrirVisionneuse(el.getAttribute("data-story"));
+      if (el.matches(".story[data-story]")) return ouvrirVisionneuse(el.getAttribute("data-story"), el.getAttribute("data-story-type"));
       if (el.matches("img[data-preview]")) return ouvrirVisionneuse(el.getAttribute("data-preview"));
       if (el.hasAttribute("data-download-video")) return telechargerVideo(el.getAttribute("data-download-video"), el.getAttribute("data-video-name"));
       if (el.hasAttribute("data-suppr-post")) return supprimerPost(el.getAttribute("data-suppr-post"));

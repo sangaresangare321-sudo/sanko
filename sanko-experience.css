@@ -119,3 +119,20 @@ body.sombre .sanko-chat-empty b{color:#eef4ee}
 body.sombre .sanko-chat-empty span{background:#304b3a;color:#fff}
 body.sombre #texteMessage{background:#20362a;color:#fff;border-color:#3a5042}
 @media(max-width:480px){.sanko-chat-log{max-height:56svh!important;min-height:200px}.sanko-chat-log .msg{max-width:90%}}
+
+/* SANKO Moments — stories photo et vidéo */
+.stories{gap:12px;overflow-x:auto;padding:7px 2px 12px;scroll-snap-type:x proximity}
+.story{position:relative;flex:0 0 94px;height:142px;overflow:hidden;border-radius:17px;background:#dce8dc;scroll-snap-align:start}
+.story>img,.story>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:15px}
+.story>div{position:absolute;z-index:2;left:7px;right:7px;bottom:8px;color:#fff;font-size:11px;font-weight:750;text-shadow:0 1px 5px #000}
+.story:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.6));pointer-events:none}
+.story-video{outline:2px solid var(--sanko-clay);outline-offset:2px}
+.story-play{position:absolute;z-index:2;left:50%;top:43%;transform:translate(-50%,-50%);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(21,61,50,.78);color:#fff;font-size:14px;backdrop-filter:blur(8px)}
+#visionneuse{z-index:1000;gap:12px;padding:20px;background:rgba(5,12,8,.96)}
+#visionneuse img,#visionneuse video{max-width:min(100%,560px);max-height:78svh;object-fit:contain;border-radius:16px;background:#000}
+#visionneuse video{width:min(100%,560px)}
+#visionneuse #btnFermerVisionneuse{min-width:120px}
+body.sombre .story{background:#263b2d}
+
+.sanko-moments-note{display:block;margin:5px 2px 0;color:var(--sanko-muted);font-size:11px}
+body.sombre .sanko-moments-note{color:#b9c8bd}
