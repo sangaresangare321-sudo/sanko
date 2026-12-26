@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-type Section={title:string;paragraphs:string[];items?:string[]};
+type Section={title:string;paragraphs?:string[];items?:string[]};
 const common={editor:"[Nom légal de l'éditeur de SANKO]",address:"[Adresse professionnelle]",email:"[Adresse e-mail officielle]",site:"[Adresse officielle de SANKO]"};
 export function LegalDocument({kind}:{kind:"confidentialite"|"conditions"}) {
  const privacy:Section[]=[
