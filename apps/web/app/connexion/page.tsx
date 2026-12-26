@@ -57,7 +57,7 @@ export default function ConnexionPage() {
       const { error } = await supabase.auth.mfa.verify({ factorId: mfaFactorId, challengeId: mfaChallengeId, code: mfaCode.trim() });
       if (error) throw error;
       const next = new URLSearchParams(window.location.search).get("next");
-      router.replace(next && next.startsWith("/") ? next : "/");
+      router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
       router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Code invalide. Réessayez.");
