@@ -588,12 +588,37 @@ var d=document.createElement('div');
       .replace(/"/g, "&quot;");
   }
 
-  function ecran(id){
-    document.querySelectorAll(".ecran").forEach((s) => s.classList.remove("actif"));
+  function ecran(id, gererHistorique = true){
     const cible = e(id);
-    if(cible) cible.classList.add("actif");
+    if(!cible || !cible.classList.contains("ecran")) return;
+    if(gererHistorique && (!history.state || history.state.sankoScreen !== id)){
+      history.pushState({sankoScreen:id}, "", location.href);
+    }
+    document.querySelectorAll(".ecran").forEach((s) => s.classList.remove("actif"));
+    cible.classList.add("actif");
     window.scrollTo(0, 0);
   }
+
+  // Navigation interne : le bouton Retour du téléphone revient à l'écran précédent.
+  // Une pression supplémentaire sur le premier écran ne ferme pas SANKO.
+  history.replaceState(
+    {sankoScreen:(document.querySelector(".ecran.actif") || {}).id || "ecranConnexion"},
+    "",
+    location.href
+  );
+  window.addEventListener("popstate", function(ev){
+    const precedent = ev.state && ev.state.sankoScreen;
+    if(precedent && e(precedent) && e(precedent).classList.contains("ecran")){
+      ecran(precedent, false);
+      return;
+    }
+    const actuel = document.querySelector(".ecran.actif");
+    history.pushState(
+      {sankoScreen:actuel ? actuel.id : "ecranConnexion"},
+      "",
+      location.href
+    );
+  });
 
   function aller(id){
     e("menu").style.display = "none";
