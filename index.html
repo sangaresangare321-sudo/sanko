@@ -270,6 +270,16 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
     <input id="descGroupe" placeholder="Description">
     <button type="button" id="btnCreerGroupe">Créer le groupe</button>
     <div id="listeGroupes"></div>
+    <div id="salonGroupe" class="carte sanko-group-room" style="display:none">
+      <div class="sanko-group-room-head">
+        <div><span class="sanko-eyebrow">SALON PUBLIC SANKO</span><h3 id="salonGroupeTitre">Discussion du groupe</h3></div>
+        <button type="button" class="btn gris petit" id="btnActualiserGroupe">Actualiser</button>
+      </div>
+      <p id="etatGroupe" class="petit" aria-live="polite"></p>
+      <div id="messagesGroupe" class="sanko-group-log" role="log" aria-live="polite" aria-label="Messages du groupe"></div>
+      <textarea id="texteMessageGroupe" rows="2" maxlength="4000" placeholder="Écris dans ce salon..." aria-label="Message du groupe"></textarea>
+      <button type="button" class="btn" id="btnEnvoyerMessageGroupe">Envoyer au groupe</button>
+    </div>
   </div>
 </section>
 
@@ -870,7 +880,9 @@ var d=document.createElement('div');
     e("menu").style.display = "none";
     ecran(id);
     if(!u) return;
+    if(id !== "ecranGroupes") fermerCanalGroupe().catch(() => {});
     if(id === "ecranAccueil") chargerTout();
+    if(id === "ecranGroupes") afficherGroupes();
     if(id === "ecranVideos") afficherVideos();
     if(id === "ecranLive") chargerLives();
     if(id === "ecranFondateur") chargerEspaceFondateur();
@@ -2085,6 +2097,7 @@ try {
       }
       if (el.hasAttribute("data-send-com")) return commenter(el.getAttribute("data-send-com"), el.getAttribute("data-owner"));
       if (el.id === "btnFermerProfilMembre" || el.id === "profilMembreModal") { e("profilMembreModal").style.display = "none"; return; }
+      if (el.hasAttribute("data-open-group")) return ouvrirGroupe(el.getAttribute("data-open-group"),el.getAttribute("data-group-name"));
       if (el.hasAttribute("data-open-profile")) return ouvrirProfilMembre(el.getAttribute("data-open-profile"));
       if (el.hasAttribute("data-toggle-ami")) { const id=el.getAttribute("data-toggle-ami"); await toggleAmi(id); if(e("profilMembreModal").style.display==="block") e("btnSuivreProfilMembre").textContent=amis.includes(id)?"✓ Suivi":"➕ Suivre"; return; }
       if (el.hasAttribute("data-bloquer")) { e("profilMembreModal").style.display="none"; return bloquer(el.getAttribute("data-bloquer")); }
@@ -2235,27 +2248,141 @@ traiterLienRecuperation()
       ecran(u ? "ecranAccueil" : "ecranConnexion", false);
     }
   });
+let sankoGroupRtClient = null;
+let sankoGroupChannel = null;
+let sankoGroupId = null;
+
+async function fermerCanalGroupe(){
+  if(sankoGroupRtClient && sankoGroupChannel){
+    try{await sankoGroupRtClient.removeChannel(sankoGroupChannel);}catch(err){console.warn("Fermeture salon SANKO :",err);}
+  }
+  sankoGroupChannel = null;
+  sankoGroupRtClient = null;
+  sankoGroupId = null;
+}
+
+function ajouterMessageGroupe(message){
+  const zone = document.getElementById("messagesGroupe");
+  if(!zone || !message || !message.id) return;
+  if(Array.from(zone.children).some(el => el.dataset.groupMessageId === String(message.id))) return;
+  const article = document.createElement("article");
+  article.className = "sanko-group-message " + (message.sender_id === (u && u.id) ? "moi" : "autre");
+  article.dataset.groupMessageId = String(message.id);
+  const auteur = document.createElement("strong");
+  auteur.textContent = message.sender_id === (u && u.id) ? "Toi" : getNomUser(message.sender_id);
+  const texte = document.createElement("p");
+  texte.textContent = message.texte || "";
+  const heure = document.createElement("time");
+  const date = message.created_at ? new Date(message.created_at) : null;
+  if(date && !Number.isNaN(date.getTime())){
+    heure.dateTime = message.created_at;
+    heure.textContent = date.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  }
+  article.append(auteur,texte);
+  if(heure.textContent) article.appendChild(heure);
+  zone.appendChild(article);
+  zone.scrollTop = zone.scrollHeight;
+}
+
 async function afficherGroupes() {
   const zone = document.getElementById("listeGroupes");
   if (!zone) return;
   try {
-    const { data } = await sb.from("groupes").select("*");
-    const liste = data || [];
-    zone.innerHTML = liste.length ? "" : "<p>Aucun groupe pour le moment.</p>";
+    const r = await sb.from("groupes").select("*");
+    if(r.error) throw new Error(r.error.message);
+    const liste = r.data || [];
+    zone.innerHTML = "";
+    if(!liste.length){
+      const vide=document.createElement("p");
+      vide.className="petit";
+      vide.textContent="Aucun salon pour le moment. Crée le premier espace de ta communauté.";
+      zone.appendChild(vide);
+      return;
+    }
     liste.forEach((g) => {
-      const d = document.createElement("div");
-      d.className = "carte";
+      const d = document.createElement("article");
+      d.className = "carte sanko-group-card";
       const t = document.createElement("strong");
-      t.textContent = g.nom || "";
+      t.textContent = g.nom || "Salon SANKO";
       const p = document.createElement("p");
-      p.textContent = g.description || "";
-      d.append(t, p);
+      p.textContent = g.description || "Un espace public pour échanger.";
+      const meta = document.createElement("small");
+      meta.textContent = "Salon public · Membres SANKO";
+      const bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.className = "btn sanko-group-open";
+      bouton.textContent = "Ouvrir le salon";
+      bouton.dataset.openGroup = g.id;
+      bouton.dataset.groupName = g.nom || "Salon SANKO";
+      d.append(t,p,meta,bouton);
       zone.appendChild(d);
     });
-  } catch (e) {
-    console.warn("Groupes ignorés :", e);
+  } catch (err) {
+    console.warn("Groupes indisponibles :", err);
+    zone.textContent = "Impossible de charger les salons. Réessaie dans un instant.";
   }
 }
+
+async function ouvrirGroupe(id, nom){
+  if(!u || !id) return alert("Connecte-toi pour rejoindre un salon SANKO.");
+  await fermerCanalGroupe();
+  sankoGroupId = id;
+  const room=document.getElementById("salonGroupe");
+  room.style.display="block";
+  document.getElementById("salonGroupeTitre").textContent=nom || "Salon SANKO";
+  const zone=document.getElementById("messagesGroupe");
+  zone.innerHTML="";
+  document.getElementById("etatGroupe").textContent="Chargement des messages…";
+  room.scrollIntoView({behavior:"smooth",block:"start"});
+  const r=await sb.from("group_messages").select("*").eq("group_id",id).order("created_at",{ascending:true}).limit(100);
+  if(r.error){
+    document.getElementById("etatGroupe").textContent="Ce salon n'est pas disponible : "+r.error.message;
+    return;
+  }
+  (r.data||[]).forEach(ajouterMessageGroupe);
+  document.getElementById("etatGroupe").textContent="Salon public · Messages synchronisés en direct.";
+  try{
+    if(!(await assurerJeton())) throw new Error("Session expirée.");
+    const sdk=await rtSdk();
+    sankoGroupRtClient=sdk.createClient(SB,CLE,{global:{headers:{Authorization:"Bearer "+jeton}},auth:{persistSession:false,autoRefreshToken:false}});
+    await sankoGroupRtClient.realtime.setAuth(jeton);
+    sankoGroupChannel=sankoGroupRtClient.channel("sanko-group-"+id)
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"group_messages",filter:"group_id=eq."+id},payload=>ajouterMessageGroupe(payload.new))
+      .subscribe(status=>{
+        if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+          document.getElementById("etatGroupe").textContent="Synchronisation en direct indisponible. Tu peux actualiser les messages.";
+        }
+      });
+  }catch(err){
+    console.warn("Realtime groupes indisponible :",err);
+    document.getElementById("etatGroupe").textContent="Mode actualisation manuelle : "+err.message;
+  }
+}
+
+async function envoyerMessageGroupe(){
+  const champ=document.getElementById("texteMessageGroupe");
+  const bouton=document.getElementById("btnEnvoyerMessageGroupe");
+  const texte=(champ.value||"").trim();
+  if(!texte || !sankoGroupId || !u) return;
+  bouton.disabled=true;
+  const r=await sb.from("group_messages").insert({group_id:sankoGroupId,sender_id:u.id,texte}).select("*").single();
+  if(r.error){
+    document.getElementById("etatGroupe").textContent="Message non envoyé : "+r.error.message;
+  }else{
+    champ.value="";
+    ajouterMessageGroupe(r.data);
+    document.getElementById("etatGroupe").textContent="Message envoyé.";
+  }
+  bouton.disabled=false;
+}
+
+document.getElementById("btnEnvoyerMessageGroupe")?.addEventListener("click",envoyerMessageGroupe);
+document.getElementById("btnActualiserGroupe")?.addEventListener("click",()=>{
+  if(sankoGroupId) ouvrirGroupe(sankoGroupId,document.getElementById("salonGroupeTitre").textContent);
+});
+document.getElementById("texteMessageGroupe")?.addEventListener("keydown",ev=>{
+  if(ev.key==="Enter"&&!ev.shiftKey){ev.preventDefault();envoyerMessageGroupe();}
+});
 document.getElementById("btnCreerGroupe")?.addEventListener("click", async () => {
   const nomEl = document.getElementById("nomGroupe");
   const descEl = document.getElementById("descGroupe");
