@@ -56,7 +56,8 @@ export default function ConnexionPage() {
       const supabase = createClient();
       const { error } = await supabase.auth.mfa.verify({ factorId: mfaFactorId, challengeId: mfaChallengeId, code: mfaCode.trim() });
       if (error) throw error;
-      router.replace("/");
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.replace(next && next.startsWith("/") ? next : "/");
       router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Code invalide. Réessayez.");
@@ -93,7 +94,7 @@ export default function ConnexionPage() {
       <h1 style={styles.heading}>Connectez-vous<br/>à votre monde.</h1>
       <p style={styles.sub}>Retrouvez vos proches et les communautés qui vous inspirent.</p>
       {mfaRequired ? <form onSubmit={event => { event.preventDefault(); void verifyMfa(); }} style={styles.form}>
-        <label style={styles.label}>Code de sécurité<input style={styles.input} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={mfaCode} onChange={e=>setMfaCode(e.target.value.replace(/\\D/g, ""))} placeholder="000000"/></label>
+        <label style={styles.label}>Code de sécurité<input style={styles.input} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={mfaCode} onChange={e=>setMfaCode(e.target.value.replace(/\D/g, ""))} placeholder="000000"/></label>
         {message && <p role="status" style={styles.message}>{message}</p>}
         <button disabled={loading || mfaCode.length !== 6} style={styles.submit}>{loading ? "Vérification…" : "Vérifier et continuer"}</button>
       </form> : <form onSubmit={submit} style={styles.form}>
