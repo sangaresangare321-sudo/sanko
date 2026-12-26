@@ -1222,6 +1222,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   }
 
   async function deconnexion(){
+    await fermerCanalGroupe();
     await sb.auth.signOut();
     u = null;
     destinataire = null;
