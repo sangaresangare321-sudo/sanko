@@ -70,9 +70,46 @@ jobs:
       - name: Verifier les scripts JavaScript secondaires
         run: |
           node --check auth.js
+          node --check extras.js
+          node --check i18n.js
+          node --check sw.js
           node --check v2/app.js
           node --check v2/core.js
           node --check supabase-config.js
+      - name: Verifier les pages légales et de sécurité publiques
+        run: |
+          python3 - << 'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import sys
+          VOID = {'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
+          FILES = ['index.html','privacy.html','terms.html','delete-account.html','child-safety.html']
+          class Check(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.stack=[]; self.errors=[]; self.ids=set(); self.duplicates=set()
+              def handle_starttag(self, tag, attrs):
+                  for k,v in attrs:
+                      if k == 'id':
+                          if v in self.ids: self.duplicates.add(v)
+                          self.ids.add(v)
+                  if tag not in VOID: self.stack.append((tag,self.getpos()[0]))
+              def handle_endtag(self, tag):
+                  if tag in VOID: return
+                  if not self.stack:
+                      self.errors.append(f"Ligne {self.getpos()[0]} : fermeture inattendue </{tag}>"); return
+                  opened,line=self.stack.pop()
+                  if opened != tag: self.errors.append(f"Ligne {self.getpos()[0]} : </{tag}> au lieu de </{opened}> ouvert ligne {line}")
+          failed=False
+          for filename in FILES:
+              parser=Check(); parser.feed(Path(filename).read_text(encoding='utf-8'))
+              for tag,line in parser.stack: parser.errors.append(f"<{tag}> ligne {line} non fermé")
+              for duplicate in parser.duplicates: parser.errors.append(f"id dupliqué : {duplicate}")
+              if parser.errors:
+                  failed=True; print(filename); [print(" -",e) for e in parser.errors]
+          if failed: sys.exit(1)
+          print("Pages principales, confidentialité, conditions, suppression et sécurité enfants : HTML vérifié")
+          PY
+
       - name: Verifier le JavaScript de v3
         run: node --check v3/app.js
       - name: Verifier les identifiants HTML de v3
