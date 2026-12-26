@@ -138,6 +138,9 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
       <summary style="cursor:pointer;font-weight:700;padding:8px">⋯ Plus d’options</summary>
       <div style="display:grid;gap:7px;margin-top:10px">
         <button type="button" class="btn gris" id="btnSignalerProfilMembre">🚩 Signaler ce profil</button>
+        <button type="button" class="btn gris" id="btnPartagerProfilMembre">↗️ Partager le profil</button>
+        <button type="button" class="btn gris" id="btnCopierLienProfilMembre">🔗 Copier le lien du profil</button>
+        <button type="button" class="btn gris" id="btnNotificationsProfilMembre">🔕 Masquer ses notifications</button>
         <button type="button" class="btn gris" id="btnBloquerProfilMembre">🚫 Bloquer ce membre</button>
       </div>
     </details>
@@ -1320,6 +1323,11 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     coms = res[3].data || [];
     amis = (res[4].data || []).map((x) => x.ami_id);
     bloques = (res[5].data || []).map((x) => x.bloque_id);
+    const profilPartage= new URLSearchParams(location.search).get("profile");
+    if(profilPartage && profilPartage!==u.id && users.some(x=>x.id===profilPartage)){
+      const url=new URL(location.href);url.searchParams.delete("profile");history.replaceState(history.state,"",url.pathname+url.search+url.hash);
+      await ouvrirProfilMembre(profilPartage);
+    }
     await afficherStories();
     afficherFil();
     afficherVideos();
@@ -1683,6 +1691,31 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     ).join("");
   }
 
+  function profilsSilencieux(){
+    try{return JSON.parse(localStorage.getItem("sankoProfilsSilencieux:"+u.id)||"[]");}catch(_){return [];}
+  }
+  function lienProfilMembre(id){
+    return location.origin + location.pathname + "?profile=" + encodeURIComponent(id);
+  }
+  async function copierLienProfilMembre(id){
+    const lien=lienProfilMembre(id);
+    try{await navigator.clipboard.writeText(lien);alert("Lien du profil copié.");}
+    catch(_){prompt("Copie le lien du profil :",lien);}
+  }
+  async function partagerProfilMembre(id){
+    const lien=lienProfilMembre(id), nom=getNomUser(id);
+    if(navigator.share){
+      try{await navigator.share({title:"Profil SANKO — "+nom,text:"Découvre le profil de "+nom+" sur SANKO.",url:lien});}
+      catch(err){if(err && err.name!=="AbortError") await copierLienProfilMembre(id);}
+    }else await copierLienProfilMembre(id);
+  }
+  function basculerNotificationsProfil(id){
+    const silencieux=profilsSilencieux(), estMuet=silencieux.includes(id);
+    const prochain=estMuet?silencieux.filter(x=>x!==id):[...silencieux,id];
+    localStorage.setItem("sankoProfilsSilencieux:"+u.id,JSON.stringify(prochain));
+    e("btnNotificationsProfilMembre").textContent=estMuet?"🔔 Masquer ses notifications":"🔔 Notifications masquées";
+    alert(estMuet?"Les notifications de ce membre seront de nouveau visibles dans SANKO.":"Les notifications de ce membre seront masquées dans ta liste SANKO sur cet appareil.");
+  }
   async function ouvrirProfilMembre(id){
     const profil = users.find(x => x.id === id);
     if(!profil || id === u.id) return;
@@ -1695,6 +1728,10 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     e("btnSuivreProfilMembre").textContent = amis.includes(id) ? "✓ Suivi" : "➕ Suivre";
     e("btnSignalerProfilMembre").setAttribute("data-signaler-user", id);
     e("btnBloquerProfilMembre").setAttribute("data-bloquer", id);
+    e("btnPartagerProfilMembre").setAttribute("data-share-profile",id);
+    e("btnCopierLienProfilMembre").setAttribute("data-copy-profile",id);
+    e("btnNotificationsProfilMembre").setAttribute("data-toggle-profile-notifs",id);
+    e("btnNotificationsProfilMembre").textContent=profilsSilencieux().includes(id)?"🔔 Réactiver ses notifications":"🔕 Masquer ses notifications";
     e("profilMembreModal").style.display = "block";
   }
 
@@ -1768,7 +1805,8 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       .eq("user_id", u.id)
       .order("created_at", { ascending: false })
       .limit(30);
-    const liste = r.data || [];
+    const silencieux=profilsSilencieux();
+    const liste = (r.data || []).filter(n=>!n.acteur_id || !silencieux.includes(n.acteur_id));
     e("listeNotifs").innerHTML = liste.length
       ? liste.map((n) => '<div class="ligne"><span>' + esc(n.texte) + '</span></div>').join("")
       : "<small>Aucune notification.</small>";
@@ -1922,6 +1960,9 @@ try {
       if (el.hasAttribute("data-suppr-post")) return supprimerPost(el.getAttribute("data-suppr-post"));
       if (el.hasAttribute("data-signaler-post")) return signalerPost(el.getAttribute("data-signaler-post"));
       if (el.hasAttribute("data-signaler-user")) { e("profilMembreModal").style.display="none"; return signalerUtilisateur(el.getAttribute("data-signaler-user")); }
+      if (el.hasAttribute("data-share-profile")) return partagerProfilMembre(el.getAttribute("data-share-profile"));
+      if (el.hasAttribute("data-copy-profile")) return copierLienProfilMembre(el.getAttribute("data-copy-profile"));
+      if (el.hasAttribute("data-toggle-profile-notifs")) { basculerNotificationsProfil(el.getAttribute("data-toggle-profile-notifs")); const id=el.getAttribute("data-toggle-profile-notifs"); e("btnNotificationsProfilMembre").textContent=profilsSilencieux().includes(id)?"🔔 Réactiver ses notifications":"🔕 Masquer ses notifications"; return; }
       if (el.hasAttribute("data-report-story")) return signalerContenu("story", el.getAttribute("data-report-story"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-report-comment")) return signalerContenu("comment", el.getAttribute("data-report-comment"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-report-live-comment")) return signalerContenu("live_comment", el.getAttribute("data-report-live-comment"), el.getAttribute("data-owner"));
