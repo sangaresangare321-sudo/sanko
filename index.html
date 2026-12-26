@@ -731,28 +731,30 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
 
   async function toggleLike(postId, ownerId){
     const exist = likes.find((l) => l.post_id === postId && l.user_id === u.id);
-    if(exist){
-      await sb.from("likes").delete().eq("id", exist.id);
-    }else{
-      await sb.from("likes").insert({ post_id: postId, user_id: u.id });
-      await notifier(ownerId, (u.prenom || u.nom || "Quelqu'un") + " a aimé ta publication.");
-    }
-    chargerTout();
+    const r = exist
+      ? await sb.from("likes").delete().eq("id", exist.id)
+      : await sb.from("likes").insert({ post_id: postId, user_id: u.id });
+    if(r.error){ alert("Impossible de modifier le J’aime : " + r.error.message); return; }
+    if(!exist) await notifier(ownerId, (u.prenom || u.nom || "Quelqu'un") + " a aimé ta publication.");
+    await chargerTout();
   }
 
   async function commenter(postId, ownerId){
     const inp = e("inCom" + postId);
     const texte = inp ? inp.value.trim() : "";
     if(!texte) return;
-    await sb.from("commentaires").insert({ post_id: postId, user_id: u.id, texte });
+    const r = await sb.from("commentaires").insert({ post_id: postId, user_id: u.id, texte });
+    if(r.error){ alert("Commentaire non envoyé : " + r.error.message); return; }
+    if(inp) inp.value = "";
     await notifier(ownerId, (u.prenom || u.nom || "Quelqu'un") + " a commenté : " + texte);
-    chargerTout();
+    await chargerTout();
   }
 
   async function supprimerPost(id){
     if(!confirm("Supprimer cette publication ?")) return;
-    await sb.from("posts").delete().eq("id", id);
-    chargerTout();
+    const r = await sb.from("posts").delete().eq("id", id);
+    if(r.error){ alert("Publication non supprimée : " + r.error.message); return; }
+    await chargerTout();
   }
 
   function partagerPost(id){
@@ -763,8 +765,9 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
 
   async function signalerPost(id){
     const raison = prompt("Pourquoi signales-tu cette publication ?");
-    if(!raison) return;
-    await sb.from("signalements").insert({ post_id: id, user_id: u.id, raison });
+    if(!raison || !raison.trim()) return;
+    const r = await sb.from("signalements").insert({ post_id: id, user_id: u.id, raison: raison.trim() });
+    if(r.error){ alert("Signalement non envoyé : " + r.error.message); return; }
     alert("Signalement envoyé.");
   }
 
@@ -875,10 +878,11 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   async function envoyerMessage(){
     const texte = e("texteMessage").value.trim();
     if(!texte || !destinataire) return;
-    await sb.from("messages").insert({ expediteur_id: u.id, destinataire_id: destinataire, texte });
-    await notifier(destinataire, (u.prenom || u.nom || "Quelqu'un") + " t'a envoyé un message.");
+    const r = await sb.from("messages").insert({ expediteur_id: u.id, destinataire_id: destinataire, texte });
+    if(r.error){ alert("Message non envoyé : " + r.error.message); return; }
     e("texteMessage").value = "";
-    ouvrirChat(destinataire);
+    await notifier(destinataire, (u.prenom || u.nom || "Quelqu'un") + " t'a envoyé un message.");
+    await ouvrirChat(destinataire);
   }
 
   async function chargerNotifs(){
@@ -913,14 +917,15 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   const bio = e("profilBio").value.trim();
   const ville = e("profilVille").value.trim();
   const visibilite = e("profilVisibilite").value;
-  await sb.from("profiles")
+  const r = await sb.from("profiles")
     .update({ prenom, nom, bio, ville, visibilite })
     .eq("id", u.id);
+  if(r.error){ alert("Profil non enregistré : " + r.error.message); return; }
   u.prenom = prenom; u.nom = nom; u.bio = bio;
   u.ville = ville; u.visibilite = visibilite;
   e("bienvenue").textContent = "Bonjour " + (u.prenom || u.nom || "membre") + " 👋";
   alert("Profil enregistré !");
-  chargerTout();
+  await chargerTout();
   }
   
 
