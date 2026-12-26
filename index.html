@@ -1738,7 +1738,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     const compte=new Map();
     for(const post of posts){
       const texte=String(post.texte||post.content||"");
-      for(const match of texte.matchAll(/#([\\p{L}\\p{N}_]{2,30})/gu)){
+      for(const match of texte.matchAll(/#([\p{L}\p{N}_]{2,30})/gu)){
         const tag=match[1].toLocaleLowerCase();
         compte.set(tag,(compte.get(tag)||0)+1);
       }
@@ -2138,7 +2138,7 @@ try {
       if (el.hasAttribute("data-trend")) { e("recherche").value="#" + el.getAttribute("data-trend"); chercher(); return; }
       if (el.hasAttribute("data-open-post")) {
         const id=el.getAttribute("data-open-post");
-        aller("ecranAccueil");
+        ecran("ecranAccueil");
         window.setTimeout(()=>{
           const card=Array.from(document.querySelectorAll("[data-post-card]")).find(node=>node.dataset.postCard===id);
           if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.classList.add("sanko-post-highlight");window.setTimeout(()=>card.classList.remove("sanko-post-highlight"),1800);}
