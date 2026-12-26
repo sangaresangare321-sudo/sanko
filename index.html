@@ -922,12 +922,11 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   }
 
   async function toggleAmi(id){
-    if(amis.includes(id)){
-      await sb.from("amis").delete().eq("user_id", u.id).eq("ami_id", id);
-    }else{
-      await sb.from("amis").insert({ user_id: u.id, ami_id: id });
-      await notifier(id, (u.prenom || u.nom || "Quelqu'un") + " s'est abonné à toi.");
-    }
+    const r = amis.includes(id)
+      ? await sb.from("amis").delete().eq("user_id", u.id).eq("ami_id", id)
+      : await sb.from("amis").insert({ user_id: u.id, ami_id: id });
+    if(r.error){ alert("Relation impossible : " + r.error.message); return; }
+    if(!amis.includes(id)) await notifier(id, (u.prenom || u.nom || "Quelqu'un") + " s'est abonné à toi.");
     await chargerTout();
     chercher();
   }
@@ -947,7 +946,8 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
 
   async function bloquer(id){
     if(!confirm("Bloquer cette personne ?")) return;
-    await sb.from("bloques").insert({ user_id: u.id, bloque_id: id });
+    const r = await sb.from("bloques").insert({ user_id: u.id, bloque_id: id });
+    if(r.error){ alert("Blocage impossible : " + r.error.message); return; }
     await chargerTout();
     chercher();
   }
@@ -966,7 +966,8 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   }
 
   async function debloquer(id){
-    await sb.from("bloques").delete().eq("user_id", u.id).eq("bloque_id", id);
+    const r = await sb.from("bloques").delete().eq("user_id", u.id).eq("bloque_id", id);
+    if(r.error){ alert("Déblocage impossible : " + r.error.message); return; }
     await chargerTout();
     voirBloques();
   }
@@ -1043,7 +1044,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   const ville = e("profilVille").value.trim();
   const visibilite = e("profilVisibilite").value;
   const r = await sb.from("profiles")
-    .update({ prenom, nom, bio, ville, visibilite })
+    .update({ prenom, nom, full_name: (prenom + " " + nom).trim(), bio, ville, visibilite })
     .eq("id", u.id);
   if(r.error){ alert("Profil non enregistré : " + r.error.message); return; }
   u.prenom = prenom; u.nom = nom; u.bio = bio;
@@ -1063,7 +1064,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     e("mesPosts").innerHTML = miens.map((p) =>
       '<div class="carte post">' +
         (p.texte ? '<p>' + esc(p.texte) + '</p>' : '') +
-        (p.media ? (p.type_media === "video" ? '<video controls src="' + esc(p.media) + '"></video>' : '<img src="' + esc(p.media) + '" alt="Média">') : '') +
+        ((p.media_url || p.media) ? ((p.media_type || p.type_media) === "video" ? '<video controls playsinline src="' + esc(p.media_url || p.media) + '"></video>' : '<img src="' + esc(p.media_url || p.media) + '" alt="Média">') : '') +
         '<button type="button" class="btn gris petit" style="margin-top:8px" data-suppr-post="' + esc(p.id) + '">🗑️ Supprimer</button>' +
       '</div>'
     ).join("");
@@ -1178,15 +1179,23 @@ async function chargerExtra(){
 }
 document.addEventListener("click", () => setTimeout(chargerExtra, 600));
 
-document.addEventListener("change", ev => {
+document.addEventListener("change", async ev => {
   if(ev.target.id !== "fichierCouverture") return;
-  const lecteur = new FileReader();
-  lecteur.onload = async () => {
-    e("couvertureProfil").src = lecteur.result;
-    await sb.from("profiles").update({ couverture: lecteur.result }).eq("id", u.id);
+  const file = ev.target.files && ev.target.files[0];
+  if(!file) return;
+  if(!u) return alert("Connecte-toi avant de modifier ta couverture.");
+  if(!file.type.startsWith("image/")) return alert("Choisis une image pour ta couverture.");
+  try{
+    const url = await envoyerMedia(file, "profiles");
+    const r = await sb.from("profiles").update({ couverture: url }).eq("id", u.id);
+    if(r.error) throw new Error(r.error.message);
+    e("couvertureProfil").src = url;
     alert("Couverture enregistrée !");
-  };
-  lecteur.readAsDataURL(ev.target.files[0]);
+  }catch(err){
+    alert("Couverture non enregistrée : " + err.message);
+  }finally{
+    ev.target.value = "";
+  }
 });
 
 document.addEventListener("click", async ev => {
