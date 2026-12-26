@@ -352,7 +352,12 @@ body.sombre .fondateur-stats>div{background:#303236}
   </div>
   <div class="carte">
     <h3>Comment les revenus seront comptabilisés</h3>
-    <p class="petit">Les crédits seront ajoutés uniquement après vérification côté serveur des paiements réels : abonnements, cadeaux Live et autres revenus autorisés. Aucun montant ne sera inventé ou crédité depuis le navigateur.</p>
+    <p class="petit">Les crédits seront ajoutés uniquement après vérification côté serveur des paiements réels. Aucun montant ne sera inventé ou crédité depuis le navigateur.</p>
+  </div>
+  <div class="carte">
+    <h3>Toutes les sources de revenus prévues</h3>
+    <p class="petit">Les idées ci-dessous sont enregistrées dans le système. Elles ne sont pas encore actives tant que le paiement, les règles et les contrôles ne sont pas opérationnels.</p>
+    <div id="fondateurSources"><p class="petit">Chargement des sources…</p></div>
   </div>
 </section>
 
@@ -1879,6 +1884,23 @@ async function chargerEspaceFondateur(){
     e("fondateurAttente").textContent=formaterXof(data.pending_xof);
     e("fondateurTotal").textContent=formaterXof(data.total_earned_xof);
     etat.textContent="Portefeuille en XOF · données privées du compte connecté.";
+    const sourcesBox=e("fondateurSources");sourcesBox.replaceChildren();
+    const streams=Array.isArray(data.revenue_streams)?data.revenue_streams:[];
+    const order=["Membres","Créateurs","Publicité","Commerce","Services","Événements","Partenariats","Professionnels","Autres"];
+    const grouped={};
+    streams.forEach(s=>{(grouped[s.category]||(grouped[s.category]=[])).push(s);});
+    order.concat(Object.keys(grouped).filter(k=>!order.includes(k))).forEach(category=>{
+      if(!grouped[category]||!grouped[category].length)return;
+      const heading=document.createElement("h4");heading.textContent=category;sourcesBox.appendChild(heading);
+      grouped[category].forEach(s=>{
+        const line=document.createElement("div");line.className="fondateur-ligne";
+        const left=document.createElement("div"), title=document.createElement("strong"), desc=document.createElement("small");
+        title.textContent=s.label;desc.textContent=s.description;left.append(title,desc);
+        const state=document.createElement("small");state.textContent=s.state==="active"?"Actif":s.state==="ready"?"Prêt":s.state==="paused"?"En pause":"Prévu";
+        line.append(left,state);sourcesBox.appendChild(line);
+      });
+    });
+
     const hist=e("fondateurHistorique");
     hist.replaceChildren();
     const entries=Array.isArray(data.entries)?data.entries:[];
