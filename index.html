@@ -1766,7 +1766,7 @@ async function connecterLive(id,role,titre){
   if(role==="host"){await room.localParticipant.setCameraEnabled(true);await room.localParticipant.setMicrophoneEnabled(true);room.localParticipant.videoTrackPublications.forEach(p=>{if(p.track){const el=p.track.attach();el.autoplay=true;el.playsInline=true;media.prepend(el);}});e("etatConnexionLive").textContent="Tu es en direct. Caméra et micro activés.";}
   else e("etatConnexionLive").textContent="Tu regardes le direct.";
   await chargerComLive(id);e("etatLive").textContent="";e("zoneLiveActif").scrollIntoView({behavior:"smooth"});
- }catch(err){console.error(err);e("etatLive").textContent=err.message||"Connexion impossible.";await quitterLive(true);}
+ }catch(err){console.error(err);e("etatLive").textContent=err.message||"Connexion impossible.";if(role==="host"){await sb.from("lives").update({status:"ended",ended_at:new Date().toISOString()}).eq("id",id);}await quitterLive(true);}
 }
 async function demarrerLive(){
  if(!u)return alert("Connecte-toi d'abord.");const titre=(e("titreLive").value||"").trim()||"Mon direct Sanko";
@@ -1791,7 +1791,7 @@ async function envoyerComLive(){
 e("btnDemarrerLive")?.addEventListener("click",demarrerLive);
 e("btnRafraichirLives")?.addEventListener("click",chargerLives);
 e("btnTerminerLive")?.addEventListener("click",terminerLive);
-e("btnQuitterLive")?.addEventListener("click",async()=>{await quitterLive(true);await chargerLives();});
+e("btnQuitterLive")?.addEventListener("click",async()=>{if(sankoLive&&sankoLive.role==="host"){await terminerLive();}else{await quitterLive(true);await chargerLives();}});
 e("btnEnvoyerCommentaireLive")?.addEventListener("click",envoyerComLive);
 e("texteCommentaireLive")?.addEventListener("keydown",ev=>{if(ev.key==="Enter")envoyerComLive();});
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-live-join]");if(b){const c=b.closest(".live-tuile"),t=c?.querySelector("h3")?.textContent.replace(/^🔴\s*/,"")||"Sanko Live";connecterLive(b.dataset.liveJoin,b.dataset.liveRole,t);}});
