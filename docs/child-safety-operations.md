@@ -1,0 +1,39 @@
+# Procédure interne — sécurité des enfants et modération SANKO
+
+Cette procédure accompagne la page publique `child-safety.html` et les formulaires de signalement. Elle doit être appliquée par la personne responsable de la sécurité de SANKO.
+
+## Contact désigné
+
+- Point de contact sécurité des enfants : SANKO Child Safety Contact
+- Adresse : sangaresangare321@gmail.com
+- Cette adresse doit être surveillée et rester accessible pour les notifications Google Play et les signalements urgents.
+
+## File de signalements
+
+Les signalements sont stockés dans les tables suivantes :
+- `public.user_reports` : signalements de comptes.
+- `public.content_reports` : stories, commentaires, messages et commentaires Live.
+- `public.signalements` : signalements de publications existants.
+
+Les comptes ordinaires peuvent créer des signalements mais ne peuvent pas lire ces tables. La revue doit être effectuée avec un accès administrateur sécurisé au projet Supabase. Ne jamais exposer une clé de service dans l'application, dans le dépôt ou dans une conversation.
+
+## Rythme et traitement
+
+1. Consulter les nouvelles lignes de signalement chaque jour et traiter immédiatement les signalements urgents liés à la sécurité d'un enfant.
+2. Examiner le compte et le contenu signalés sans télécharger, copier, republier ou transmettre de contenu CSAM.
+3. En cas de violation, rendre le contenu inaccessible, suspendre ou supprimer le compte concerné et empêcher la récidive.
+4. Pour un cas confirmé de CSAE/CSAM, préserver uniquement les informations minimales nécessaires de façon sécurisée et signaler le cas aux autorités compétentes conformément aux lois applicables, notamment à l'autorité régionale concernée et au NCMEC lorsque cela s'applique.
+5. Consigner la décision et passer le statut du signalement à `reviewing`, `actioned` ou `dismissed` par un accès administrateur.
+6. Répondre au membre lorsque cela est approprié, sans divulguer d'informations sensibles sur une enquête ou une victime.
+
+## Mesures de sécurité
+
+- Ne jamais demander à un membre d'envoyer une image ou vidéo suspecte en pièce jointe.
+- Ne jamais partager ou conserver des copies inutiles de contenu illégal.
+- Limiter l'accès aux signalements au personnel autorisé.
+- Réexaminer régulièrement les règles, les moyens de signalement et les procédures de réponse.
+- Garder le contact de sécurité actif et surveillé.
+
+## Limite actuelle à lever avant la production
+
+La collecte des signalements et les actions de signalement/blocage sont en place, mais SANKO ne dispose pas encore d'un tableau de modération intégré ni d'alertes automatiques. La revue doit donc être opérée manuellement avec un accès administrateur sécurisé jusqu'à la mise en place d'un outil de modération. Ne pas s'auto-certifier dans Play Console tant que cette procédure n'est pas réellement organisée et appliquée.
