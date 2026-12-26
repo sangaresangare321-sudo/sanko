@@ -127,20 +127,20 @@ async function publier() {
   if (!moi) { const r = await supabase.auth.getUser(); moi = r.data.user; }
 if (!moi) { message.textContent = "Non connecté"; return; }
   btnPublier.textContent = "Publication...";
-  const essais = [
-    { author_id: moi.id, content: texte, media_url: champMedia.value.trim() || null },
-    { user_id: moi.id, content: texte, media_url: champMedia.value.trim() || null },
-    { author_id: moi.id, texte: texte, media: champMedia.value.trim() || null },
-    { user_id: moi.id, texte: texte, media: champMedia.value.trim() || null }
-  ];
-  let ok = false, derniereErreur = null;
-  for (const essai of essais) {
-    const { error } = await supabase.from("posts").insert(essai);
-    if (!error) { ok = true; break; }
-    derniereErreur = error;
-  }
+  const media = champMedia.value.trim() || null;
+  const mediaType = media && /\.(mp4|webm)(?:[?#]|$)/i.test(media) ? "video" : (media ? "image" : null);
+  const { error: publicationError } = await supabase.from("posts").insert({
+    author_id: moi.id,
+    user_id: moi.id,
+    content: texte,
+    texte,
+    media_url: media,
+    media,
+    media_type: mediaType,
+    type_media: mediaType
+  });
   btnPublier.textContent = "Publier";
-  if (!ok) { message.textContent = "Erreur publication : " + derniereErreur.message; return; }
+  if (publicationError) { message.textContent = "Erreur publication : " + publicationError.message; return; }
   champTexte.value = ""; champMedia.value = "";
   message.textContent = "Publié ✅";
   await charger();
