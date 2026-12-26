@@ -3,28 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sanko</title>
+<meta name="theme-color" content="#07130d">
+<title>SANKO — Réseau social</title>
 <link rel="stylesheet" href="style.css">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="../manifest.json">
 </head>
 <body>
-  <header><h1>Sanko</h1></header>
+<header><h1>SANKO</h1></header>
 <main>
-<section id="authSection">
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Mot de passe">
-<button id="loginBtn">Se connecter</button>
-<button id="signupBtn">Créer un compte</button>
-<p id="msg"></p>
-</section>
-<section id="appSection" hidden>
-<button id="logoutBtn">Se déconnecter</button>
-<textarea id="postText" placeholder="Quoi de neuf ?"></textarea>
-<button id="publishBtn">Publier</button>
-<div id="feed"></div>
-</section>
+  <section id="authSection" aria-labelledby="authTitle">
+    <h2 id="authTitle">Bienvenue sur SANKO</h2>
+    <p>Connecte-toi ou crée ton compte pour rejoindre la communauté.</p>
+    <label for="email">Adresse e-mail</label>
+    <input id="email" type="email" autocomplete="email" placeholder="nom@exemple.com" required>
+    <label for="password">Mot de passe</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="8 caractères minimum" required>
+    <button id="loginBtn" type="button">Se connecter</button>
+    <button id="signupBtn" type="button">Créer un compte</button>
+    <p id="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="appSection" hidden aria-label="Fil d'actualité">
+    <div class="account-bar">
+      <h2>Fil d'actualité</h2>
+      <button id="logoutBtn" type="button">Se déconnecter</button>
+    </div>
+    <label for="postText">Quoi de neuf ?</label>
+    <textarea id="postText" rows="4" maxlength="5000" placeholder="Partage une idée avec la communauté…"></textarea>
+    <button id="publishBtn" type="button">Publier</button>
+    <div id="feed" aria-live="polite"></div>
+  </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../supabase-config.js"></script><script type="module" src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
