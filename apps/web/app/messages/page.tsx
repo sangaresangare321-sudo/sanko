@@ -10,7 +10,8 @@ type DirectMessage = {
   id: string; expediteur_id: string | null; destinataire_id: string; texte: string; created_at: string;
 };
 
-export default async function MessagesPage() {
+export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ to?: string }> }) {
+  const params = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/connexion");
@@ -24,5 +25,5 @@ export default async function MessagesPage() {
   ]);
   const profiles = ((profilesData ?? []) as Profile[]).filter(profile => profile.id !== user.id);
   const messages = (messagesData ?? []) as DirectMessage[];
-  return <MessagesInbox currentUserId={user.id} profiles={profiles} initialMessages={messages} />;
+  return <MessagesInbox currentUserId={user.id} profiles={profiles} initialMessages={messages} initialSelectedId={params.to ?? ""} />;
 }

@@ -28,13 +28,14 @@ function initials(value: string) {
   return value.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]?.toUpperCase()).join("") || "S";
 }
 
-export default function MessagesInbox({ currentUserId, profiles, initialMessages }: {
+export default function MessagesInbox({ currentUserId, profiles, initialMessages, initialSelectedId }: {
   currentUserId: string;
   profiles: Profile[];
   initialMessages: DirectMessage[];
+  initialSelectedId: string;
 }) {
   const [messages, setMessages] = useState(initialMessages);
-  const [selectedId, setSelectedId] = useState("");
+  const [selectedId, setSelectedId] = useState(initialSelectedId);
   const [search, setSearch] = useState("");
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
