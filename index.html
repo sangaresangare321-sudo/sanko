@@ -532,7 +532,7 @@ var d=document.createElement('div');
 
   function getPhotoUser(id){
     const x = users.find((y) => y.id === id);
-    return (x && x.photo && x.photo.indexOf("via.placeholder.com") === -1) ? x.photo : AVATAR_DEFAUT;
+    return (x && (x.photoAffiche || x.photo) && (x.photoAffiche || x.photo).indexOf("via.placeholder.com") === -1) ? (x.photoAffiche || x.photo) : AVATAR_DEFAUT;
   }
 
   function ouvrirVisionneuse(src){
@@ -573,7 +573,34 @@ var d=document.createElement('div');
     });
     const data = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(data.message || data.error || "Envoi du média impossible.");
-    return SB + "/storage/v1/object/public/media/" + cheminUrl;
+    return chemin;
+  }
+
+  async function obtenirUrlMedia(valeur){
+    if(!valeur || typeof valeur !== "string" || valeur.startsWith("data:")) return valeur || "";
+    const marqueur = "/storage/v1/object/public/media/";
+    let chemin = valeur;
+    const index = valeur.indexOf(marqueur);
+    if(index >= 0){
+      try{ chemin = decodeURIComponent(valeur.slice(index + marqueur.length).split("?")[0]); }
+      catch(_){ chemin = valeur.slice(index + marqueur.length).split("?")[0]; }
+    }else if(/^https?:\/\//i.test(valeur)){
+      return valeur;
+    }
+    if(!(await assurerJeton()) && jeton) return "";
+    const cheminUrl = chemin.split("/").map(encodeURIComponent).join("/");
+    try{
+      const r = await fetch(SB + "/storage/v1/object/sign/media/" + cheminUrl, {
+        method:"POST",
+        headers:entetes(),
+        body:JSON.stringify({ expiresIn:3600 })
+      });
+      const data = await r.json().catch(() => ({}));
+      if(!r.ok) return "";
+      let url = data.signedURL || data.signedUrl || "";
+      if(url.startsWith("/")) url = SB + (url.startsWith("/storage/") ? url : "/storage/v1" + url);
+      return url;
+    }catch(_){ return ""; }
   }
 
   async function notifier(cible, texte){
@@ -730,6 +757,8 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     }
     users = res[0].data || [];
     posts = res[1].data || [];
+    await Promise.all(users.map(async (x) => { x.photoAffiche = await obtenirUrlMedia(x.photo); }));
+    await Promise.all(posts.map(async (x) => { x.mediaAffiche = await obtenirUrlMedia(x.media_url || x.media); }));
     likes = res[2].data || [];
     coms = res[3].data || [];
     amis = (res[4].data || []).map((x) => x.ami_id);
@@ -764,13 +793,14 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       return;
     }
     const liste = (r.data || []).filter((s) => !bloques.includes(s.author_id));
+    await Promise.all(liste.map(async (s) => { s.mediaAffiche = await obtenirUrlMedia(s.media_url); }));
     if(!liste.length){
       e("stories").innerHTML = "<small>Aucune story pour l'instant.</small>";
       return;
     }
     e("stories").innerHTML = liste.map((s) =>
-      '<div class="story" data-story="' + esc(s.media_url) + '">' +
-        '<img src="' + esc(s.media_url) + '" alt="Story">' +
+      '<div class="story" data-story="' + esc(s.mediaAffiche) + '">' +
+        '<img src="' + esc(s.mediaAffiche) + '" alt="Story">' +
         '<div>' + esc(getNomUser(s.author_id).split(" ")[0]) + '</div>' +
       '</div>'
     ).join("");
@@ -819,7 +849,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       const pLikes = likes.filter((l) => l.post_id === p.id);
       const jaiLike = pLikes.some((l) => l.user_id === u.id);
       const pComs = coms.filter((c) => c.post_id === p.id);
-      const mediaUrl = p.media_url || p.media;
+      const mediaUrl = p.mediaAffiche || p.media_url || p.media;
       const mediaType = p.media_type || p.type_media;
       const mediaHtml = mediaUrl
         ? (mediaType === "video"
@@ -1064,7 +1094,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     e("mesPosts").innerHTML = miens.map((p) =>
       '<div class="carte post">' +
         (p.texte ? '<p>' + esc(p.texte) + '</p>' : '') +
-        ((p.media_url || p.media) ? ((p.media_type || p.type_media) === "video" ? '<video controls playsinline src="' + esc(p.media_url || p.media) + '"></video>' : '<img src="' + esc(p.media_url || p.media) + '" alt="Média">') : '') +
+        ((p.mediaAffiche || p.media_url || p.media) ? ((p.media_type || p.type_media) === "video" ? '<video controls playsinline src="' + esc(p.mediaAffiche || p.media_url || p.media) + '"></video>' : '<img src="' + esc(p.mediaAffiche || p.media_url || p.media) + '" alt="Média">') : '') +
         '<button type="button" class="btn gris petit" style="margin-top:8px" data-suppr-post="' + esc(p.id) + '">🗑️ Supprimer</button>' +
       '</div>'
     ).join("");
@@ -1188,7 +1218,7 @@ async function chargerExtra(){
   extraChargePour = u.id;
   e("profilVille").value = data.ville || "";
   e("profilVisibilite").value = data.visibilite || "public";
-  if(data.couverture) e("couvertureProfil").src = data.couverture;
+  if(data.couverture) e("couvertureProfil").src = await obtenirUrlMedia(data.couverture);
   e("membreDepuis").textContent = "Membre depuis le " +
     new Date(data.created_at).toLocaleDateString("fr-FR");
   const naissance = localStorage.getItem("dateNaissance");
@@ -1209,7 +1239,7 @@ document.addEventListener("change", async ev => {
     const url = await envoyerMedia(file, "profiles");
     const r = await sb.from("profiles").update({ couverture: url }).eq("id", u.id);
     if(r.error) throw new Error(r.error.message);
-    e("couvertureProfil").src = url;
+    e("couvertureProfil").src = await obtenirUrlMedia(url);
     alert("Couverture enregistrée !");
   }catch(err){
     alert("Couverture non enregistrée : " + err.message);
