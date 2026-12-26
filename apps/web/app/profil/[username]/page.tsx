@@ -44,7 +44,7 @@ export default async function ProfilePage({params}:{params:Promise<{username:str
             <span><b style={{color:"#f4f8f5"}}>{followersCount}</b> abonnés</span>
             <span><b style={{color:"#f4f8f5"}}>{followingCount}</b> abonnements</span>
           </div>
-          {user?.id!==profile.id&&<FollowButton profileId={profile.id} initialFollowing={isFollowing} signedIn={Boolean(user)}/ >}
+          {user?.id!==profile.id&&<FollowButton profileId={profile.id} initialFollowing={isFollowing} signedIn={Boolean(user)} />}
           {profile.ville&&<p style={{color:"#9baaa1",fontSize:13}}>⌖ {profile.ville}</p>}
           {user?.id===profile.id&&<Link href="/parametres/profil" style={{display:"inline-block",marginTop:12,padding:"10px 14px",borderRadius:10,background:"#20d58a",color:"#062014",textDecoration:"none",fontWeight:800}}>Modifier mon profil</Link>}
         </div>
