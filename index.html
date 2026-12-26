@@ -1942,7 +1942,7 @@ try {
 } catch (err) { console.warn(err); }
 
   try {
-    document.addEventListener("click", (ev) => {
+    document.addEventListener("click", async (ev) => {
       const el = ev.target.closest("button, .story, img[data-preview]");
       if (!el) return;
       if (el.matches(".story[data-story]")) return ouvrirVisionneuse(el.getAttribute("data-story"));
