@@ -658,7 +658,7 @@ var d=document.createElement('div');
       return true;
     }
     const erreur=params.get("error_description")||params.get("error");
-    if(erreur){history.replaceState({},document.title,location.pathname+location.search);const etat=document.getElementById("etatConnexion");if(etat)etat.textContent="Connexion Google impossible : "+erreur;}
+    if(erreur){localStorage.removeItem("sankoGoogleOAuthPending");history.replaceState({},document.title,location.pathname+location.search);const etat=document.getElementById("etatConnexion");if(etat)etat.textContent="Connexion Google impossible : "+erreur;}
     return false;
   }
   function commencerConnexionGoogle(){
