@@ -1193,6 +1193,46 @@ try {
     });
   } catch (err) { console.warn(err); }
 
+  async function traiterLienRecuperation(){
+    const params = new URLSearchParams(location.hash.replace(/^#/, ""));
+    if(params.get("type") !== "recovery") return false;
+    const accessToken = params.get("access_token");
+    const tokenRefresh = params.get("refresh_token");
+    if(!accessToken){
+      alert("Lien de récupération invalide ou expiré. Demande un nouvel email.");
+      history.replaceState({}, document.title, location.pathname + location.search);
+      return true;
+    }
+    enregistrerSession({
+      access_token:accessToken,
+      refresh_token:tokenRefresh || "",
+      expires_in:Number(params.get("expires_in") || 3600)
+    });
+    const nouveau = prompt("Choisis ton nouveau mot de passe (8 caractères minimum).");
+    if(!nouveau || nouveau.length < 8){
+      effacerSession();
+      history.replaceState({}, document.title, location.pathname + location.search);
+      alert("Mot de passe non modifié. Tu peux demander un nouveau lien si nécessaire.");
+      return true;
+    }
+    try{
+      const r = await fetch(SB + "/auth/v1/user", {
+        method:"PUT",
+        headers:entetes(),
+        body:JSON.stringify({ password:nouveau })
+      });
+      const data = await r.json().catch(() => ({}));
+      if(!r.ok) throw new Error(data.msg || data.message || "Modification du mot de passe impossible.");
+      effacerSession();
+      history.replaceState({}, document.title, location.pathname + location.search);
+      alert("Mot de passe modifié. Connecte-toi avec ton nouveau mot de passe.");
+      ecran("ecranConnexion");
+    }catch(err){
+      alert("Mot de passe non modifié : " + err.message);
+    }
+    return true;
+  }
+
   async function restaurerSession() {
     if (!jeton) return;
     try {
@@ -1278,7 +1318,9 @@ if(ecranIns){
     localStorage.setItem("dateNaissance", champ.value);
   }, true);
 }
-restaurerSession();
+traiterLienRecuperation().then((recoveryHandled) => {
+  if(!recoveryHandled) restaurerSession();
+});
 async function afficherGroupes() {
   const zone = document.getElementById("listeGroupes");
   if (!zone) return;
