@@ -130,7 +130,7 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
 </div>
 
 <main>
-  <section id="ecranConnexion" class="ecran actif">
+  <section id="ecranConnexion" class="ecran">
     <div class="carte">
       <h2>Connexion à SANKO</h2>
       <input id="emailConnexion" type="email" placeholder="Email" autocomplete="email">
@@ -192,7 +192,7 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
     </div>
   </section>
 
-  <section id="ecranAccueil" class="ecran">
+  <section id="ecranAccueil" class="ecran actif">
     <div class="carte">
       <h3 id="bienvenue" style="margin-top:0"></h3>
       <div class="stories" id="stories"></div>
@@ -2055,12 +2055,19 @@ if(ecranIns){
 // Ne pas afficher brièvement l'écran de connexion pendant la restauration
 // de la session déjà enregistrée sur cet appareil.
 const ecranDemarrage = document.getElementById("sankoDemarrage");
+let recuperationEnCours = false;
 traiterLienRecuperation()
   .then(async (recoveryHandled) => {
+    recuperationEnCours = !!recoveryHandled;
     if(!recoveryHandled) await restaurerSession();
   })
   .catch((err) => console.warn("Initialisation de session SANKO :", err))
   .finally(() => {
+    // Au rechargement, le fil reste l'écran de fond. La connexion
+    // n'apparaît qu'en l'absence de session valide.
+    if(!recuperationEnCours){
+      ecran(u ? "ecranAccueil" : "ecranConnexion", false);
+    }
     if(ecranDemarrage) ecranDemarrage.style.display = "none";
   });
 async function afficherGroupes() {
