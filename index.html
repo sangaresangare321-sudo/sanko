@@ -159,6 +159,22 @@ body.sombre .fondateur-stats>div{background:#303236}
     </div>
   </section>
 
+  <section id="ecranAcceptationConditions" class="ecran">
+    <div class="carte">
+      <h2>Conditions et règles de la communauté</h2>
+      <p>Avant de continuer et de publier du contenu sur SANKO, lis et accepte les règles actuelles.</p>
+      <p><a href="terms.html" target="_blank" rel="noopener">Lire les Conditions d'utilisation</a> ·
+      <a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a></p>
+      <label style="display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.45;margin:14px 0">
+        <input id="acceptConditionsExistants" type="checkbox" style="width:auto;min-width:18px;margin:2px 0">
+        <span>J'accepte les Conditions d'utilisation et les Règles de la communauté de SANKO.</span>
+      </label>
+      <p class="etat" id="etatAcceptationConditions" aria-live="polite"></p>
+      <button type="button" class="btn" id="btnAccepterConditions">Accepter et continuer</button>
+      <button type="button" class="btn gris" id="btnRefuserConditions">Se déconnecter</button>
+    </div>
+  </section>
+
   <section id="ecranAccueil" class="ecran">
     <div class="carte">
       <h3 id="bienvenue" style="margin-top:0"></h3>
@@ -482,6 +498,7 @@ var d=document.createElement('div');
   }
 
   const SB = "https://nwukbnpbltriuzcjkkly.supabase.co";
+  const VERSION_CONDITIONS = "2026-12-26";
   const CLE = "sb_publishable_lDe4qnoQMsqK4uIfksSpFg_PeSPcDTT";
   let jeton = localStorage.getItem("sankoJeton") || "";
   let refreshToken = localStorage.getItem("sankoRefreshToken") || "";
@@ -969,6 +986,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     }
     localStorage.setItem("sankoProfilAttente", JSON.stringify(p));
     e("etatInscription").textContent = "Création...";
+    const termsAcceptedAt = new Date().toISOString();
     const r = await sb.auth.signUp({ email: p.email, password: mdp, options: { data: p } });
     if(r.error){
       e("etatInscription").textContent = "Erreur : " + r.error.message;
@@ -989,13 +1007,17 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
         age: p.age,
         photo: p.photo,
         bio: p.bio,
-        full_name: (p.prenom + " " + p.nom).trim()
+        full_name: (p.prenom + " " + p.nom).trim(),
+        terms_accepted_at: termsAcceptedAt,
+        terms_version: VERSION_CONDITIONS
       })
       .eq("id", p.id);
     if(profileError){
       e("etatInscription").textContent = "Compte créé, mais profil à compléter : " + profileError.message;
       return;
     }
+    p.terms_accepted_at = termsAcceptedAt;
+    p.terms_version = VERSION_CONDITIONS;
     u = p;
     e("etatInscription").textContent = "";
     accueil();
@@ -1011,7 +1033,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       return;
     }
     const r2 = await sb.from("profiles")
-      .select("id,nom,prenom,telephone,email,genre,age,photo,bio")
+      .select("id,nom,prenom,telephone,email,genre,age,photo,bio,terms_accepted_at,terms_version")
       .eq("id", r.data.user.id)
       .single();
     if(r2.data){
@@ -1040,6 +1062,33 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       }
     }
     e("etatConnexion").textContent = "";
+    if(u.terms_version !== VERSION_CONDITIONS){
+      e("acceptConditionsExistants").checked = false;
+      e("etatAcceptationConditions").textContent = "";
+      ecran("ecranAcceptationConditions");
+      return;
+    }
+    accueil();
+  }
+
+  async function accepterConditionsExistants(){
+    if(!u) return;
+    if(!e("acceptConditionsExistants").checked){
+      e("etatAcceptationConditions").textContent = "Coche la case pour accepter les Conditions et continuer.";
+      return;
+    }
+    e("etatAcceptationConditions").textContent = "Enregistrement...";
+    const acceptedAt = new Date().toISOString();
+    const r = await sb.from("profiles").update({
+      terms_accepted_at: acceptedAt,
+      terms_version: VERSION_CONDITIONS
+    }).eq("id", u.id);
+    if(r.error){
+      e("etatAcceptationConditions").textContent = "Impossible d'enregistrer ton acceptation : " + r.error.message;
+      return;
+    }
+    u.terms_accepted_at = acceptedAt;
+    u.terms_version = VERSION_CONDITIONS;
     accueil();
   }
 
@@ -1614,6 +1663,8 @@ try {
     afficherFil();
   });
   e("btnSauverVisibilite")?.addEventListener("click", sauverReglageConfidentialite);
+  e("btnAccepterConditions")?.addEventListener("click", accepterConditionsExistants);
+  e("btnRefuserConditions")?.addEventListener("click", deconnexion);
   e("btnMenu")?.addEventListener("click", () => {
     const m = e("menu");
     if (!m) return;
