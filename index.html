@@ -1248,7 +1248,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
             '<div><img class="mini" src="' + esc(getPhotoUser(p.user_id)) + '" alt=""><b>' + esc(getNomUser(p.user_id)) + '</b></div>' +
             (p.user_id === u.id
               ? '<button type="button" class="btn gris petit" data-suppr-post="' + esc(p.id) + '">🗑️</button>'
-              : '<button type="button" class="btn gris petit" data-signaler-post="' + esc(p.id) + '">🚩</button>') +
+              : '<button type="button" class="btn gris petit" data-signaler-post="' + esc(p.id) + '">🚩 Signaler</button>') +
           '</div>' +
           (textePost ? '<p style="margin:6px 0">' + esc(textePost) + '</p>' : '') +
           mediaHtml +
@@ -1362,6 +1362,32 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     alert("Signalement envoyé.");
   }
 
+  async function signalerUtilisateur(id){
+    if(!u || !id || id === u.id) return;
+    const lang = window.SankoI18n?.getLanguage?.() || "fr";
+    const prompts = {
+      fr:"Pourquoi signales-tu ce compte ? (5 caractères minimum)",
+      en:"Why are you reporting this account? (at least 5 characters)",
+      es:"¿Por qué denuncias esta cuenta? (mínimo 5 caracteres)",
+      pt:"Porque está a denunciar esta conta? (mínimo 5 caracteres)"
+    };
+    const raison = prompt(prompts[lang] || prompts.fr);
+    if(!raison || raison.trim().length < 5) return;
+    const r = await sb.from("user_reports").insert({
+      reporter_id: u.id,
+      reported_user_id: id,
+      reason: raison.trim()
+    });
+    if(r.error){ alert("Signalement non envoyé : " + r.error.message); return; }
+    const messages = {
+      fr:"Signalement du compte envoyé.",
+      en:"Account report submitted.",
+      es:"Denuncia de la cuenta enviada.",
+      pt:"Denúncia da conta enviada."
+    };
+    alert(messages[lang] || messages.fr);
+  }
+
   function chercher(){
     const q = e("recherche").value.trim().toLowerCase();
     const liste = users.filter((x) =>
@@ -1380,7 +1406,8 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
           '<div><img class="mini" src="' + esc(getPhotoUser(x.id)) + '" alt=""><b>' + esc(((x.prenom || "") + " " + (x.nom || "")).trim()) + '</b></div>' +
           '<div style="display:flex;gap:4px">' +
             '<button type="button" class="btn ' + (estAmi ? 'gris' : '') + ' petit" data-toggle-ami="' + esc(x.id) + '">' + (estAmi ? 'Retirer' : 'Suivre') + '</button>' +
-            '<button type="button" class="btn gris petit" data-bloquer="' + esc(x.id) + '">🚫</button>' +
+            '<button type="button" class="btn gris petit" data-signaler-user="' + esc(x.id) + '">🚩 Signaler</button>' +
+            '<button type="button" class="btn gris petit" data-bloquer="' + esc(x.id) + '">🚫 Bloquer</button>' +
           '</div>' +
         '</div>'
       );
@@ -1447,7 +1474,11 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     e("listeUsers").innerHTML = liste.map((x) =>
       '<div class="ligne">' +
         '<div><img class="mini" src="' + esc(getPhotoUser(x.id)) + '" alt=""><b>' + esc(((x.prenom || "") + " " + (x.nom || "")).trim()) + '</b></div>' +
-        '<button type="button" class="btn petit" data-chat="' + esc(x.id) + '">Discuter</button>' +
+        '<div style="display:flex;gap:4px;flex-wrap:wrap">' +
+          '<button type="button" class="btn petit" data-chat="' + esc(x.id) + '">Discuter</button>' +
+          '<button type="button" class="btn gris petit" data-signaler-user="' + esc(x.id) + '">🚩 Signaler</button>' +
+          '<button type="button" class="btn gris petit" data-bloquer="' + esc(x.id) + '">🚫 Bloquer</button>' +
+        '</div>' +
       '</div>'
     ).join("");
   }
@@ -1630,6 +1661,7 @@ try {
       if (el.hasAttribute("data-download-video")) return telechargerVideo(el.getAttribute("data-download-video"), el.getAttribute("data-video-name"));
       if (el.hasAttribute("data-suppr-post")) return supprimerPost(el.getAttribute("data-suppr-post"));
       if (el.hasAttribute("data-signaler-post")) return signalerPost(el.getAttribute("data-signaler-post"));
+      if (el.hasAttribute("data-signaler-user")) return signalerUtilisateur(el.getAttribute("data-signaler-user"));
       if (el.hasAttribute("data-like-post")) return toggleLike(el.getAttribute("data-like-post"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-toggle-com")) {
         const z = e("zoneCom" + el.getAttribute("data-toggle-com"));
