@@ -409,7 +409,12 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
       <input id="sankoAssistantQuestion" type="text" maxlength="240" placeholder="Ex. : comment publier une photo ?">
       <button type="button" class="btn" id="btnSankoAssistant">Rechercher une réponse</button>
       <div id="sankoAssistantReponse" class="assistant-reponse" aria-live="polite">Bonjour ! Choisis une suggestion ou écris une question sur l'utilisation de SANKO.</div>
-      <p class="petit">Tes questions sont traitées dans ton navigateur et ne sont pas envoyées à un service d'IA externe.</p>
+      <div class="assistant-voice-controls" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button type="button" class="btn gris petit" id="btnEcouterAssistant" aria-label="Écouter la réponse de SANKO AI">🔊 Écouter la réponse</button>
+        <button type="button" class="btn gris petit" id="btnArreterAssistant" aria-label="Arrêter la lecture vocale">⏹ Arrêter la voix</button>
+      </div>
+      <p id="etatVoixAssistant" class="petit" role="status" aria-live="polite">La lecture vocale utilise les voix disponibles sur ton appareil. Appuie sur « Écouter » pour entendre la réponse.</p>
+      <p class="petit">Tes questions sont traitées dans ton navigateur et ne sont pas envoyées à un service d'IA externe. La lecture vocale utilise la synthèse vocale du navigateur ou de l'appareil, sans envoyer le texte à un service SANKO.</p>
     </div>
   </section>
 
@@ -2266,6 +2271,33 @@ e("btnDemanderRetrait")?.addEventListener("click",demanderRetraitFondateur);
     sortie.textContent=repondreAssistant(champ.value);
   }
   e("btnSankoAssistant")?.addEventListener("click",()=>lancerQuestionAssistant());
+  // Lecture vocale explicite : aucune lecture automatique, l'utilisateur garde le contrôle.
+  function parlerReponseAssistant(){
+    const sortie=e("sankoAssistantReponse"), etat=e("etatVoixAssistant");
+    if(!sortie||!etat) return;
+    if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
+      etat.textContent="La lecture vocale n'est pas prise en charge par ce navigateur. Tu peux utiliser la fonction de lecture vocale de ton appareil.";
+      return;
+    }
+    const texte=(sortie.textContent||"").trim();
+    if(!texte) { etat.textContent="Aucune réponse à lire pour le moment."; return; }
+    window.speechSynthesis.cancel();
+    const voix=new SpeechSynthesisUtterance(texte);
+    voix.lang=document.documentElement.lang||"fr";
+    voix.rate=1;
+    voix.pitch=1;
+    voix.onstart=()=>{etat.textContent="Lecture vocale en cours…";};
+    voix.onend=()=>{etat.textContent="Lecture terminée.";};
+    voix.onerror=()=>{etat.textContent="La lecture vocale a été interrompue ou n'a pas pu démarrer.";};
+    window.speechSynthesis.speak(voix);
+  }
+  function arreterVoixAssistant(){
+    if("speechSynthesis" in window) window.speechSynthesis.cancel();
+    const etat=e("etatVoixAssistant");
+    if(etat) etat.textContent="Lecture vocale arrêtée.";
+  }
+  e("btnEcouterAssistant")?.addEventListener("click",parlerReponseAssistant);
+  e("btnArreterAssistant")?.addEventListener("click",arreterVoixAssistant);
   e("sankoAssistantQuestion")?.addEventListener("keydown",ev=>{if(ev.key==="Enter") lancerQuestionAssistant();});
   document.querySelectorAll("[data-assistant-question]").forEach(btn=>btn.addEventListener("click",()=>lancerQuestionAssistant(btn.getAttribute("data-assistant-question"))));
 
