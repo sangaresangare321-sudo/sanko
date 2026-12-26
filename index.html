@@ -727,13 +727,70 @@ var d=document.createElement('div');
   async function envoyerMedia(file, dossier){
     if(!u || !u.id) throw new Error("Connecte-toi avant d'envoyer un média.");
     if(!file || !file.type) throw new Error("Fichier média invalide.");
-    if(file.size > 8 * 1024 * 1024) throw new Error("Le média doit faire 8 Mo maximum.");
+    const limite = 50 * 1024 * 1024;
+    if(file.size > limite) throw new Error("Le média doit faire 50 Mo maximum. Pour une vidéo longue, exporte-la en MP4 compressé puis réessaie.");
     const autorises = ["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm"];
     if(!autorises.includes(file.type)) throw new Error("Format non pris en charge. Utilise JPG, PNG, WEBP, GIF, MP4 ou WEBM.");
     if(!(await assurerJeton())) throw new Error("Ta session a expiré. Reconnecte-toi.");
     const extension = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g,"");
     const nom = Date.now() + "-" + Math.random().toString(36).slice(2,10) + "." + extension;
     const chemin = u.id + "/" + dossier + "/" + nom;
+
+    // Les vidéos utilisent TUS au-delà de 6 Mo : l'envoi reprend par blocs
+    // et résiste mieux aux coupures réseau sur les téléphones.
+    if(file.type.startsWith("video/") && file.size > 6 * 1024 * 1024){
+      const endpoint = "https://nwukbnpbltriuzcjkkly.storage.supabase.co/storage/v1/upload/resumable";
+      const encoder = (value) => btoa(unescape(encodeURIComponent(value)));
+      const metadata = [
+        "bucketName " + encoder("media"),
+        "objectName " + encoder(chemin),
+        "contentType " + encoder(file.type),
+        "cacheControl " + encoder("3600")
+      ].join(",");
+      const creation = await fetch(endpoint,{
+        method:"POST",
+        headers:{
+          apikey:CLE,
+          Authorization:"Bearer " + jeton,
+          "Tus-Resumable":"1.0.0",
+          "Upload-Length":String(file.size),
+          "Upload-Metadata":metadata,
+          "x-upsert":"false"
+        }
+      });
+      if(!creation.ok) {
+        const detail = await creation.text().catch(() => "");
+        throw new Error(detail || "Impossible de démarrer l'envoi de la vidéo.");
+      }
+      let uploadUrl = creation.headers.get("Location");
+      if(!uploadUrl) throw new Error("Le serveur n'a pas retourné l'adresse de transfert vidéo.");
+      if(uploadUrl.startsWith("/")) uploadUrl = new URL(uploadUrl,endpoint).href;
+      const bloc = 6 * 1024 * 1024;
+      let offset = 0;
+      while(offset < file.size){
+        const morceau = file.slice(offset,Math.min(offset + bloc,file.size));
+        const transfert = await fetch(uploadUrl,{
+          method:"PATCH",
+          headers:{
+            apikey:CLE,
+            Authorization:"Bearer " + jeton,
+            "Tus-Resumable":"1.0.0",
+            "Upload-Offset":String(offset),
+            "Content-Type":"application/offset+octet-stream"
+          },
+          body:morceau
+        });
+        if(!transfert.ok){
+          const detail = await transfert.text().catch(() => "");
+          throw new Error(detail || "Le transfert vidéo a été interrompu. Réessaie avec une connexion stable.");
+        }
+        const nouvelOffset = Number(transfert.headers.get("Upload-Offset"));
+        offset = Number.isFinite(nouvelOffset) && nouvelOffset > offset ? nouvelOffset : offset + morceau.size;
+        if(e("etatPost")) e("etatPost").textContent = "Envoi de la vidéo : " + Math.round(offset / file.size * 100) + "%";
+      }
+      return chemin;
+    }
+
     const cheminUrl = chemin.split("/").map(encodeURIComponent).join("/");
     const r = await fetch(SB + "/storage/v1/object/media/" + cheminUrl, {
       method:"POST",
