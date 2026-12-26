@@ -4,6 +4,7 @@ import LikeButton from "@/components/LikeButton";
 import CommentSection from "@/components/CommentSection";
 import SaveButton from "@/components/SaveButton";
 import ShareButton from "@/components/ShareButton";
+import CookieSettingsButton from "@/components/CookieSettingsButton";
 import ReportButton from "@/components/ReportButton";
 
 type Profile = {
@@ -109,7 +110,7 @@ export default async function Home() {
           <CommentSection postId={post.id} initialComments={comments.filter(comment=>comment.post_id===post.id).map(comment=>({id:comment.id,text:comment.texte,createdAt:comment.created_at,authorName:displayName(byId.get(comment.user_id))}))} signedIn={Boolean(user)} ownName={ownName} />
         </article>;
       })}
-      <footer>© 2026 SANKO · Le monde se connecte. <span style={{display:"inline-flex",gap:12,marginLeft:10,flexWrap:"wrap"}}><Link href="/confidentialite">Confidentialité</Link><Link href="/conditions">Conditions d’utilisation</Link><Link href="/standards">Standards de la communauté</Link></span></footer>
+      <footer>© 2026 SANKO · Le monde se connecte. <span style={{display:"inline-flex",gap:12,marginLeft:10,flexWrap:"wrap"}}><Link href="/confidentialite">Confidentialité</Link><Link href="/conditions">Conditions d’utilisation</Link><Link href="/standards">Standards de la communauté</Link><Link href="/cookies">Cookies</Link><CookieSettingsButton label="Gérer les cookies" /></span></footer>
     </section>
 
     <aside className="right-column"><section className="right-card welcome"><span className="eyebrow">WELCOME TO SANKO</span><h2>The world<br/>connects here.</h2><p>Découvrez de nouvelles perspectives, partagez vos moments et trouvez votre communauté, où qu’elle soit.</p>{user ? <Link href={`/profil/${me?.username || user.id}`} className="post-button">Voir mon profil <span>→</span></Link> : <Link href="/inscription" className="post-button">Rejoindre Sanko <span>→</span></Link>}</section><section className="right-card trends"><div className="section-heading"><b>Tendances mondiales</b></div><p className="coming-soon">Explorez les membres et les conversations qui font vivre SANKO.</p><Link href="/decouvrir" className="post-button">Explorer SANKO <span>→</span></Link></section><section className="right-card suggestions"><div className="section-heading"><b>À découvrir</b></div>{profiles.filter(profile=>profile.id!==user?.id).slice(0,3).map(profile=><div className="person" key={profile.id}><div className="avatar small">{initials(displayName(profile))}</div><div><b>{displayName(profile)}</b><small>{profile.username ? `@${profile.username}` : "Membre Sanko"}</small></div><Link href={`/profil/${profile.username || profile.id}`}>Voir</Link></div>)}</section><div className="legal"><Link href="/confidentialite">Politique de confidentialité</Link><br/><Link href="/conditions">Conditions d’utilisation</Link><br/><Link href="/standards">Standards de la communauté</Link><br/>Français / English</div></aside>
