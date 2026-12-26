@@ -27,6 +27,7 @@ export default function FollowButton({ profileId, initialFollowing, initialFollo
     setBusy(true);
     setMessage("");
     const previous = following;
+    const previousCount = followerCount;
     setFollowing(!previous);
     setFollowerCount(count => Math.max(0, count + (previous ? -1 : 1)));
 
@@ -42,7 +43,7 @@ export default function FollowButton({ profileId, initialFollowing, initialFollo
       if (result.error) throw result.error;
     } catch (error) {
       setFollowing(previous);
-      setFollowerCount(initialFollowerCount);
+      setFollowerCount(previousCount);
       setMessage(error instanceof Error ? error.message : "Impossible de mettre à jour l’abonnement.");
     } finally {
       setBusy(false);
@@ -58,7 +59,7 @@ export default function FollowButton({ profileId, initialFollowing, initialFollo
         disabled={busy}
         aria-pressed={following}
         style={{
-          marginTop: 12, padding: "10px 16px", borderRadius: 10,
+          marginTop: 0, padding: "10px 16px", borderRadius: 10,
           border: following ? "1px solid #355b48" : 0,
           background: following ? "#17251d" : "#20d58a",
           color: following ? "#cce8d8" : "#062014",
