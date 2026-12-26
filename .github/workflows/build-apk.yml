@@ -36,7 +36,7 @@ jobs:
       - name: Install Android SDK and Bubblewrap
         run: |
           set -e
-          npm install -g @bubblewrap/cli
+          npm install -g @bubblewrap/cli@1.27.0
           mkdir -p "$ANDROID_HOME/cmdline-tools"
           if [ ! -d "$ANDROID_HOME/cmdline-tools/latest" ]; then
             curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o cmdline-tools.zip
