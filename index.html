@@ -1943,7 +1943,7 @@ try {
       if (el.hasAttribute("data-toggle-ami")) { const id=el.getAttribute("data-toggle-ami"); await toggleAmi(id); if(e("profilMembreModal").style.display==="block") e("btnSuivreProfilMembre").textContent=amis.includes(id)?"✓ Suivi":"➕ Suivre"; return; }
       if (el.hasAttribute("data-bloquer")) { e("profilMembreModal").style.display="none"; return bloquer(el.getAttribute("data-bloquer")); }
       if (el.hasAttribute("data-debloquer")) return debloquer(el.getAttribute("data-debloquer"));
-      if (el.hasAttribute("data-chat")) return ouvrirChat(el.getAttribute("data-chat"));
+      if (el.hasAttribute("data-chat")) { e("profilMembreModal").style.display="none"; return ouvrirChat(el.getAttribute("data-chat")); }
     });
   } catch (err) { console.warn(err); }
 
