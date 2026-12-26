@@ -21,20 +21,20 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 
 1. **Signature Android et Digital Asset Links**
    - Le fichier `.well-known/assetlinks.json` contient encore une empreinte SHA-256 de remplacement.
-   - Le site actuel est un GitHub Pages de projet (`...github.io/sanko/`) : il ne contrôle pas le chemin racine `https://sangaresangare321-sudo.github.io/.well-known/assetlinks.json`, qui est celui vérifié pour l'origine TWA.
+   - Vérification publique effectuée après publication : `https://sangaresangare321-sudo.github.io/.well-known/assetlinks.json` renvoie 404 ; le chemin sous `/sanko/.well-known/` renvoie également 404. Le GitHub Pages de projet ne contrôle pas la racine de l'origine.
    - Il faut un hébergement contrôlant le chemin `/.well-known/assetlinks.json` sur la même origine que l'application, puis y publier l'empreinte SHA-256 du certificat de signature réellement utilisé par l'application distribuée via Google Play.
    - Si Play App Signing est activé, vérifier le certificat de signature de l'application dans Play Console ; l'empreinte du certificat d'upload seule peut être différente.
    - Les secrets de signature restent dans GitHub Actions Secrets. Ne jamais les publier dans le dépôt ou dans un chat.
 
 2. **Génération et validation de l'AAB**
    - Le workflow Android AAB a échoué une première fois parce que Bubblewrap ne reconnaissait pas la racine du SDK Android ; le correctif a été appliqué.
-   - Un AAB précédent a été construit et signé avec succès. Le journal confirme le package `io.github.sangaresangare321_sudo.sanko`, `targetSdkVersion 36`, la vérification des signatures APK v2/v3 et la signature du bundle AAB.
-   - Un build final correspondant aux derniers changements de modération et au formulaire de suppression doit encore finir et être contrôlé.
+   - Le build final a réussi : package `io.github.sangaresangare321_sudo.sanko`, versionCode `20`, versionName `1.0.0`, `targetSdkVersion 36`, APK signé vérifié par apksigner (v2/v3) et bundle AAB signé vérifié par jarsigner.
+   - Artefact GitHub Actions `sanko-aab` : run `51971746354`. L'archive contient l'AAB, l'APK de test et le fichier assetlinks généré. L'artefact expire le 26 mars 2027.
    - Générer l'AAB signé, vérifier le package ID, le versionCode, le targetSdkVersion 36 et installer la version de test sur de vrais appareils Android.
    - Lancer Bubblewrap/TWA validation et vérifier le plein écran, les liens externes, le retour Android, l'authentification, les médias, le Live et les pages légales.
 
 3. **Suppression des données**
-   - Le formulaire externe enregistre directement les demandes dans une table protégée par RLS via une fonction serveur ; l'utilisateur voit une confirmation après enregistrement.
+   - La page externe et le formulaire sont publiés ; la fonction serveur de réception est ACTIVE. Les demandes sont enregistrées dans une table protégée par RLS et apparaissent dans la file privée de modération.
    - La file apparaît dans la console de modération privée. Le traitement final reste manuel après vérification de l'identité.
    - Le chemin de suppression intégré et la fonction serveur doivent être testés de bout en bout sur un compte de test, avec contrôle de toutes les tables, médias, messages, commentaires, stories, Lives et données liées.
    - Le traitement final des demandes externes reste manuel après vérification de l'identité ; ne marquer une demande comme terminée qu'après suppression réelle des données.
