@@ -1325,7 +1325,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       }
     }
     const r = await sb.from("posts").insert({
-      author_id:u.id, user_id:u.id, texte, media, media_url:media,
+      author_id:u.id, user_id:u.id, texte, content:texte, media, media_url:media,
       type_media, media_type:type_media
     });
     if(r.error){
