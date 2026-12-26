@@ -35,18 +35,30 @@ function timeAgo(value: string) {
   return `il y a ${Math.floor(seconds/86400)} j`;
 }
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ fil?: string }> }) {
+  const { fil = "recent" } = await searchParams;
+  const subscriptionsOnly = fil === "abonnements";
   const supabase=await createClient();
-  const [{data:{user}},postsResult,storiesResult,profilesResult]=await Promise.all([
+  const [{data:{user}},storiesResult,profilesResult]=await Promise.all([
     supabase.auth.getUser(),
-    supabase.from("posts").select("id,author_id,user_id,content,texte,media_url,media,media_type,type_media,created_at,auteur,nom,avatar,likes").order("created_at",{ascending:false}).limit(30),
     supabase.from("stories").select("id,author_id,media_url,media_type,created_at").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(30),
     supabase.rpc("get_visible_profiles"),
   ]);
 
   const profiles=(profilesResult.data ?? []) as Profile[];
   const byId=new Map(profiles.map(profile=>[profile.id,profile]));
-  const posts=(postsResult.data ?? []) as Post[];
+  const followedResult = user
+    ? await supabase.from("follows").select("following_id").eq("follower_id", user.id)
+    : { data: [], error: null };
+  const followedIds = new Set((followedResult.data ?? []).map((row: { following_id: string }) => row.following_id));
+  const postsResult = await supabase.from("posts")
+    .select("id,author_id,user_id,content,texte,media_url,media,media_type,type_media,created_at,auteur,nom,avatar,likes")
+    .order("created_at", { ascending: false })
+    .limit(subscriptionsOnly ? 100 : 60);
+  const allPosts = (postsResult.data ?? []) as Post[];
+  const posts = subscriptionsOnly
+    ? allPosts.filter(post => followedIds.has(post.author_id || post.user_id || ""))
+    : allPosts;
   const postIds=posts.map(post=>post.id);
   const [likesResult,savedResult]=await Promise.all([
     postIds.length ? supabase.from("likes").select("post_id,user_id").in("post_id",postIds) : Promise.resolve({data:[],error:null}),
@@ -93,8 +105,12 @@ export default async function Home() {
         {!user && visibleStories.length===0 && <p style={{color:"#87958c",fontSize:13}}>Connectez-vous pour partager vos stories.</p>}
       </div></div>
       <div className="composer"><div className="avatar">{initials(ownName)}</div><div className="composer-content"><p className="composer-prompt">{user ? "Quoi de neuf dans votre monde ?" : "Connectez-vous pour publier"}</p><div className="composer-actions"><span className="composer-hint">Partagez une idée, une photo ou une vidéo.</span>{user ? <Link className="post-button" href="/publier">Créer un post <span>↗</span></Link> : <Link className="post-button" href="/connexion">Se connecter <span>↗</span></Link>}</div></div></div>
-      <div className="feed-heading"><div><span className="eyebrow">THE LATEST</span><h2>Votre fil</h2></div><span className="feed-note">Les publications les plus récentes</span></div>
-      {posts.length===0 ? <div className="post-card"><p style={{color:"#9baaa1"}}>{postsResult.error ? "Le fil n’a pas pu être chargé pour le moment." : "Pas encore de publication visible. Soyez le premier à partager un moment !"}</p></div> : posts.map(post=>{
+      <div className="feed-heading"><div><span className="eyebrow">VOTRE ESPACE</span><h2>Votre fil</h2></div><span className="feed-note">{subscriptionsOnly ? "Publications des membres suivis" : "Les publications les plus récentes"}</span></div>
+      <nav aria-label="Choisir le fil" style={{display:"flex",gap:8,margin:"0 0 18px",flexWrap:"wrap"}}>
+        <Link href="/" aria-current={!subscriptionsOnly ? "page" : undefined} style={{padding:"9px 14px",borderRadius:999,textDecoration:"none",fontSize:13,fontWeight:800,background:!subscriptionsOnly?"#20d58a":"#142019",color:!subscriptionsOnly?"#062014":"#dce5df",border:"1px solid #294235"}}>Récent</Link>
+        {user && <Link href="/?fil=abonnements" aria-current={subscriptionsOnly ? "page" : undefined} style={{padding:"9px 14px",borderRadius:999,textDecoration:"none",fontSize:13,fontWeight:800,background:subscriptionsOnly?"#20d58a":"#142019",color:subscriptionsOnly?"#062014":"#dce5df",border:"1px solid #294235"}}>Abonnements</Link>}
+      </nav>
+      {posts.length===0 ? <div className="post-card"><p style={{color:"#9baaa1"}}>{postsResult.error ? "Le fil n’a pas pu être chargé pour le moment." : subscriptionsOnly ? (followedResult.error ? "Vos abonnements n’ont pas pu être chargés." : "Aucune publication récente des membres suivis. Explorez SANKO pour trouver des personnes à suivre.") : "Pas encore de publication visible. Soyez le premier à partager un moment !"}</p>{subscriptionsOnly && <Link href="/decouvrir" className="post-button">Découvrir des membres ↗</Link>}</div> : posts.map(post=>{
         const authorId=post.author_id || post.user_id;
         const author=authorId ? byId.get(authorId) : undefined;
         const name=displayName(author,post.auteur || post.nom);
