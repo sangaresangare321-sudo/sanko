@@ -336,12 +336,28 @@ body.sombre .fondateur-stats>div{background:#303236}
         <h3>🎨 Apparence</h3>
         <button type="button" class="btn gris" id="btnTheme">🌙 Mode sombre / clair</button>
       </div>
+      <div class="reglage-groupe" id="accesModeration" style="display:none">
+        <h3>🛡️ Modération SANKO</h3>
+        <p><small>Accès réservé à l'équipe de modération autorisée. Examine les signalements rapidement et applique les règles de la communauté.</small></p>
+        <button type="button" class="btn gris" id="btnOuvrirModeration">Ouvrir la file de signalements</button>
+      </div>
       <div class="reglage-groupe">
         <h3>🔐 Sécurité et compte</h3>
         <button type="button" class="btn gris" id="btnDeconnexion">🚪 Se déconnecter</button>
         <button type="button" class="btn rouge" id="btnSupprimerCompte">🗑️ Supprimer mon compte</button>
       </div>
     </div>
+  </section>
+
+  <section id="ecranModeration" class="ecran">
+    <div class="carte">
+      <h2>🛡️ Modération SANKO</h2>
+      <p>Traite les signalements sans délai. En cas de contenu impliquant un enfant ou de danger immédiat, applique les procédures de sécurité et contacte les autorités compétentes si nécessaire.</p>
+      <p class="etat" id="etatModeration" aria-live="polite"></p>
+      <button type="button" class="btn gris" id="btnActualiserModeration">Actualiser les signalements</button>
+    </div>
+    <div class="carte"><h3>Signalements de comptes</h3><div id="listeSignalementsComptes"></div></div>
+    <div class="carte"><h3>Signalements de contenus et messages</h3><div id="listeSignalementsContenus"></div></div>
   </section>
 
   <section id="ecranConfid" class="ecran">
@@ -1124,6 +1140,49 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     ecran("ecranAccueil");
     chargerTout();
     verifierEspaceFondateur();
+    verifierEspaceModeration();
+  }
+
+  async function verifierEspaceModeration(){
+    const zone = e("accesModeration");
+    if(!zone || !u) return;
+    const r = await sb.rpc("is_sanko_admin");
+    const autorise = !r.error && r.data === true;
+    zone.style.display = autorise ? "block" : "none";
+  }
+
+  async function chargerModeration(){
+    if(!u) return;
+    const check = await sb.rpc("is_sanko_admin");
+    if(check.error || check.data !== true){ alert("Accès refusé."); return; }
+    e("etatModeration").textContent = "Chargement des signalements…";
+    const [usersR, contentR] = await Promise.all([
+      sb.from("user_reports").select("id,reported_user_id,reason,status,created_at").order("created_at",{ascending:false}).limit(100),
+      sb.from("content_reports").select("id,reported_user_id,content_type,content_id,reason,status,created_at").order("created_at",{ascending:false}).limit(100)
+    ]);
+    if(usersR.error || contentR.error){
+      e("etatModeration").textContent = "Impossible de charger la file : " + (usersR.error?.message || contentR.error?.message || "erreur inconnue");
+      return;
+    }
+    const render = (item, kind) => '<article class="ligne" style="display:block;margin:10px 0;padding:12px;border:1px solid #dce5df;border-radius:10px">' +
+      '<b>' + (kind === "user" ? "Compte signalé" : "Contenu : " + esc(item.content_type)) + '</b>' +
+      '<div class="petit">Compte concerné : ' + esc(item.reported_user_id || "non précisé") + (kind === "content" ? ' · Référence : ' + esc(item.content_id) : '') + '</div>' +
+      '<p>' + esc(item.reason) + '</p><small>' + esc(new Date(item.created_at).toLocaleString()) + ' · État : ' + esc(item.status) + '</small>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' +
+      '<button type="button" class="btn gris petit" data-mod-status="reviewing" data-mod-kind="' + kind + '" data-mod-id="' + esc(item.id) + '">Examiner</button>' +
+      '<button type="button" class="btn petit" data-mod-status="actioned" data-mod-kind="' + kind + '" data-mod-id="' + esc(item.id) + '">Traité</button>' +
+      '<button type="button" class="btn gris petit" data-mod-status="dismissed" data-mod-kind="' + kind + '" data-mod-id="' + esc(item.id) + '">Classer sans suite</button></div></article>';
+    e("listeSignalementsComptes").innerHTML = usersR.data.length ? usersR.data.map(x=>render(x,"user")).join("") : "<small>Aucun signalement de compte.</small>";
+    e("listeSignalementsContenus").innerHTML = contentR.data.length ? contentR.data.map(x=>render(x,"content")).join("") : "<small>Aucun signalement de contenu.</small>";
+    e("etatModeration").textContent = (usersR.data.length + contentR.data.length) + " signalement(s) chargé(s).";
+  }
+
+  async function changerStatutSignalement(kind,id,status){
+    if(!["reviewing","actioned","dismissed"].includes(status)) return;
+    const table = kind === "user" ? "user_reports" : "content_reports";
+    const r = await sb.from(table).update({status}).eq("id",id);
+    if(r.error){ alert("Mise à jour impossible : " + r.error.message); return; }
+    await chargerModeration();
   }
 
   async function chargerTout(){
@@ -1696,6 +1755,8 @@ try {
     afficherFil();
   });
   e("btnSauverVisibilite")?.addEventListener("click", sauverReglageConfidentialite);
+  e("btnOuvrirModeration")?.addEventListener("click", async () => { ecran("ecranModeration"); await chargerModeration(); });
+  e("btnActualiserModeration")?.addEventListener("click", chargerModeration);
   e("btnAccepterConditions")?.addEventListener("click", accepterConditionsExistants);
   e("btnRefuserConditions")?.addEventListener("click", deconnexion);
   e("btnMenu")?.addEventListener("click", () => {
@@ -1750,6 +1811,7 @@ try {
       if (el.hasAttribute("data-report-comment")) return signalerContenu("comment", el.getAttribute("data-report-comment"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-report-live-comment")) return signalerContenu("live_comment", el.getAttribute("data-report-live-comment"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-report-message")) return signalerContenu("message", el.getAttribute("data-report-message"), el.getAttribute("data-owner"));
+      if (el.hasAttribute("data-mod-status")) return changerStatutSignalement(el.getAttribute("data-mod-kind"),el.getAttribute("data-mod-id"),el.getAttribute("data-mod-status"));
       if (el.hasAttribute("data-like-post")) return toggleLike(el.getAttribute("data-like-post"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-toggle-com")) {
         const z = e("zoneCom" + el.getAttribute("data-toggle-com"));
