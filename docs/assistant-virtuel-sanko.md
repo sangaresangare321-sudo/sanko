@@ -10,6 +10,8 @@ Première version sans fournisseur d'IA externe, sans clé API et sans frais d'A
 - Aide à la rédaction par modèles et champs guidés ; aucune génération libre n'est promise.
 - Réponses d'aide disponibles dans les quatre langues déjà prévues par SANKO (français, anglais, espagnol, portugais), à condition que chaque traduction soit relue.
 - Recherche par mots-clés dans la FAQ et propositions de questions associées.
+- Lecture vocale facultative des réponses via la synthèse vocale disponible dans le navigateur ou l'appareil ; démarrage uniquement après action de l'utilisateur, avec commande d'arrêt.
+- La langue de lecture suit la langue active de l'application (français, anglais, espagnol ou portugais) lorsque la voix correspondante est disponible.
 - Bouton pour contacter le support lorsqu'aucune réponse fiable n'est trouvée.
 
 ## Limites explicites
@@ -20,7 +22,9 @@ Première version sans fournisseur d'IA externe, sans clé API et sans frais d'A
 - Pas d'action à la place du membre : l'assistant ne publie pas, n'envoie pas de message, ne suit personne et n'effectue aucun paiement.
 
 ## Principes de sécurité et confidentialité
-- Fonctionnement local côté client pour la FAQ et les modèles statiques ; aucune transmission de texte saisi à un fournisseur externe.
+- Fonctionnement local côté client pour la FAQ et les modèles statiques ; aucune transmission de texte saisi à un fournisseur d'IA externe.
+- La lecture vocale s'appuie sur la synthèse vocale du navigateur ou de l'appareil ; la disponibilité et le traitement des voix dépendent du système. Aucun service vocal SANKO n'est appelé.
+- Pas de reconnaissance vocale intégrée dans cette version : la dictée par microphone n'est pas activée afin de ne pas transmettre l'audio à un service de reconnaissance sans choix et information supplémentaires.
 - Ne jamais demander, afficher ou enregistrer un mot de passe, une clé privée, un jeton ou un secret.
 - Ne jamais afficher à un membre les données ou conversations d'un autre.
 - N'exposer que des instructions validées et correspondant aux fonctions réellement présentes dans la version de l'application.
@@ -38,12 +42,19 @@ Première version sans fournisseur d'IA externe, sans clé API et sans frais d'A
 ## Déploiement progressif
 1. Vérifier les fonctions existantes et rédiger une FAQ exacte, sans documenter des fonctions non disponibles.
 2. Construire l'interface de l'assistant et les parcours guidés, avec état vide et réponse « Je n'ai pas trouvé ».
-3. Ajouter les traductions relues en français, anglais, espagnol et portugais.
-4. Tester recherche, accessibilité, affichage mobile, mode sombre, langues et absence d'appels réseau.
-5. Ajouter ensuite des fiches d'aide à mesure que les fonctions sociales sont réellement livrées.
+3. Ajouter une lecture vocale facultative, une commande d'arrêt et le suivi de la langue active.
+4. Ajouter les traductions relues en français, anglais, espagnol et portugais.
+5. Tester recherche, accessibilité, affichage mobile, mode sombre, langues et absence d'appels réseau.
+6. Ajouter ensuite des fiches d'aide à mesure que les fonctions sociales sont réellement livrées.
 
 ## Évolutions éventuelles
 Un modèle local embarqué pourrait être étudié plus tard, mais il exige une analyse de taille, performances, compatibilité Android/iOS, consommation batterie et qualité linguistique. Il n'est pas inclus dans ce MVP et ne doit pas être promis avant validation.
 
-## État
-Décision prise : assistant guidé sans fournisseur externe. Cette spécification décrit le périmètre ; elle ne signifie pas que l'interface ou les fonctions sont déjà implémentées dans l'application.
+## État au 26 décembre 2026
+- Interface de SANKO AI ajoutée au menu principal dans `index.html`.
+- FAQ locale déterministe avec neuf familles de questions et réponse de repli honnête.
+- Normalisation des accents et des espaces corrigée.
+- Lecture vocale facultative ajoutée avec boutons Écouter et Arrêter ; langue basée sur `document.documentElement.lang`.
+- Libellés de l'assistant et des commandes vocales ajoutés au dictionnaire de traduction FR/EN/ES/PT.
+- Cache PWA incrémenté pour actualiser les fichiers.
+- Les fichiers ont été enregistrés dans GitHub. Les contrôles CI des commits de la version vocale ne sont pas encore confirmés et aucun test sur appareils Android/iOS n'a été effectué. La reconnaissance vocale par microphone et la conversation générative ne sont pas incluses.
