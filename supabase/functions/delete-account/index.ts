@@ -183,8 +183,17 @@ Deno.serve(async (req) => {
     }
 
     await removeOwned("stories", "author_id");
+    await removeOwned("story_views", "viewer_id");
+    await removeOwned("saved_posts", "user_id");
+    await removeOwned("live_comments", "user_id");
+    await removeOwned("lives", "host_id");
     await removeOwned("groupes", "createur");
     await removeOwned("audit_logs", "user_id");
+
+    // Private founder wallet tables are not exposed through PostgREST.
+    // This server-only RPC removes the user's wallet records before auth deletion.
+    const { error: privateDataError } = await admin.rpc("delete_private_user_data", { p_user_id: userId });
+    if (privateDataError) throw new Error("Suppression des données privées impossible : " + privateDataError.message);
 
     const { error: deleteUserError } = await admin.auth.admin.deleteUser(userId);
     if (deleteUserError) throw new Error("Suppression du compte Auth impossible : " + deleteUserError.message);
