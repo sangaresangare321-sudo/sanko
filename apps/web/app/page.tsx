@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import LikeButton from "@/components/LikeButton";
 
 type Profile = {
   id: string; username: string | null; full_name: string | null;
