@@ -148,7 +148,7 @@ jobs:
             twa/assetlinks.json
 
       - name: Name the public APK download
-        run: cp twa/app-release-signed.apk sanko-android.apk
+        run: cp twa/app-release-signed.apk app-release.apk
 
       - name: Publish signed APK as a public GitHub release
         uses: softprops/action-gh-release@v2
@@ -158,7 +158,7 @@ jobs:
           body: |
             Version Android officielle de SANKO.
             Téléchargez le fichier APK signé et vérifiez que l'éditeur/source correspond au projet officiel SANKO.
-          files: sanko-android.apk
+          files: app-release.apk
           overwrite_files: true
           make_latest: true
         env:
