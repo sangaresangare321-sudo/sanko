@@ -59,10 +59,9 @@ export default function LikeButton({ postId, initialCount, initialLiked, signedI
         aria-label={liked ? "Retirer le J’aime" : "Aimer cette publication"}
         style={{ color: liked ? "#20d58a" : "inherit", opacity: busy ? 0.65 : 1 }}
       >
-        {liked ? "♥" : "♡"} <span>J’aime</span>
+        {liked ? "♥" : "♡"} <span>J’aime</span> <span aria-label={`${count} J’aime`}>({count})</span>
       </button>
       {message && <small role="status" style={{ display: "block", color: "#e8a3a3", marginTop: 6 }}>{message}</small>}
-      <span className="sr-only" aria-live="polite">{count} J’aime</span>
     </div>
   );
 }
