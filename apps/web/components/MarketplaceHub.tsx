@@ -57,24 +57,24 @@ export default function MarketplaceHub({currentUserId,initialListings,profiles}:
     </header>
     {showForm&&<form onSubmit={publish} style={s.form}>
       <h2>Nouvelle annonce</h2>
-      <label style={s.label}>Titre<input required minLength={5} maxLength={100} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Ex. Vélo en bon état"/></label>
-      <label style={s.label}>Description<textarea required minLength={10} maxLength={2000} rows={4} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Décris l’article ou le service avec précision."/></label>
-      <div style={s.formGrid}><label style={s.label}>Prix (F CFA)<input required type="number" min="0" max="1000000000000" step="1" value={price} onChange={e=>setPrice(e.target.value)} placeholder="25000"/></label>
-        <label style={s.label}>Catégorie<select value={listingCategory} onChange={e=>setListingCategory(e.target.value)}>{categories.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+      <label style={s.label}>Titre<input style={s.field} required minLength={5} maxLength={100} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Ex. Vélo en bon état"/></label>
+      <label style={s.label}>Description<textarea style={s.field} required minLength={10} maxLength={2000} rows={4} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Décris l’article ou le service avec précision."/></label>
+      <div style={s.formGrid}><label style={s.label}>Prix (F CFA)<input style={s.field} required type="number" min="0" max="1000000000000" step="1" value={price} onChange={e=>setPrice(e.target.value)} placeholder="25000"/></label>
+        <label style={s.label}>Catégorie<select style={s.field} value={listingCategory} onChange={e=>setListingCategory(e.target.value)}>{categories.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
       </div>
-      <label style={s.label}>Ville<input required minLength={2} maxLength={80} value={listingCity} onChange={e=>setListingCity(e.target.value)} placeholder="Abidjan, Bouaké, Yamoussoukro…"/></label>
+      <label style={s.label}>Ville<input style={s.field} required minLength={2} maxLength={80} value={listingCity} onChange={e=>setListingCity(e.target.value)} placeholder="Abidjan, Bouaké, Yamoussoukro…"/></label>
       <p style={s.hint}>Les annonces sont publiques. N’ajoute pas de numéro privé ni d’informations sensibles dans la description. La messagerie SANKO permet de poursuivre les échanges.</p>
       <button disabled={busy} style={s.primary}>{busy?"Publication…":"Publier l’annonce"}</button>
     </form>}
     {message&&<p role="status" style={s.notice}>{message}</p>}
-    <section style={s.filters}><input aria-label="Rechercher une annonce" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher un article ou un service…"/><input aria-label="Filtrer par ville" value={city} onChange={e=>setCity(e.target.value)} placeholder="Ville"/><select aria-label="Filtrer par catégorie" value={category} onChange={e=>setCategory(e.target.value)}><option value="all">Toutes les catégories</option>{categories.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></section>
+    <section style={s.filters}><input style={s.field} aria-label="Rechercher une annonce" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher un article ou un service…"/><input style={s.field} aria-label="Filtrer par ville" value={city} onChange={e=>setCity(e.target.value)} placeholder="Ville"/><select style={s.field} aria-label="Filtrer par catégorie" value={category} onChange={e=>setCategory(e.target.value)}><option value="all">Toutes les catégories</option>{categories.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></section>
     <div style={s.resultHead}><h2>Les annonces récentes</h2><span>{filtered.length} résultat(s)</span></div>
     {filtered.length===0?<section style={s.empty}><div style={{fontSize:36}}>⌕</div><b>Aucune annonce pour ces critères.</b><p>Essaie une autre recherche ou dépose la première annonce.</p></section>:
       <section style={s.grid}>{filtered.map(item=><article key={item.id} style={s.card}>
         <div style={s.cardTop}><span style={s.category}>{categories.find(([value])=>value===item.category)?.[1]??"Autres"}</span><span style={s.price}>{money(item.price_xof)}</span></div>
         <h3>{item.title}</h3><p style={s.description}>{item.description}</p><div style={s.meta}><span>⌖ {item.city}</span><span>{new Date(item.created_at).toLocaleDateString("fr-FR")}</span></div>
         <div style={s.seller}><span><b>{sellerName(byId.get(item.seller_id))}</b><small>{byId.get(item.seller_id)?.username?"@"+byId.get(item.seller_id)?.username:"Vendeur SANKO"}</small></span><Link href={"/profil/"+(byId.get(item.seller_id)?.username||item.seller_id)}>Profil</Link></div>
-        {currentUserId&&currentUserId!==item.seller_id&&<Link href="/messages" style={s.contact}>Contacter via SANKO Messages →</Link>}
+        {currentUserId&&currentUserId!==item.seller_id&&<Link href={"/messages?to="+item.seller_id} style={s.contact}>Contacter via SANKO Messages →</Link>}
       </article>)}</section>}
     <footer style={s.footer}>SANKO Marché · Transactions entre membres. Vérifie toujours l’article et le vendeur avant tout paiement.</footer>
   </div></main>;
@@ -88,6 +88,7 @@ const s:Record<string,React.CSSProperties>={
  primary:{display:"inline-block",border:0,borderRadius:11,padding:"12px 18px",background:"#20d58a",color:"#062014",fontWeight:850,cursor:"pointer",fontSize:14,textDecoration:"none"},
  form:{display:"grid",gap:14,padding:22,marginBottom:22,border:"1px solid #2b4939",borderRadius:18,background:"#101914"},
  label:{display:"grid",gap:7,fontSize:13,fontWeight:700,color:"#dce5df"},
+ field:{width:"100%",minWidth:0,boxSizing:"border-box",border:"1px solid #30483b",borderRadius:10,padding:12,background:"#0a120e",color:"#f4f8f5",font:"inherit"},
  formGrid:{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:12},
  hint:{color:"#9baaa1",fontSize:12,lineHeight:1.6},
  notice:{color:"#78e5a9",fontSize:13},
