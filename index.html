@@ -2313,7 +2313,7 @@ e("btnDemanderRetrait")?.addEventListener("click",demanderRetraitFondateur);
       fr:["bonjour","salut","comment","pourquoi","publier","publication","message","messagerie","langue","aide","bloquer","signaler","compte","securite","story","ami","suivre"],
       en:["hello","hi","how","why","publish","post","message","messaging","language","help","block","report","account","security","story","friend","follow"],
       es:["hola","como","por que","publicar","publicacion","mensaje","mensajeria","idioma","ayuda","bloquear","denunciar","cuenta","seguridad","historia","amigo","seguir"],
-      pt:["ola","como","porque","publicar","postagem","mensagem","mensagens","idioma","ajuda","bloquear","denunciar","conta","seguranca","story","amigo","seguir"]
+      pt:["ola","como","porque","publicar","publicacao","postagem","mensagem","mensagens","idioma","ajuda","bloquear","denunciar","conta","seguranca","story","amigo","seguir"]
     };
     for(const lang of Object.keys(indices)) for(const word of indices[lang]) if(q.includes(word)) scores[lang]++;
     const best=Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0];
