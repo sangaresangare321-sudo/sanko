@@ -81,3 +81,39 @@ button:focus-visible,a:focus-visible{outline-color:#42e5a0}
 @media(max-width:600px){.saved-page{padding:24px 13px 50px}.saved-card{padding:14px}.saved-card-footer{align-items:flex-start;flex-direction:column}}
 
 .composer-prompt{margin:0!important;padding:9px 0 14px!important;color:#9aa89f!important;font-size:12px!important}
+
+/* SANKO Discovery — recherche dans les profils visibles et les publications récentes */
+.discover-page{min-height:100vh;padding:34px 18px 70px;background:radial-gradient(ellipse at 50% -15%,#173b2a 0%,#080d0b 48%);color:#f4f8f5}
+.discover-container{width:100%;max-width:820px;margin:0 auto}
+.discover-back{display:inline-block;color:#42d995;text-decoration:none;font-size:13px;font-weight:750;margin-bottom:26px}
+.discover-hero{padding:30px;border:1px solid #263c32;border-radius:24px;background:linear-gradient(140deg,#13251b,#0e1712);margin-bottom:28px}
+.discover-hero h1{font-size:clamp(34px,7vw,58px);letter-spacing:-2px;line-height:1.02;margin:14px 0}
+.discover-hero h1 em{color:#42d995;font-style:normal}
+.discover-hero>p{max-width:540px;color:#aab8ae;line-height:1.65;font-size:14px}
+.discover-search{display:flex;align-items:center;gap:10px;margin-top:24px;padding:8px 9px 8px 14px;border:1px solid #2b4938;border-radius:14px;background:#080f0b}
+.discover-search>span{font-size:24px;color:#7fa18c}
+.discover-search input{min-width:0;flex:1;border:0!important;outline:0!important;background:transparent!important;color:#f4f8f5;font-size:13px}
+.discover-search button{border:0;border-radius:9px;padding:11px 14px;background:#20d58a;color:#062014;font-size:12px;font-weight:850;cursor:pointer}
+.discover-clear{color:#91a99a;font-size:11px;text-decoration:none}
+.discover-section{margin:26px 0}
+.discover-section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.discover-section-title h2{font-size:22px;letter-spacing:-.6px;margin:5px 0}
+.discover-section-title>span{font-size:11px;color:#819187}
+.discover-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.discover-person{display:flex;align-items:center;gap:11px;min-width:0;padding:14px;border:1px solid #263c32;border-radius:15px;background:#101914}
+.discover-avatar{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;overflow:hidden;border-radius:14px;background:#1d3e2d;color:#55dfa0;font-weight:850}
+.discover-avatar img{width:100%;height:100%;object-fit:cover}
+.discover-avatar.small{width:36px;height:36px;flex-basis:36px;border-radius:12px}
+.discover-person-info{min-width:0;flex:1}
+.discover-person-info b,.discover-post-author b{display:block;font-size:12px;overflow-wrap:anywhere}
+.discover-person-info small,.discover-post-author small{display:block;margin-top:4px;color:#8fa096;font-size:10px}
+.discover-person-info p{margin:6px 0 0;color:#aab8ae;font-size:10px;line-height:1.4}
+.discover-person>a,.discover-post-footer a{flex:0 0 auto;color:#42d995;text-decoration:none;font-size:11px;font-weight:800}
+.discover-post{padding:18px;margin:12px 0;border:1px solid #263c32;border-radius:17px;background:#101914}
+.discover-post-author{display:flex;align-items:center;gap:10px}
+.discover-post>p{white-space:pre-wrap;line-height:1.65;font-size:14px}
+.discover-post>img,.discover-post>video{display:block;width:100%;max-height:520px;object-fit:contain;border-radius:12px;background:#080d0b}
+.discover-post-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px;padding-top:12px;border-top:1px solid #263c32;color:#9baaa1;font-size:11px}
+.discover-empty{padding:25px;border:1px dashed #304638;border-radius:14px;color:#9baaa1;text-align:center;font-size:13px}
+.discover-footer{padding:25px 0;color:#718177;font-size:11px;text-align:center}
+@media(max-width:600px){.discover-page{padding:20px 12px 50px}.discover-hero{padding:21px}.discover-search{flex-wrap:wrap}.discover-search input{flex-basis:calc(100% - 45px)}.discover-search button{margin-left:auto}.discover-people{grid-template-columns:1fr}.discover-person{padding:12px}.discover-section-title h2{font-size:19px}}
