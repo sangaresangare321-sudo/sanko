@@ -67,6 +67,12 @@ jobs:
           print(f"{len(parser.scripts)} script(s) intégré(s) de la version principale : syntaxe valide")
           PY
 
+      - name: Verifier les scripts JavaScript secondaires
+        run: |
+          node --check auth.js
+          node --check v2/app.js
+          node --check v2/core.js
+          node --check supabase-config.js
       - name: Verifier le JavaScript de v3
         run: node --check v3/app.js
       - name: Verifier les identifiants HTML de v3
