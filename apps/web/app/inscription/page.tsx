@@ -12,9 +12,12 @@ export default function InscriptionPage() {
   const [message,setMessage]=useState("");
   const [loading,setLoading]=useState(false);
   const [sent,setSent]=useState(false);
+  const [accepted,setAccepted]=useState(false);
 
   async function submit(event:FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setLoading(true); setMessage("");
+    event.preventDefault();
+    if(!accepted){setMessage("Veuillez accepter la politique de confidentialité et les conditions d’utilisation.");return;}
+    setLoading(true); setMessage("");
     try {
       const supabase=createClient();
       const {error}=await supabase.auth.signUp({
@@ -45,7 +48,8 @@ export default function InscriptionPage() {
       <label style={s.label}>Adresse e-mail<input style={s.input} type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="vous@exemple.com"/></label>
       <label style={s.label}>Mot de passe<input style={s.input} type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="8 caractères minimum"/></label>
       {message && <p role="alert" style={s.message}>{message}</p>}
-      <button disabled={loading} style={s.submit}>{loading?"Création du compte…":"Créer mon compte"} <span>↗</span></button>
+      <label style={{display:"flex",alignItems:"flex-start",gap:9,color:"#aebbb2",fontSize:12,lineHeight:1.6}}><input type="checkbox" required checked={accepted} onChange={e=>setAccepted(e.target.checked)} style={{marginTop:3,accentColor:"#20d58a"}}/><span>J’accepte la <Link href="/confidentialite" target="_blank" style={s.link}>politique de confidentialité</Link> et les <Link href="/conditions" target="_blank" style={s.link}>conditions d’utilisation</Link> de SANKO.</span></label>
+      <button disabled={loading||!accepted} style={s.submit}>{loading?"Création du compte…":"Créer mon compte"} <span>↗</span></button>
     </form>}
     <p style={s.bottom}>Vous avez déjà un compte ? <Link href="/connexion" style={s.link}>Se connecter</Link></p>
     <Link href="/" style={s.back}>← Retour à l’accueil</Link>
