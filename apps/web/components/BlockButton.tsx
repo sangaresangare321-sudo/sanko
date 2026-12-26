@@ -16,7 +16,7 @@ export default function BlockButton({ profileId, currentUserId, initialBlocked, 
     setBusy(true);setError("");
     const supabase=createClient();
     const result=blocked
-      ? await supabase.from("bloques").delete().eq("bloque_id",profileId)
+      ? await Promise.all([supabase.from("bloques").delete().eq("bloque_id",profileId),supabase.from("blocages").delete().eq("bloque_id",profileId)]).then(results=>results.find(result=>result.error) ?? results[0])
       : await supabase.from("bloques").insert({user_id:currentUserId, bloque_id:profileId});
     if(result.error) setError("Impossible de modifier ce blocage. Réessaie.");
     else setBlocked(!blocked);
