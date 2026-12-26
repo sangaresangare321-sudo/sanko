@@ -16,7 +16,7 @@ export default function InscriptionPage() {
 
   async function submit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if(!accepted){setMessage("Veuillez accepter la politique de confidentialité et les conditions d’utilisation.");return;}
+    if(!accepted){setMessage("Veuillez accepter la politique de confidentialité, les conditions d’utilisation et les Standards de la communauté.");return;}
     setLoading(true); setMessage("");
     try {
       const supabase=createClient();
