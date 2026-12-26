@@ -291,8 +291,9 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
     <div class="carte" style="text-align:center">
       <img class="avatar" id="photoProfil" src="" alt="Avatar">
       <input type="file" id="fichierPhotoProfil" accept="image/*">
-      <input id="profilPrenom" placeholder="Prénom">
-      <input id="profilNom" placeholder="Nom">
+      <input id="profilPrenom" placeholder="Prénom" readonly aria-label="Prénom (lecture seule)">
+      <input id="profilNom" placeholder="Nom" readonly aria-label="Nom (lecture seule)">
+      <button type="button" class="btn gris" id="btnModifierNom">✏️ Modifier mon nom</button>
       <textarea id="profilBio" rows="2" placeholder="Ta biographie..."></textarea><input id="profilVille" placeholder="Ville">
 <select id="profilVisibilite">
 <option value="amis">Amis seulement</option>
@@ -1836,6 +1837,10 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   u.ville = ville; u.visibilite = visibilite;
   e("bienvenue").textContent = "Bonjour " + (u.prenom || u.nom || "membre") + " 👋";
   alert("Profil enregistré !");
+  e("profilPrenom").readOnly = true;
+  e("profilNom").readOnly = true;
+  const btnModifierNom = e("btnModifierNom");
+  if(btnModifierNom) btnModifierNom.textContent = "✏️ Modifier mon nom";
   await chargerTout();
   }
   
@@ -1929,6 +1934,14 @@ try {
   e("profilMembreModal")?.addEventListener("click", ev => { if(ev.target.id==="profilMembreModal") e("profilMembreModal").style.display="none"; });
   e("fichierPhotoProfil")?.addEventListener("change", function () { changerPhoto(this); });
   e("btnSauverProfil")?.addEventListener("click", sauverProfil);
+  e("btnModifierNom")?.addEventListener("click", () => {
+    const prenom = e("profilPrenom"), nom = e("profilNom");
+    const edition = prenom.readOnly || nom.readOnly;
+    prenom.readOnly = !edition;
+    nom.readOnly = !edition;
+    if(edition) prenom.focus();
+    e("btnModifierNom").textContent = edition ? "✏️ Modification du nom activée" : "✏️ Modifier mon nom";
+  });
   e("btnTheme")?.addEventListener("click", basculerTheme);
   e("btnChangerMdp")?.addEventListener("click", oublie);
   e("btnDeconnexion")?.addEventListener("click", deconnexion);
