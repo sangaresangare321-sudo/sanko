@@ -1071,7 +1071,27 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   }
 
   async function supprimerCompte(){
-    alert("La suppression définitive du compte n’est pas encore disponible. Aucune donnée n’a été supprimée. Pour protéger ton compte, cette action est désactivée jusqu’à la mise en place d’une suppression sécurisée côté serveur.");
+    if(!u || !jeton) return alert("Connecte-toi avant de supprimer ton compte.");
+    if(!confirm("Attention : cette action supprimera définitivement ton compte, tes publications, messages, relations, stories et médias. Continuer ?")) return;
+    const confirmation = prompt("Pour confirmer, écris exactement : SUPPRIMER MON COMPTE");
+    if(confirmation !== "SUPPRIMER MON COMPTE") return alert("Confirmation incorrecte. Aucune donnée n'a été supprimée.");
+    if(!(await assurerJeton())) return alert("Ta session a expiré. Reconnecte-toi puis recommence.");
+    try{
+      const r = await fetch(SB + "/functions/v1/delete-account", {
+        method:"POST",
+        headers:{ apikey:CLE, Authorization:"Bearer " + jeton, "Content-Type":"application/json" },
+        body:JSON.stringify({ confirm:"DELETE_MY_ACCOUNT" })
+      });
+      const data = await r.json().catch(() => ({}));
+      if(!r.ok || !data.success) throw new Error(data.error || "Suppression impossible.");
+      effacerSession();
+      ["sankoProfilAttente","dateNaissance","telSanko"].forEach(k => localStorage.removeItem(k));
+      u = null;
+      alert("Ton compte et les données associées ont été supprimés.");
+      ecran("ecranConnexion");
+    }catch(err){
+      alert("Suppression non terminée : " + err.message);
+    }
   }
 try {
   e("logoSanko")?.addEventListener("click", () => { if (u) aller("ecranAccueil"); });
