@@ -27,12 +27,25 @@ export default function MarketplaceHub({currentUserId,initialListings,profiles}:
   const [listingCity,setListingCity]=useState("");
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
+  const [shareMessage,setShareMessage]=useState("");
   const byId=useMemo(()=>new Map(profiles.map(profile=>[profile.id,profile])),[profiles]);
   const filtered=listings.filter(item=>
     (category==="all"||item.category===category) &&
     (!city.trim()||item.city.toLocaleLowerCase("fr").includes(city.trim().toLocaleLowerCase("fr"))) &&
     (!query.trim()||[item.title,item.description,item.city].join(" ").toLocaleLowerCase("fr").includes(query.trim().toLocaleLowerCase("fr")))
   );
+
+  async function shareListing(item: Listing) {
+    const url = `${window.location.origin}/marche#annonce-${item.id}`;
+    const text = `${item.title} — ${money(item.price_xof)}\n${item.description}\nDécouvre cette annonce sur SANKO : ${url}`;
+    try {
+      if (navigator.share) await navigator.share({ title: item.title, text, url });
+      else { await navigator.clipboard.writeText(text); setShareMessage("Lien et présentation du produit copiés. Tu peux les partager où tu veux."); }
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      setShareMessage("Partage indisponible sur cet appareil. Réessaie ou copie le lien depuis la barre d’adresse.");
+    }
+  }
 
   async function publish(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -52,7 +65,7 @@ export default function MarketplaceHub({currentUserId,initialListings,profiles}:
 
   return <main style={s.page}><div style={s.wrap}>
     <nav style={s.nav}><Link href="/">← Accueil</Link><Link href="/videos">SANKO Vidéos</Link><Link href="/decouvrir">Découvrir</Link></nav>
-    <header style={s.hero}><span style={s.eyebrow}>ACHETER · VENDRE · ÉCHANGER</span><h1>SANKO Marché</h1><p>Les bonnes trouvailles et les services de ta communauté, au même endroit.</p>
+    <header style={s.hero}><span style={s.eyebrow}>ACHETER · VENDRE · ÉCHANGER</span><h1>SANKO Marché</h1><p>Les bonnes trouvailles et les services de ta communauté, au même endroit. Publie gratuitement tes produits et partage tes annonces pour les faire connaître.</p>
       {currentUserId?<button style={s.primary} onClick={()=>setShowForm(value=>!value)}>{showForm?"Fermer le formulaire":"＋ Déposer une annonce"}</button>:<Link href="/connexion" style={s.primary}>Connecte-toi pour vendre</Link>}
     </header>
     {showForm&&<form onSubmit={publish} style={s.form}>
@@ -66,15 +79,15 @@ export default function MarketplaceHub({currentUserId,initialListings,profiles}:
       <p style={s.hint}>Les annonces sont publiques. N’ajoute pas de numéro privé ni d’informations sensibles dans la description. La messagerie SANKO permet de poursuivre les échanges.</p>
       <button disabled={busy} style={s.primary}>{busy?"Publication…":"Publier l’annonce"}</button>
     </form>}
-    {message&&<p role="status" style={s.notice}>{message}</p>}
+    {message&&<p role="status" style={s.notice}>{message}</p>}{shareMessage&&<p role="status" style={s.notice}>{shareMessage}</p>}
     <section style={s.filters}><input style={s.field} aria-label="Rechercher une annonce" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher un article ou un service…"/><input style={s.field} aria-label="Filtrer par ville" value={city} onChange={e=>setCity(e.target.value)} placeholder="Ville"/><select style={s.field} aria-label="Filtrer par catégorie" value={category} onChange={e=>setCategory(e.target.value)}><option value="all">Toutes les catégories</option>{categories.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></section>
     <div style={s.resultHead}><h2>Les annonces récentes</h2><span>{filtered.length} résultat(s)</span></div>
     {filtered.length===0?<section style={s.empty}><div style={{fontSize:36}}>⌕</div><b>Aucune annonce pour ces critères.</b><p>Essaie une autre recherche ou dépose la première annonce.</p></section>:
-      <section style={s.grid}>{filtered.map(item=><article key={item.id} style={s.card}>
+      <section style={s.grid}>{filtered.map(item=><article id={`annonce-${item.id}`} key={item.id} style={s.card}>
         <div style={s.cardTop}><span style={s.category}>{categories.find(([value])=>value===item.category)?.[1]??"Autres"}</span><span style={s.price}>{money(item.price_xof)}</span></div>
         <h3>{item.title}</h3><p style={s.description}>{item.description}</p><div style={s.meta}><span>⌖ {item.city}</span><span>{new Date(item.created_at).toLocaleDateString("fr-FR")}</span></div>
         <div style={s.seller}><span><b>{sellerName(byId.get(item.seller_id))}</b><small>{byId.get(item.seller_id)?.username?"@"+byId.get(item.seller_id)?.username:"Vendeur SANKO"}</small></span><Link href={"/profil/"+(byId.get(item.seller_id)?.username||item.seller_id)}>Profil</Link></div>
-        {currentUserId&&currentUserId!==item.seller_id&&<Link href={"/messages?to="+item.seller_id} style={s.contact}>Contacter via SANKO Messages →</Link>}
+        <button type="button" onClick={()=>void shareListing(item)} style={{...s.contact,width:"100%",border:0,cursor:"pointer"}}>Partager / promouvoir ce produit ↗</button>{currentUserId&&currentUserId!==item.seller_id&&<Link href={"/messages?to="+item.seller_id} style={s.contact}>Contacter via SANKO Messages →</Link>}
       </article>)}</section>}
     <footer style={s.footer}>SANKO Marché · Transactions entre membres. Vérifie toujours l’article et le vendeur avant tout paiement.</footer>
   </div></main>;
