@@ -11,6 +11,10 @@ export default function ConnexionPage() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [mfaCode, setMfaCode] = useState("");
+  const [mfaFactorId, setMfaFactorId] = useState("");
+  const [mfaChallengeId, setMfaChallengeId] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -20,10 +24,43 @@ export default function ConnexionPage() {
       const supabase = createClient();
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (error) throw error;
-      router.replace("/");
+      const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
+        const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
+        if (factorsError) throw factorsError;
+        const factor = factors.totp.find(item => item.status === "verified");
+        if (!factor) throw new Error("Une vérification supplémentaire est requise. Contactez l’assistance SANKO.");
+        const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: factor.id });
+        if (challengeError) throw challengeError;
+        setMfaFactorId(factor.id);
+        setMfaChallengeId(challenge.id);
+        setMfaRequired(true);
+        setMessage("Saisissez le code à 6 chiffres de votre application d’authentification.");
+        return;
+      }
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
       router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Connexion impossible. Réessayez.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function verifyMfa() {
+    if (!mfaCode.trim()) return;
+    setLoading(true);
+    setMessage("");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.mfa.verify({ factorId: mfaFactorId, challengeId: mfaChallengeId, code: mfaCode.trim() });
+      if (error) throw error;
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
+      router.refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Code invalide. Réessayez.");
     } finally {
       setLoading(false);
     }
@@ -56,13 +93,17 @@ export default function ConnexionPage() {
       <p style={styles.eyebrow}>HEUREUX DE VOUS REVOIR</p>
       <h1 style={styles.heading}>Connectez-vous<br/>à votre monde.</h1>
       <p style={styles.sub}>Retrouvez vos proches et les communautés qui vous inspirent.</p>
-      <form onSubmit={submit} style={styles.form}>
+      {mfaRequired ? <form onSubmit={event => { event.preventDefault(); void verifyMfa(); }} style={styles.form}>
+        <label style={styles.label}>Code de sécurité<input style={styles.input} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={mfaCode} onChange={e=>setMfaCode(e.target.value.replace(/\D/g, ""))} placeholder="000000"/></label>
+        {message && <p role="status" style={styles.message}>{message}</p>}
+        <button disabled={loading || mfaCode.length !== 6} style={styles.submit}>{loading ? "Vérification…" : "Vérifier et continuer"}</button>
+      </form> : <form onSubmit={submit} style={styles.form}>
         <label style={styles.label}>Adresse e-mail<input style={styles.input} type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="vous@exemple.com"/></label>
         <label style={styles.label}>Mot de passe<input style={styles.input} type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Votre mot de passe"/></label>
         <button type="button" onClick={resetPassword} style={styles.forgot}>Mot de passe oublié ?</button>
         {message && <p role="status" style={styles.message}>{message}</p>}
         <button disabled={loading} style={styles.submit}>{loading ? "Connexion…" : "Se connecter"} <span>↗</span></button>
-      </form>
+      </form>}
       <p style={styles.bottom}>Pas encore de compte ? <Link href="/inscription" style={styles.link}>Créer un compte</Link></p>
       <Link href="/" style={styles.back}>← Retour à l’accueil</Link>
     </section>
