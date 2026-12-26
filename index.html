@@ -588,47 +588,60 @@ var d=document.createElement('div');
       .replace(/"/g, "&quot;");
   }
 
+  let retourAccueilEnCours = false;
+
   function ecran(id, gererHistorique = true){
     const cible = e(id);
     if(!cible || !cible.classList.contains("ecran")) return;
-    if(gererHistorique && (!history.state || history.state.sankoScreen !== id)){
-      history.pushState({sankoScreen:id}, "", location.href);
+
+    const profondeur = Number(history.state && history.state.sankoDepth || 0);
+
+    // Le fil d'actualité est la racine : on dépile les écrans internes
+    // visités depuis l'ouverture de l'application avant de l'afficher.
+    if(gererHistorique && id === "ecranAccueil" && profondeur > 0){
+      retourAccueilEnCours = true;
+      history.go(-profondeur);
+      return;
     }
+
+    if(gererHistorique && (!history.state || history.state.sankoScreen !== id)){
+      if(id === "ecranAccueil"){
+        history.replaceState({sankoScreen:id, sankoDepth:0}, "", location.href);
+      }else{
+        history.pushState({sankoScreen:id, sankoDepth:profondeur + 1}, "", location.href);
+      }
+    }
+
     document.querySelectorAll(".ecran").forEach((s) => s.classList.remove("actif"));
     cible.classList.add("actif");
     window.scrollTo(0, 0);
   }
 
-  // Navigation interne : le bouton Retour du téléphone revient à l'écran précédent.
-  // Une pression supplémentaire sur le premier écran ne ferme pas SANKO.
+  // L'entrée initiale de la PWA constitue la racine de navigation.
   history.replaceState(
-    {sankoScreen:(document.querySelector(".ecran.actif") || {}).id || "ecranConnexion"},
+    {
+      sankoScreen:(document.querySelector(".ecran.actif") || {}).id || "ecranConnexion",
+      sankoDepth:0
+    },
     "",
     location.href
   );
+
   window.addEventListener("popstate", function(ev){
     const precedent = ev.state && ev.state.sankoScreen;
-    const actuel = document.querySelector(".ecran.actif");
 
-    // Une session connectée ne doit jamais revenir à l'écran de connexion
-    // avec la touche Retour : le fil d'actualité est la racine de navigation.
-    if(u && (!precedent || precedent === "ecranConnexion")){
+    if(retourAccueilEnCours){
+      retourAccueilEnCours = false;
       ecran("ecranAccueil", false);
-      history.pushState({sankoScreen:"ecranAccueil"}, "", location.href);
+      history.replaceState({sankoScreen:"ecranAccueil", sankoDepth:0}, "", location.href);
       return;
     }
 
     if(precedent && e(precedent) && e(precedent).classList.contains("ecran")){
       ecran(precedent, false);
-      return;
     }
-
-    // À la racine, conserver l'écran courant au lieu de quitter l'application.
-    history.pushState(
-      {sankoScreen:actuel ? actuel.id : (u ? "ecranAccueil" : "ecranConnexion")},
-      "",
-      location.href
-    );
+    // À la racine, ne pas recréer une entrée d'historique :
+    // Android peut ainsi fermer la PWA avec la touche Retour.
   });
 
   function aller(id){
