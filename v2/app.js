@@ -133,7 +133,7 @@ async function voirNotifications() {
 (p) === moi.id).map(p => p.id);
   if (!mesPosts.length) { message.textContent = "🔔 Aucune notification."; return; }
   const likes = await supabase.from("likes").select("*").in("post_id", mesPosts);
-  const coms = await supabase.from("comments").select("*").in("post_id", mesPosts);
+  const coms = await supabase.from("commentaires").select("*").in("post_id", mesPosts);
   const nLikes = likes.data ? likes.data.filter(l => l.user_id !== moi.id).length : 0;
   const nComs = coms.data ? coms.data.filter(c => c.user_id !== moi.id).length : 0;
   message.textContent = "🔔 " + nLikes + " j'aime et " + nComs + " commentaire(s) sur tes publications.";
@@ -187,8 +187,8 @@ async function afficher() {
     if (!ids) return vide("Table des abonnements introuvable, on la créera ensemble.");
     liste = liste.filter(p => ids.has(auteurId(p)));
   } else if (mode === "amis") {
-    const ids = await idsRelation("friendships", "user_id", "friend_id");
-    if (!ids) return vide("Table des amis introuvable, on la créera ensemble.");
+    const ids = await idsRelation("amis", "user_id", "ami_id");
+    if (!ids) return vide("Impossible de charger tes relations pour le moment.");
     liste = liste.filter(p => ids.has(auteurId(p)));
   } else if (mode === "proximite") {
     const ville = monProfil && (monProfil.ville || monProfil.city);
@@ -278,7 +278,7 @@ async function ouvrirCommentaires(post, zone) {
   if (zone.style.display !== "none") { zone.style.display = "none"; return; }
   zone.style.display = "flex";
   zone.innerHTML = "";
-  const { data, error } = await supabase.from("comments")
+  const { data, error } = await supabase.from("commentaires")
     .select("*").eq("post_id", post.id).order("created_at", { ascending: true });
   if (error) { zone.appendChild(creer("div", "Commentaires : " + error.message)); return; }
   for (const c of data) {
@@ -291,8 +291,8 @@ async function ouvrirCommentaires(post, zone) {
   const btn = creer("button", "Envoyer");
   btn.onclick = async () => {
     if (!champ.value.trim()) return;
-    const { error: e2 } = await supabase.from("comments")
-      .insert({ post_id: post.id, user_id: moi.id, content: champ.value.trim() });
+    const { error: e2 } = await supabase.from("commentaires")
+      .insert({ post_id: post.id, user_id: moi.id, texte: champ.value.trim() });
     if (e2) { message.textContent = "Commentaire : " + e2.message; return; }
     zone.style.display = "none";
     ouvrirCommentaires(post, zone);
@@ -307,7 +307,8 @@ async function charger() {
   tousPosts = posts;
   const ids = [...new Set(posts.map(auteurId).filter(Boolean))];
   if (ids.length) {
-    const { data: profils } = await supabase.from("profiles").select("*").in("id", ids);
+    const { data: profils } = await supabase.from("profils_publics")
+      .select("id,nom,prenom,photo,bio,ville,visibilite").in("id", ids);
     for (const p of profils || []) auteurs[p.id] = p;
   }
   const { data: profil } = await supabase.from("profiles").select("*").eq("id", moi.id).maybeSingle();
