@@ -7,8 +7,8 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 ## Changements déjà préparés dans le dépôt
 
 - Politique de confidentialité révisée et reliée depuis l'application.
-- Page publique de demande de suppression de compte : `delete-account.html`.
-- Suppression du compte déjà proposée dans les paramètres de l'application ; la page externe permet aussi de préparer une demande par e-mail.
+- Page publique de demande de suppression de compte : `delete-account.html`, avec formulaire web relié à une fonction serveur et une file privée de traitement.
+- Suppression du compte déjà proposée dans les paramètres de l'application ; les demandes externes sont enregistrées et doivent être vérifiées puis traitées par un responsable.
 - Fonction serveur de suppression renforcée pour retirer également les données du portefeuille privé, les demandes de retrait, les vues de stories, les favoris et les données Live. La fonction reste à valider de bout en bout avec un compte de test.
 - Acceptation explicite des Conditions d'utilisation et des Règles de la communauté ajoutée à l'inscription ; les anciens comptes doivent accepter la version actuelle avant d'entrer dans l'application.
 - Page publique de normes de sécurité des enfants avec interdiction CSAE/CSAM et point de contact dédié.
@@ -33,7 +33,9 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 
 3. **Suppression des données**
    - La page externe de demande de suppression prépare un e-mail ; l'utilisateur doit l'envoyer. Il s'agit d'un traitement par le support, pas d'une suppression web instantanée.
+   - Le formulaire externe enregistre maintenant les demandes dans une table protégée par RLS ; la file apparaît dans la console de modération privée.
    - Le chemin de suppression intégré et la fonction serveur doivent être testés de bout en bout sur un compte de test, avec contrôle de toutes les tables, médias, messages, commentaires, stories, Lives et données liées.
+   - Le traitement final des demandes externes reste manuel après vérification de l'identité ; ne marquer une demande comme terminée qu'après suppression réelle des données.
    - Ne pas tester la suppression sur le compte fondateur ou sur un compte réel sans autorisation explicite.
 
 4. **Contenus générés par les utilisateurs et sécurité des enfants**
