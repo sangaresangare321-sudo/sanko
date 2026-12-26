@@ -70,6 +70,7 @@ export default async function Home() {
         <a className="nav-item active" href="#feed"><span>⌂</span> Accueil</a>
         <Link className="nav-item" href="/decouvrir"><span>⌕</span> Découvrir</Link>
         {user && <Link className="nav-item" href="/messages"><span>✉</span> Messages</Link>}
+        {user && <Link className="nav-item" href="/notifications"><span>♧</span> Notifications</Link>}
         {user && <Link className="nav-item" href="/communautes"><span>♧</span> Communautés</Link>}
         <Link className="nav-item" href="/publier"><span>＋</span> Publier</Link>
         {user && <Link className="nav-item" href={`/profil/${me?.username || user.id}`}><span>◎</span> Mon profil</Link>}
