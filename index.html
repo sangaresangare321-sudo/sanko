@@ -1187,7 +1187,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
       '<div class="story" data-story="' + esc(s.mediaAffiche) + '">' +
         '<img src="' + esc(s.mediaAffiche) + '" alt="Story">' +
         '<div>' + esc(getNomUser(s.author_id).split(" ")[0]) + '</div>' +
-        (s.author_id !== u.id ? '<button type="button" class="btn gris petit" data-report-story="' + esc(s.id) + '" data-owner="' + esc(s.author_id) + '">🚩</button>' : '') +
+        (s.author_id !== u.id ? '<button type="button" class="btn gris petit" data-report-story="' + esc(s.id) + '" data-owner="' + esc(s.author_id) + '">🚩 Signaler</button>' : '') +
       '</div>'
     ).join("");
   }
@@ -1290,7 +1290,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
         : "";
       const comsHtml = pComs.map((c) =>
         '<div class="com"><b>' + esc(getNomUser(c.user_id)) + ' :</b> ' + esc(c.texte || c.content || "") +
-          (c.user_id !== u.id ? ' <button type="button" class="btn gris petit" data-report-comment="' + esc(c.id) + '" data-owner="' + esc(c.user_id) + '">🚩</button>' : '') +
+          (c.user_id && c.user_id !== u.id ? ' <button type="button" class="btn gris petit" data-report-comment="' + esc(c.id) + '" data-owner="' + esc(c.user_id) + '">🚩 Signaler</button>' : '') +
         '</div>'
       ).join("");
       const textePost = p.texte || p.content || "";
@@ -1943,7 +1943,7 @@ function ajouterComLive(c){
  const p=document.createElement("p");p.className="live-commentaire";
  const b=document.createElement("b");b.textContent=c.user_id===u.id?"Moi":"Spectateur";
  const t=document.createElement("span");t.textContent=" : "+(c.text||"");p.append(b,t);
- if(c.user_id!==u.id){const report=document.createElement("button");report.type="button";report.className="btn gris petit";report.textContent="🚩";report.setAttribute("data-report-live-comment",c.id);report.setAttribute("data-owner",c.user_id);p.appendChild(report);}
+ if(c.user_id!==u.id){const report=document.createElement("button");report.type="button";report.className="btn gris petit";report.textContent="🚩 Signaler";report.setAttribute("data-report-live-comment",c.id);report.setAttribute("data-owner",c.user_id);p.appendChild(report);}
  z.appendChild(p);z.scrollTop=z.scrollHeight;
 }
 async function chargerComLive(id){
