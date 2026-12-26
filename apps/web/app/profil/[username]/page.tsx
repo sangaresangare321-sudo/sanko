@@ -54,7 +54,7 @@ export default async function ProfilePage({params}:{params:Promise<{username:str
       <h2 style={{marginTop:30}}>Publications</h2>
       {((posts??[]) as ProfilePost[]).length===0?<p style={{color:"#91a198"}}>Aucune publication visible pour le moment.</p>:((posts??[]) as ProfilePost[]).map((post)=><article key={post.id} style={{padding:20,marginTop:14,border:"1px solid #263c32",borderRadius:16,background:"#101914"}}>
         {(post.content||post.texte)&&<p style={{whiteSpace:"pre-wrap",lineHeight:1.6}}>{post.content||post.texte}</p>}
-        {(post.media_url||post.media)&&((post.media_type||post.type_media)==="video"?<video controls src={post.media_url||post.media} style={{width:"100%",maxHeight:500,borderRadius:12}}/>:<img src={post.media_url||post.media} alt="Publication" style={{width:"100%",maxHeight:500,objectFit:"contain",borderRadius:12}}/>)}
+        {(post.media_url||post.media)&&((post.media_type||post.type_media)==="video"?<video controls src={(post.media_url||post.media)||undefined} style={{width:"100%",maxHeight:500,borderRadius:12}}/>:<img src={post.media_url||post.media} alt="Publication" style={{width:"100%",maxHeight:500,objectFit:"contain",borderRadius:12}}/>)}
         <small style={{color:"#8fa096"}}>{new Date(post.created_at).toLocaleString("fr-FR")} · ♥ {post.likes??0}</small>
       </article>)}
     </div>
