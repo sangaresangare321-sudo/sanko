@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import FollowButton from "@/components/FollowButton";
+import ReportButton from "@/components/ReportButton";
 
 type ProfilePost = { id: string; content: string | null; texte: string | null; media_url: string | null; media: string | null; media_type: string | null; type_media: string | null; created_at: string; likes: number | null };
 
@@ -47,6 +48,7 @@ export default async function ProfilePage({params}:{params:Promise<{username:str
             <span><b style={{color:"#f4f8f5"}}>{followingCount}</b> abonnements</span>
           </div>
           <FollowButton profileId={profile.id} initialFollowing={isFollowing} initialFollowerCount={followersCount} signedIn={Boolean(user)} isOwnProfile={user?.id===profile.id} />
+          <div style={{marginTop:10}}><ReportButton targetId={profile.id} targetType="profile" currentUserId={user?.id ?? null} /></div>
           {profile.ville&&<p style={{color:"#9baaa1",fontSize:13}}>⌖ {profile.ville}</p>}
           {user?.id===profile.id&&<Link href="/parametres/profil" style={{display:"inline-block",marginTop:12,padding:"10px 14px",borderRadius:10,background:"#20d58a",color:"#062014",textDecoration:"none",fontWeight:800}}>Modifier mon profil</Link>}
         </div>
