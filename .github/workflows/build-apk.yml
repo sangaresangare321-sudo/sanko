@@ -109,7 +109,7 @@ jobs:
               "appVersionCode": int(os.environ["VERSION_CODE"]),
               "shortcuts": [],
               "generatorApp": "bubblewrap-cli",
-              "webManifestUrl": "https://sanko.sangaresangare321.workers.dev/manifest.webmanifest",
+              "webManifestUrl": "https://sangaresangare321-sudo.github.io/sanko/manifest.json",
               "fallbackType": "customtabs",
               "features": {},
               "alphaDependencies": {"enabled": False},
