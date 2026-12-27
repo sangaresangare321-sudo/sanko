@@ -93,8 +93,13 @@ export default function PublishPage() {
         type_media: storedMedia ? mediaType : null,
       });
       if (postError) {
-        if (uploadedPath) await supabase.storage.from("media").remove([uploadedPath]);
-        throw postError;
+        if (uploadedPath) {
+          const { error: cleanupError } = await supabase.storage.from("media").remove([uploadedPath]);
+          if (cleanupError) {
+            throw new Error("La publication a échoué et le fichier temporaire n'a pas pu être supprimé automatiquement. Le stockage doit être nettoyé par un administrateur après vérification.");
+          }
+        }
+        throw new Error("La publication n'a pas pu être enregistrée. Vérifiez votre connexion et réessayez.");
       }
       router.replace("/");
       router.refresh();
