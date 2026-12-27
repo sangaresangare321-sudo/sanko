@@ -163,3 +163,14 @@ Les branches et les PR historiques disponibles ont été inspectées, notamment 
 - Cette recherche n'a pas retrouvé les 55 corps SQL manquants dans les PR/branches inspectées. Les sources ne sont donc pas restaurées et la réconciliation reste bloquée.
 
 La recherche GitHub ne remplace pas une comparaison du schéma en production. Aucune migration n'a été exécutée ni réparée à la suite de cette inspection.
+
+
+## Vérification supplémentaire de l'historique Git (27 décembre 2026)
+
+Une recherche paginée de l'historique GitHub par chemin `supabase/migrations` a aussi été menée sur les branches historiques accessibles, notamment `feat/sanko-account-security`, `feat/sanko-videos-marketplace`, `fix/mfa-rls-permission-denied`, `feature/secure-media-upload-download` et `fix/security-closeout-free`.
+
+- Les commits retrouvés correspondent aux migrations MFA/AAL2 déjà inventoriées, à la migration Marché déjà présente, au correctif MFA local orphelin et aux migrations candidates de sécurité de la PR #63.
+- Aucune nouvelle source SQL correspondant aux 55 versions distantes absentes n'a été retrouvée dans ces historiques.
+- Cette recherche réduit une piste de récupération, mais ne prouve pas que les sources n'existent pas dans les clones locaux d'anciens développeurs, les archives, les sauvegardes ou les artefacts CI.
+
+**Décision inchangée :** aucune réparation de l'historique et aucune migration en production. La voie de secours reste l'export du schéma de production avec un outil compatible, puis la création d'une base de référence contrôlée après vérification de la couverture des objets. La documentation Supabase confirme que `db pull --declarative` ne met pas à jour l'historique des migrations, mais nécessite pg-delta activé et Docker ; il ne faut pas l'utiliser avec le moteur historique migra. Voir [référence CLI Supabase](https://supabase.com/docs/reference/cli/supabase-db-remote) et [comparaison pg-delta/migra](https://supabase.com/docs/guides/local-development/diff-engines).
