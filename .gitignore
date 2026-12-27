@@ -1,0 +1,20 @@
+# Environment and local secret files
+.env
+.env.*
+!.env.example
+!.env.*.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Private keys and local certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local dependency/build outputs
+node_modules/
+.next/
+.open-next/
+.wrangler/
