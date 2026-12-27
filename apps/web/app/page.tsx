@@ -70,11 +70,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
       : allPosts;
   const postIds=posts.map(post=>post.id);
   const [likesResult,savedResult]=await Promise.all([
-    postIds.length ? supabase.from("likes").select("post_id,user_id").in("post_id",postIds) : Promise.resolve({data:[],error:null}),
+    postIds.length ? supabase.from("likes").select("post_id,user_id,reaction").in("post_id",postIds) : Promise.resolve({data:[],error:null}),
     user && postIds.length ? supabase.from("saved_posts").select("post_id").eq("user_id",user.id).in("post_id",postIds) : Promise.resolve({data:[],error:null}),
   ]);
   const savedPostIds=new Set((savedResult.data ?? []).map((row:{post_id:string})=>row.post_id));
-  const likes=(likesResult.data ?? []) as {post_id:string;user_id:string}[];
+  const likes=(likesResult.data ?? []) as {post_id:string;user_id:string;reaction:string}[];
   const commentsResult=postIds.length ? await supabase.from("commentaires").select("id,post_id,user_id,texte,created_at").in("post_id",postIds).order("created_at",{ascending:true}) : {data:[],error:null};
   const comments=(commentsResult.data ?? []) as {id:string;post_id:string;user_id:string;texte:string;created_at:string}[];
   const stories=(storiesResult.data ?? []) as Story[];
@@ -136,7 +136,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
           {mediaUrl && (mediaType==="video" ? <video className="post-image" src={mediaUrl} controls playsInline /> : <img className="post-image" src={mediaUrl} alt={`Publication de ${name}`} />)}
           <div className="post-stats"><span>Publication Sanko</span></div>
           {authorId && <FeedPostControls postId={post.id} authorId={authorId} followed={followedIds.has(authorId)} />}
-          <div className="post-actions"><LikeButton postId={post.id} initialCount={likesResult.error ? (post.likes ?? 0) : likes.filter(like=>like.post_id===post.id).length} initialLiked={Boolean(user && likes.some(like=>like.post_id===post.id && like.user_id===user.id))} signedIn={Boolean(user)} /><a className="comment-label" href={`#comments-${post.id}`}>▢ <span>Commentaires</span></a><ShareButton postId={post.id} /><SaveButton postId={post.id} signedIn={Boolean(user)} initialSaved={savedPostIds.has(post.id)} /><ReportButton targetId={post.id} targetType="post" currentUserId={user?.id ?? null} /></div>
+          <div className="post-actions"><LikeButton postId={post.id} initialCount={likesResult.error ? (post.likes ?? 0) : likes.filter(like=>like.post_id===post.id).length} initialLiked={Boolean(user && likes.some(like=>like.post_id===post.id && like.user_id===user.id))} initialReaction={user ? likes.find(like=>like.post_id===post.id && like.user_id===user.id)?.reaction ?? null : null} signedIn={Boolean(user)} /><a className="comment-label" href={`#comments-${post.id}`}>▢ <span>Commentaires</span></a><ShareButton postId={post.id} /><SaveButton postId={post.id} signedIn={Boolean(user)} initialSaved={savedPostIds.has(post.id)} /><ReportButton targetId={post.id} targetType="post" currentUserId={user?.id ?? null} /></div>
           <CommentSection postId={post.id} initialComments={comments.filter(comment=>comment.post_id===post.id).map(comment=>({id:comment.id,text:comment.texte,createdAt:comment.created_at,authorName:displayName(byId.get(comment.user_id))}))} signedIn={Boolean(user)} ownName={ownName} />
         </article>;
       })}
