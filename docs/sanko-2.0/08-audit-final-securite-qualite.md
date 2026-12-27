@@ -90,3 +90,21 @@ Aucune branche Supabase payante créée. Aucune migration, policy, permission, c
 - `delete-account` : suppression séquentielle de plusieurs ressources ; les reprises après échec partiel doivent être testées. JWT obligatoire.
 - `live-token` : JWT obligatoire, mais CORS wildcard et jeton LiveKit de 2 heures. Revoir origines autorisées, durée et contrôles de blocage/suspension avant déploiement.
 - Aucun test à deux comptes, déploiement Edge Function, migration SQL ou modification de production n'a été réalisé.
+
+
+## Vérification complémentaire en lecture seule — 27/12/2026 09:30 UTC
+
+Contrôles refaits sur le projet Supabase connecté et sur les HEAD GitHub actuels :
+
+- Bucket `media` : privé, limite 52 428 800 octets et liste MIME conforme au périmètre médias.
+- Inventaire Storage : 2 objets, 2 812 120 octets au total ; les 2 ont `owner_id IS NULL`. Ils sont conservés sans modification.
+- Policies `storage.objects` actuellement déployées : SELECT visible, INSERT dans le dossier du membre actif, contrainte restrictive AAL2 pour les comptes MFA. Aucune policy DELETE n'est déployée.
+- Les grants actuels de `authenticated` sur `moderation_appeals` incluent toujours `TRUNCATE`, `TRIGGER` et `REFERENCES`. La migration de révocation reste candidate uniquement.
+- Les fonctions Edge actuellement actives sont `delete-account` v12 (JWT requis), `request-account-deletion` v3 (JWT non requis) et `live-token` v9 (JWT requis).
+- La fonction déployée `request-account-deletion` ne contient pas encore la gestion du conflit PostgreSQL `23505` présente dans le code candidat de cette branche. Le garde-fou atomique nécessite donc la migration ET le déploiement coordonné, après tests.
+- Les fonctions déployées `delete-account` et `live-token` conservent des en-têtes CORS wildcard. `live-token` émet un jeton LiveKit de 2 heures. Les domaines définitifs de préproduction/production doivent être confirmés avant de restreindre CORS ; ne pas inventer d'origine.
+- Le code candidat `delete-account` corrige les types Deno mais sa suppression reste séquentielle et nécessite des tests de reprise après échec partiel.
+- CI actuelle : PR #60 — Protection Sanko et build de l'application web réussis sur le HEAD `c0fb26651c87289def3c8eb9189588b6c3718399` (runs `52086932677`, `52086932711`). PR #63 — vérification Deno et Protection Sanko réussies sur le HEAD `8e95046ecbeb8cb113ba234d94c1c4cb22dbab1c` (runs `52087718036`, `52087718019`).
+- Les findings Supabase courants restent : 1 avertissement Auth (protection des mots de passe compromis indisponible sur le plan gratuit), 3 avertissements de performance RLS sur `follows`, 1 index dupliqué sur `posts`, 7 clés étrangères sans index couvrant et 20 index signalés inutilisés. Ces derniers ne doivent pas être supprimés sans mesure d'usage.
+
+Ces contrôles sont en lecture seule. Ils ne remplacent pas les tests avec deux comptes, la vérification de restauration, ni la réconciliation des migrations. Aucun changement de production n'a été réalisé.
