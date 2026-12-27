@@ -87,6 +87,7 @@ jobs:
       - name: Vérifier les parcours publics essentiels
         env:
           SANKO_BASE_URL: https://sanko.sangaresangare321.workers.dev
+          SANKO_REQUIRE_VERSION: "true"
         run: npm run test:smoke
 
   rollback-production:
