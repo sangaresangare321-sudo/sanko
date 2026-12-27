@@ -33,15 +33,15 @@ Nature : contrôles en lecture seule, revue du code et CI. Ce document ne consti
 ### Fonctions Edge
 - `delete-account` : JWT requis.
 - `live-token` : JWT requis.
-- `request-account-deletion` : JWT non requis. Le code vérifie l'origine, le honeypot et limite les demandes en doublon par email sur 24 h, mais une origine/CORS ne constitue pas une authentification ni une protection anti-abus. Un rate-limit robuste par IP et par email, sans collecte excessive de données, reste à concevoir.
+- `request-account-deletion` : JWT non requis. Le code vérifie l'origine et le honeypot ; le contrôle email existant est vulnérable aux requêtes concurrentes. Une migration candidate ajoute un index unique partiel pour empêcher plusieurs demandes ouvertes par email et le code source candidat gère le conflit `23505`. Ce correctif n'est pas déployé. Un rate-limit robuste par IP reste à concevoir ; CORS n'est ni une authentification ni un rate-limit.
 
 ## 3. Findings ouverts
 
 ### Sécurité
 1. **Privilèges excessifs sur `public.moderation_appeals`** : vérification SQL directe confirmée le 27/12/2026 : `authenticated` détient `TRUNCATE`, `TRIGGER` et `REFERENCES` (en plus des droits CRUD). RLS ne protège pas contre TRUNCATE. Retrait à préparer dans une migration versionnée, après réconciliation et tests.
-2. **Protection des mots de passe compromis désactivée** : warning Auth Supabase. Vérifier si l'option est disponible sans changement de plan ; ne pas activer de fonctionnalité payante.
+2. **Protection des mots de passe compromis désactivée** : la documentation Supabase indique que cette protection est disponible sur Pro et supérieur. Elle n'est donc pas activée dans le cadre du budget gratuit ; aucune mise à niveau payante n'est recommandée.
 3. **Tests d'accès négatifs manquants** : vérifier avec deux comptes distincts les médias privés, les profils privés, les blocages, les comptes suspendus, les MFA et les rôles hôte/visionneur du direct.
-4. **Demande de suppression de compte publique** : `request-account-deletion` a `verify_jwt=false`. Prévoir un rate-limit serveur et un mécanisme de confirmation/validation de la demande ; l'origine HTTP ne suffit pas.
+4. **Demande de suppression de compte publique** : `request-account-deletion` a `verify_jwt=false`. Le garde-fou anti-doublon atomique par email est préparé dans une PR, mais non déployé. Un rate-limit IP et une validation/confirmation métier restent nécessaires ; l'origine HTTP ne suffit pas.
 
 ### Performance
 1. Trois alertes RLS sur `public.follows` : des appels `auth.*` sont réévalués par ligne. Les optimiser avec `(select auth.uid())` seulement après comparaison de la policy exacte, revue et tests.
@@ -79,3 +79,14 @@ La PR #60 ajoute l'envoi depuis l'appareil, les formats autorisés, les aperçus
 ## 6. Restrictions respectées
 
 Aucune branche Supabase payante créée. Aucune migration, policy, permission, configuration Auth ou fonction Edge modifiée en production. Aucune clé ou valeur secrète ajoutée au dépôt. Aucune PR fusionnée et aucun déploiement production effectué.
+
+## Compléments du 27/12/2026 — branche de préparation gratuite
+
+- Inventaire des migrations : 61 versions distantes, 7 fichiers SQL suivis dans `main`, 6 versions concordantes, 55 sources manquantes et 1 fichier local hors historique distant. Aucun SQL historique manquant n'a été inventé.
+- Privilèges `moderation_appeals` : le rôle `authenticated` détient toujours `TRUNCATE`, `TRIGGER` et `REFERENCES`. Une migration candidate les révoque.
+- Storage : les 2 objets du bucket `media` ont `owner_id IS NULL`. Une migration candidate autorise DELETE par Storage API au propriétaire via son UUID de dossier pour ces objets legacy, et via `owner_id` pour les nouveaux objets. Non appliquée.
+- `follows` : les 3 politiques sont présentes et utilisent des appels directs à `auth.uid()`; une migration candidate remplace ces références par des sous-requêtes scalaires. Gains à mesurer avec `EXPLAIN`.
+- Les demandes de suppression ouvertes n'ont aucun doublon email détecté lors du contrôle agrégé. Un index unique partiel est préparé pour éviter la course lecture/insertion.
+- `delete-account` : suppression séquentielle de plusieurs ressources ; les reprises après échec partiel doivent être testées. JWT obligatoire.
+- `live-token` : JWT obligatoire, mais CORS wildcard et jeton LiveKit de 2 heures. Revoir origines autorisées, durée et contrôles de blocage/suspension avant déploiement.
+- Aucun test à deux comptes, déploiement Edge Function, migration SQL ou modification de production n'a été réalisé.
