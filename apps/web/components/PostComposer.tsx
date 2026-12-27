@@ -69,7 +69,7 @@ export default function PostComposer({ ownName }: { ownName: string }) {
       const link = mediaUrl.trim();
       if (!value && !link) throw new Error("Ajoutez un texte ou un lien.");
       if (link && !/^https:\/\//i.test(link)) throw new Error("Le lien doit commencer par https://.");
-      const publishedText = [value, link].filter(Boolean).join("\\n");
+      const publishedText = [value, link].filter(Boolean).join("\n");
       const { error } = await supabase.from("posts").insert({
         author_id: user.id, user_id: user.id, content: publishedText, texte: publishedText,
         media_url: null, media: null, media_type: null, type_media: null,
