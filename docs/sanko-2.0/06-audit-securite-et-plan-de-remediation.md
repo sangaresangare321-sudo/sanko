@@ -103,3 +103,27 @@ Un contrôle SQL additionnel a retourné zéro pour chacun des indicateurs suiva
 - Fonctions `SECURITY DEFINER` du schéma `public` exécutables par le rôle `authenticated`.
 
 Ces résultats sont des contrôles structurels, pas des tests d'autorisation complets : ils ne prouvent pas qu'une politique ne comporte aucune faille logique, ni qu'un utilisateur ne peut pas accéder aux données d'un autre. Les tests fonctionnels négatifs restent indispensables.
+
+## 8. Recontrôle du 27 décembre 2026 — permissions de table et Realtime
+
+Un contrôle SQL en lecture seule a identifié un privilège excessif sur `public.moderation_appeals` :
+
+- Le rôle `authenticated` possède actuellement les privilèges PostgreSQL `SELECT`, `INSERT`, `UPDATE`, `DELETE`, mais aussi `TRUNCATE`, `TRIGGER` et `REFERENCES`.
+- La table est bien sous RLS et ses politiques sont limitées au rôle authentifié, avec une politique AAL2. Toutefois, RLS ne protège pas contre `TRUNCATE` : ce privilège contourne les politiques ligne par ligne.
+- Le contrôle des ACL confirme que ces droits sont accordés directement au rôle `authenticated`. C'est un défaut de moindre privilège à traiter en priorité.
+
+**Remédiation proposée, non appliquée :**
+
+```sql
+REVOKE TRUNCATE, TRIGGER, REFERENCES
+ON TABLE public.moderation_appeals
+FROM authenticated;
+```
+
+Cette instruction doit être intégrée à une migration versionnée, vérifiée sur un environnement de test gratuit et accompagnée de contrôles `has_table_privilege`. Elle n'a pas été exécutée : aucune modification du schéma ou des droits de production n'est autorisée dans le cadre de cet audit.
+
+Le contrôle des publications Realtime a également confirmé les tables `messages`, `group_messages`, `lives` et `live_comments` dans `supabase_realtime`. Leur présence dans la publication n'est pas une preuve d'accès indu ; les autorisations doivent être testées avec deux comptes distincts et des abonnements Realtime réels avant validation.
+
+Le compteur Supabase indique maintenant **61 migrations appliquées**, tandis que le dépôt ne suit que **7 fichiers** dans `supabase/migrations`. La dernière migration distante `20261227060854_fix_mfa_rls_permission_denied` n'est pas parmi ces 7 fichiers suivis. Le rapprochement du journal et la récupération des migrations manquantes sont donc un préalable bloquant à toute nouvelle migration, y compris le correctif d'ACL proposé ci-dessus.
+
+Le dernier workflow CI de la PR #50 est terminé avec succès : audit npm exécuté, lint, TypeScript et build Next.js réussis. L'étape d'audit est configurée pour ne pas bloquer temporairement la CI ; les vulnérabilités npm déjà identifiées ne sont pas déclarées corrigées.
