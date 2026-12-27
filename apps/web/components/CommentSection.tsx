@@ -56,7 +56,12 @@ export default function CommentSection({ postId, initialComments, signedIn, ownN
       }]);
       setText("");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Impossible de publier le commentaire.");
+      const detail = error instanceof Error
+        ? error.message
+        : error && typeof error === "object" && "message" in error
+          ? String(error.message)
+          : "Impossible de publier le commentaire.";
+      setMessage(detail);
     } finally {
       setBusy(false);
     }
