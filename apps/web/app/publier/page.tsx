@@ -36,10 +36,12 @@ export default function PublishPage() {
     setMessage("");
     if (!file) { setSelectedFile(null); return; }
     if (!Object.prototype.hasOwnProperty.call(ALLOWED_TYPES, file.type)) {
+      setSelectedFile(null);
       setMessage("Format non accepté. Utilisez JPEG, PNG, WebP, GIF, MP4 ou WebM.");
       return;
     }
     if (file.size <= 0 || file.size > MAX_FILE_SIZE) {
+      setSelectedFile(null);
       setMessage("Le fichier doit peser entre 1 octet et 50 Mo.");
       return;
     }
