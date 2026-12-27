@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import RichText from "@/components/RichText";
+import CommentReactionButton from "@/components/CommentReactionButton";
 
 type Comment = {
   id: string;
@@ -75,7 +76,7 @@ export default function CommentSection({ postId, initialComments, signedIn, ownN
           {comments.map(comment => (
             <div key={comment.id} style={{ background: "rgba(255,255,255,.035)", borderRadius: 10, padding: "9px 12px" }}>
               <b style={{ fontSize: 12 }}>{comment.authorName}</b>
-              <p style={{ margin: "4px 0 0", fontSize: 13, color: "#d4ddd7", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}><RichText text={comment.text} /></p>
+              <p style={{ margin: "4px 0 0", fontSize: 13, color: "#d4ddd7", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}><RichText text={comment.text} /></p>\n              <CommentReactionButton commentId={comment.id} signedIn={signedIn} initialCount={comment.reactionCount} initialReaction={comment.ownReaction} />
             </div>
           ))}
         </div>
