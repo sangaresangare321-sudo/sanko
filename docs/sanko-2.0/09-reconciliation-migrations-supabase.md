@@ -151,3 +151,15 @@ Date de constat : 27 décembre 2026. Projet : `nwukbnpbltriuzcjkkly` (eu-west-1)
 ## État des sources
 
 La liste distante donne les versions et les noms, pas les définitions SQL. Les 55 fichiers manquants ne peuvent donc pas être recréés fidèlement par cette opération. Ce document est un inventaire vérifiable, pas une fausse restauration des sources.
+
+
+## Recherche complémentaire dans GitHub (27 décembre 2026)
+
+Les branches et les PR historiques disponibles ont été inspectées, notamment les PR fusionnées #29, #34 et #45 ainsi que les PR de fonctionnalités #15 à #48.
+
+- PR #29 contient les cinq sources MFA/AAL2 déjà présentes dans l'inventaire local et correspondant à l'historique distant.
+- PR #34 contient la migration `20261226225602_add_sanko_marketplace_listings.sql`, déjà présente sur `main` et correspondant à l'historique distant.
+- PR #45 contient `20261227060300_fix_mfa_rls_permission_denied.sql`, fichier local orphelin : son horodatage ne correspond pas à la version distante `20261227060854`. Son contenu est disponible dans la branche `fix/security-closeout-free` ; il ne prouve pas que le SQL de la version distante est identique.
+- Cette recherche n'a pas retrouvé les 55 corps SQL manquants dans les PR/branches inspectées. Les sources ne sont donc pas restaurées et la réconciliation reste bloquée.
+
+La recherche GitHub ne remplace pas une comparaison du schéma en production. Aucune migration n'a été exécutée ni réparée à la suite de cette inspection.
