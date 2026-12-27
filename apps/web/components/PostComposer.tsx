@@ -28,9 +28,17 @@ export default function PostComposer({ ownName }: { ownName: string }) {
     let cancelled = false;
     setLoading(true);
     const supabase = createClient();
-    supabase.rpc("get_visible_profiles").then(({ data }) => {
-      if (!cancelled) setProfiles((data || []) as Profile[]);
-    }).finally(() => { if (!cancelled) setLoading(false); });
+    void (async () => {
+      try {
+        const { data, error } = await supabase.rpc("get_visible_profiles");
+        if (error) throw error;
+        if (!cancelled) setProfiles((data || []) as Profile[]);
+      } catch {
+        if (!cancelled) setProfiles([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
     return () => { cancelled = true; };
   }, []);
 
