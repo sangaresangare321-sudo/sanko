@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import RichText from "@/components/RichText";
+import EmojiPicker from "@/components/EmojiPicker";
 
 type Comment = {
   id: string;
@@ -75,7 +76,8 @@ export default function CommentSection({ postId, initialComments, signedIn, ownN
           ))}
         </div>
       )}
-      <form onSubmit={submitComment} style={{ display: "flex", gap: 8 }}>
+      <form onSubmit={submitComment} style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <EmojiPicker onSelect={emoji => setText(current => current + emoji)} label="Ajouter un emoji au commentaire" />
         <input
           aria-label="Votre commentaire"
           value={text}
