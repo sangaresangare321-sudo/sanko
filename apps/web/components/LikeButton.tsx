@@ -52,7 +52,7 @@ export default function LikeButton({
     setBusy(true);
     setMessage("");
     setReaction(nextReaction);
-    setCount(Math.max(0, previousCount + (previousReaction ? 0 : nextReaction ? 1 : -1)));
+    setCount(Math.max(0, previousCount + (nextReaction ? 1 : 0) - (previousReaction ? 1 : 0)));
 
     try {
       const supabase = createClient();
