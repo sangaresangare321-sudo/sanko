@@ -1,0 +1,30 @@
+name: Vérifier les Edge Functions SANKO
+
+on:
+  push:
+    paths:
+      - "supabase/functions/**/*.ts"
+      - ".github/workflows/edge-functions.yml"
+  pull_request:
+    paths:
+      - "supabase/functions/**/*.ts"
+      - ".github/workflows/edge-functions.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deno-check:
+    name: Vérifier les Edge Functions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+      - name: Installer Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.1.4
+      - name: Vérifier la fonction de demande de suppression
+        run: deno check --no-lock supabase/functions/request-account-deletion/index.ts
+      - name: Vérifier la fonction de suppression de compte
+        run: deno check --no-lock supabase/functions/delete-account/index.ts
