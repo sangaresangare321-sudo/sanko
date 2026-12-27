@@ -100,11 +100,11 @@ export default function ConnexionPage() {
       </form> : <form onSubmit={submit} style={styles.form}>
         <label style={styles.label}>Adresse e-mail<input style={styles.input} type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="vous@exemple.com"/></label>
         <label style={styles.label}>Mot de passe<input style={styles.input} type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Votre mot de passe"/></label>
-        <button type="button" onClick={resetPassword} style={styles.forgot}>Mot de passe oublié ?</button>
+        <button type="button" onClick={resetPassword} disabled={loading} style={{...styles.forgot, opacity: loading ? 0.55 : 1, cursor: loading ? "not-allowed" : "pointer"}}>Mot de passe oublié ?</button>
         {message && <p role="status" style={styles.message}>{message}</p>}
-        <button disabled={loading} style={styles.submit}>{loading ? "Connexion…" : "Se connecter"} <span>↗</span></button>
+        <button type="submit" disabled={loading} style={styles.submit}>{loading ? "Connexion…" : "Se connecter"} <span>↗</span></button>
       </form>}
-      <p style={styles.bottom}>Pas encore de compte ? <Link href="/inscription" style={styles.link}>Créer un compte</Link></p>
+      <p style={styles.bottom}>Pas encore de compte ? <a href="/inscription" style={styles.link}>Créer un compte</a></p>
       <Link href="/" style={styles.back}>← Retour à l’accueil</Link>
     </section>
   </main>;
