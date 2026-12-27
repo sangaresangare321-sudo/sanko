@@ -76,9 +76,10 @@ Ce relevé est descriptif : il ne constitue pas une validation de sécurité fon
 2. Faire une sauvegarde complète et vérifiable avant toute modification. Le relevé ci-dessus ne la remplace pas.
 3. Comparer chaque migration récupérée au schéma et à l'état réel ; traiter explicitement la différence entre versions locales `20261227060300` et distante `20261227060854`.
 4. Si les sources sont définitivement perdues, construire un **baseline explicite de l'état courant** à partir d'un dump complet des schémas applicatifs et des personnalisations Auth/Storage, sans prétendre reconstituer les anciennes migrations.
-5. Rejouer le baseline dans un PostgreSQL local jetable et gratuit, comparer tables, colonnes, contraintes, index, fonctions, triggers, politiques, grants, extensions, publications, buckets et fonctions Edge.
-6. Vérifier les données et comportements Auth/Storage/Reatime sur un jeu de test ; documenter ce que le baseline ne reproduit pas (données historiques, secrets, configuration Dashboard, éventuelles options managées).
-7. Préparer ensuite seulement un plan de transition de l'historique avec sauvegarde, fenêtre de changement, vérification post-opération et rollback. Ne jamais marquer 55 migrations comme appliquées sur la seule base de leurs noms.
+5. Avec une version récente de Supabase CLI et Docker local, privilégier d'abord un export déclaratif local avec `supabase db pull --remote --declarative` (uniquement si `[experimental.pgdelta].enabled = true`). La documentation CLI indique que ce mode écrit `supabase/schemas` sans créer de migration ni mettre à jour l'historique distant. Il remplace le contenu de ce dossier local : travailler dans un clone propre et sauvegarder les fichiers locaux avant. Vérifier explicitement les schémas personnalisés Auth/Storage. Si pg-delta n'est pas activé, ne pas forcer le mode déclaratif ; utiliser une méthode de dump adaptée et vérifier la couverture des schémas gérés.
+6. Rejouer le baseline dans un PostgreSQL local jetable et gratuit, comparer tables, colonnes, contraintes, index, fonctions, triggers, politiques, grants, extensions, publications, buckets et fonctions Edge.
+7. Vérifier les données et comportements Auth/Storage/Realtime sur un jeu de test ; documenter ce que le baseline ne reproduit pas (données historiques, secrets, configuration Dashboard, éventuelles options managées).
+8. Préparer ensuite seulement un plan de transition de l'historique avec sauvegarde, fenêtre de changement, vérification post-opération et rollback. Ne jamais marquer 55 migrations comme appliquées sur la seule base de leurs noms.
 
 ## Limites de la collecte actuelle
 
