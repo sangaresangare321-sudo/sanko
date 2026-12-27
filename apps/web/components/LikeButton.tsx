@@ -82,8 +82,6 @@ export default function LikeButton({
   return (
     <div
       className="sanko-reaction-control"
-      onMouseEnter={() => setPickerOpen(true)}
-      onMouseLeave={() => setPickerOpen(false)}
       onFocus={() => setPickerOpen(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPickerOpen(false);
