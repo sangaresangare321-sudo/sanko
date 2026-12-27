@@ -1,7 +1,7 @@
 import Link from "next/link";
 import React from "react";
 
-const TOKEN = /(https?:\/\/[^\s<>{}]+|@[a-zA-Z0-9_][a-zA-Z0-9_.-]{1,29})/g;
+const TOKEN = /(https?:\/\/[^\s<>{}]+|(?<![A-Za-z0-9._%+-])@[a-zA-Z0-9_][a-zA-Z0-9_.-]{1,29})/g;
 
 export default function RichText({ text, className }: { text: string; className?: string }) {
   const parts = text.split(TOKEN);
