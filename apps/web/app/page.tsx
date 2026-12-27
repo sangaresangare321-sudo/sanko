@@ -76,7 +76,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
   const savedPostIds=new Set((savedResult.data ?? []).map((row:{post_id:string})=>row.post_id));
   const likes=(likesResult.data ?? []) as {post_id:string;user_id:string;reaction:string}[];
   const commentsResult=postIds.length ? await supabase.from("commentaires").select("id,post_id,user_id,texte,created_at").in("post_id",postIds).order("created_at",{ascending:true}) : {data:[],error:null};
-  const comments=(commentsResult.data ?? []) as {id:string;post_id:string;user_id:string;texte:string;created_at:string}[];\n  const commentIds=comments.map(comment=>comment.id);\n  const commentReactionsResult=commentIds.length ? await supabase.from("comment_reactions").select("comment_id,user_id,reaction").in("comment_id",commentIds) : {data:[],error:null};\n  const commentReactions=(commentReactionsResult.data ?? []) as {comment_id:string;user_id:string;reaction:string}[];
+  const comments=(commentsResult.data ?? []) as {id:string;post_id:string;user_id:string;texte:string;created_at:string}[];
+  const commentIds=comments.map(comment=>comment.id);
+  const commentReactionsResult=commentIds.length ? await supabase.from("comment_reactions").select("comment_id,user_id,reaction").in("comment_id",commentIds) : {data:[],error:null};
+  const commentReactions=(commentReactionsResult.data ?? []) as {comment_id:string;user_id:string;reaction:string}[];
   const stories=(storiesResult.data ?? []) as Story[];
   const ownProfile=user ? await supabase.from("profiles").select("id,username,full_name,avatar_url,bio,nom,prenom,photo,ville").eq("id",user.id).maybeSingle() : {data:null};
   const me=(ownProfile.data as Profile | null) ?? (user ? byId.get(user.id) : undefined);
