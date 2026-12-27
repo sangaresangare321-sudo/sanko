@@ -61,3 +61,12 @@ Après migration candidate :
 - Sauvegarde vérifiée avant toute opération production.
 - Déployer une seule fonction à la fois, puis tests de fumée.
 - Garder GitHub Pages comme rollback jusqu'à validation P0 complète.
+
+## 7. Demande publique de suppression de compte — contrôle atomique ajouté au candidat
+
+- Le contrôle initial ne détectait que les demandes `pending/reviewing` des dernières 24 h ; deux requêtes simultanées pouvaient passer la lecture avant insertion.
+- Précontrôle SQL sans extraction d'adresses : **0 groupe d'e-mails en doublon** parmi les demandes ouvertes.
+- Une migration candidate ajoute un index unique partiel sur `lower(email)` pour les statuts `pending/reviewing`.
+- Le code source candidat traite le conflit PostgreSQL `23505` comme une demande déjà reçue, sans exposer l'existence du compte.
+- Cette protection limite les doublons par e-mail ; elle ne remplace pas un vrai rate-limit par IP. L'origine HTTP/CORS ne constitue pas une authentification.
+- Le code source n'a pas été déployé. Vérifier la fonction sur un environnement de test avant toute publication.
