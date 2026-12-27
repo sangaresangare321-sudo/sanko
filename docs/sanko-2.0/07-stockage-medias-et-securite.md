@@ -30,7 +30,7 @@ La page de publication permet maintenant :
 2. de vérifier le type MIME déclaré et la limite de 50 MiB dans l'interface ;
 3. d'envoyer le fichier au bucket privé, sans écrasement, sous un chemin non prédictible `<user-id>/posts/<uuid>.<extension>` ;
 4. d'enregistrer le chemin dans les colonnes média de la publication ;
-5. de supprimer l'objet envoyé si l'insertion de la publication échoue.
+5. de tenter de supprimer l'objet envoyé si l'insertion de la publication échoue ; comme aucune politique DELETE n'est actuellement présente, le nettoyage peut être refusé et l'application l'indique explicitement.
 
 Les médias stockés sont affichés avec une URL signée de courte durée (1 heure). Le bouton de téléchargement utilise l'API Storage authentifiée et reste soumis aux politiques RLS. Les liens HTTPS externes existants restent acceptés pour compatibilité, mais ils ne bénéficient pas du contrôle d'accès du bucket SANKO.
 
@@ -60,7 +60,7 @@ Un contrôle de correspondance avec `posts.media_url`, `posts.media`, `profiles.
 - Un média public n'est lisible que si les règles de visibilité et de blocage l'autorisent.
 - Les URL signées expirées ne permettent plus de récupérer le média.
 - Le téléchargement fonctionne sur ordinateur et mobile, y compris avec une session expirée (message de reconnexion).
-- Si l'insertion de la publication échoue après l'upload, l'objet est nettoyé ; les échecs de nettoyage sont journalisés sans exposer de données privées.
+- Si l'insertion de la publication échoue après l'upload, vérifier si la suppression est autorisée ; jusqu'à la mise en place et aux tests d'une politique DELETE propriétaire, un objet orphelin peut nécessiter une intervention administrateur.
 - Les médias et comptes suspendus, bloqués ou supprimés suivent les mêmes règles que les autres lectures Storage.
 
 ## 6. Règles opérationnelles
