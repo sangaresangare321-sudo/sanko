@@ -86,7 +86,7 @@ Le contrôle `npm audit --audit-level=high` a identifié 6 vulnérabilités dans
 
 Le workflow conserve donc le résultat `npm audit` comme avertissement non bloquant pendant que les tests lint, types et build s'exécutent. Cela ne signifie pas que les vulnérabilités sont corrigées : elles restent un point de remédiation prioritaire. La prochaine étape est d'évaluer une version Next.js corrigée compatible, puis de relancer les tests complets et l'audit avant de rendre le contrôle bloquant.
 
-Le contrôle du 27 décembre 2026 a recensé 60 migrations côté Supabase contre 7 fichiers de migration suivis dans le dépôt à ce moment-là. Aucune nouvelle migration distante n'a été créée ou appliquée. Le rapprochement doit se faire gratuitement par export de schéma et récupération de l'historique de migration, puis vérification locale.
+Le premier contrôle du 27 décembre 2026 avait recensé 60 migrations côté Supabase. Le recontrôle plus complet en lecture seule a ensuite confirmé 61 migrations appliquées contre 7 fichiers de migration suivis dans le dépôt. Aucune nouvelle migration distante n'a été créée ou appliquée. Le rapprochement doit se faire gratuitement par export de schéma et récupération de l'historique de migration, puis vérification locale.
 
 Le coût des branches Supabase étant refusé, aucun environnement Supabase distant supplémentaire n'est créé. Les outils disponibles dans cette session ne fournissent pas Docker et l'environnement ne peut pas joindre GitHub depuis le réseau local ; le rejeu complet des migrations avec Supabase CLI ne peut donc pas être exécuté ici. Les contrôles SQL en lecture seule sur le projet existant restent possibles, sans changement de données ni de schéma.
 
@@ -127,3 +127,10 @@ Le contrôle des publications Realtime a également confirmé les tables `messag
 Le compteur Supabase indique maintenant **61 migrations appliquées**, tandis que le dépôt ne suit que **7 fichiers** dans `supabase/migrations`. La dernière migration distante `20261227060854_fix_mfa_rls_permission_denied` n'est pas parmi ces 7 fichiers suivis. Le rapprochement du journal et la récupération des migrations manquantes sont donc un préalable bloquant à toute nouvelle migration, y compris le correctif d'ACL proposé ci-dessus.
 
 Le dernier workflow CI de la PR #50 est terminé avec succès : audit npm exécuté, lint, TypeScript et build Next.js réussis. L'étape d'audit est configurée pour ne pas bloquer temporairement la CI ; les vulnérabilités npm déjà identifiées ne sont pas déclarées corrigées.
+
+
+### Test de fumée des politiques avec un sujet synthétique
+
+Une transaction strictement en lecture seule a simulé le rôle `authenticated` avec un UUID synthétique inexistant et un niveau AAL1. Les requêtes sur `messages`, `group_messages` et `moderation_appeals` ont chacune retourné zéro ligne visible.
+
+Ce résultat confirme uniquement que ce sujet synthétique sans enregistrement n'obtient pas de lignes dans ces trois tables. Il ne constitue pas un test inter-comptes probant : aucun jeu de données appartenant à deux utilisateurs de test n'a été créé et aucun accès réel via l'API cliente n'a été exercé. Les tests négatifs avec deux comptes distincts restent à réaliser en environnement de test.
