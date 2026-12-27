@@ -28,7 +28,7 @@ Nature : contrôles en lecture seule, revue du code et CI. Ce document ne consti
 - Types autorisés : `image/jpeg`, `image/png`, `image/webp`, `image/gif`, `video/mp4`, `video/webm`.
 - Upload authentifié et actif sous `<uid>/posts`, `<uid>/stories` ou `<uid>/profiles`.
 - Lecture conditionnée par `private.can_read_media(name)`.
-- Aucune policy Storage DELETE dédiée observée. Le nettoyage automatique d'un objet après échec d'insertion peut donc échouer ; le code de publication signale ce cas. Une policy DELETE propriétaire doit être conçue après réconciliation des migrations, puis testée avant tout déploiement.
+- Aucune policy Storage DELETE dédiée n'est déployée. Le nettoyage automatique d'un objet après échec d'insertion peut donc échouer ; le code de publication signale ce cas. Une policy DELETE propriétaire est préparée comme migration candidate dans la PR #63, non appliquée et à tester avant tout déploiement.
 
 ### Fonctions Edge
 - `delete-account` : JWT requis.
@@ -38,13 +38,13 @@ Nature : contrôles en lecture seule, revue du code et CI. Ce document ne consti
 ## 3. Findings ouverts
 
 ### Sécurité
-1. **Privilèges excessifs sur `public.moderation_appeals`** : vérification SQL directe confirmée le 27/12/2026 : `authenticated` détient `TRUNCATE`, `TRIGGER` et `REFERENCES` (en plus des droits CRUD). RLS ne protège pas contre TRUNCATE. Retrait à préparer dans une migration versionnée, après réconciliation et tests.
+1. **Privilèges excessifs sur `public.moderation_appeals`** : vérification SQL directe confirmée le 27/12/2026 : `authenticated` détient `TRUNCATE`, `TRIGGER` et `REFERENCES` (en plus des droits CRUD). RLS ne protège pas contre TRUNCATE. Une migration candidate de révocation est préparée dans la PR #63 ; elle n'est pas appliquée.
 2. **Protection des mots de passe compromis désactivée** : la documentation Supabase indique que cette protection est disponible sur Pro et supérieur. Elle n'est donc pas activée dans le cadre du budget gratuit ; aucune mise à niveau payante n'est recommandée.
 3. **Tests d'accès négatifs manquants** : vérifier avec deux comptes distincts les médias privés, les profils privés, les blocages, les comptes suspendus, les MFA et les rôles hôte/visionneur du direct.
 4. **Demande de suppression de compte publique** : `request-account-deletion` a `verify_jwt=false`. Le garde-fou anti-doublon atomique par email est préparé dans une PR, mais non déployé. Un rate-limit IP et une validation/confirmation métier restent nécessaires ; l'origine HTTP ne suffit pas.
 
 ### Performance
-1. Trois alertes RLS sur `public.follows` : des appels `auth.*` sont réévalués par ligne. Les optimiser avec `(select auth.uid())` seulement après comparaison de la policy exacte, revue et tests.
+1. Trois alertes RLS sur `public.follows` : des appels `auth.*` sont réévalués par ligne. Une migration candidate dans la PR #63 les remplace par `(select auth.uid())` ; le gain reste à mesurer avec `EXPLAIN` et tests.
 2. Deux index identiques sur `public.posts` : `idx_posts_created_at` et `posts_created_at_desc_idx`. Ne pas supprimer sans vérifier contraintes, requêtes et usage.
 3. Sept clés étrangères sans index couvrant et vingt index signalés inutilisés dans l'audit précédent. Mesurer les charges réelles avant toute suppression ou ajout.
 
@@ -58,15 +58,12 @@ Nature : contrôles en lecture seule, revue du code et CI. Ce document ne consti
 La PR #60 ajoute l'envoi depuis l'appareil, les formats autorisés, les aperçus, les URLs signées et le téléchargement authentifié. Le bucket reste privé et aucune policy de production n'est modifiée.
 
 État de CI lors de l'audit :
-- un run précédent a passé lint/typecheck/build ;
-- un run ultérieur a échoué au build sur l'attribut HTML `referrerPolicy` non typé sur `video` ;
-- ce défaut a été corrigé en retirant l'attribut du composant vidéo ;
-- deux déclarations CSS `align-items:end` ont été normalisées en `align-items:flex-end` ;
-- le nouveau run sur le commit `fbea908cb3ce60bdb47891b28c5e24b19c55869b` doit terminer avant de déclarer le candidat validé.
+- les workflows Protection Sanko et Vérifier l’application web Sanko ont réussi sur le HEAD de la PR #60 `c0fb26651c87289def3c8eb9189588b6c3718399` (runs `52086932677` et `52086932711`, build inclus) ;
+- les correctifs TypeScript/CSS identifiés pendant les premiers builds sont intégrés à cette branche.
 
 ## 5. Critères d'acceptation avant fusion ou mise en production
 
-- CI verte sur le HEAD exact de la PR #60 (run `52086070231`, build inclus).
+- CI verte sur le HEAD exact de la PR #60 (runs `52086932677` et `52086932711`, build inclus).
 - Tests manuels à deux comptes pour upload, lecture, téléchargement, suppression, visibilité, blocage et MFA.
 - Test de refus pour fichier interdit, type MIME usurpé et fichier de plus de 50 MiB.
 - Reconstitution des migrations et comparaison SQL ; aucune migration appliquée tant que l'historique n'est pas fiable.
