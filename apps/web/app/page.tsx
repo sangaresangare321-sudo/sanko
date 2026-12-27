@@ -7,6 +7,7 @@ import ShareButton from "@/components/ShareButton";
 import CookieSettingsButton from "@/components/CookieSettingsButton";
 import ReportButton from "@/components/ReportButton";
 import { FeedPostControls, FeedPreferenceReset } from "@/components/FeedPostControls";
+import RichText from "@/components/RichText";
 
 type Profile = {
   id: string; username: string | null; full_name: string | null;
@@ -131,7 +132,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
         const mediaType=post.media_type || post.type_media;
         return <article className="post-card" id={`post-${post.id}`} key={post.id}>
           <div className="post-header"><div className="avatar">{initials(name)}</div><div className="post-author"><b>{name}</b><small>{handle}{location} · {timeAgo(post.created_at)}</small></div></div>
-          {text && <p>{text}</p>}
+          {text && <p><RichText text={text} /></p>}
           {mediaUrl && (mediaType==="video" ? <video className="post-image" src={mediaUrl} controls playsInline /> : <img className="post-image" src={mediaUrl} alt={`Publication de ${name}`} />)}
           <div className="post-stats"><span>Publication Sanko</span></div>
           {authorId && <FeedPostControls postId={post.id} authorId={authorId} followed={followedIds.has(authorId)} />}
