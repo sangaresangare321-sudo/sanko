@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import CookieConsent from "@/components/CookieConsent";
+import BuildVersion from "@/components/BuildVersion";
 
 export const metadata: Metadata = {
   title: "Sanko — Le monde se connecte",
@@ -16,5 +17,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="fr"><body>{children}<CookieConsent /></body></html>;
+  return <html lang="fr"><body>{children}<CookieConsent /><BuildVersion /></body></html>;
 }
