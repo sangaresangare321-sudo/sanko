@@ -52,7 +52,6 @@ Messages et notifications restent accessibles depuis l’en-tête et des raccour
 ### 5.1 SANKO Expression — priorité P0
 
 - Publications texte, image et vidéo.
-- Brouillons et reprise de rédaction.
 - Prévisualisation avant publication.
 - Édition et suppression selon les droits.
 - Réactions, commentaires, favoris et partage.
@@ -61,16 +60,21 @@ Messages et notifications restent accessibles depuis l’en-tête et des raccour
 
 **Critères d’acceptation :** un utilisateur autorisé peut créer, consulter, modifier ou supprimer son contenu selon les règles définies ; un autre compte ne peut pas accéder à un média privé sans autorisation ; les erreurs réseau sont explicites et récupérables.
 
-### 5.2 SANKO Découverte — priorité P0
+### 5.2 SANKO Découverte — priorité P0 (socle), P1 (découverte avancée)
 
-- Recherche par mots-clés, thèmes, langues et territoires.
-- Découverte de personnes et de contenus.
-- Filtres compréhensibles et réinitialisables.
-- Recommandations diversifiées, non limitées aux abonnements.
+**Socle P0 :**
+- Découverte de personnes et de contenus accessibles à l’utilisateur.
+- Recherche simple par mots-clés.
+- Filtres de base compréhensibles et réinitialisables.
+- Résultats paginés respectant visibilité, blocages et décisions de modération.
+
+**Évolutions P1 :**
+- Recherche et filtres avancés par thèmes, langues et territoires.
+- Recommandations diversifiées au-delà des abonnements.
 - Explication des principaux signaux de recommandation.
-- Contrôles pour masquer un contenu ou ajuster les préférences.
+- Contrôles pour masquer un contenu et ajuster les préférences.
 
-**Critères d’acceptation :** les résultats respectent les paramètres de visibilité, les blocages et les décisions de modération ; la pagination évite le chargement massif ; l’utilisateur peut comprendre pourquoi un résultat lui est proposé.
+**Critères d’acceptation P0 :** aucun résultat ne contourne les paramètres de visibilité, les blocages ou les décisions de modération ; la pagination évite le chargement massif.
 
 ### 5.3 SANKO Ma Voix — priorité P1
 
@@ -113,8 +117,8 @@ Messages et notifications restent accessibles depuis l’en-tête et des raccour
 
 ## 6. Priorisation
 
-- **P0 — indispensable à la bascule :** authentification, profils de base, publication texte/photo/vidéo, fil, réactions, commentaires, découverte initiale, messages, signalements, blocage, suppression et confidentialité.
-- **P1 — consolidation de l’identité :** Ma Voix, communautés abouties, découverte par langue/région/thème, carnet de création et brouillons.
+- **P0 — indispensable à la bascule :** authentification, profils de base, publication texte/photo/vidéo, fil, réactions, commentaires, découverte initiale (personnes/contenus et recherche simple), messages, signalements, blocage, suppression et confidentialité.
+- **P1 — consolidation de l’identité :** Ma Voix, communautés abouties, découverte avancée par langue/région/thème, recommandations explicables, carnet de création et brouillons.
 - **P2 — extension écosystème :** talents, collaborations, événements et services complémentaires.
 
 Ne pas lancer tous les univers simultanément. La qualité de l’expression et de la découverte prime.
