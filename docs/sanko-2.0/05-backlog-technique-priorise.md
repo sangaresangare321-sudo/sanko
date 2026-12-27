@@ -183,7 +183,7 @@ Critères d'acceptation :
 Dépendances : T4.  
 Livrable : runbook opérationnel et preuve de restauration.
 
-### T8 — Découverte et identité SANKO 2.0
+### T8 — Découverte avancée et identité SANKO 2.0
 
 **Priorité : P1 · Après stabilisation P0**
 
@@ -221,7 +221,7 @@ Livrable : spécification et prototype testé.
 ## Ordre de lancement conseillé
 
 1. T0 et T1 en premier.
-2. T2 et T3 en environnement contrôlé, en parallèle une fois les accès préparés.
+2. Lancer T2 et préparer en parallèle l’inventaire de T3 ; exécuter les tests T3 lorsque l’environnement isolé et les comptes de test sont prêts.
 3. T4 dès que le pipeline est reproductible.
 4. T5 sur la préproduction.
 5. T7 avant toute mise en production.
