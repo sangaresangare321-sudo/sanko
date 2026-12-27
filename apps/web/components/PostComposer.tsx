@@ -21,7 +21,7 @@ export default function PostComposer({ ownName }: { ownName: string }) {
   const suggestions = useMemo(() => {
     const q = activeMention.toLocaleLowerCase("fr");
     if (!q) return [];
-    return profiles.filter(p => [p.username || "", profileName(p), p.ville || ""].join(" ").toLocaleLowerCase("fr").includes(q)).slice(0, 6);
+    return profiles.filter(p => Boolean(p.username) && [p.username || "", profileName(p), p.ville || ""].join(" ").toLocaleLowerCase("fr").includes(q)).slice(0, 6);
   }, [activeMention, profiles]);
 
   useEffect(() => {
@@ -84,7 +84,7 @@ export default function PostComposer({ ownName }: { ownName: string }) {
   return <main style={s.page}><section style={s.panel}>
     <Link href="/" style={s.back}>← Retour au fil</Link>
     <p style={s.eyebrow}>PARTAGEZ VOTRE MONDE</p><h1 style={s.heading}>Créer une publication</h1>
-    <p style={s.help}>Mentionnez un membre avec @pseudo. Vous pouvez aussi partager un lien de site, de page ou d’entreprise : les liens HTTPS seront cliquables dans votre publication.</p>
+    <p style={s.help}>Mentionnez un profil, un compte ou un ami avec @pseudo. Pour une page ou une entreprise, ajoutez son lien public HTTPS et son nom dans votre message : le lien sera cliquable dans la publication.</p>
     <form onSubmit={submit} style={s.form}>
       <label style={s.label}>Votre message
         <textarea id="sanko-post-content" style={s.input} rows={7} maxLength={5000} value={content} onChange={e => updateText(e.target.value)} placeholder={`Qu’avez-vous envie de partager, ${ownName} ? Utilisez @ pour mentionner quelqu’un…`} />
