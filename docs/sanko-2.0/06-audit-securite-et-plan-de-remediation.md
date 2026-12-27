@@ -150,3 +150,14 @@ L'audit du workflow a identifié les chaînes vulnérables suivantes :
 Une surcharge npm compatible a été ajoutée dans `apps/web/package.json` sur la branche de la PR #50 : PostCSS `^8.5.35` et Terser `^5.51.4`. Ces versions sont postérieures aux versions corrigées annoncées dans les avis consultés (PostCSS 8.5.23 et Terser 5.51.3). Le contrôle npm audit a été renforcé au seuil `low` afin de refuser toute vulnérabilité restante, y compris modérée. Le résultat final de ce workflow doit être vérifié avant de considérer les dépendances comme corrigées.
 
 Le lint signale également neuf avertissements non bloquants : huit usages de `<img>` et un export ESLint anonyme. Ils sont à traiter séparément, sans introduire de service d'optimisation d'images payant.
+
+### Contrôle complémentaire du stockage Supabase
+
+Le projet possède un seul bucket Storage recensé, `media`, configuré en **privé**. Les types MIME autorisés sont JPEG, PNG, WebP, GIF, MP4 et WebM, avec une limite de 50 Mio par fichier.
+
+Les politiques actuellement observées sur `storage.objects` sont :
+- lecture conditionnée par `private.can_read_media(name)` pour `anon` et `authenticated` ;
+- insertion réservée aux utilisateurs authentifiés actifs, dans leur propre dossier, avec les sous-dossiers `posts`, `stories` ou `profiles` ;
+- politique restrictive AAL2 pour les comptes ayant activé MFA.
+
+Les contrôles structurels RLS précédents confirment RLS activé sur `storage.objects`. Cela ne remplace pas les tests réels de lecture inter-utilisateurs, d'URL signées et d'accès aux médias après blocage/suppression de compte. Ces scénarios restent à valider avec deux comptes de test.
