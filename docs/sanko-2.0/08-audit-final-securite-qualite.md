@@ -105,3 +105,24 @@ Contrôles refaits sur le projet Supabase connecté et sur les HEAD GitHub actue
 - Les findings Supabase courants restent : 1 avertissement Auth (protection des mots de passe compromis indisponible sur le plan gratuit), 3 avertissements de performance RLS sur `follows`, 1 index dupliqué sur `posts`, 7 clés étrangères sans index couvrant et 20 index signalés inutilisés. Ces derniers ne doivent pas être supprimés sans mesure d'usage.
 
 Ces contrôles sont en lecture seule. Ils ne remplacent pas les tests avec deux comptes, la vérification de restauration, ni la réconciliation des migrations. Aucun changement de production n'a été réalisé.
+
+
+## Revue complémentaire des policies et fonctions déployées — 27/12/2026
+
+Cette revue porte sur les définitions actuellement déployées, lues via les métadonnées Supabase. Elle ne simule pas des sessions de deux utilisateurs.
+
+### Confirmations
+- Les tables inspectées (`messages`, `group_messages`, `lives`, `live_comments`, `follows`, `moderation_appeals`, `account_deletion_requests`) ont des policies RLS actives.
+- Messages privés : lecture limitée aux participants, compte actif, message non masqué et absence de blocage bilatéral ; insertion liée à l'expéditeur authentifié, compte actif et absence de blocage.
+- Les lives sont lisibles par les utilisateurs authentifiés lorsqu'ils sont en statut `live`, ou par leur hôte. Les commentaires de live ne sont lisibles que si non masqués et si le live est actif ou si le lecteur est l'hôte.
+- Les contrôles SQL courants confirment encore 3 privilèges excessifs sur `moderation_appeals`, 0 policy DELETE Storage et 2 objets média existants. Aucun objet n'a été modifié.
+
+### Points à clarifier/tester avant lancement
+1. **Messages de groupes** : les policies actuelles autorisent tout compte authentifié et actif à lire et publier dans tout groupe existant ; aucun contrôle d'appartenance à un groupe n'apparaît dans les policies, et le schéma inspecté ne présente pas de table d'adhésion. Si les groupes sont volontairement publics, documenter ce choix et tester l'interface ; sinon, définir un modèle d'adhésion et restreindre lecture/écriture avant lancement. Ne pas appliquer une restriction sans confirmer le modèle produit.
+2. **Jetons LiveKit** : le code déployé refuse les spectateurs si le live n'est pas actif, mais le chemin `role=host` vérifie l'identité de l'hôte sans vérifier le statut du live. Il faut confirmer qu'un hôte ne peut pas obtenir un jeton de publication pour un live terminé et ajouter un test de refus. La durée actuelle est de deux heures et CORS est wildcard ; revoir ces paramètres avec les origines réellement utilisées.
+3. **Commentaires de live** : les policies contrôlées ne vérifient pas explicitement les blocages bilatéraux entre auteur et hôte/lecteur. Définir le comportement attendu et tester deux comptes bloqués avant de considérer la modération sociale comme complète.
+4. **Suppression de compte** : la fonction déployée supprime le profil et les ressources en plusieurs opérations successives. Une panne intermédiaire peut laisser un compte partiellement nettoyé ; aucun test de reprise/idempotence n'a été réalisé. Ne pas déclencher de suppression réelle comme test.
+5. **Demande de suppression** : l'endpoint public repose sur Origin et un honeypot, qui ne constituent ni authentification ni limitation de débit. Le contrôle anti-doublon par lecture puis insertion n'est pas atomique dans la version déployée ; la correction candidate n'est pas déployée.
+
+### Statut de validation
+Ces constats sont des revues statiques/read-only. Aucun test utilisateur réel, test de blocage, test LiveKit, test de suppression, migration, déploiement ou changement de production n'a été effectué. Les résultats CI précédemment consignés restent valables uniquement pour les SHA et workflows cités ; ils ne prouvent pas le comportement de bout en bout.
