@@ -134,3 +134,19 @@ Le dernier workflow CI de la PR #50 est terminé avec succès : audit npm exécu
 Une transaction strictement en lecture seule a simulé le rôle `authenticated` avec un UUID synthétique inexistant et un niveau AAL1. Les requêtes sur `messages`, `group_messages` et `moderation_appeals` ont chacune retourné zéro ligne visible.
 
 Ce résultat confirme uniquement que ce sujet synthétique sans enregistrement n'obtient pas de lignes dans ces trois tables. Il ne constitue pas un test inter-comptes probant : aucun jeu de données appartenant à deux utilisateurs de test n'a été créé et aucun accès réel via l'API cliente n'a été exercé. Les tests négatifs avec deux comptes distincts restent à réaliser en environnement de test.
+
+### Vérification élargie des privilèges élevés
+
+Une requête SQL en lecture seule sur toutes les tables des schémas `public` et `storage` a recherché les privilèges `TRUNCATE`, `TRIGGER` et `REFERENCES` accordés à `anon`, `authenticated` ou `PUBLIC`.
+
+**Résultat : un seul cas** a été retourné : `authenticated` sur `public.moderation_appeals`, avec ces trois privilèges. Aucun autre cas de cette catégorie n'a été trouvé dans les deux schémas au moment du contrôle. Cela renforce la priorité de l'issue #52 sans prouver l'absence de tout autre type de défaut de permission.
+
+### Correctif ciblé des dépendances web — en cours de validation CI
+
+L'audit du workflow a identifié les chaînes vulnérables suivantes :
+- PostCSS transitif via Next.js, avec plusieurs avis de sécurité ;
+- Terser transitif via la chaîne OpenNext.
+
+Une surcharge npm compatible a été ajoutée dans `apps/web/package.json` sur la branche de la PR #50 : PostCSS `^8.5.35` et Terser `^5.51.4`. Ces versions sont postérieures aux versions corrigées annoncées dans les avis consultés (PostCSS 8.5.23 et Terser 5.51.3). Le contrôle npm audit a été renforcé au seuil `low` afin de refuser toute vulnérabilité restante, y compris modérée. Le résultat final de ce workflow doit être vérifié avant de considérer les dépendances comme corrigées.
+
+Le lint signale également neuf avertissements non bloquants : huit usages de `<img>` et un export ESLint anonyme. Ils sont à traiter séparément, sans introduire de service d'optimisation d'images payant.
