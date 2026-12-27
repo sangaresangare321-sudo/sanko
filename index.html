@@ -17,7 +17,7 @@
  .sanko-camera-actions,.sanko-camera-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
  .sanko-camera-panel{margin-top:12px;padding:12px;border-radius:16px;background:#10131b}
  .sanko-camera-panel[hidden]{display:none}
- #sankoCameraPreview{display:block;width:100%;max-height:55vh;object-fit:contain;background:#000;border-radius:12px}
+ #sankoCameraPreview{display:block;width:100%;max-height:55vh;object-fit:contain;background:#000;border-radius:12px}\n .sanko-captured-media{margin-top:12px;padding:12px;border:1px solid #d9e2dc;border-radius:12px}\n .sanko-captured-media[hidden],.sanko-captured-media img[hidden],.sanko-captured-media video[hidden]{display:none}\n .sanko-captured-media img,.sanko-captured-media video{display:block;width:100%;max-height:55vh;object-fit:contain;background:#000;border-radius:10px;margin-top:8px}
 *{box-sizing:border-box;font-family:system-ui,-apple-system,Arial,sans-serif}
 body{margin:0;background:#f7faf8;color:#18211c;transition:background-color .2s,color .2s}
 body.sombre{background:#18191a;color:#e4e6eb}
@@ -252,9 +252,14 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
           <button type="button" class="btn" id="btnCameraCapture">Prendre la photo</button>
           <button type="button" class="btn" id="btnCameraClose">Fermer</button>
         </div>
-        <p class="etat" id="sankoCameraStatus" aria-live="polite"></p>
       </div>
-      <small>Vidéos courtes ou longues : MP4 ou WEBM, jusqu’à 50 Mo.</small>
+      <p class="etat" id="sankoCameraStatus" aria-live="polite"></p>
+      <div id="sankoCapturedMedia" class="sanko-captured-media" hidden>
+        <strong>Aperçu avant publication</strong>
+        <img id="sankoCapturedImage" alt="Photo capturée" hidden>
+        <video id="sankoCapturedVideo" controls playsinline hidden></video>
+        <button type="button" class="btn gris" id="btnRetirerCapture">Retirer le média</button>
+      </div>
       <p class="etat" id="etatPost"></p>
       <button type="button" class="btn" id="btnPublier">Publier</button>
     </div>
@@ -1508,9 +1513,9 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   }
 
   // Capture photo/vidéo depuis la caméra intégrée.
-  let sankoCaptureStream=null, sankoRecorder=null, sankoChunks=[], sankoFacing="environment", sankoCaptureMode="photo";
+  let sankoCaptureStream=null, sankoRecorder=null, sankoChunks=[], sankoFacing="environment", sankoCaptureMode="photo", sankoCaptureUrl=null;\n  function afficherCaptureSanko(file){\n    const wrap=e("sankoCapturedMedia"),img=e("sankoCapturedImage"),video=e("sankoCapturedVideo");\n    if(sankoCaptureUrl)URL.revokeObjectURL(sankoCaptureUrl);\n    sankoCaptureUrl=URL.createObjectURL(file);wrap.hidden=false;img.hidden=true;video.hidden=true;\n    if(file.type.startsWith("image/")){img.src=sankoCaptureUrl;img.hidden=false;}\n    else{video.src=sankoCaptureUrl;video.hidden=false;}\n  }\n  function retirerCaptureSanko(){\n    const input=e("fichierPost");input.value="";e("sankoCapturedMedia").hidden=true;\n    e("sankoCapturedImage").removeAttribute("src");e("sankoCapturedVideo").pause();e("sankoCapturedVideo").removeAttribute("src");\n    if(sankoCaptureUrl)URL.revokeObjectURL(sankoCaptureUrl);sankoCaptureUrl=null;\n    e("sankoCameraStatus").textContent="Média retiré. Tu peux en capturer un autre.";\n  }
   function fermerCameraSanko(){
-    if(sankoRecorder&&sankoRecorder.state!=="inactive")sankoRecorder.stop();
+    if(sankoRecorder&&sankoRecorder.state!=="inactive"){sankoRecorder.onstop=null;sankoRecorder.stop();}
     if(sankoCaptureStream)sankoCaptureStream.getTracks().forEach(track=>track.stop());
     sankoCaptureStream=null;sankoRecorder=null;sankoChunks=[];
     const preview=e("sankoCameraPreview");if(preview)preview.srcObject=null;
@@ -1562,7 +1567,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
   e("btnVideoCamera")?.addEventListener("click",()=>ouvrirCameraSanko("video"));
   e("btnCameraSwitch")?.addEventListener("click",changerCameraSanko);
   e("btnCameraCapture")?.addEventListener("click",capturerCameraSanko);
-  e("btnCameraClose")?.addEventListener("click",fermerCameraSanko);
+  e("btnCameraClose")?.addEventListener("click",fermerCameraSanko);\n  e("btnRetirerCapture")?.addEventListener("click",retirerCaptureSanko);\n  e("fichierPost")?.addEventListener("change",()=>{if(!e("fichierPost").files?.length)retirerCaptureSanko();});
   async function publier(){
     const texte = e("textePost").value.trim();
     const f = e("fichierPost").files && e("fichierPost").files[0];
