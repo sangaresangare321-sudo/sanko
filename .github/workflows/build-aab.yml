@@ -18,12 +18,12 @@ jobs:
       ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
     steps:
       - name: Récupérer le code de main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
 
       - name: Installer Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -145,7 +145,7 @@ jobs:
           jarsigner -verify twa/app-release-bundle.aab
 
       - name: Archiver les artefacts de validation (pas de publication publique)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sanko-aab-validation
           path: |
