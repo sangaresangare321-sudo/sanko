@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import MediaAttachment from "@/components/MediaAttachment";
 
 type VideoPost = {
   id: string; author_id: string | null; user_id: string | null;
@@ -37,7 +38,7 @@ export default async function VideosPage() {
           const author = byId.get(authorId);
           const media = post.media_url || post.media || "";
           return <article key={post.id} style={s.card}>
-            <video src={media} controls playsInline preload="metadata" style={s.video} />
+            <MediaAttachment path={media} mediaType="video" alt="Vidéo publiée sur SANKO" style={s.video} />
             <div style={s.cardBody}><div style={s.author}><span style={s.avatar}>{nameOf(author).slice(0,1).toUpperCase()}</span><div><b>{nameOf(author)}</b><small>{author?.username ? "@"+author.username+" · " : ""}{new Date(post.created_at).toLocaleDateString("fr-FR")}</small></div></div>
               { (post.content || post.texte) && <p style={s.caption}>{post.content || post.texte}</p> }
               <div style={s.footer}><span>♥ {post.likes ?? 0}</span><Link href={"/#post-"+post.id}>Voir la publication →</Link></div>
