@@ -12,7 +12,7 @@ La protection de la branche `main` doit être activée dans **Settings → Rules
 - Require a pull request before merging : activé
 - Required approvals : `0` si le dépôt n'a qu'un seul mainteneur (ne pas imposer une approbation impossible à obtenir)
 - Require status checks to pass : activé
-- Contrôle obligatoire : `check` (job du workflow `.github/workflows/web-check.yml`)
+- Contrôle obligatoire : `check` (job du workflow `.github/workflows/web-check.yml`, désormais exécuté sur chaque Pull Request, même si elle ne modifie pas `apps/web`).
 - Block force pushes : activé
 - Restrict deletions : activé
 - Require conversation resolution : recommandé
