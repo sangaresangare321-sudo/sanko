@@ -1,0 +1,69 @@
+# SANKO 2.0 — Audit de sécurité initial et plan de remédiation
+
+**Date de contrôle :** 27 décembre 2026  
+**Projet Supabase contrôlé :** SANKO — région `eu-west-1`  
+**Dépôt :** public  
+**Statut :** audit technique partiel, non assimilable à un pentest ni à une certification.
+
+## 1. Périmètre et méthode
+
+Contrôles effectués en lecture seule sur le dépôt GitHub, les workflows CI, les métadonnées Supabase, les alertes Advisor et les Edge Functions. Aucun mot de passe, jeton, clé privée, clé de service ou contenu de secret n'a été demandé ni copié dans ce document.
+
+Les recherches de motifs courants de secrets dans le code indexé du dépôt (clés privées PEM, préfixes de jetons GitHub et clés Supabase secrètes) n'ont retourné aucun résultat. Le fichier `apps/web/.env.example` contient uniquement des valeurs fictives. Ce contrôle ne couvre pas l'intégralité de l'historique Git, les secrets Actions, les variables privées Supabase, les journaux complets ou les sauvegardes : il ne prouve donc pas l'absence absolue de fuite.
+
+Le dépôt est public : le code source est visible publiquement. Les secrets doivent rester exclusivement dans les gestionnaires de secrets et variables d'environnement privés.
+
+## 2. Résultats confirmés
+
+### GitHub et CI
+
+- Les contrôles de la PR #50 ont réussi : lint ESLint, vérification TypeScript, build Next.js et contrôles du frontend historique.
+- Le workflow utilise des valeurs Supabase fictives pour la compilation CI.
+- Les permissions du workflow web sont limitées à `contents: read`.
+- Le dépôt ne contient actuellement ni `apps/web/package-lock.json` ni `package-lock.json` à la racine. L'installation utilise donc `npm install`, qui ne garantit pas une résolution reproductible.
+- La branche `main` doit être protégée par des règles de gouvernance et des checks obligatoires. L'état de protection n'a pas pu être revalidé via l'accès API disponible dans cette session ; aucune modification de protection n'est déclarée comme effectuée.
+
+### Supabase — contrôles Advisor
+
+Aucune alerte critique n'a été retournée par le contrôle Advisor exécuté. Les constats suivants restent ouverts :
+
+| Constat | Sévérité | Action recommandée |
+|---|---|---|
+| Protection contre les mots de passe compromis désactivée | Avertissement sécurité | Activer la protection dans Auth, puis tester inscription et changement de mot de passe |
+| 3 politiques RLS sur `follows` réévaluent des fonctions Auth par ligne | Avertissement performance | Optimiser les expressions avec `(select auth.uid())` ou l'équivalent correct, puis tester les politiques |
+| Index dupliqués sur `posts` | Avertissement performance | Vérifier plans et dépendances, puis retirer un doublon dans une migration contrôlée |
+| 7 clés étrangères sans index couvrant | Information performance | Étudier les requêtes et ajouter uniquement les index justifiés |
+| 20 index signalés comme inutilisés | Information | Observer sur une période représentative avant toute suppression ; ne pas supprimer sur le seul signal Advisor |
+
+Les tables publiques examinées avaient RLS activée. Cela ne prouve pas que chaque politique est correcte : des tests négatifs inter-comptes restent nécessaires pour SELECT, INSERT, UPDATE, DELETE, Storage et Realtime.
+
+### Edge Functions
+
+- Les fonctions `delete-account` et `live-token` exigent un JWT.
+- `request-account-deletion` n'exige pas de JWT. Son code vérifie une origine web autorisée et enregistre une demande sans supprimer directement le compte. L'origine HTTP seule ne constitue pas une authentification ni une protection anti-abus : ajouter une limitation de débit robuste et, si nécessaire, une vérification anti-robot avant de considérer le point d'entrée comme durci.
+- La clé de service est lue depuis l'environnement serveur ; aucune valeur de cette clé n'est présente dans le code consulté. Ne jamais déplacer cette clé côté navigateur.
+
+## 3. Priorités de remédiation
+
+1. **P0 — protection des secrets :** conserver les fichiers `.env*` privés, activer la détection de secrets et la protection contre les push accidentels, contrôler l'historique Git et renouveler toute clé qui aurait été exposée.
+2. **P0 — authentification :** activer la protection des mots de passe compromis ; vérifier les URLs de redirection, les fournisseurs OAuth, les sessions et l'application effective de MFA/AAL2.
+3. **P0 — autorisations :** construire une matrice de tests inter-comptes pour toutes les tables, médias privés, messages, communautés et canaux Realtime.
+4. **P1 — CI reproductible :** générer et valider un vrai `package-lock.json`, passer à `npm ci`, puis rendre les checks obligatoires après validation.
+5. **P1 — Edge Functions :** renforcer l'anti-abus de la demande publique de suppression de compte et vérifier les contrôles d'autorisation de chaque fonction.
+6. **P1 — performance SQL :** corriger les alertes RLS et l'index dupliqué dans une migration versionnée ; décider des index manquants après analyse des usages.
+7. **P1 — gouvernance :** protéger `main`, imposer les checks, limiter les permissions Actions et définir une procédure de rollback.
+8. **P2 — préproduction :** valider parité P0, faible débit, appareils mobiles, sauvegarde/restauration, observabilité et parcours E2E avant toute bascule.
+
+## 4. Limites et règles de changement
+
+- Aucun secret GitHub ou Supabase n'a été lu ou exporté.
+- Les valeurs privées des paramètres GitHub Actions et Supabase ne sont pas accessibles par les outils utilisés ; leur présence, leur portée et leur rotation doivent être vérifiées dans les interfaces d'administration.
+- Aucune migration SQL, modification de paramètre Auth, modification de donnée, fusion de PR ou bascule de production n'est réalisée par ce rapport.
+- Les migrations déjà présentes dans le projet doivent être rapprochées du dépôt et de l'historique de déploiement avant toute nouvelle migration.
+- GitHub Pages doit rester disponible jusqu'à la validation de la parité, de la sécurité, de la préproduction et du retour arrière.
+
+## 5. Conclusion
+
+Les contrôles CI disponibles sont verts et aucun motif courant de secret n'a été trouvé dans le code indexé contrôlé. La sécurité n'est toutefois pas entièrement validée : la protection contre les mots de passe compromis est désactivée, la demande publique de suppression de compte nécessite un durcissement anti-abus, la reproductibilité CI est incomplète et les tests négatifs RLS/Storage/Realtime restent à exécuter.
+
+**Décision : ne pas déclarer SANKO prêt pour une bascule de production à ce stade.**
