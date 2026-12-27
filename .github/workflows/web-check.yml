@@ -75,3 +75,9 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Construire et publier la version validée
         run: npm run deploy
+      - name: Vérifier la version en production
+        run: |
+          curl --fail --silent --show-error --location --retry 10 --retry-delay 3 --retry-connrefused \
+            https://sanko.sangaresangare321.workers.dev/ \
+            --output /tmp/sanko-production.html
+          grep -qi "Sanko" /tmp/sanko-production.html
