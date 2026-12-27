@@ -6,6 +6,13 @@ export const metadata: Metadata = {
   title: "Sanko — Le monde se connecte",
   description: "Sanko, le réseau social qui rapproche le monde.",
   applicationName: "Sanko",
+  manifest: "/manifest.webmanifest",
+  themeColor: "#090d0c",
+  appleWebApp: {
+    capable: true,
+    title: "SANKO",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
