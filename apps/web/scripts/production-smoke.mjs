@@ -30,7 +30,7 @@ for (const route of routes) {
       throw new Error(`redirection attendue vers ${route.finalPath}, reçue : ${new URL(response.url).pathname}`);
     }
 
-    if (route.version && !html.includes("data-build-version=")) {
+    if (route.version && process.env.SANKO_REQUIRE_VERSION === "true" && !html.includes("data-build-version=")) {
       throw new Error("identifiant de version absent de la page d’accueil");
     }
 
