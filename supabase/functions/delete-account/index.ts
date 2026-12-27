@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,7 +28,7 @@ function mediaPath(value: unknown, userId: string) {
   return null;
 }
 
-async function collectFolderFiles(admin: ReturnType<typeof createClient>, prefix: string): Promise<string[]> {
+async function collectFolderFiles(admin: SupabaseClient, prefix: string): Promise<string[]> {
   const files: string[] = [];
   for (let offset = 0; ; offset += 100) {
     const { data, error } = await admin.storage.from("media").list(prefix, { limit: 100, offset });
@@ -42,7 +42,7 @@ async function collectFolderFiles(admin: ReturnType<typeof createClient>, prefix
   }
   return files;
 }
-async function fetchAllPosts(admin: ReturnType<typeof createClient>, userId: string) {
+async function fetchAllPosts(admin: SupabaseClient, userId: string) {
   const rows: Array<{id:string;media?:string|null;media_url?:string|null}> = [];
   for (let from = 0; ; from += 500) {
     const { data, error } = await admin.from("posts")
@@ -58,7 +58,7 @@ async function fetchAllPosts(admin: ReturnType<typeof createClient>, userId: str
   return rows;
 }
 
-async function fetchAllStories(admin: ReturnType<typeof createClient>, userId: string) {
+async function fetchAllStories(admin: SupabaseClient, userId: string) {
   const rows: Array<{media_url?:string|null}> = [];
   for (let from = 0; ; from += 500) {
     const { data, error } = await admin.from("stories")
