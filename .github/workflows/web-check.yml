@@ -90,6 +90,7 @@ jobs:
         run: npm run test:smoke
 
   rollback-production:
+    needs: check
     name: Restaurer une version Cloudflare stable
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
