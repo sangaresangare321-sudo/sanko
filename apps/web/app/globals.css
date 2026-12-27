@@ -117,3 +117,6 @@ button:focus-visible,a:focus-visible{outline-color:#42e5a0}
 .discover-empty{padding:25px;border:1px dashed #304638;border-radius:14px;color:#9baaa1;text-align:center;font-size:13px}
 .discover-footer{padding:25px 0;color:#718177;font-size:11px;text-align:center}
 @media(max-width:600px){.discover-page{padding:20px 12px 50px}.discover-hero{padding:21px}.discover-search{flex-wrap:wrap}.discover-search input{flex-basis:calc(100% - 45px)}.discover-search button{margin-left:auto}.discover-people{grid-template-columns:1fr}.discover-person{padding:12px}.discover-section-title h2{font-size:19px}}
+
+
+.build-version{position:fixed;right:10px;bottom:8px;z-index:40;padding:5px 8px;border:1px solid #294235;border-radius:999px;background:rgba(9,13,12,.88);color:#91a69a;font-size:9px;font-weight:700;letter-spacing:.2px;backdrop-filter:blur(10px);pointer-events:none}
