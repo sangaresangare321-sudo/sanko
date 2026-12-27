@@ -78,3 +78,15 @@ Les contrôles CI disponibles sont verts et aucun motif courant de secret n'a é
 - La fonction `delete-account` vérifie le JWT utilisateur et confirme l'identité via Auth avant d'utiliser la clé de service côté serveur. Toutefois, elle effectue plusieurs suppressions successives (profil, médias, relations, données privées, compte Auth) qui ne forment pas une transaction unique. Un échec intermédiaire peut laisser une suppression partielle ; ajouter une procédure de reprise/idempotence et tester les scénarios d'échec avant de déclarer le parcours robuste.
 - La fonction `request-account-deletion` reste publiquement appelable sans JWT. Son contrôle d'origine et son champ honeypot ne remplacent pas une limite de débit côté serveur. Cette fonction doit être protégée contre l'envoi automatisé de demandes et les abus de formulaire.
 
+
+
+## 7. Contrôle des dépendances et stratégie gratuite
+
+Le contrôle `npm audit --audit-level=high` a identifié 6 vulnérabilités dans l'arbre installé : 1 élevée et 5 modérées. Le rapport relie notamment l'alerte élevée à PostCSS transitif via Next.js et indique qu'une correction automatique proposée nécessiterait une mise à niveau majeure de Next.js. Cette mise à niveau ne doit pas être forcée sans vérifier la compatibilité Next.js, React, ESLint et OpenNext/Cloudflare.
+
+Le workflow conserve donc le résultat `npm audit` comme avertissement non bloquant pendant que les tests lint, types et build s'exécutent. Cela ne signifie pas que les vulnérabilités sont corrigées : elles restent un point de remédiation prioritaire. La prochaine étape est d'évaluer une version Next.js corrigée compatible, puis de relancer les tests complets et l'audit avant de rendre le contrôle bloquant.
+
+Le contrôle du 27 décembre 2026 a recensé 60 migrations côté Supabase contre 7 fichiers de migration suivis dans le dépôt à ce moment-là. Aucune nouvelle migration distante n'a été créée ou appliquée. Le rapprochement doit se faire gratuitement par export de schéma et récupération de l'historique de migration, puis vérification locale.
+
+Le coût des branches Supabase étant refusé, aucun environnement Supabase distant supplémentaire n'est créé. Les outils disponibles dans cette session ne fournissent pas Docker et l'environnement ne peut pas joindre GitHub depuis le réseau local ; le rejeu complet des migrations avec Supabase CLI ne peut donc pas être exécuté ici. Les contrôles SQL en lecture seule sur le projet existant restent possibles, sans changement de données ni de schéma.
+
