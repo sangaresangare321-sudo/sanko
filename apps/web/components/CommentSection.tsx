@@ -11,6 +11,8 @@ type Comment = {
   text: string;
   createdAt: string;
   authorName: string;
+  reactionCount: number;
+  ownReaction: string | null;
 };
 
 type CommentSectionProps = {
@@ -54,6 +56,8 @@ export default function CommentSection({ postId, initialComments, signedIn, ownN
         text: value,
         createdAt: data.created_at,
         authorName: ownName,
+        reactionCount: 0,
+        ownReaction: null,
       }]);
       setText("");
     } catch (error) {
