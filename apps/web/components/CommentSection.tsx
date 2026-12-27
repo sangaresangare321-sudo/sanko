@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import RichText from "@/components/RichText";
 import EmojiPicker from "@/components/EmojiPicker";
+import EmojiReactionBar from "@/components/EmojiReactionBar";
 
 type Comment = {
   id: string;
@@ -18,9 +19,11 @@ type CommentSectionProps = {
   initialComments: Comment[];
   signedIn: boolean;
   ownName: string;
+  userId: string | null;
+  reactionsByComment: Record<string, { emoji: string; user_id: string }[]>;
 };
 
-export default function CommentSection({ postId, initialComments, signedIn, ownName }: CommentSectionProps) {
+export default function CommentSection({ postId, initialComments, signedIn, ownName, userId, reactionsByComment }: CommentSectionProps) {
   const [comments, setComments] = useState(initialComments);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -72,6 +75,7 @@ export default function CommentSection({ postId, initialComments, signedIn, ownN
             <div key={comment.id} style={{ background: "rgba(255,255,255,.035)", borderRadius: 10, padding: "9px 12px" }}>
               <b style={{ fontSize: 12 }}>{comment.authorName}</b>
               <p style={{ margin: "4px 0 0", fontSize: 13, color: "#d4ddd7", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}><RichText text={comment.text} /></p>
+              <EmojiReactionBar targetType="comment" targetId={comment.id} initialReactions={reactionsByComment[comment.id] ?? []} userId={userId} />
             </div>
           ))}
         </div>
