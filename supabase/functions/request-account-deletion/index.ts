@@ -67,6 +67,9 @@ Deno.serve(async (req: Request) => {
       .insert({ email, username, details })
       .select("id")
       .single();
+    if (error?.code === "23505") {
+      return response({ success: true, already_received: true }, 200);
+    }
     if (error) throw error;
     return response({ success: true, request_id: data.id }, 201);
   } catch (error) {
