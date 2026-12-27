@@ -36,13 +36,13 @@ jobs:
           fi
 
       - name: Récupérer le code de main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
 
       - name: Empêcher la réutilisation d'une version publiée
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const tag = `v${process.env.RELEASE_VERSION}`;
@@ -58,7 +58,7 @@ jobs:
             }
 
       - name: Installer Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -178,7 +178,7 @@ jobs:
           "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose twa/app-release-signed.apk
 
       - name: Archiver les artefacts de contrôle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sanko-android-${{ inputs.release_version }}-verification
           path: |
@@ -192,17 +192,12 @@ jobs:
         run: cp twa/app-release-signed.apk app-release.apk
 
       - name: Publier une nouvelle version officielle sans écraser les précédentes
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ inputs.release_version }}
-          name: SANKO Android ${{ inputs.release_version }}
-          target_commitish: main
-          body: |
-            Version Android officielle de SANKO.
-            Cette version a été compilée depuis la branche main.
-            Le site web reste servi par le serveur SANKO central.
-          files: app-release.apk
-          fail_on_unmatched_files: true
-          make_latest: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create "v${RELEASE_VERSION}" app-release.apk \
+            --title "SANKO Android ${RELEASE_VERSION}" \
+            --notes "Version Android officielle de SANKO, compilée depuis main. Le site web reste servi par le serveur central SANKO." \
+            --target main \
+            --latest
