@@ -2,11 +2,9 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export default function ConnexionPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -39,8 +37,9 @@ export default function ConnexionPage() {
         return;
       }
       const next = new URLSearchParams(window.location.search).get("next");
-      router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
-      router.refresh();
+      const destination = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+      window.location.assign(destination);
+      return;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Connexion impossible. Réessayez.");
     } finally {
@@ -57,8 +56,9 @@ export default function ConnexionPage() {
       const { error } = await supabase.auth.mfa.verify({ factorId: mfaFactorId, challengeId: mfaChallengeId, code: mfaCode.trim() });
       if (error) throw error;
       const next = new URLSearchParams(window.location.search).get("next");
-      router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
-      router.refresh();
+      const destination = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+      window.location.assign(destination);
+      return;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Code invalide. Réessayez.");
     } finally {
