@@ -14,6 +14,13 @@
 <script>window.addEventListener("error",function(e){try{var j=JSON.parse(localStorage.getItem("sankoErreurs")||"[]");j.push({date:new Date().toISOString(),ligne:e.lineno,message:e.message});localStorage.setItem("sankoErreurs",JSON.stringify(j.slice(-20)));}catch(x){}console.error("SANKO",e.lineno,e.message);});</script>
   
 <style>
+ .sanko-camera-actions,.sanko-camera-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+ .sanko-camera-panel{margin-top:12px;padding:12px;border-radius:16px;background:#10131b}
+ .sanko-camera-panel[hidden]{display:none}
+ #sankoCameraPreview{display:block;width:100%;max-height:55vh;object-fit:contain;background:#000;border-radius:12px}
+ .sanko-captured-media{margin-top:12px;padding:12px;border:1px solid #d9e2dc;border-radius:12px}
+ .sanko-captured-media[hidden],.sanko-captured-media img[hidden],.sanko-captured-media video[hidden]{display:none}
+ .sanko-captured-media img,.sanko-captured-media video{display:block;width:100%;max-height:55vh;object-fit:contain;background:#000;border-radius:10px;margin-top:8px}
 *{box-sizing:border-box;font-family:system-ui,-apple-system,Arial,sans-serif}
 body{margin:0;background:#f7faf8;color:#18211c;transition:background-color .2s,color .2s}
 body.sombre{background:#18191a;color:#e4e6eb}
@@ -237,6 +244,25 @@ body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
       <h3 style="margin-top:0">Publier</h3>
       <textarea id="textePost" rows="3" placeholder="Quoi de neuf ?"></textarea>
       <input type="file" id="fichierPost" accept="image/*,video/mp4,video/webm">
+      <div class="sanko-camera-actions">
+        <button type="button" class="btn gris" id="btnPhotoCamera">📷 Prendre une photo</button>
+        <button type="button" class="btn gris" id="btnVideoCamera">🎥 Enregistrer une vidéo</button>
+      </div>
+      <div id="sankoCameraPanel" class="sanko-camera-panel" hidden>
+        <video id="sankoCameraPreview" autoplay muted playsinline></video>
+        <div class="sanko-camera-controls">
+          <button type="button" class="btn gris" id="btnCameraSwitch">🔄 Changer de caméra</button>
+          <button type="button" class="btn" id="btnCameraCapture">Prendre la photo</button>
+          <button type="button" class="btn" id="btnCameraClose">Fermer</button>
+        </div>
+      </div>
+      <p class="etat" id="sankoCameraStatus" aria-live="polite"></p>
+      <div id="sankoCapturedMedia" class="sanko-captured-media" hidden>
+        <strong>Aperçu avant publication</strong>
+        <img id="sankoCapturedImage" alt="Photo capturée" hidden>
+        <video id="sankoCapturedVideo" controls playsinline hidden></video>
+        <button type="button" class="btn gris" id="btnRetirerCapture">Retirer le média</button>
+      </div>
       <p class="etat" id="etatPost"></p>
       <button type="button" class="btn" id="btnPublier">Publier</button>
     </div>
@@ -1489,6 +1515,79 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     }).join("");
   }
 
+  // Capture photo/vidéo depuis la caméra intégrée.
+  let sankoCaptureStream=null, sankoRecorder=null, sankoChunks=[], sankoFacing="environment", sankoCaptureMode="photo", sankoCaptureUrl=null;
+  function afficherCaptureSanko(file){
+    const wrap=e("sankoCapturedMedia"),img=e("sankoCapturedImage"),video=e("sankoCapturedVideo");
+    if(sankoCaptureUrl)URL.revokeObjectURL(sankoCaptureUrl);
+    sankoCaptureUrl=URL.createObjectURL(file);wrap.hidden=false;img.hidden=true;video.hidden=true;
+    if(file.type.startsWith("image/")){img.src=sankoCaptureUrl;img.hidden=false;}
+    else{video.src=sankoCaptureUrl;video.hidden=false;}
+  }
+  function retirerCaptureSanko(){
+    const input=e("fichierPost");input.value="";e("sankoCapturedMedia").hidden=true;
+    e("sankoCapturedImage").removeAttribute("src");e("sankoCapturedVideo").pause();e("sankoCapturedVideo").removeAttribute("src");
+    if(sankoCaptureUrl)URL.revokeObjectURL(sankoCaptureUrl);sankoCaptureUrl=null;
+    e("sankoCameraStatus").textContent="Média retiré. Tu peux en capturer un autre.";
+  }
+  function fermerCameraSanko(){
+    if(sankoRecorder&&sankoRecorder.state!=="inactive"){sankoRecorder.onstop=null;sankoRecorder.stop();}
+    if(sankoCaptureStream)sankoCaptureStream.getTracks().forEach(track=>track.stop());
+    sankoCaptureStream=null;sankoRecorder=null;sankoChunks=[];
+    const preview=e("sankoCameraPreview");if(preview)preview.srcObject=null;
+    const panel=e("sankoCameraPanel");if(panel)panel.hidden=true;
+  }
+  async function ouvrirCameraSanko(mode){
+    sankoCaptureMode=mode;
+    const panel=e("sankoCameraPanel"),preview=e("sankoCameraPreview"),status=e("sankoCameraStatus");
+    if(!navigator.mediaDevices?.getUserMedia){panel.hidden=false;status.textContent="La caméra nécessite HTTPS et un navigateur compatible.";return;}
+    try{
+      if(sankoCaptureStream)sankoCaptureStream.getTracks().forEach(track=>track.stop());
+      sankoCaptureStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:sankoFacing},width:{ideal:1280},height:{ideal:720}},audio:mode==="video"});
+      preview.srcObject=sankoCaptureStream;panel.hidden=false;await preview.play().catch(()=>{});
+      e("btnCameraCapture").textContent=mode==="photo"?"Prendre la photo":"Démarrer la vidéo";
+      status.textContent=mode==="photo"?"Cadre ta photo, puis prends la photo.":"Prêt à enregistrer une vidéo.";
+    }catch(err){panel.hidden=false;status.textContent=err.name==="NotAllowedError"?"Autorise l’accès à la caméra dans ton navigateur.":"Impossible d’ouvrir la caméra : "+(err.message||"erreur inconnue");}
+  }
+  async function changerCameraSanko(){sankoFacing=sankoFacing==="user"?"environment":"user";await ouvrirCameraSanko(sankoCaptureMode);}
+  async function capturerCameraSanko(){
+    const preview=e("sankoCameraPreview"),status=e("sankoCameraStatus"),input=e("fichierPost");
+    if(!sankoCaptureStream||!preview.videoWidth){status.textContent="La caméra n’est pas encore prête.";return;}
+    if(sankoCaptureMode==="photo"){
+      const canvas=document.createElement("canvas");canvas.width=preview.videoWidth;canvas.height=preview.videoHeight;
+      canvas.getContext("2d").drawImage(preview,0,0);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.92));
+      if(!blob){status.textContent="Impossible de prendre la photo.";return;}
+      const file=new File([blob],"sanko-photo-"+Date.now()+".jpg",{type:"image/jpeg"});
+      const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;
+      fermerCameraSanko();afficherCaptureSanko(file);status.textContent="Photo prête. Ajoute une légende et publie.";return;
+    }
+    if(sankoRecorder&&sankoRecorder.state==="recording"){sankoRecorder.stop();return;}
+    if(!window.MediaRecorder){status.textContent="L’enregistrement vidéo n’est pas pris en charge.";return;}
+    const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+    try{sankoRecorder=new MediaRecorder(sankoCaptureStream,mime?{mimeType:mime}:undefined);}catch(err){status.textContent="Impossible de démarrer l’enregistrement vidéo.";return;}
+    sankoChunks=[];sankoRecorder.ondataavailable=ev=>{if(ev.data&&ev.data.size)sankoChunks.push(ev.data);};
+    sankoRecorder.onstop=()=>{
+      const blob=new Blob(sankoChunks,{type:sankoRecorder.mimeType||"video/webm"});
+      if(!blob.size){status.textContent="Aucune vidéo enregistrée.";return;}
+      if(blob.size>50*1024*1024){if(sankoCaptureStream)sankoCaptureStream.getTracks().forEach(track=>track.stop());sankoCaptureStream=null;preview.srcObject=null;e("sankoCameraPanel").hidden=true;status.textContent="Cette vidéo dépasse la limite de 50 Mo. Enregistre une vidéo plus courte.";return;}
+      const ext=blob.type.includes("mp4")?"mp4":"webm",file=new File([blob],"sanko-video-"+Date.now()+"."+ext,{type:blob.type||"video/webm"});
+      const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;
+      afficherCaptureSanko(file);
+      if(sankoCaptureStream)sankoCaptureStream.getTracks().forEach(track=>track.stop());
+      sankoCaptureStream=null;preview.srcObject=null;e("sankoCameraPanel").hidden=true;
+      status.textContent="Vidéo prête. Ajoute une légende et publie.";
+    };
+    sankoRecorder.start();e("btnCameraCapture").textContent="Arrêter l’enregistrement";
+    status.textContent="Enregistrement en cours… Appuie sur Arrêter quand tu as terminé.";
+  }
+  e("btnPhotoCamera")?.addEventListener("click",()=>ouvrirCameraSanko("photo"));
+  e("btnVideoCamera")?.addEventListener("click",()=>ouvrirCameraSanko("video"));
+  e("btnCameraSwitch")?.addEventListener("click",changerCameraSanko);
+  e("btnCameraCapture")?.addEventListener("click",capturerCameraSanko);
+  e("btnCameraClose")?.addEventListener("click",fermerCameraSanko);
+  e("btnRetirerCapture")?.addEventListener("click",retirerCaptureSanko);
+  e("fichierPost")?.addEventListener("change",()=>{const file=e("fichierPost").files?.[0];if(file)afficherCaptureSanko(file);else retirerCaptureSanko();});
   async function publier(){
     const texte = e("textePost").value.trim();
     const f = e("fichierPost").files && e("fichierPost").files[0];
