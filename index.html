@@ -100,6 +100,16 @@ body.sombre .fondateur-stats>div{background:#303236}
 body.sombre .assistant-reponse{background:#202c25;color:#e4e6eb}
 
 
+
+.sanko-reaction-wrap{position:relative;display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+.sanko-reaction-picker{display:none;position:absolute;z-index:30;left:0;bottom:calc(100% + 8px);padding:7px;background:#17231c;border:1px solid #496252;border-radius:999px;box-shadow:0 8px 24px #0005;gap:3px;white-space:nowrap}
+.sanko-reaction-wrap.is-open .sanko-reaction-picker{display:flex}
+.sanko-reaction-option{border:0;background:transparent;border-radius:50%;width:36px;height:36px;font-size:22px;display:grid;place-items:center;cursor:pointer}
+.sanko-reaction-option:active{transform:scale(1.2);background:#ffffff22}
+.sanko-reaction-open{min-width:30px;padding:4px 7px!important}
+.sanko-reel-actions .sanko-reaction-wrap{flex-direction:column;gap:2px}
+.sanko-reel-actions .sanko-reaction-wrap .sanko-reaction-picker{left:auto;right:calc(100% + 8px);bottom:0}
+.sanko-reel-actions .sanko-reaction-open{font-size:12px;padding:2px 6px!important}
 </style>
 </head>
 <body>
@@ -1701,7 +1711,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
           (textePost ? '<p style="margin:6px 0">' + esc(textePost) + '</p>' : '') +
           mediaHtml +
           '<div class="actions">' +
-            '<button type="button" class="btn ' + (jaiLike ? '' : 'gris') + ' petit" data-like-post="' + esc(p.id) + '" data-owner="' + esc(p.user_id) + '">👍 ' + pLikes.length + '</button>' +
+            htmlReactionsSanko(p.id, p.user_id, pLikes.find(l => l.user_id === u.id), pLikes.length, false) +
             '<button type="button" class="btn gris petit" data-toggle-com="' + esc(p.id) + '">💬 ' + pComs.length + '</button>' +
             '<button type="button" class="btn gris petit" data-partager-post="' + esc(p.id) + '">↗️ Partager</button>' +
           '</div>' +
@@ -1742,7 +1752,7 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
           '<div class="sanko-reel-author"><img src="' + esc(getPhotoUser(auteur)) + '" alt=""><b>' + esc(getNomUser(auteur)) + '</b><span>SANKO VIDÉOS</span></div>' +
           (p.texte ? '<p class="sanko-reel-caption">' + esc(p.texte) + '</p>' : '') +
           '<div class="sanko-reel-actions">' +
-            '<button type="button" class="sanko-reel-action ' + (jaiLike ? 'is-liked' : '') + '" data-like-post="' + esc(p.id) + '" data-owner="' + esc(auteur) + '"><span>♥</span><small>' + pLikes.length + '</small></button>' +
+            htmlReactionsSanko(p.id, auteur, pLikes.find(l => l.user_id === u.id), pLikes.length, true) +
             '<button type="button" class="sanko-reel-action" data-open-discussion="' + esc(p.id) + '"><span>▢</span><small>' + pComs.length + '</small></button>' +
             '<button type="button" class="sanko-reel-action" data-partager-post="' + esc(p.id) + '"><span>↗</span><small>Partager</small></button>' +
             '<button type="button" class="sanko-reel-action" data-download-video="' + esc(src) + '" data-video-name="sanko-video-' + esc(p.id) + '"><span>↓</span><small>Télécharger</small></button>' +
@@ -1795,14 +1805,31 @@ e("etatTelephone").textContent="✅ Numéro enregistré (privé, visible par toi
     }
   }
 
-  async function toggleLike(postId, ownerId){
+  const reactionsSanko = ["👍","❤️","😂","😮","😢","😡"];
+  async function toggleLike(postId, ownerId, reaction){
     const exist = likes.find((l) => l.post_id === postId && l.user_id === u.id);
-    const r = exist
+    const choix = reactionsSanko.includes(reaction) ? reaction : "👍";
+    const r = exist && exist.reaction === choix
       ? await sb.from("likes").delete().eq("id", exist.id)
-      : await sb.from("likes").insert({ post_id: postId, user_id: u.id });
-    if(r.error){ alert("Impossible de modifier le J’aime : " + r.error.message); return; }
-    if(!exist) await notifier(ownerId, (u.prenom || u.nom || "Quelqu'un") + " a aimé ta publication.");
+      : await sb.from("likes").upsert(
+          { post_id: postId, user_id: u.id, reaction: choix },
+          { onConflict: "post_id,user_id" }
+        );
+    if(r.error){ alert("Impossible de modifier la réaction : " + r.error.message); return; }
+    if(!exist) await notifier(ownerId, (u.prenom || u.nom || "Quelqu'un") + " a réagi à ta publication.");
     await chargerTout();
+  }
+  function htmlReactionsSanko(postId, ownerId, current, count, reel){
+    const icone = current ? current.reaction : "👍";
+    const active = !!current;
+    const bouton = reel
+      ? '<button type="button" class="sanko-reel-action ' + (active ? 'is-liked' : '') + '" data-like-post="' + esc(postId) + '" data-owner="' + esc(ownerId) + '"><span>' + icone + '</span><small>' + count + '</small></button>'
+      : '<button type="button" class="btn ' + (active ? '' : 'gris') + ' petit" data-like-post="' + esc(postId) + '" data-owner="' + esc(ownerId) + '">' + icone + ' ' + count + '</button>';
+    return '<div class="sanko-reaction-wrap">' + bouton +
+      '<button type="button" class="btn gris petit sanko-reaction-open" data-toggle-reactions="' + esc(postId) + '" aria-label="Choisir une réaction" aria-expanded="false">＋</button>' +
+      '<div class="sanko-reaction-picker" role="group" aria-label="Choisir une réaction">' +
+      reactionsSanko.map(em=>'<button type="button" class="sanko-reaction-option" data-reaction="' + em + '" data-post="' + esc(postId) + '" data-owner="' + esc(ownerId) + '" aria-label="Réagir ' + em + '">' + em + '</button>').join("") +
+      '</div></div>';
   }
 
   async function commenter(postId, ownerId){
@@ -2309,6 +2336,12 @@ try {
       if (el.hasAttribute("data-hide-post")) return masquerPublication(el.getAttribute("data-hide-post"), el.getAttribute("data-hide-report"));
       if (el.hasAttribute("data-hide-content")) return masquerContenuSignale(el.getAttribute("data-hide-content"));
       if (el.hasAttribute("data-mod-status")) return changerStatutSignalement(el.getAttribute("data-mod-kind"),el.getAttribute("data-mod-id"),el.getAttribute("data-mod-status"));
+      if (el.hasAttribute("data-reaction")) return toggleLike(el.getAttribute("data-post"), el.getAttribute("data-owner"), el.getAttribute("data-reaction"));
+      if (el.hasAttribute("data-toggle-reactions")) {
+        const wrap = el.closest(".sanko-reaction-wrap");
+        if(wrap){ const open = wrap.classList.toggle("is-open"); el.setAttribute("aria-expanded", String(open)); }
+        return;
+      }
       if (el.hasAttribute("data-like-post")) return toggleLike(el.getAttribute("data-like-post"), el.getAttribute("data-owner"));
       if (el.hasAttribute("data-toggle-com")) {
         const z = e("zoneCom" + el.getAttribute("data-toggle-com"));
