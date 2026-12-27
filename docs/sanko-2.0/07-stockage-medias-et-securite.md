@@ -18,6 +18,7 @@ Le projet utilise un bucket unique nommé `media`.
 Les politiques observées sur `storage.objects` sont :
 - `media_upload_authenticated` : insertion dans `<user-id>/posts`, `<user-id>/stories` ou `<user-id>/profiles`, pour un compte actif ;
 - `media_read_visible` : lecture par `anon` ou `authenticated` uniquement si `private.can_read_media(name)` l'autorise ;
+- aucune politique `DELETE` n'a été observée : la suppression automatique d'un objet après échec d'insertion peut donc être refusée. Le code signale ce cas au lieu de prétendre que le nettoyage a réussi. Une politique de suppression limitée au propriétaire doit être préparée dans une migration après réconciliation de l'historique, puis testée avant application en production ;
 - `require_aal2_when_mfa_enrolled` : impose le niveau AAL requis aux comptes inscrits au MFA.
 
 Aucune politique Storage ni visibilité de bucket n'a été modifiée dans cette livraison.
