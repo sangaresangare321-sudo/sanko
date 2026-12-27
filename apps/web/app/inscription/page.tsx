@@ -49,9 +49,9 @@ export default function InscriptionPage() {
       <label style={s.label}>Mot de passe<input style={s.input} type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="8 caractères minimum"/></label>
       {message && <p role="alert" style={s.message}>{message}</p>}
       <label style={{display:"flex",alignItems:"flex-start",gap:9,color:"#aebbb2",fontSize:12,lineHeight:1.6}}><input type="checkbox" required checked={accepted} onChange={e=>setAccepted(e.target.checked)} style={{marginTop:3,accentColor:"#20d58a"}}/><span>J’accepte la <Link href="/confidentialite" target="_blank" style={s.link}>politique de confidentialité</Link> et les <Link href="/conditions" target="_blank" style={s.link}>conditions d’utilisation</Link> ainsi que les <Link href="/standards" target="_blank" style={s.link}>Standards de la communauté</Link> de SANKO.</span></label>
-      <button disabled={loading||!accepted} style={s.submit}>{loading?"Création du compte…":"Créer mon compte"} <span>↗</span></button>
+      <button type="submit" disabled={loading||!accepted} style={s.submit}>{loading?"Création du compte…":"Créer mon compte"} <span>↗</span></button>
     </form>}
-    <p style={s.bottom}>Vous avez déjà un compte ? <Link href="/connexion" style={s.link}>Se connecter</Link></p>
+    <p style={s.bottom}>Vous avez déjà un compte ? <a href="/connexion" style={s.link}>Se connecter</a></p>
     <Link href="/" style={s.back}>← Retour à l’accueil</Link>
   </section></main>;
 }
