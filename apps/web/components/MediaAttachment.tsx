@@ -65,8 +65,8 @@ export default function MediaAttachment({ path, mediaType, alt, className, style
   return (
     <div style={{ display: "grid", gap: 9, minWidth: 0 }}>
       {source ? mediaType === "video"
-        ? <video className={className} src={source} controls playsInline preload="metadata" style={style} />
-        : <img className={className} src={source} alt={alt} loading="lazy" style={style} />
+        ? <video className={className} src={source} controls playsInline preload="metadata" referrerPolicy="no-referrer" style={style} />
+        : <img className={className} src={source} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" style={style} />
         : <p role="status" style={{ color: "#9baaa1", fontSize: 13 }}>{error || "Chargement du média…"}</p>}
       {!isExternal && source && (
         <button type="button" onClick={downloadMedia} disabled={downloading}
