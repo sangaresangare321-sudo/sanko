@@ -161,3 +161,5 @@ Les politiques actuellement observées sur `storage.objects` sont :
 - politique restrictive AAL2 pour les comptes ayant activé MFA.
 
 Les contrôles structurels RLS précédents confirment RLS activé sur `storage.objects`. Cela ne remplace pas les tests réels de lecture inter-utilisateurs, d'URL signées et d'accès aux médias après blocage/suppression de compte. Ces scénarios restent à valider avec deux comptes de test.
+
+Mise à jour de validation : le workflow web sur le commit `5c28afc` a exécuté avec succès l'étape `npm audit --audit-level=low` après application des surcharges PostCSS/Terser. Cela indique qu'aucun avis npm détecté au moment de cette exécution n'atteignait le niveau `low` ou supérieur. ESLint et TypeScript ont également réussi ; le build Next.js était encore en cours au dernier contrôle. La validation complète exige le résultat final réussi du build et un nouveau contrôle sur le commit final de la PR.
