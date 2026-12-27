@@ -67,3 +67,14 @@ Les tables publiques examinées avaient RLS activée. Cela ne prouve pas que cha
 Les contrôles CI disponibles sont verts et aucun motif courant de secret n'a été trouvé dans le code indexé contrôlé. La sécurité n'est toutefois pas entièrement validée : la protection contre les mots de passe compromis est désactivée, la demande publique de suppression de compte nécessite un durcissement anti-abus, la reproductibilité CI est incomplète et les tests négatifs RLS/Storage/Realtime restent à exécuter.
 
 **Décision : ne pas déclarer SANKO prêt pour une bascule de production à ce stade.**
+
+
+## 6. Vérifications complémentaires du schéma et des fonctions
+
+- La requête de contrôle sur les schémas `public` et `private` n'a retourné aucune table sans RLS activée.
+- Les trois alertes de performance RLS sur `follows` correspondent aux politiques de suppression, d'insertion et de lecture. Elles utilisent des fonctions Auth ou des fonctions privées dans les expressions de politique ; leur optimisation doit préserver les contrôles `private.is_active_user`, `private.can_view_profile` et `private.is_blocked_between`.
+- La table `posts` possède deux index identiques sur `created_at DESC` : `idx_posts_created_at` et `posts_created_at_desc_idx`. Aucun index ne doit être supprimé avant validation de ses dépendances et des plans de requêtes.
+- Le projet Supabase contient nettement plus de migrations appliquées que les fichiers actuellement présents dans `supabase/migrations` du dépôt. Ce décalage de suivi est un risque de reproductibilité et de reprise après incident. Il faut rapprocher l'historique de migration du dépôt avant de créer ou d'appliquer une nouvelle migration.
+- La fonction `delete-account` vérifie le JWT utilisateur et confirme l'identité via Auth avant d'utiliser la clé de service côté serveur. Toutefois, elle effectue plusieurs suppressions successives (profil, médias, relations, données privées, compte Auth) qui ne forment pas une transaction unique. Un échec intermédiaire peut laisser une suppression partielle ; ajouter une procédure de reprise/idempotence et tester les scénarios d'échec avant de déclarer le parcours robuste.
+- La fonction `request-account-deletion` reste publiquement appelable sans JWT. Son contrôle d'origine et son champ honeypot ne remplacent pas une limite de débit côté serveur. Cette fonction doit être protégée contre l'envoi automatisé de demandes et les abus de formulaire.
+
