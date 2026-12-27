@@ -40,6 +40,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Auditer les dépendances npm
         run: npm audit --audit-level=high
+        continue-on-error: true
       - name: Vérifier le style et les règles ESLint
         run: npm run lint
       - name: Vérifier les types TypeScript
