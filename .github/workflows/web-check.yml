@@ -15,8 +15,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: web-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
+    name: web-quality-gates
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -33,7 +38,9 @@ jobs:
           node-version: 22
       - name: Installer les dépendances
         run: npm install --no-audit --no-fund
-      - name: Vérifier le code
+      - name: Vérifier le style et les règles ESLint
         run: npm run lint
-      - name: Construire l’application
+      - name: Vérifier les types TypeScript
+        run: npm run typecheck
+      - name: Construire l’application Next.js
         run: npm run build
