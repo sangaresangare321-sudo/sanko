@@ -6,6 +6,7 @@ on:
       - ".github/workflows/build-apk.yml"
       - ".github/workflows/build-aab.yml"
       - ".github/workflows/android-workflow-check.yml"
+      - ".github/workflows/web-check.yml"
   push:
     branches: [main]
     paths:
