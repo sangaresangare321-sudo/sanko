@@ -90,3 +90,16 @@ Le contrôle du 27 décembre 2026 a recensé 60 migrations côté Supabase contr
 
 Le coût des branches Supabase étant refusé, aucun environnement Supabase distant supplémentaire n'est créé. Les outils disponibles dans cette session ne fournissent pas Docker et l'environnement ne peut pas joindre GitHub depuis le réseau local ; le rejeu complet des migrations avec Supabase CLI ne peut donc pas être exécuté ici. Les contrôles SQL en lecture seule sur le projet existant restent possibles, sans changement de données ni de schéma.
 
+
+
+### Contrôles SQL complémentaires en lecture seule
+
+Un contrôle SQL additionnel a retourné zéro pour chacun des indicateurs suivants au moment de l'exécution :
+
+- Tables du schéma `public` sans RLS activée.
+- Tables publiques avec RLS mais sans aucune politique associée.
+- Table `storage.objects` sans RLS activée.
+- Fonctions `SECURITY DEFINER` du schéma `public` exécutables par le rôle `anon`.
+- Fonctions `SECURITY DEFINER` du schéma `public` exécutables par le rôle `authenticated`.
+
+Ces résultats sont des contrôles structurels, pas des tests d'autorisation complets : ils ne prouvent pas qu'une politique ne comporte aucune faille logique, ni qu'un utilisateur ne peut pas accéder aux données d'un autre. Les tests fonctionnels négatifs restent indispensables.
