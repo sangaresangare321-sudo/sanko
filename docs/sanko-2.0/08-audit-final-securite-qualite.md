@@ -38,7 +38,7 @@ Nature : contrôles en lecture seule, revue du code et CI. Ce document ne consti
 ## 3. Findings ouverts
 
 ### Sécurité
-1. **Privilèges excessifs sur `public.moderation_appeals`** : le rôle `authenticated` détient encore `TRUNCATE`, `TRIGGER` et `REFERENCES`. RLS ne protège pas contre TRUNCATE. Retrait à préparer dans une migration versionnée, après réconciliation et tests.
+1. **Privilèges excessifs sur `public.moderation_appeals`** : vérification SQL directe confirmée le 27/12/2026 : `authenticated` détient `TRUNCATE`, `TRIGGER` et `REFERENCES` (en plus des droits CRUD). RLS ne protège pas contre TRUNCATE. Retrait à préparer dans une migration versionnée, après réconciliation et tests.
 2. **Protection des mots de passe compromis désactivée** : warning Auth Supabase. Vérifier si l'option est disponible sans changement de plan ; ne pas activer de fonctionnalité payante.
 3. **Tests d'accès négatifs manquants** : vérifier avec deux comptes distincts les médias privés, les profils privés, les blocages, les comptes suspendus, les MFA et les rôles hôte/visionneur du direct.
 4. **Demande de suppression de compte publique** : `request-account-deletion` a `verify_jwt=false`. Prévoir un rate-limit serveur et un mécanisme de confirmation/validation de la demande ; l'origine HTTP ne suffit pas.
@@ -66,7 +66,7 @@ La PR #60 ajoute l'envoi depuis l'appareil, les formats autorisés, les aperçus
 
 ## 5. Critères d'acceptation avant fusion ou mise en production
 
-- CI verte sur le HEAD exact de la PR #60.
+- CI verte sur le HEAD exact de la PR #60 (run `52086070231`, build inclus).
 - Tests manuels à deux comptes pour upload, lecture, téléchargement, suppression, visibilité, blocage et MFA.
 - Test de refus pour fichier interdit, type MIME usurpé et fichier de plus de 50 MiB.
 - Reconstitution des migrations et comparaison SQL ; aucune migration appliquée tant que l'historique n'est pas fiable.
