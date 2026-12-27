@@ -54,7 +54,7 @@ export default function MediaAttachment({ path, mediaType, alt, className, style
       document.body.appendChild(link);
       link.click();
       link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
     } catch (downloadError) {
       setError(downloadError instanceof Error ? downloadError.message : "Téléchargement impossible.");
     } finally {
