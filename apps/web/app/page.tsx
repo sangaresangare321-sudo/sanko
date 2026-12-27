@@ -8,6 +8,7 @@ import CookieSettingsButton from "@/components/CookieSettingsButton";
 import ReportButton from "@/components/ReportButton";
 import { FeedPostControls, FeedPreferenceReset } from "@/components/FeedPostControls";
 import RichText from "@/components/RichText";
+import EmojiReactionBar from "@/components/EmojiReactionBar";
 
 type Profile = {
   id: string; username: string | null; full_name: string | null;
@@ -77,6 +78,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
   const likes=(likesResult.data ?? []) as {post_id:string;user_id:string}[];
   const commentsResult=postIds.length ? await supabase.from("commentaires").select("id,post_id,user_id,texte,created_at").in("post_id",postIds).order("created_at",{ascending:true}) : {data:[],error:null};
   const comments=(commentsResult.data ?? []) as {id:string;post_id:string;user_id:string;texte:string;created_at:string}[];
+  const commentIds=comments.map(comment=>comment.id);
+  const [postReactionsResult, commentReactionsResult]=await Promise.all([
+    postIds.length ? supabase.from("post_reactions").select("post_id,user_id,emoji").in("post_id",postIds) : Promise.resolve({data:[],error:null}),
+    commentIds.length ? supabase.from("comment_reactions").select("comment_id,user_id,emoji").in("comment_id",commentIds) : Promise.resolve({data:[],error:null}),
+  ]);
+  const postReactions=(postReactionsResult.data ?? []) as {post_id:string;user_id:string;emoji:string}[];
+  const commentReactions=(commentReactionsResult.data ?? []) as {comment_id:string;user_id:string;emoji:string}[];
   const stories=(storiesResult.data ?? []) as Story[];
   const ownProfile=user ? await supabase.from("profiles").select("id,username,full_name,avatar_url,bio,nom,prenom,photo,ville").eq("id",user.id).maybeSingle() : {data:null};
   const me=(ownProfile.data as Profile | null) ?? (user ? byId.get(user.id) : undefined);
@@ -136,8 +144,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
           {mediaUrl && (mediaType==="video" ? <video className="post-image" src={mediaUrl} controls playsInline /> : <img className="post-image" src={mediaUrl} alt={`Publication de ${name}`} />)}
           <div className="post-stats"><span>Publication Sanko</span></div>
           {authorId && <FeedPostControls postId={post.id} authorId={authorId} followed={followedIds.has(authorId)} />}
+          <EmojiReactionBar targetType="post" targetId={post.id} initialReactions={postReactions.filter(reaction=>reaction.post_id===post.id)} userId={user?.id ?? null} />
           <div className="post-actions"><LikeButton postId={post.id} initialCount={likesResult.error ? (post.likes ?? 0) : likes.filter(like=>like.post_id===post.id).length} initialLiked={Boolean(user && likes.some(like=>like.post_id===post.id && like.user_id===user.id))} signedIn={Boolean(user)} /><a className="comment-label" href={`#comments-${post.id}`}>▢ <span>Commentaires</span></a><ShareButton postId={post.id} /><SaveButton postId={post.id} signedIn={Boolean(user)} initialSaved={savedPostIds.has(post.id)} /><ReportButton targetId={post.id} targetType="post" currentUserId={user?.id ?? null} /></div>
-          <CommentSection postId={post.id} initialComments={comments.filter(comment=>comment.post_id===post.id).map(comment=>({id:comment.id,text:comment.texte,createdAt:comment.created_at,authorName:displayName(byId.get(comment.user_id))}))} signedIn={Boolean(user)} ownName={ownName} />
+          <CommentSection postId={post.id} initialComments={comments.filter(comment=>comment.post_id===post.id).map(comment=>({id:comment.id,text:comment.texte,createdAt:comment.created_at,authorName:displayName(byId.get(comment.user_id))}))} signedIn={Boolean(user)} ownName={ownName} userId={user?.id ?? null} reactionsByComment={Object.fromEntries(comments.filter(comment=>comment.post_id===post.id).map(comment=>[comment.id,commentReactions.filter(reaction=>reaction.comment_id===comment.id)]))} />
         </article>;
       })}
       <footer>© 2026 SANKO · Le monde se connecte. <span style={{display:"inline-flex",gap:12,marginLeft:10,flexWrap:"wrap"}}><Link href="/confidentialite">Confidentialité</Link><Link href="/conditions">Conditions d’utilisation</Link><Link href="/standards">Standards de la communauté</Link><Link href="/cookies">Cookies</Link><CookieSettingsButton label="Gérer les cookies" /></span></footer>
