@@ -242,3 +242,98 @@ create index if not exists idx_posts_user_created_at
   on public.posts (user_id, created_at desc);
 create index if not exists idx_follows_follower_created_at
   on public.follows (follower_id, created_at desc);
+
+
+-- Direct-message and @mention notifications (posts, comments and messages).
+create or replace function private.create_message_notification()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.expediteur_id is not null
+     and new.destinataire_id is not null
+     and new.expediteur_id <> new.destinataire_id
+     and not private.is_blocked_between(new.expediteur_id, new.destinataire_id)
+     and coalesce((
+       select up.notify_messages from public.user_preferences up
+       where up.user_id = new.destinataire_id
+     ), true) then
+    insert into public.notifications(user_id, acteur_id, texte, lu)
+    values (new.destinataire_id, new.expediteur_id, 'vous a envoyé un message', false);
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function private.create_message_notification() from public, anon, authenticated;
+drop trigger if exists messages_create_notification on public.messages;
+create trigger messages_create_notification
+after insert on public.messages
+for each row execute function private.create_message_notification();
+
+create or replace function private.create_mention_notifications()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  actor_id uuid;
+  body_text text;
+  mentioned record;
+  message_recipient uuid;
+begin
+  if tg_table_name = 'posts' then
+    actor_id := coalesce(new.author_id, new.user_id);
+    body_text := coalesce(new.content, new.texte, '');
+  elsif tg_table_name = 'commentaires' then
+    actor_id := new.user_id;
+    body_text := coalesce(new.texte, '');
+  elsif tg_table_name = 'messages' then
+    actor_id := new.expediteur_id;
+    body_text := coalesce(new.texte, '');
+    message_recipient := new.destinataire_id;
+  else
+    return new;
+  end if;
+
+  if actor_id is null or body_text = '' then
+    return new;
+  end if;
+
+  for mentioned in
+    select distinct p.id
+    from pg_catalog.regexp_matches(body_text, '@([A-Za-z0-9_.-]{1,30})', 'g') as m
+    join public.profiles p on lower(p.username) = lower(m[1])
+    where p.id <> actor_id
+      and (message_recipient is null or p.id <> message_recipient)
+  loop
+    if not private.is_blocked_between(actor_id, mentioned.id)
+       and coalesce((
+         select up.notify_mentions from public.user_preferences up
+         where up.user_id = mentioned.id
+       ), true) then
+      insert into public.notifications(user_id, acteur_id, texte, lu)
+      values (mentioned.id, actor_id, 'vous a mentionné dans une publication ou un message', false);
+    end if;
+  end loop;
+
+  return new;
+end;
+$$;
+
+revoke all on function private.create_mention_notifications() from public, anon, authenticated;
+drop trigger if exists posts_create_mention_notifications on public.posts;
+create trigger posts_create_mention_notifications
+after insert on public.posts
+for each row execute function private.create_mention_notifications();
+drop trigger if exists commentaires_create_mention_notifications on public.commentaires;
+create trigger commentaires_create_mention_notifications
+after insert on public.commentaires
+for each row execute function private.create_mention_notifications();
+drop trigger if exists messages_create_mention_notifications on public.messages;
+create trigger messages_create_mention_notifications
+after insert on public.messages
+for each row execute function private.create_mention_notifications();
