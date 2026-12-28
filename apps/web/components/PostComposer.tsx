@@ -85,7 +85,7 @@ export default function PostComposer({ ownName }: { ownName: string }) {
         const allowedTypes = new Set(["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm"]);
         if (!allowedTypes.has(mediaFile.type)) throw new Error("Format non pris en charge. Utilisez JPG, PNG, WebP, GIF, MP4 ou WebM.");
         if (mediaFile.size > 50 * 1024 * 1024) throw new Error("Le fichier dépasse la limite de 50 Mo.");
-        const extension = mediaFile.type.split("/")[1].replace("jpeg","jpg").;
+        const extension = mediaFile.type.split("/")[1].replace("jpeg","jpg");
         uploadedPath = `${user.id}/posts/${crypto.randomUUID()}.${extension}`;
         uploadedType = mediaFile.type.startsWith("video/") ? "video" : "image";
         const { error: uploadError } = await supabase.storage.from("media").upload(uploadedPath, mediaFile, {
