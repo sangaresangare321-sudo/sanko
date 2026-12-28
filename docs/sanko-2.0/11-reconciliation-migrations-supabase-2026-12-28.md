@@ -7,8 +7,9 @@ Projet : `nwukbnpbltriuzcjkkly` (eu-west-1, PostgreSQL 17). Contrôles effectué
 - Historique Supabase : **76 migrations enregistrées**.
 - Fichiers SQL suivis sur `main` : **19**.
 - Versions dont le numéro correspond entre Git et Supabase : **15**.
-- Versions distantes sans fichier SQL local correspondant : **61**.
-- Fichiers SQL locaux dont le numéro n'existe pas dans l'historique distant : **4**.
+- Versions distantes sans fichier SQL de même version : **61**.
+- Parmi elles, **4** ont une source candidate locale portant le même nom fonctionnel mais un horodatage différent ; **57** n'ont pas de source retrouvée.
+- Les **4** fichiers locaux dont la version n'existe pas à l'identique dans l'historique distant correspondent à ces 4 sources candidates à vérifier.
 
 **Conclusion : l'historique n'est pas reproductible à partir du dépôt actuel.** Aucun `db push`, `migration repair`, `apply_migration` ou DDL de production ne doit être lancé pour tenter de le corriger.
 
@@ -68,13 +69,9 @@ Projet : `nwukbnpbltriuzcjkkly` (eu-west-1, PostgreSQL 17). Contrôles effectué
 - `20261226214820_use_invoker_for_public_profile_view.sql`
 - `20261226223808_create_moderation_appeals_with_rls.sql`
 - `20261226223824_expose_safe_moderator_check_for_appeals.sql`
-- `20261227060854_fix_mfa_rls_permission_denied.sql`
-- `20261227154635_add_post_reactions.sql`
-- `20261227171334_fix_commentaires_insert_policy.sql`
 - `20261227172051_allow_users_to_update_own_post_reactions.sql`
 - `20261227172101_add_comment_reactions.sql`
 - `20261228063036_fix_posts_insert_policy.sql`
-- `20261228064746_add_user_preferences.sql`
 
 ## Fichiers locaux hors historique distant
 
@@ -83,11 +80,27 @@ Projet : `nwukbnpbltriuzcjkkly` (eu-west-1, PostgreSQL 17). Contrôles effectué
 - `20261227172000_fix_commentaires_insert_policy.sql`
 - `20261228143000_add_user_preferences.sql`
 
+## Sources retrouvées avec horodatage différent
+
+Les fichiers ci-dessous ont un nom fonctionnel correspondant à une migration distante, mais leur préfixe temporel diffère. Il s'agit de **sources candidates**, pas d'une preuve d'identité bit à bit : le corps SQL distant n'est pas consultable via la liste de migrations.
+
+| Version en production | Source retrouvée | État |
+|---|---|---|
+| `20261227060854_fix_mfa_rls_permission_denied` | `20261227060300_fix_mfa_rls_permission_denied.sql` sur `main` et `fix/mfa-rls-permission-denied` | Même nom fonctionnel ; version différente |
+| `20261227154635_add_post_reactions` | `20261227000000_add_post_reactions.sql` sur `main` | Même nom fonctionnel ; version différente |
+| `20261227171334_fix_commentaires_insert_policy` | `20261227172000_fix_commentaires_insert_policy.sql` sur `main` | Même nom fonctionnel ; version différente |
+| `20261228064746_add_user_preferences` | `20261228143000_add_user_preferences.sql` sur `main` | Même nom fonctionnel ; version différente |
+
+Une autre copie candidate de `fix_posts_insert_policy` a été retrouvée sur `fix/posts-insert-rls` sous le nom `20261228120000_fix_posts_insert_policy.sql`, alors que la production enregistre `20261228063036`. Son contenu correspond à la policy connue, mais son horodatage diffère également.
+
+Ne pas renommer ni réécrire ces fichiers avant vérification du SQL, des policies, de l'état de production et des commits/PR qui les ont appliqués.
+
 ## Pistes déjà examinées
 
 - L'historique GitHub du chemin `supabase/migrations` a été inspecté.
 - Les branches de sécurité, de fondation, de fonctionnalités et les PR antérieures ont été examinées, y compris la branche de préparation `fix/security-closeout-free`.
-- Les sources des migrations historiques manquantes n'ont pas été retrouvées dans les branches/PR consultées.
+- Les 4 correspondances par nom fonctionnel ont été retrouvées, mais pas de preuve du contenu SQL exact enregistré dans Supabase.
+- 4 migrations supplémentaires marquées explicitement « Candidate migration only » ont été trouvées sur `fix/security-closeout-free` (`20261227090000` à `20261227090300`). Elles ne figurent pas dans l'historique distant et ne doivent pas être appliquées sans revue séparée.
 - La liste Supabase donne les versions et noms, pas les corps SQL ; reconstituer les fichiers à partir des seuls noms serait dangereux et non fidèle.
 
 ## Plan sûr de reprise
