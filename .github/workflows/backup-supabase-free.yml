@@ -71,7 +71,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tar -C backup -czf - . | gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 --s2k-mode 3 --s2k-digest-algo SHA512 --s2k-count 65011712 --output sanko-postgres-backup.tar.gz.gpg
+          tar -C backup -czf - . | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 --s2k-mode 3 --s2k-digest-algo SHA512 --s2k-count 65011712 --output sanko-postgres-backup.tar.gz.gpg 3<<<"$BACKUP_PASSPHRASE"
           test -s sanko-postgres-backup.tar.gz.gpg
           sha256sum sanko-postgres-backup.tar.gz.gpg > sanko-postgres-backup.tar.gz.gpg.sha256
 
