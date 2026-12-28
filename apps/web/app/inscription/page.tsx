@@ -20,6 +20,8 @@ export default function InscriptionPage() {
     setLoading(true); setMessage("");
     try {
       const supabase=createClient();
+      const {data:controls}=await supabase.rpc("get_runtime_controls");
+      if(controls?.signup_paused) throw new Error("Les inscriptions SANKO sont temporairement suspendues. Réessayez plus tard.");
       const {error}=await supabase.auth.signUp({
         email:email.trim(),
         password,
