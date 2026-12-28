@@ -1,0 +1,91 @@
+name: Encrypted Supabase Free database backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sanko-supabase-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Export and encrypt PostgreSQL backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      AGE_RECIPIENT: ${{ vars.SANKO_BACKUP_AGE_RECIPIENT }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate required configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Missing Actions secret SUPABASE_DB_URL."
+            exit 1
+          fi
+          if [ -z "$AGE_RECIPIENT" ]; then
+            echo "::error::Missing Actions variable SANKO_BACKUP_AGE_RECIPIENT. Configure an age public recipient; keep its private identity offline."
+            exit 1
+          fi
+          if ! printf '%s' "$AGE_RECIPIENT" | grep -Eq '^age1[0-9a-z]{20,}$'; then
+            echo "::error::SANKO_BACKUP_AGE_RECIPIENT is not a valid age recipient."
+            exit 1
+          fi
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: latest
+
+      - name: Install age encryption
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes age
+
+      - name: Export roles, schema and application data
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p backup
+          supabase db dump --remote="$SUPABASE_DB_URL" --role-only --file backup/roles.sql
+          supabase db dump --remote="$SUPABASE_DB_URL" --schema public,private --file backup/schema.sql
+          supabase db dump --remote="$SUPABASE_DB_URL" --schema public,private --data-only --use-copy --file backup/data.sql
+          test -s backup/roles.sql
+          test -s backup/schema.sql
+          test -s backup/data.sql
+          {
+            echo "Backup created (UTC): $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            echo "Repository commit: $GITHUB_SHA"
+            echo "Project ref: nwukbnpbltriuzcjkkly"
+            echo "Included: roles, public/private schema, public/private table data"
+            echo "Excluded: Supabase-managed auth and storage schemas; Storage object bytes"
+            echo "Encryption: age (recipient public key)"
+            echo "Production writes: none"
+          } > backup/README.txt
+
+      - name: Create encrypted archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -C backup -czf - . | age --encrypt --recipient "$AGE_RECIPIENT" --output sanko-postgres-backup.tar.gz.age
+          test -s sanko-postgres-backup.tar.gz.age
+          sha256sum sanko-postgres-backup.tar.gz.age > sanko-postgres-backup.tar.gz.age.sha256
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sanko-postgres-encrypted-${{ github.run_id }}
+          path: |
+            sanko-postgres-backup.tar.gz.age
+            sanko-postgres-backup.tar.gz.age.sha256
+          if-no-files-found: error
+          retention-days: 30
