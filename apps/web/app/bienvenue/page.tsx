@@ -1,7 +1,5 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 
 const copy = {
   fr: {
@@ -58,9 +56,17 @@ const copy = {
   }
 } as const;
 
-export default function BienvenuePage() {
-  const params = useSearchParams();
-  const requested = params.get("lang");
+export const metadata: Metadata = {
+  title: "SANKO — Le monde se connecte",
+  description: "Découvrez SANKO : partagez vos moments, explorez des communautés et connectez-vous au monde. Rejoignez la communauté SANKO.",
+  alternates: { canonical: "/bienvenue" },
+  openGraph: { title: "SANKO — Le monde se connecte", description: "Partagez vos moments et créez des liens qui dépassent les frontières.", type: "website", siteName: "SANKO", url: "/bienvenue" },
+  twitter: { card: "summary", title: "SANKO — Le monde se connecte", description: "Partagez vos moments et connectez-vous au monde." },
+};
+
+export default async function BienvenuePage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
+  const params = await searchParams;
+  const requested = params.lang;
   const lang = requested === "en" || requested === "es" || requested === "pt" ? requested : "fr";
   const t = copy[lang];
   return <main style={{minHeight:"100vh",background:"radial-gradient(ellipse at 72% 8%,#164b35 0%,#0a1510 34%,#080d0b 72%)",color:"#f2f8f4",fontFamily:"Inter,ui-sans-serif,system-ui,sans-serif",overflow:"hidden"}}>
