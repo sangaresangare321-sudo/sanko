@@ -66,6 +66,11 @@ create table storage.objects (
   id uuid primary key default gen_random_uuid(), bucket_id text not null, name text not null
 );
 alter table storage.objects enable row level security;
+create or replace function private.can_read_media(object_name text)
+returns boolean language sql stable as $ select true $;
+create policy media_read_visible on storage.objects
+for select to anon, authenticated
+using (bucket_id = 'media' and private.can_read_media(name));
 
 grant usage on schema public, auth, storage to anon, authenticated;
 grant insert, select, update, delete on public.profiles, public.posts, public.likes,
