@@ -48,6 +48,18 @@ begin
   if not exists (select 1 from pg_trigger where tgname = 'commentaires_create_notification' and not tgisinternal) then
     raise exception 'comment notification trigger is missing';
   end if;
+  if not exists (select 1 from pg_trigger where tgname = 'messages_create_notification' and not tgisinternal) then
+    raise exception 'message notification trigger is missing';
+  end if;
+  if not exists (select 1 from pg_trigger where tgname = 'posts_create_mention_notifications' and not tgisinternal) then
+    raise exception 'post mention trigger is missing';
+  end if;
+  if not exists (select 1 from pg_trigger where tgname = 'commentaires_create_mention_notifications' and not tgisinternal) then
+    raise exception 'comment mention trigger is missing';
+  end if;
+  if not exists (select 1 from pg_trigger where tgname = 'messages_create_mention_notifications' and not tgisinternal) then
+    raise exception 'message mention trigger is missing';
+  end if;
   if not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'media_delete_authenticated_own') then
     raise exception 'owned-media delete policy is missing';
   end if;
@@ -100,11 +112,21 @@ insert into public.commentaires(user_id, post_id, texte)
 values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000101','hello');
 insert into public.follows(follower_id, following_id)
 values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001');
+insert into public.messages(expediteur_id, destinataire_id, texte)
+values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','Bonjour !');
+insert into public.posts(author_id, user_id, content, texte)
+values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000002','Salut @owner','Salut @owner');
 
 do $$
 begin
-  if (select count(*) from public.notifications where user_id='00000000-0000-0000-0000-000000000001') <> 3 then
-    raise exception 'likes, comments and follows should create notifications';
+  if (select count(*) from public.notifications where user_id='00000000-0000-0000-0000-000000000001') <> 5 then
+    raise exception 'likes, comments, follows, messages and mentions should create notifications';
+  end if;
+  if not exists (select 1 from public.notifications where user_id='00000000-0000-0000-0000-000000000001' and texte like '%mentionné%') then
+    raise exception 'mention notification was not created';
+  end if;
+  if not exists (select 1 from public.notifications where user_id='00000000-0000-0000-0000-000000000001' and texte like '%message%') then
+    raise exception 'direct-message notification was not created';
   end if;
   begin
     perform public.delete_own_post('00000000-0000-0000-0000-000000000101');
