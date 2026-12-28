@@ -55,6 +55,20 @@ export async function middleware(request: NextRequest) {
         return addSecurityHeaders(redirectResponse);
       }
     }
+    const featureKey = path.startsWith("/videos") ? "videos_enabled"
+      : path.startsWith("/marche") ? "market_enabled"
+      : path.startsWith("/messages") ? "messages_enabled"
+      : path.startsWith("/communautes") ? "communities_enabled"
+      : path.startsWith("/publier") ? "publishing_enabled"
+      : path.startsWith("/direct") || path.startsWith("/live") ? "lives_enabled" : null;
+    if (featureKey && controls?.[featureKey] === false) {
+      const disabledUrl = request.nextUrl.clone();
+      disabledUrl.pathname = "/fonction-desactivee";
+      disabledUrl.search = "";
+      const redirectResponse = NextResponse.redirect(disabledUrl);
+      response.cookies.getAll().forEach(cookie => redirectResponse.cookies.set(cookie));
+      return addSecurityHeaders(redirectResponse);
+    }
   }
   return addSecurityHeaders(response);
 }
