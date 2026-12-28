@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type TableName = "signalements" | "user_reports" | "content_reports";
@@ -26,6 +26,17 @@ export default function ModerationDashboard({initialReports}:{initialReports:Rep
     const {error:dbError}=await createClient().rpc("admin_update_report_status",{report_table:report.table,report_id:report.id,new_status:status});
     if(dbError) setError("Action refusée : "+dbError.message);
     else setReports(current=>current.map(item=>item.id===report.id?{...item,status}:item));
+    setBusy("");
+  }
+  async function moderateUser(report:ReportItem, action:"warn"|"suspend") {
+    if(busy) return;
+    setBusy(report.id);setError("");
+    const supabase=createClient();
+    const result=action==="warn"
+      ? await supabase.rpc("admin_warn_user",{target_user_id:report.target,warning_text:"Merci de respecter les règles de la communauté SANKO."})
+      : await supabase.rpc("suspend_reported_user",{target_user_id:report.target});
+    if(result.error) setError("Action impossible : "+result.error.message);
+    else setError(action==="warn"?"Avertissement envoyé.":"Compte suspendu pour 7 jours.");
     setBusy("");
   }
   async function hideContent(report:ReportItem) {
@@ -62,7 +73,7 @@ export default function ModerationDashboard({initialReports}:{initialReports:Rep
           <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",marginTop:12}}>
             <b style={{fontSize:12,color:"#b9c8be"}}>État : {labels[report.status]||report.status}</b>
             <button disabled={!!busy} onClick={()=>updateStatus(report,"reviewing")} style={actionStyle}>Garder / examiner</button>
-            {(report.table==="signalements"||report.table==="content_reports")&&<button disabled={!!busy} onClick={()=>hideContent(report)} style={{...actionStyle,background:"#542b25"}}>Masquer le contenu</button>}
+            {(report.table==="signalements"||report.table==="content_reports")&&<button disabled={!!busy} onClick={()=>hideContent(report)} style={{...actionStyle,background:"#542b25"}}>Masquer le contenu</button>}{report.table==="user_reports"&&<><button disabled={!!busy} onClick={()=>moderateUser(report,"warn")} style={actionStyle}>Avertir le compte</button><button disabled={!!busy} onClick={()=>moderateUser(report,"suspend")} style={{...actionStyle,background:"#542b25"}}>Suspendre 7 jours</button></>}
             <button disabled={!!busy} onClick={()=>updateStatus(report,"dismissed")} style={actionStyle}>Fermer</button>
           </div>
         </article>)}
@@ -70,4 +81,4 @@ export default function ModerationDashboard({initialReports}:{initialReports:Rep
     </div>
   </main>;
 }
-const actionStyle:React.CSSProperties={padding:"9px 11px",borderRadius:8,border:"1px solid #385044",background:"#173326",color:"#f4f8f5",cursor:"pointer",fontSize:12,fontWeight:700};
+const actionStyle:CSSProperties={padding:"9px 11px",borderRadius:8,border:"1px solid #385044",background:"#173326",color:"#f4f8f5",cursor:"pointer",fontSize:12,fontWeight:700};
