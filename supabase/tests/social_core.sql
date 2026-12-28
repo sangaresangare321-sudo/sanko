@@ -190,7 +190,7 @@ end;
 $$;
 
 reset role;
-do $
+do $storage_check$
 begin
   if exists (select 1 from storage.objects where name = '00000000-0000-0000-0000-000000000001/posts/owned-test.jpg') then
     raise exception 'owner could not delete their own media';
@@ -199,5 +199,5 @@ begin
     raise exception 'owner deleted another account media';
   end if;
 end;
-$;
+$storage_check$;
 rollback;
