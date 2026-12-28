@@ -135,3 +135,10 @@ html[data-theme="light"] .composer input,html[data-theme="light"] .search input{
 html[data-theme="light"] .search{background:#fff;border-color:#d7e2da}
 html[data-theme="light"] .saved-page,html[data-theme="light"] .discover-page{background:#f4f7f5;color:#17231b}
 html[data-theme="light"] .saved-empty,html[data-theme="light"] .saved-card,html[data-theme="light"] .discover-hero{background:#fff;border-color:#d7e2da;color:#17231b}
+
+html[data-theme="light"] main{background:#f4f7f5!important;color:#17231b!important}
+html[data-theme="light"] main section,html[data-theme="light"] main article{background-color:#fff!important;border-color:#d7e2da!important;color:#17231b}
+html[data-theme="light"] main input,html[data-theme="light"] main textarea,html[data-theme="light"] main select{background:#fff!important;color:#17231b!important;border-color:#c7d5cc!important}
+html[data-theme="light"] main p,html[data-theme="light"] main label,html[data-theme="light"] main h1,html[data-theme="light"] main h2,html[data-theme="light"] main strong,html[data-theme="light"] main b{color:#17231b}
+html[data-text-size="small"] body{zoom:.96}
+html[data-text-size="large"] body{zoom:1.06}
