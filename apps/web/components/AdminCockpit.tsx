@@ -85,6 +85,7 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
       <nav style={{display:"flex",gap:8,flexWrap:"wrap",margin:"24px 0"}}>{nav.map(([key,label])=><button key={key} onClick={()=>setTab(key)} style={{...buttonStyle,background:tab===key?"#1c5b3d":"#111b15"}}>{label}</button>)}<Link href="/admin/moderation" style={{...buttonStyle,background:"#111b15",textDecoration:"none"}}>Modération ↗</Link></nav>
       {notice&&<p role="status" style={{padding:12,borderRadius:10,background:"#14271c",color:"#b9f5d2"}}>{notice}</p>}
       {tab==="overview"&&<section>
+        {(userDrop||postDrop)&&<div role="alert" style={{padding:14,marginBottom:12,border:"1px solid #9b4d3e",borderRadius:12,background:"#321b18",color:"#ffd0c7",fontWeight:750}}>Alerte activité : baisse supérieure à 50 % sur la dernière heure par rapport à l’heure précédente ({userDrop?"inscriptions":""}{userDrop&&postDrop?" et ":""}{postDrop?"publications":""}). Vérifie immédiatement SANKO.</div>}
         <div style={gridStyle}>
           {[
             ["Comptes",fmt(metrics.users_total),"+"+fmt(metrics.users_today)+" aujourd’hui"],
