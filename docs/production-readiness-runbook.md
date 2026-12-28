@@ -26,3 +26,15 @@ SANKO enregistre déjà les erreurs applicatives dans son mécanisme interne Sup
 ## Règles de branche
 
 La PR #83 reste en brouillon. Sa fusion vers `main` peut lancer le déploiement Cloudflare de production. Exiger la réussite des contrôles et une revue des migrations avant toute fusion. Ne pas contourner les contrôles pour publier.
+
+## Protection de la branche principale
+
+Le dépôt ne dispose pas encore de règle de protection effective sur `main`. À configurer par le propriétaire du dépôt dans **Settings → Rules → Rulesets** :
+
+1. Cibler la branche `main`.
+2. Exiger une pull request avant fusion.
+3. Exiger les contrôles `check` (lint/build web) et `database-tests` (contrat SQL social) lorsqu'ils sont présents.
+4. Interdire les force-push et la suppression de `main`.
+5. Exiger la résolution des conversations de revue avant fusion.
+
+Ne pas activer une règle qui permettrait de contourner les contrôles ou de fusionner automatiquement. La règle doit être vérifiée après sauvegarde dans GitHub.
