@@ -10,7 +10,7 @@ type Suspect = { user_id:string; username:string|null; full_name:string|null; us
 type Audit = { id:string; moderator_id:string; action:string; target_type:string; target_id:string; created_at:string };
 type Metrics = { users_total?:number; users_today?:number; users_previous_day?:number; users_last_hour?:number; users_previous_hour?:number; posts_total?:number; posts_today?:number; posts_previous_day?:number; posts_last_hour?:number; posts_previous_hour?:number; reports_pending?:number; errors_24h?:number };
 
-const names:Record<string,string> = { maintenance_mode:"Mode maintenance", signup_paused:"Pause des inscriptions", videos_enabled:"SANKO Vidéos", market_enabled:"SANKO Marché", messages_enabled:"Messagerie", communities_enabled:"Communautés", publishing_enabled:"Publication", lives_enabled:"Directs" };
+const names:Record<string,string> = { maintenance_mode:"Mode maintenance", signup_paused:"Pause des inscriptions", videos_enabled:"SANKO Vidéos", market_enabled:"SANKO Marché", messages_enabled:"Messagerie", communities_enabled:"Communautés", publishing_enabled:"Publication" };
 const fmt=(v?:number)=>Number(v??0).toLocaleString("fr-FR");
 
 export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:{initialMetrics:Metrics;initialFlags:Flag[];initialAudit:Audit[]}) {
