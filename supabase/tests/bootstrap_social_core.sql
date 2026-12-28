@@ -67,7 +67,7 @@ create table storage.objects (
 );
 alter table storage.objects enable row level security;
 create or replace function private.can_read_media(object_name text)
-returns boolean language sql stable as $ select true $;
+returns boolean language sql stable as $media_read$ select true $media_read$;
 create policy media_read_visible on storage.objects
 for select to anon, authenticated
 using (bucket_id = 'media' and private.can_read_media(name));
