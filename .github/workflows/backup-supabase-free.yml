@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 45
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-      AGE_RECIPIENT: ${{ vars.SANKO_BACKUP_AGE_RECIPIENT }}
+      BACKUP_PASSPHRASE: ${{ secrets.SANKO_BACKUP_PASSPHRASE }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -32,12 +32,12 @@ jobs:
             echo "::error::Missing Actions secret SUPABASE_DB_URL."
             exit 1
           fi
-          if [ -z "$AGE_RECIPIENT" ]; then
-            echo "::error::Missing Actions variable SANKO_BACKUP_AGE_RECIPIENT. Configure an age public recipient; keep its private identity offline."
+          if [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Missing Actions secret SANKO_BACKUP_PASSPHRASE."
             exit 1
           fi
-          if ! printf '%s' "$AGE_RECIPIENT" | grep -Eq '^age1[0-9a-z]{20,}$'; then
-            echo "::error::SANKO_BACKUP_AGE_RECIPIENT is not a valid age recipient."
+          if [ "${#BACKUP_PASSPHRASE}" -lt 32 ]; then
+            echo "::error::SANKO_BACKUP_PASSPHRASE must contain at least 32 characters."
             exit 1
           fi
 
@@ -45,11 +45,6 @@ jobs:
         uses: supabase/setup-cli@v3
         with:
           version: latest
-
-      - name: Install age encryption
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes age
 
       - name: Export roles, schema and application data
         shell: bash
@@ -68,7 +63,7 @@ jobs:
             echo "Project ref: nwukbnpbltriuzcjkkly"
             echo "Included: roles, public/private schema, public/private table data"
             echo "Excluded: Supabase-managed auth and storage schemas; Storage object bytes"
-            echo "Encryption: age (recipient public key)"
+            echo "Encryption: GPG symmetric AES-256 with integrity protection"
             echo "Production writes: none"
           } > backup/README.txt
 
@@ -76,16 +71,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tar -C backup -czf - . | age --encrypt --recipient "$AGE_RECIPIENT" --output sanko-postgres-backup.tar.gz.age
-          test -s sanko-postgres-backup.tar.gz.age
-          sha256sum sanko-postgres-backup.tar.gz.age > sanko-postgres-backup.tar.gz.age.sha256
+          tar -C backup -czf - . | gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 --s2k-mode 3 --s2k-digest-algo SHA512 --s2k-count 65011712 --output sanko-postgres-backup.tar.gz.gpg
+          test -s sanko-postgres-backup.tar.gz.gpg
+          sha256sum sanko-postgres-backup.tar.gz.gpg > sanko-postgres-backup.tar.gz.gpg.sha256
 
       - name: Upload encrypted backup artifact
         uses: actions/upload-artifact@v4
         with:
           name: sanko-postgres-encrypted-${{ github.run_id }}
           path: |
-            sanko-postgres-backup.tar.gz.age
-            sanko-postgres-backup.tar.gz.age.sha256
+            sanko-postgres-backup.tar.gz.gpg
+            sanko-postgres-backup.tar.gz.gpg.sha256
           if-no-files-found: error
           retention-days: 30
