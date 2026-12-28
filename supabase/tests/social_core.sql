@@ -82,8 +82,14 @@ begin
 end;
 $$;
 
+insert into storage.objects(bucket_id, name) values
+  ('media', '00000000-0000-0000-0000-000000000001/posts/owned-test.jpg'),
+  ('media', '00000000-0000-0000-0000-000000000002/posts/other-test.jpg');
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', true);
+delete from storage.objects where name = '00000000-0000-0000-0000-000000000001/posts/owned-test.jpg';
+delete from storage.objects where name = '00000000-0000-0000-0000-000000000002/posts/other-test.jpg';
 insert into public.posts(id, author_id, user_id, content, texte)
 values ('00000000-0000-0000-0000-000000000101',
         '00000000-0000-0000-0000-000000000001',
@@ -184,4 +190,14 @@ end;
 $$;
 
 reset role;
+do $
+begin
+  if exists (select 1 from storage.objects where name = '00000000-0000-0000-0000-000000000001/posts/owned-test.jpg') then
+    raise exception 'owner could not delete their own media';
+  end if;
+  if not exists (select 1 from storage.objects where name = '00000000-0000-0000-0000-000000000002/posts/other-test.jpg') then
+    raise exception 'owner deleted another account media';
+  end if;
+end;
+$;
 rollback;
