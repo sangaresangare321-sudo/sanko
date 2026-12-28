@@ -73,7 +73,7 @@ insert into public.posts(id, author_id, user_id, content, texte)
 values ('00000000-0000-0000-0000-000000000101',
         '00000000-0000-0000-0000-000000000001',
         '00000000-0000-0000-0000-000000000001', 'author post', 'author post');
-do $
+do $$
 declare
   n integer;
 begin
