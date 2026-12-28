@@ -14,7 +14,7 @@ export default function MediaAttachment({ path, mediaType, alt, className, style
 
   useEffect(() => {
     let active = true;
-    if (/^https?:\\/\\//i.test(path)) {
+    if (path.startsWith("https://") || path.startsWith("http://")) {
       setUrl(path);
       return () => { active = false; };
     }
