@@ -76,7 +76,7 @@ export default async function BienvenuePage({ searchParams }: { searchParams: Pr
         {(["fr","en","es","pt"] as const).map(code=><Link key={code} href={`/bienvenue?lang=${code}`} hrefLang={code} aria-current={lang===code?"page":undefined} style={{padding:"7px 10px",borderRadius:9,border:"1px solid "+(lang===code?"#2bd890":"#26372d"),background:lang===code?"#173a29":"transparent",fontSize:12,fontWeight:750}}>{code.toUpperCase()}</Link>)}
       </nav>
     </header>
-    <section style={{maxWidth:1120,margin:"auto",padding:"clamp(64px,10vw,124px) 24px 86px",display:"grid",gridTemplateColumns:"minmax(0,1.15fr) minmax(260px,.85fr)",gap:50,alignItems:"center"}}>
+    <section style={{maxWidth:1120,margin:"auto",padding:"clamp(64px,10vw,124px) 24px 86px",display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,360px),1fr))",gap:50,alignItems:"center"}}>
       <div>
         <p style={{color:"#55e6a4",fontSize:11,fontWeight:850,letterSpacing:2.4}}>{t.badge}</p>
         <h1 style={{fontSize:"clamp(46px,7vw,82px)",lineHeight:.99,letterSpacing:"-4px",margin:"22px 0",maxWidth:720}}>{t.title}</h1>
@@ -101,6 +101,5 @@ export default async function BienvenuePage({ searchParams }: { searchParams: Pr
       </div>
     </section>
     <footer style={{borderTop:"1px solid #1c2b22",padding:"24px",textAlign:"center",color:"#83968a",fontSize:13}}>{t.footer} · <Link href="/confidentialite">Confidentialité</Link> · <Link href="/conditions">Conditions</Link></footer>
-    <style jsx>{`@media(max-width:760px){section:first-of-type{grid-template-columns:1fr!important;padding-top:65px!important;gap:18px!important}section:first-of-type>div[aria-hidden="true"]{min-height:260px!important}}`}</style>
   </main>;
 }
