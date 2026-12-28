@@ -50,7 +50,7 @@ as $$
 declare
   actor_id uuid := auth.uid();
 begin
-  if actor_id is null or not private.is_active_user(actor_id) then
+  if actor_id is null or not private.is_active_user(actor_id) or not private.has_required_aal() then
     raise exception 'Authentification requise.' using errcode = '42501';
   end if;
 
@@ -128,7 +128,9 @@ begin
 
   return new;
 end;
-$$;
+$;
+
+revoke all on function private.enforce_social_write_rate_limit() from public, anon, authenticated;
 
 drop trigger if exists posts_social_rate_limit on public.posts;
 create trigger posts_social_rate_limit
@@ -200,7 +202,9 @@ begin
 
   return new;
 end;
-$$;
+$;
+
+revoke all on function private.create_social_notification() from public, anon, authenticated;
 
 drop trigger if exists follows_create_notification on public.follows;
 create trigger follows_create_notification
