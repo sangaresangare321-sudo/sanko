@@ -41,7 +41,7 @@ export async function middleware(request: NextRequest) {
   }
 
   const path = request.nextUrl.pathname;
-  const exempt = path === "/maintenance" || path.startsWith("/admin") || path.startsWith("/auth/") || path.startsWith("/_next/");
+  const exempt = path === "/maintenance" || path === "/connexion" || path.startsWith("/admin") || path.startsWith("/auth/") || path.startsWith("/_next/");
   if (!exempt) {
     const { data: controls } = await supabase.rpc("get_runtime_controls");
     if (controls?.maintenance_mode) {
