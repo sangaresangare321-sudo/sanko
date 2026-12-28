@@ -29,7 +29,7 @@ export default function PreferencesSettings() {
 
   function applyAppearance(value: Preferences) {
     const root=document.documentElement;
-    root.dataset.theme=value.theme;
+    root.dataset.theme=value.theme==="system"?(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):value.theme;
     root.dataset.textSize=value.text_size;
   }
   useEffect(()=>{(async()=>{
@@ -81,7 +81,7 @@ export default function PreferencesSettings() {
       </label>
       <p style={s.hint}>Le thème et la taille du texte sont appliqués à l’application web, y compris sur mobile.</p>
     </section>
-    <section style={s.card}><h2 style={s.h2}>Alertes affichées</h2><p style={s.hint}>Désactivez les catégories que vous ne souhaitez plus voir dans votre centre de notifications. Les alertes masquées restent dans votre compte et peuvent réapparaître si vous réactivez la catégorie.</p>
+    <section id="notifications" style={s.card}><h2 style={s.h2}>Alertes affichées</h2><p style={s.hint}>Désactivez les catégories que vous ne souhaitez plus voir dans votre centre de notifications. Les alertes masquées restent dans votre compte et peuvent réapparaître si vous réactivez la catégorie.</p>
       {Object.entries(labels).map(([key,label])=><label key={key} style={s.toggle}><span>{label}</span><input type="checkbox" checked={Boolean(prefs[key as keyof Preferences])} onChange={e=>setPrefs(p=>({...p,[key]:e.target.checked}))}/></label>)}
     </section>
     <section style={s.card}><h2 style={s.h2}>Visibilité du profil</h2>
