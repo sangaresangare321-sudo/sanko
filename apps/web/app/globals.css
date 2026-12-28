@@ -139,6 +139,6 @@ html[data-theme="light"] .saved-empty,html[data-theme="light"] .saved-card,html[
 html[data-theme="light"] main{background:#f4f7f5!important;color:#17231b!important}
 html[data-theme="light"] main section,html[data-theme="light"] main article{background-color:#fff!important;border-color:#d7e2da!important;color:#17231b}
 html[data-theme="light"] main input,html[data-theme="light"] main textarea,html[data-theme="light"] main select{background:#fff!important;color:#17231b!important;border-color:#c7d5cc!important}
-html[data-theme="light"] main p,html[data-theme="light"] main label,html[data-theme="light"] main h1,html[data-theme="light"] main h2,html[data-theme="light"] main strong,html[data-theme="light"] main b{color:#17231b}
+html[data-theme="light"] main p,html[data-theme="light"] main label,html[data-theme="light"] main h1,html[data-theme="light"] main h2,html[data-theme="light"] main strong,html[data-theme="light"] main b{color:#17231b!important}
 html[data-text-size="small"] body{zoom:.96}
 html[data-text-size="large"] body{zoom:1.06}
