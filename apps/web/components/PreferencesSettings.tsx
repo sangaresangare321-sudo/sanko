@@ -21,7 +21,6 @@ const labels: Record<keyof Pick<Preferences,"notify_messages"|"notify_comments"|
 export default function PreferencesSettings() {
   const [prefs,setPrefs]=useState<Preferences>(defaults);
   const [visibility,setVisibility]=useState("public");
-  const [emailPublic,setEmailPublic]=useState(false);
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState(false);
   const [message,setMessage]=useState("");
@@ -38,12 +37,11 @@ export default function PreferencesSettings() {
     if(!user){window.location.assign("/connexion");return;}
     const [{data:p},{data:profile}]=await Promise.all([
       supabase.from("user_preferences").select("theme,text_size,notify_messages,notify_comments,notify_mentions,notify_likes,notify_follows").eq("user_id",user.id).maybeSingle(),
-      supabase.from("profiles").select("visibilite,email_public").eq("id",user.id).maybeSingle()
+      supabase.from("profiles").select("visibilite").eq("id",user.id).maybeSingle()
     ]);
     const next={...defaults,...(p||{})} as Preferences;
     setPrefs(next); applyAppearance(next);
     setVisibility(profile?.visibilite==="private"?"private":"public");
-    setEmailPublic(Boolean(profile?.email_public));
     setLoading(false);
   })();},[]);
 
@@ -55,7 +53,7 @@ export default function PreferencesSettings() {
       if(!user) throw new Error("Session expirée. Reconnectez-vous.");
       const {error:prefError}=await supabase.from("user_preferences").upsert({user_id:user.id,...prefs,updated_at:new Date().toISOString()},{onConflict:"user_id"});
       if(prefError) throw prefError;
-      const {error:profileError}=await supabase.from("profiles").update({visibilite:visibility,email_public:emailPublic}).eq("id",user.id);
+      const {error:profileError}=await supabase.from("profiles").update({visibilite:visibility}).eq("id",user.id);
       if(profileError) throw profileError;
       applyAppearance(prefs);
       setMessage("Vos préférences ont été enregistrées.");
@@ -88,8 +86,7 @@ export default function PreferencesSettings() {
       <label style={s.label}>Qui peut voir mon profil ?
         <select style={s.control} value={visibility} onChange={e=>setVisibility(e.target.value)}><option value="public">Profil public</option><option value="private">Profil privé</option></select>
       </label>
-      <label style={s.toggle}><span>Afficher mon adresse e-mail sur mon profil</span><input type="checkbox" checked={emailPublic} onChange={e=>setEmailPublic(e.target.checked)}/></label>
-      <p style={s.hint}>Votre adresse e-mail reste masquée par défaut. Ne l’activez que si vous souhaitez réellement la rendre visible.</p>
+      <p style={s.hint}>Votre adresse e-mail n’est jamais publiée sur votre profil par ce réglage.</p>
     </section>
     {error&&<p role="alert" style={s.error}>{error}</p>}{message&&<p role="status" style={s.success}>{message}</p>}
     <button type="button" disabled={saving} onClick={save} style={s.save}>{saving?"Enregistrement…":"Enregistrer mes préférences"}</button>
