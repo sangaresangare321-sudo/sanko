@@ -128,7 +128,7 @@ insert into public.follows(follower_id, following_id)
 values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001');
 insert into public.messages(expediteur_id, destinataire_id, texte)
 values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','Bonjour !');
-do $
+do $message_rate$
 declare n integer;
 begin
   for n in 1..39 loop
@@ -143,7 +143,7 @@ begin
     null;
   end;
 end;
-$;
+$message_rate$;
 insert into public.posts(author_id, user_id, content, texte)
 values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000002','Salut @owner','Salut @owner');
 
