@@ -108,7 +108,7 @@ begin
 end;
 $$;
 
-do $
+do $message_spoof$
 begin
   begin
     insert into public.messages(expediteur_id, destinataire_id, texte)
@@ -118,7 +118,7 @@ begin
     null;
   end;
 end;
-$;
+$message_spoof$;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002', true);
 insert into public.likes(user_id, post_id)
 values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000101');
