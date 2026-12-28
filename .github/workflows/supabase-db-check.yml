@@ -1,0 +1,37 @@
+name: Vérifier les migrations Supabase localement
+
+on:
+  pull_request:
+    paths:
+      - "supabase/**"
+      - ".github/workflows/supabase-db-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sanko-supabase-db-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: latest
+
+      - name: Démarrer une base Supabase locale jetable
+        run: supabase start --exclude studio,imgproxy,edge-runtime,logflare,vector
+
+      - name: Rejouer toutes les migrations sur la base locale
+        run: supabase db reset
+
+      - name: Exécuter les tests SQL
+        run: supabase test db
