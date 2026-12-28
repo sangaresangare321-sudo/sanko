@@ -1,4 +1,4 @@
--- Lightweight migration assertions; run with: supabase test db
+-- Social-core migration contract tests. Run after bootstrap_social_core.sql and the migration.
 begin;
 
 do $$
@@ -12,6 +12,15 @@ begin
   if position('private.has_required_aal' in pg_get_functiondef('public.delete_own_post(uuid)'::regprocedure)) = 0 then
     raise exception 'delete_own_post must enforce the MFA assurance policy';
   end if;
+  if not has_function_privilege('authenticated', 'public.delete_own_post(uuid)', 'EXECUTE') then
+    raise exception 'authenticated must be allowed to call delete_own_post';
+  end if;
+  if has_function_privilege('anon', 'public.delete_own_post(uuid)', 'EXECUTE') then
+    raise exception 'anon must not be allowed to call delete_own_post';
+  end if;
+  if not exists (select 1 from pg_proc where oid='public.delete_own_post(uuid)'::regprocedure and prosecdef) then
+    raise exception 'delete_own_post must be SECURITY DEFINER';
+  end if;
   if to_regprocedure('private.enforce_social_write_rate_limit()') is null then
     raise exception 'social rate-limit trigger function is missing';
   end if;
@@ -21,8 +30,23 @@ begin
   if not exists (select 1 from pg_trigger where tgname = 'posts_social_rate_limit' and not tgisinternal) then
     raise exception 'posts rate-limit trigger is missing';
   end if;
+  if not exists (select 1 from pg_trigger where tgname = 'commentaires_social_rate_limit' and not tgisinternal) then
+    raise exception 'comment rate-limit trigger is missing';
+  end if;
+  if not exists (select 1 from pg_trigger where tgname = 'likes_social_rate_limit' and not tgisinternal) then
+    raise exception 'like rate-limit trigger is missing';
+  end if;
+  if not exists (select 1 from pg_trigger where tgname = 'follows_social_rate_limit' and not tgisinternal) then
+    raise exception 'follow rate-limit trigger is missing';
+  end if;
   if not exists (select 1 from pg_trigger where tgname = 'follows_create_notification' and not tgisinternal) then
     raise exception 'follow notification trigger is missing';
+  end if;
+  if not exists (select 1 from pg_trigger where tgname = 'likes_create_notification' and not tgisinternal) then
+    raise exception 'like notification trigger is missing';
+  end if;
+  if not exists (select 1 from pg_trigger where tgname = 'commentaires_create_notification' and not tgisinternal) then
+    raise exception 'comment notification trigger is missing';
   end if;
   if not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'media_delete_authenticated_own') then
     raise exception 'owned-media delete policy is missing';
@@ -30,4 +54,80 @@ begin
 end;
 $$;
 
+insert into public.profiles(id, username, full_name)
+select gen_random_uuid(), 'member-' || n, 'Member ' || n from generate_series(1, 25) n;
+do $$
+begin
+  if (select count(*) from public.search_visible_profiles('', 20, 0)) <> 20 then
+    raise exception 'profile search should return the requested page size';
+  end if;
+  if (select count(*) from public.search_visible_profiles('', 20, 20)) <> 5 then
+    raise exception 'profile search offset should return the remaining page';
+  end if;
+end;
+$$;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', true);
+insert into public.posts(id, author_id, user_id, content, texte)
+values ('00000000-0000-0000-0000-000000000101',
+        '00000000-0000-0000-0000-000000000001',
+        '00000000-0000-0000-0000-000000000001', 'author post', 'author post');
+do $$
+begin
+  for n in 1..4 loop
+    insert into public.posts(author_id, user_id, content, texte)
+    values ('00000000-0000-0000-0000-000000000001',
+            '00000000-0000-0000-0000-000000000001', 'post ' || n, 'post ' || n);
+  end loop;
+  begin
+    insert into public.posts(author_id, user_id, content, texte)
+    values ('00000000-0000-0000-0000-000000000001',
+            '00000000-0000-0000-0000-000000000001', 'rate limit probe', 'rate limit probe');
+    raise exception 'post rate limit did not reject the sixth post' using errcode = 'P0002';
+  exception when sqlstate 'P0001' then
+    null;
+  end;
+end;
+$$;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002', true);
+insert into public.likes(user_id, post_id)
+values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000101');
+insert into public.commentaires(user_id, post_id, texte)
+values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000101','hello');
+insert into public.follows(follower_id, following_id)
+values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001');
+
+do $$
+begin
+  if (select count(*) from public.notifications where user_id='00000000-0000-0000-0000-000000000001') <> 3 then
+    raise exception 'likes, comments and follows should create notifications';
+  end if;
+  begin
+    perform public.delete_own_post('00000000-0000-0000-0000-000000000101');
+    raise exception 'another account deleted a post it does not own' using errcode = 'P0002';
+  exception when sqlstate '42501' then
+    null;
+  end;
+end;
+$$;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', true);
+select public.delete_own_post('00000000-0000-0000-0000-000000000101');
+do $$
+begin
+  if exists (select 1 from public.posts where id='00000000-0000-0000-0000-000000000101') then
+    raise exception 'owner deletion did not remove the post';
+  end if;
+  if exists (select 1 from public.likes where post_id='00000000-0000-0000-0000-000000000101') then
+    raise exception 'owner deletion did not remove associated likes';
+  end if;
+  if exists (select 1 from public.commentaires where post_id='00000000-0000-0000-0000-000000000101') then
+    raise exception 'owner deletion did not remove associated comments';
+  end if;
+end;
+$$;
+
+reset role;
 rollback;
