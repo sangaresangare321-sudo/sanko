@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import CookieConsent from "@/components/CookieConsent";
+import ErrorReporter from "@/components/ErrorReporter";
 
 export const metadata: Metadata = {
   title: "Sanko — Le monde se connecte",
@@ -8,13 +9,9 @@ export const metadata: Metadata = {
   applicationName: "Sanko",
   manifest: "/manifest.webmanifest",
   themeColor: "#090d0c",
-  appleWebApp: {
-    capable: true,
-    title: "SANKO",
-    statusBarStyle: "black-translucent",
-  },
+  appleWebApp: { capable: true, title: "SANKO", statusBarStyle: "black-translucent" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="fr"><body>{children}<CookieConsent /></body></html>;
+  return <html lang="fr"><body>{children}<CookieConsent /><ErrorReporter /></body></html>;
 }
