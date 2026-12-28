@@ -117,3 +117,21 @@ button:focus-visible,a:focus-visible{outline-color:#42e5a0}
 .discover-empty{padding:25px;border:1px dashed #304638;border-radius:14px;color:#9baaa1;text-align:center;font-size:13px}
 .discover-footer{padding:25px 0;color:#718177;font-size:11px;text-align:center}
 @media(max-width:600px){.discover-page{padding:20px 12px 50px}.discover-hero{padding:21px}.discover-search{flex-wrap:wrap}.discover-search input{flex-basis:calc(100% - 45px)}.discover-search button{margin-left:auto}.discover-people{grid-template-columns:1fr}.discover-person{padding:12px}.discover-section-title h2{font-size:19px}}
+
+
+/* Préférences d’apparence SANKO */
+html[data-text-size="small"]{font-size:14px}
+html[data-text-size="normal"]{font-size:16px}
+html[data-text-size="large"]{font-size:19px}
+html[data-theme="light"]{color-scheme:light;--bg:#f4f7f5;--panel:#ffffff;--panel2:#edf3ef;--line:#d7e2da;--text:#17231b;--muted:#627268}
+html[data-theme="light"] body{background:#f4f7f5!important;color:#17231b!important}
+html[data-theme="light"] .shell,html[data-theme="light"] .main-column,html[data-theme="light"] .right-column{background:#f4f7f5;color:#17231b}
+html[data-theme="light"] .sidebar{background:rgba(244,247,245,.96);border-color:#d7e2da}
+html[data-theme="light"] .nav-item{color:#526258}
+html[data-theme="light"] .nav-item.active{background:#e0f4e9;color:#087b4b}
+html[data-theme="light"] .stories-card,html[data-theme="light"] .composer,html[data-theme="light"] .post-card,html[data-theme="light"] .right-card{background:#fff;border-color:#d7e2da;color:#17231b}
+html[data-theme="light"] .post-card p,html[data-theme="light"] .post-author b,html[data-theme="light"] .section-heading,html[data-theme="light"] .feed-heading h2{color:#17231b}
+html[data-theme="light"] .composer input,html[data-theme="light"] .search input{color:#17231b}
+html[data-theme="light"] .search{background:#fff;border-color:#d7e2da}
+html[data-theme="light"] .saved-page,html[data-theme="light"] .discover-page{background:#f4f7f5;color:#17231b}
+html[data-theme="light"] .saved-empty,html[data-theme="light"] .saved-card,html[data-theme="light"] .discover-hero{background:#fff;border-color:#d7e2da;color:#17231b}
