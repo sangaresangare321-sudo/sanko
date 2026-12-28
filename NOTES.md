@@ -55,3 +55,12 @@ Mettre à jour ce fichier à chaque modification significative.
 5. Intégrer Sentry avec filtrage des données sensibles et tester une erreur contrôlée.
 6. Définir et tester une procédure de retour arrière du Worker Cloudflare et documenter les migrations réversibles.
 7. Fusionner uniquement après vérification de tous les contrôles et revue du diff.
+
+
+### 2026-12-28 — Vérification CI de la préproduction préparée
+
+- Sur le commit de tête de la PR #82 (`e1baa2a52622ff832f12005c256a6f1d85477db9`), le workflow web a réussi : installation, lint et build Next.js.
+- Les workflows `Protection Sanko` (contrôles HTML/JS legacy) et `Validate Android release workflows` ont également réussi.
+- Les jobs de publication preview et production ont été ignorés, conformément aux conditions : aucun déploiement Cloudflare n'a été exécuté par la PR.
+- Le projet Supabase de production est toujours `ACTIVE_HEALTHY`; aucune branche Supabase de développement n'existe. Aucune branche n'a été créée car la disponibilité/coût d'un environnement de test n'a pas encore été confirmée.
+- L'API GitHub en lecture seule ne permet pas d'administrer les règles de branche ni les secrets. Une connexion interactive GitHub est demandée pour terminer la protection de `main` et vérifier/configurer les secrets sans les afficher.
