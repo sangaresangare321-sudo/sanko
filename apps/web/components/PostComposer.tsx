@@ -82,10 +82,10 @@ export default function PostComposer({ ownName }: { ownName: string }) {
       let uploadedPath: string | null = null;
       let uploadedType: "image" | "video" | null = null;
       if (mediaFile) {
-        const allowedTypes = new Set(["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"]);
+        const allowedTypes = new Set(["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm"]);
         if (!allowedTypes.has(mediaFile.type)) throw new Error("Format non pris en charge. Utilisez JPG, PNG, WebP, GIF, MP4 ou WebM.");
         if (mediaFile.size > 50 * 1024 * 1024) throw new Error("Le fichier dépasse la limite de 50 Mo.");
-        const extension = mediaFile.type.split("/")[1].replace("jpeg","jpg").replace("quicktime","mov");
+        const extension = mediaFile.type.split("/")[1].replace("jpeg","jpg").;
         uploadedPath = `${user.id}/posts/${crypto.randomUUID()}.${extension}`;
         uploadedType = mediaFile.type.startsWith("video/") ? "video" : "image";
         const { error: uploadError } = await supabase.storage.from("media").upload(uploadedPath, mediaFile, {
@@ -123,7 +123,7 @@ export default function PostComposer({ ownName }: { ownName: string }) {
         {!loading && suggestions.length === 0 && <small style={{color:"#9aa89f"}}>Aucun profil trouvé. Vérifiez le pseudo ou partagez le lien de la page.</small>}
       </div>}
       <label style={s.label}>Photo ou vidéo (facultatif)
-        <input style={s.input} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onChange={e => setMediaFile(e.target.files?.[0] ?? null)} />
+        <input style={s.input} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" onChange={e => setMediaFile(e.target.files?.[0] ?? null)} />
         <small style={{color:"#84958b"}}>JPG, PNG, WebP, GIF, MP4 ou WebM · 50 Mo maximum{mediaFile ? ` · ${mediaFile.name}` : ""}</small>
       </label>
       <label style={s.label}>Lien externe (facultatif)
