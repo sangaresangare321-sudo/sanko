@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ModerationDashboard from "@/components/ModerationDashboard";
 
-export const dynamic = "force-dynamic";
+type AdminReportRow = { report_id:string; report_table:"signalements"|"user_reports"|"content_reports"; category:string; target_id:string|null; target_user_id:string|null; reporter_id:string|null; reason:string|null; status:string; created_at:string; content_preview:string|null; author_username:string|null; author_full_name:string|null; author_created_at:string|null; author_posts_count:number|null; author_reports_count:number|null; severity_score:number|null };\n\nexport const dynamic = "force-dynamic";
 
 export default async function ModerationPage() {
   const supabase=await createClient();
@@ -12,7 +12,7 @@ export default async function ModerationPage() {
   if(adminError||isAdmin!==true) redirect("/");
   const {data,error}=await supabase.rpc("admin_report_queue");
   if(error) return <main style={{minHeight:"100vh",background:"#080d0b",color:"#f4f8f5",padding:32}}><h1>Modération SANKO</h1><p>Impossible de charger la file de signalements : {error.message}</p></main>;
-  const reports=(data??[]).map((row:any)=>({
+  const reports=((data??[]) as AdminReportRow[]).map((row)=>({
     id:row.report_id,table:row.report_table,category:row.category,target:row.target_id??"—",
     target_user_id:row.target_user_id??null,reporter:row.reporter_id??"—",reason:row.reason??"",
     status:row.status,created_at:row.created_at,content_preview:row.content_preview??"",
