@@ -31,9 +31,10 @@
 
 ### Vérifications et limites
 - Les changements sont isolés dans la PR brouillon #83.
-- La CI GitHub du commit initial a réussi (lint et build); le job de déploiement a été ignoré pour la PR.
+- La CI GitHub sur c503a576 a réussi : lint et build complets. Le job de déploiement a été ignoré pour la PR.
+- Le test PostgreSQL isolé sur c503a576 a réussi : migration appliquée et tests SQL validés.
 - La première tentative `supabase db reset` a révélé que les migrations historiques du dépôt ne constituent pas un schéma initial complet : la première migration suppose que le schéma `private` existe déjà. Cette limite préexistante empêche de rejouer toute la base à partir de zéro.
-- Un workflow PostgreSQL 17 isolé teste maintenant la nouvelle migration sociale sur un schéma de contrat minimal, sans données réelles. Il vérifie les RPC, la pagination, les quotas, les notifications, la propriété de suppression et la politique Storage; son résultat doit encore être confirmé.
+- Un workflow PostgreSQL 17 isolé teste la nouvelle migration sociale sur un schéma de contrat minimal, sans données réelles. Il vérifie les RPC, la pagination, les quotas, les notifications, la propriété de suppression et la politique Storage; tous ces tests ont réussi sur le commit applicatif c503a576.
 - Aucun SQL ni migration n'a été appliqué au projet Supabase.
 - Aucune donnée utilisateur, aucun secret et aucun paramètre de production n'ont été modifiés.
 - Aucun déploiement n'a été déclenché.
