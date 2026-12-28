@@ -25,6 +25,9 @@ create table public.profiles (
   nom text, prenom text, photo text, ville text,
   created_at timestamptz not null default now(), visibilite text not null default 'public'
 );
+insert into public.profiles(id, username, full_name) values
+  ('00000000-0000-0000-0000-000000000001', 'owner', 'Owner'),
+  ('00000000-0000-0000-0000-000000000002', 'sender', 'Sender');
 create table public.posts (
   id uuid primary key default gen_random_uuid(), author_id uuid, user_id uuid,
   content text, texte text, created_at timestamptz not null default now()
