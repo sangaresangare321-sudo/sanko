@@ -53,6 +53,18 @@ La CLI Supabase exclut les schémas gérés tels que `auth`, `storage` et ceux d
 
 Le dump n'inclut ni les données métier ni les rôles personnalisés par défaut ; le workflow capture séparément les rôles. Ne jamais restaurer ce dump sur la production pendant la phase de réconciliation.
 
+
+## Vérification des 4 migrations candidates non enregistrées
+
+Une vérification SQL en lecture seule du schéma de production confirme que les effets attendus de ces quatre candidats ne sont pas présents sous leur forme proposée :
+
+- `20261227090000_revoke_moderation_appeal_ddl_privileges.sql` : les privilèges `TRUNCATE`, `REFERENCES` et `TRIGGER` sont encore accordés à `authenticated` sur `public.moderation_appeals`.
+- `20261227090100_allow_owner_media_cleanup.sql` : la policy `media_delete_owner` n'existe pas dans `storage.objects`.
+- `20261227090200_optimize_follows_rls_auth_uid.sql` : les trois policies `follows_*` utilisent encore `auth.uid()` directement, sans le wrapper `(select auth.uid())` proposé.
+- `20261227090300_prevent_duplicate_open_deletion_requests.sql` : l'index partiel `account_deletion_requests_one_open_per_email_idx` n'existe pas.
+
+Ces fichiers sont donc bien des propositions non appliquées, pas des migrations historiques à réintégrer automatiquement. Leur sécurité et leur adéquation fonctionnelle doivent être revues séparément.
+
 ## Étapes après capture
 
 1. Vérifier que l'export couvre tous les objets applicatifs et comparer les politiques, vues, fonctions, triggers, index, contraintes et grants avec l'inventaire en lecture seule.
