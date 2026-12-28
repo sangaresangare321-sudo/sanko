@@ -6,9 +6,11 @@ const KEY="sanko-cookie-consent-v1";
 const base={essential:true as const,preferences:false,analytics:false,advertising:false};
 export default function CookieConsent(){
  const [saved,setSaved]=useState<Choices|null>(null),[open,setOpen]=useState(false),[ready,setReady]=useState(false),[draft,setDraft]=useState(base);
- useEffect(()=>{try{const raw=localStorage.getItem(KEY);if(raw){const v=JSON.parse(raw);if(typeof v.preferences==="boolean"&&typeof v.analytics==="boolean"&&typeof v.advertising==="boolean")setSaved({...base,...v});}}catch{}setReady(true)},[]);\n useEffect(()=>{const manage=()=>{setDraft(saved?{...base,preferences:saved.preferences,analytics:saved.analytics,advertising:saved.advertising}:base);setOpen(true)};window.addEventListener("sanko:cookie-settings",manage);return()=>window.removeEventListener("sanko:cookie-settings",manage)},[saved]);
+ useEffect(()=>{try{const raw=localStorage.getItem(KEY);if(raw){const v=JSON.parse(raw);if(typeof v.preferences==="boolean"&&typeof v.analytics==="boolean"&&typeof v.advertising==="boolean")setSaved({...base,...v});}}catch{}setReady(true)},[]);
+ useEffect(()=>{const manage=()=>{setDraft(saved?{...base,preferences:saved.preferences,analytics:saved.analytics,advertising:saved.advertising}:base);setOpen(true)};window.addEventListener("sanko:cookie-settings",manage);return()=>window.removeEventListener("sanko:cookie-settings",manage)},[saved]);
  function save(v:typeof base){const choice={...v,savedAt:new Date().toISOString()};try{localStorage.setItem(KEY,JSON.stringify(choice))}catch{}setSaved(choice);setOpen(false)}
- // Do not render a blocking overlay until the stored consent has been checked.\n if(!ready||(saved&&!open))return null;
+ // Do not render a blocking overlay until the stored consent has been checked.
+ if(!ready||(saved&&!open))return null;
  return <div role="region" aria-label="Choix des cookies" style={s.backdrop}><section role="dialog" aria-modal="true" aria-labelledby="cookie-title" style={s.panel}>
  <div style={s.top}><b style={{color:"#42d995",fontSize:10,letterSpacing:2}}>SANKO · VOTRE CONFIDENTIALITÉ</b><button onClick={()=>save(base)} aria-label="Refuser et fermer" style={s.close}>×</button></div>
  <h2 id="cookie-title" style={s.title}>Vos choix en matière de cookies</h2><p style={s.copy}>Les éléments nécessaires à la connexion et à la sécurité restent actifs. Les catégories facultatives sont désactivées tant que vous ne les avez pas acceptées.</p>
