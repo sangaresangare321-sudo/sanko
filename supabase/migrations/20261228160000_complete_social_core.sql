@@ -128,7 +128,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 
 revoke all on function private.enforce_social_write_rate_limit() from public, anon, authenticated;
 
@@ -202,7 +202,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 
 revoke all on function private.create_social_notification() from public, anon, authenticated;
 
