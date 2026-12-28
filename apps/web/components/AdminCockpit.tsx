@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type CSSProperties } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Flag = { id:string; flag_key:string; enabled:boolean; description:string; updated_at:string };
@@ -21,36 +21,40 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
   const [users,setUsers]=useState<AdminUser[]>([]);
   const [busy,setBusy]=useState("");
   const [notice,setNotice]=useState("");
-  const supabase=createClient();
 
-  async function refresh() {
+  const refresh=useCallback(async()=>{
+    const supabase=createClient();
     const [m,f,a]=await Promise.all([supabase.rpc("admin_dashboard_snapshot"),supabase.rpc("admin_list_feature_flags"),supabase.rpc("admin_get_audit")]);
     if(!m.error) setMetrics(m.data??{});
     if(!f.error) setFlags(f.data??[]);
     if(!a.error) setAudit(a.data??[]);
-  }
-  useEffect(()=>{ const timer=window.setInterval(()=>{void refresh();},30000); return ()=>window.clearInterval(timer); },[]);
+  },[]);
+  const loadUsers=useCallback(async()=>{
+    if(!query.trim()) return;
+    setBusy("search");setNotice("");
+    const {data,error}=await createClient().rpc("admin_search_users",{search_text:query.trim()});
+    if(error) setNotice(error.message); else setUsers(data??[]);
+    setBusy("");
+  },[query]);
+  useEffect(()=>{const timer=window.setInterval(()=>{void refresh();},30000);return()=>window.clearInterval(timer);},[refresh]);
 
   async function toggleFlag(flag:Flag) {
     setBusy(flag.flag_key);setNotice("");
-    const {error}=await supabase.rpc("admin_set_feature_flag",{flag_name:flag.flag_key,flag_value:!flag.enabled});
-    if(error) setNotice(error.message); else {setNotice("Interrupteur mis à jour."); await refresh();}
+    const {error}=await createClient().rpc("admin_set_feature_flag",{flag_name:flag.flag_key,flag_value:!flag.enabled});
+    if(error) setNotice(error.message); else {setNotice("Interrupteur mis à jour.");await refresh();}
     setBusy("");
   }
-  async function searchUsers(event:React.FormEvent) {
-    event.preventDefault();setBusy("search");setNotice("");
-    const {data,error}=await supabase.rpc("admin_search_users",{search_text:query.trim()});
-    if(error) setNotice(error.message); else setUsers(data??[]);
-    setBusy("");
-  }
+  async function searchUsers(event:FormEvent<HTMLFormElement>) { event.preventDefault(); await loadUsers(); }
   async function userAction(user:AdminUser,action:"suspend"|"reactivate"|"warn") {
     setBusy(user.user_id);setNotice("");
-    let result;
-    if(action==="suspend") result=await supabase.rpc("suspend_reported_user",{target_user_id:user.user_id});
-    else if(action==="reactivate") result=await supabase.rpc("admin_reactivate_user",{target_user_id:user.user_id});
-    else result=await supabase.rpc("admin_warn_user",{target_user_id:user.user_id,warning_text:"Merci de respecter les règles et les standards de la communauté SANKO."});
+    const supabase=createClient();
+    const result=action==="suspend"
+      ? await supabase.rpc("suspend_reported_user",{target_user_id:user.user_id})
+      : action==="reactivate"
+        ? await supabase.rpc("admin_reactivate_user",{target_user_id:user.user_id})
+        : await supabase.rpc("admin_warn_user",{target_user_id:user.user_id,warning_text:"Merci de respecter les règles et les standards de la communauté SANKO."});
     if(result.error) setNotice(result.error.message);
-    else {setNotice(action==="suspend"?"Compte suspendu pour 7 jours.":action==="reactivate"?"Compte réactivé.":"Avertissement envoyé."); await searchUsers(new Event("submit") as unknown as React.FormEvent);}
+    else {setNotice(action==="suspend"?"Compte suspendu pour 7 jours.":action==="reactivate"?"Compte réactivé.":"Avertissement envoyé.");await loadUsers();await refresh();}
     setBusy("");
   }
 
@@ -58,7 +62,7 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
   return <main style={{minHeight:"100vh",background:"#080d0b",color:"#f4f8f5",padding:"24px 16px"}}>
     <div style={{maxWidth:1120,margin:"0 auto"}}>
       <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",flexWrap:"wrap"}}>
-        <div><div style={{color:"#35d994",fontSize:11,fontWeight:900,letterSpacing:2}}>ACCÈS ADMINISTRATEUR · AAL2</div><h1 style={{fontSize:32,margin:"6px 0"}}>Cockpit SANKO</h1><p style={{color:"#9baaa1",margin:0}}>Centre de contrôle privé · actualisation automatique toutes les 30 secondes</p></div>
+        <div><div style={{color:"#35d994",fontSize:11,fontWeight:900,letterSpacing:2}}>ACCÈS ADMINISTRATEUR · DOUBLE VÉRIFICATION</div><h1 style={{fontSize:32,margin:"6px 0"}}>Cockpit SANKO</h1><p style={{color:"#9baaa1",margin:0}}>Centre de contrôle privé · actualisation automatique toutes les 30 secondes</p></div>
         <Link href="/" style={linkStyle}>← Retour à SANKO</Link>
       </div>
       <nav style={{display:"flex",gap:8,flexWrap:"wrap",margin:"24px 0"}}>{nav.map(([key,label])=><button key={key} onClick={()=>setTab(key)} style={{...buttonStyle,background:tab===key?"#1c5b3d":"#111b15"}}>{label}</button>)}<Link href="/admin/moderation" style={{...buttonStyle,background:"#111b15",textDecoration:"none"}}>Modération ↗</Link></nav>
@@ -72,8 +76,8 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
             ["Erreurs remontées",fmt(metrics.errors_24h),"Sur 24 heures"]
           ].map(([title,value,sub])=><article key={title} style={cardStyle}><div style={{color:"#a9b8ae",fontSize:13}}>{title}</div><strong style={{display:"block",fontSize:32,margin:"8px 0"}}>{value}</strong><small style={{color:"#39d894"}}>{sub}</small></article>)}
         </div>
-        <p style={{color:"#9baaa1",fontSize:13,marginTop:18}}>Les inscriptions du jour : {fmt(metrics.users_today)} · Hier : {fmt(metrics.users_previous_day)}. Publications aujourd’hui : {fmt(metrics.posts_today)} · Hier : {fmt(metrics.posts_previous_day)}.</p>
-        <p style={{color:"#9baaa1",fontSize:13}}>Les alertes de chute automatique et les erreurs sont comptabilisées à partir des événements réellement remontés par l’application.</p>
+        <p style={{color:"#9baaa1",fontSize:13,marginTop:18}}>Inscriptions : aujourd’hui {fmt(metrics.users_today)} · hier {fmt(metrics.users_previous_day)}. Publications : aujourd’hui {fmt(metrics.posts_today)} · hier {fmt(metrics.posts_previous_day)}.</p>
+        <p style={{color:"#9baaa1",fontSize:13}}>Les erreurs sont celles réellement remontées par l’application. Les alertes automatiques de chute des indicateurs ne sont pas encore activées.</p>
       </section>}
       {tab==="users"&&<section style={cardStyle}>
         <h2>Recherche de comptes</h2><form onSubmit={searchUsers} style={{display:"flex",gap:8,flexWrap:"wrap"}}><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nom, identifiant ou UUID" style={inputStyle}/><button disabled={busy==="search"||!query.trim()} style={buttonStyle}>Rechercher</button></form>
@@ -84,14 +88,14 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
         </article>)}</div>
         {users.length===0&&<p style={{color:"#9baaa1",fontSize:13}}>Recherche un nom ou un identifiant pour afficher les comptes.</p>}
       </section>}
-      {tab==="flags"&&<section style={{display:"grid",gap:12}}><article style={cardStyle}><h2>Interrupteurs d’urgence</h2><p style={{color:"#9baaa1",fontSize:13}}>Ces deux commandes sont actives immédiatement, sans nouvelle publication de l’application.</p>{flags.map(flag=><div key={flag.flag_key} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,padding:"14px 0",borderTop:"1px solid #263c32"}}><div><b>{names[flag.flag_key]||flag.flag_key}</b><div style={{color:"#9baaa1",fontSize:12}}>{flag.description}</div></div><button disabled={!!busy} onClick={()=>toggleFlag(flag)} style={{...buttonStyle,background:flag.enabled?"#6a3027":"#1c5b3d"}}>{busy===flag.flag_key?"…":flag.enabled?"DÉSACTIVER":"ACTIVER"}</button></div>)}</article></section>}
+      {tab==="flags"&&<section style={{display:"grid",gap:12}}><article style={cardStyle}><h2>Interrupteurs d’urgence</h2><p style={{color:"#9baaa1",fontSize:13}}>Ces commandes sont appliquées immédiatement, sans nouvelle publication de l’application.</p>{flags.map(flag=><div key={flag.flag_key} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,padding:"14px 0",borderTop:"1px solid #263c32"}}><div><b>{names[flag.flag_key]||flag.flag_key}</b><div style={{color:"#9baaa1",fontSize:12}}>{flag.description}</div></div><button disabled={!!busy} onClick={()=>toggleFlag(flag)} style={{...buttonStyle,background:flag.enabled?"#6a3027":"#1c5b3d"}}>{busy===flag.flag_key?"…":flag.enabled?"DÉSACTIVER":"ACTIVER"}</button></div>)}</article></section>}
       {tab==="audit"&&<section style={cardStyle}><h2>Journal de contrôle</h2><p style={{color:"#9baaa1",fontSize:13}}>100 dernières actions enregistrées côté base de données.</p><div style={{display:"grid",gap:8}}>{audit.map(item=><div key={item.id} style={{padding:"10px 0",borderTop:"1px solid #263c32"}}><b>{item.action}</b><div style={{fontSize:12,color:"#9baaa1"}}>{item.target_type} · {item.target_id} · {new Date(item.created_at).toLocaleString("fr-FR")}</div><div style={{fontSize:11,color:"#718078"}}>Modérateur : {item.moderator_id}</div></div>)}</div>{audit.length===0&&<p style={{color:"#9baaa1"}}>Aucune action enregistrée pour le moment.</p>}</section>}
     </div>
   </main>;
 }
 
-const gridStyle:React.CSSProperties={display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:12};
-const cardStyle:React.CSSProperties={padding:18,border:"1px solid #2c4437",borderRadius:14,background:"#101914"};
-const buttonStyle:React.CSSProperties={padding:"10px 14px",borderRadius:9,border:"1px solid #385044",color:"#f4f8f5",cursor:"pointer",fontWeight:700};
-const inputStyle:React.CSSProperties={flex:"1 1 240px",padding:12,borderRadius:9,border:"1px solid #385044",background:"#0a120e",color:"#f4f8f5"};
-const linkStyle:React.CSSProperties={color:"#45d99b",fontWeight:700,textDecoration:"none"};
+const gridStyle:CSSProperties={display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:12};
+const cardStyle:CSSProperties={padding:18,border:"1px solid #2c4437",borderRadius:14,background:"#101914"};
+const buttonStyle:CSSProperties={padding:"10px 14px",borderRadius:9,border:"1px solid #385044",color:"#f4f8f5",cursor:"pointer",fontWeight:700};
+const inputStyle:CSSProperties={flex:"1 1 240px",padding:12,borderRadius:9,border:"1px solid #385044",background:"#0a120e",color:"#f4f8f5"};
+const linkStyle:CSSProperties={color:"#45d99b",fontWeight:700,textDecoration:"none"};
