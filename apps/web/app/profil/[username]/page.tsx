@@ -43,7 +43,7 @@ export default async function ProfilePage({params}:{params:Promise<{username:str
         <div style={{height:130,background:"linear-gradient(120deg,#14583b,#10251b 55%,#1e382b)"}}/>
         <div style={{padding:"0 28px 28px"}}>
           <div style={{marginTop:-38,width:82,height:82,borderRadius:24,border:"4px solid #101914",background:"#1b3d2d",display:"grid",placeItems:"center",fontSize:25,fontWeight:800,overflow:"hidden"}}>
-            {avatar?<img src={avatar} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:initials}
+            {avatar?<MediaAttachment path={avatar} mediaType="image" alt="Photo de profil" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:initials}
           </div>
           <h1 style={{margin:"14px 0 4px",fontSize:30}}>{name}</h1>
           <p style={{margin:"0 0 12px",color:"#8fa096"}}>@{profile.username || "membre"}</p>
