@@ -38,8 +38,10 @@ function timeAgo(value: string) {
   return `il y a ${Math.floor(seconds/86400)} j`;
 }
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ fil?: string }> }) {
-  const { fil = "recent" } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ fil?: string; page?: string }> }) {
+  const { fil = "recent", page: rawPage = "1" } = await searchParams;
+  const page = Math.max(1, Number.parseInt(rawPage, 10) || 1);
+  const pageSize = 20;
   const subscriptionsOnly = fil === "abonnements";
   const personalized = fil === "pour-vous";
   const supabase=await createClient();
@@ -55,10 +57,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
     ? await supabase.from("follows").select("following_id").eq("follower_id", user.id)
     : { data: [], error: null };
   const followedIds = new Set((followedResult.data ?? []).map((row: { following_id: string }) => row.following_id));
-  const postsResult = await supabase.from("posts")
-    .select("id,author_id,user_id,content,texte,media_url,media,media_type,type_media,created_at,auteur,nom,avatar,likes")
-    .order("created_at", { ascending: false })
-    .limit(subscriptionsOnly ? 100 : 60);
+  const postSelection = "id,author_id,user_id,content,texte,media_url,media,media_type,type_media,created_at,auteur,nom,avatar,likes";
+  const followedFilter = [...followedIds].join(",");
+  const postsResult = subscriptionsOnly
+    ? followedIds.size
+      ? await supabase.from("posts").select(postSelection, { count: "exact" })
+          .or(`author_id.in.(${followedFilter}),user_id.in.(${followedFilter})`)
+          .order("created_at", { ascending: false }).range((page - 1) * pageSize, page * pageSize - 1)
+      : { data: [], error: null, count: 0 }
+    : await supabase.from("posts").select(postSelection, { count: "exact" })
+        .order("created_at", { ascending: false }).range((page - 1) * pageSize, page * pageSize - 1);
   const allPosts = (postsResult.data ?? []) as Post[];
   const posts = subscriptionsOnly
     ? allPosts.filter(post => followedIds.has(post.author_id || post.user_id || ""))
@@ -86,6 +94,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
   const me=(ownProfile.data as Profile | null) ?? (user ? byId.get(user.id) : undefined);
   const ownName=displayName(me,user?.email?.split("@")[0]);
   const {count:unreadNotifications}=user ? await supabase.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).eq("lu",false) : {count:0};
+  const hasNextPage = (postsResult.count ?? allPosts.length) > page * pageSize;
   const seenStoryAuthors=new Set<string>();
   const visibleStories=stories.filter(story=>{if(seenStoryAuthors.has(story.author_id)) return false;seenStoryAuthors.add(story.author_id);return true;});
 
@@ -144,6 +153,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
           <CommentSection postId={post.id} initialComments={comments.filter(comment=>comment.post_id===post.id).map(comment=>({id:comment.id,text:comment.texte,createdAt:comment.created_at,authorName:displayName(byId.get(comment.user_id)),reactionCount:commentReactions.filter(reaction=>reaction.comment_id===comment.id).length,ownReaction:user ? commentReactions.find(reaction=>reaction.comment_id===comment.id && reaction.user_id===user.id)?.reaction ?? null : null}))} signedIn={Boolean(user)} ownName={ownName} />
         </article>;
       })}
+      <nav aria-label="Pagination du fil" style={{display:"flex",justifyContent:"center",alignItems:"center",gap:12,margin:"24px 0"}}>
+        {page > 1 && <Link href={`/?${fil !== "recent" ? `fil=${fil}&` : ""}page=${page - 1}`} className="post-button">← Précédent</Link>}
+        <span style={{color:"#91a197",fontSize:12}}>Page {page}</span>
+        {hasNextPage && <Link href={`/?${fil !== "recent" ? `fil=${fil}&` : ""}page=${page + 1}`} className="post-button">Suivant →</Link>}
+      </nav>
       <footer>© 2026 SANKO · Le monde se connecte. <span style={{display:"inline-flex",gap:12,marginLeft:10,flexWrap:"wrap"}}><Link href="/confidentialite">Confidentialité</Link><Link href="/conditions">Conditions d’utilisation</Link><Link href="/standards">Standards de la communauté</Link><Link href="/cookies">Cookies</Link><CookieSettingsButton label="Gérer les cookies" /></span></footer>
     </section>
 
