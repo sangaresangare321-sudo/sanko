@@ -41,7 +41,7 @@ export default function PreferencesSettings() {
     ]);
     const next={...defaults,...(p||{})} as Preferences;
     setPrefs(next); applyAppearance(next);
-    setVisibility(profile?.visibilite==="private"?"private":"public");
+    setVisibility(profile?.visibilite==="amis"?"amis":profile?.visibilite==="private"?"private":"public");
     setLoading(false);
   })();},[]);
 
@@ -84,7 +84,7 @@ export default function PreferencesSettings() {
     </section>
     <section style={s.card}><h2 style={s.h2}>Visibilité du profil</h2>
       <label style={s.label}>Qui peut voir mon profil ?
-        <select style={s.control} value={visibility} onChange={e=>setVisibility(e.target.value)}><option value="public">Profil public</option><option value="private">Profil privé</option></select>
+        <select style={s.control} value={visibility} onChange={e=>setVisibility(e.target.value)}><option value="public">Profil public</option><option value="amis">Amis uniquement</option><option value="private">Profil privé</option></select>
       </label>
       <p style={s.hint}>Votre adresse e-mail n’est jamais publiée sur votre profil par ce réglage.</p>
     </section>
