@@ -1,0 +1,1 @@
+import {redirect} from "next/navigation";import {createClient} from "@/lib/supabase/server";import AccountCredentials from "@/components/AccountCredentials";export default async function CredentialsPage(){const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/connexion");return <AccountCredentials/>;}
