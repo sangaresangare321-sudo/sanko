@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 const groups = [
   { title:"Compte et identité", description:"Gérez vos informations personnelles et vos accès.", items:[
     ["Modifier mon profil","Nom complet, nom d’utilisateur, ville et biographie.","/parametres/profil"],
-    ["Mot de passe et sécurité","Mot de passe, double authentification et fermeture des sessions.","/securite"],
+    ["Mot de passe et sécurité","Double authentification et fermeture des sessions.","/securite"],
+    ["Adresse e-mail et mot de passe","Modifier vos identifiants de connexion.","/parametres/identifiants"],
     ["Comptes bloqués","Consultez et débloquez les comptes que vous avez bloqués.","/parametres/comptes-bloques"]
   ]},
   { title:"Notifications et échanges", description:"Choisissez les alertes que vous souhaitez afficher et retrouvez vos échanges.", items:[
