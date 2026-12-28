@@ -1,6 +1,6 @@
 # NOTES — SANKO
 
-## 2026-12-28 — Audit du noyau social et première tranche de développement
+## 2026-12-28 — Audit et consolidation du noyau social
 
 ### Vérifications en lecture seule
 - Projet Supabase `nwukbnpbltriuzcjkkly` : `ACTIVE_HEALTHY`, PostgreSQL 17.
@@ -23,18 +23,22 @@
 - Nouveau composant client qui génère une URL signée temporaire (1 heure) pour afficher les médias privés.
 - Utilisation du composant dans le fil, la page profil et la découverte.
 - Pagination du fil en pages de 20 publications; requêtes limitées à la page demandée.
+- Ajout des commandes de modification/suppression réservées à l’auteur sur le fil et son profil.
+- Ajout d’une migration préparée (non appliquée) : RPC de recherche de profils visibles et paginée, suppression de publication avec vérification de propriété, limites anti-spam côté PostgreSQL, notifications automatiques pour les abonnements/likes/commentaires, suppression contrôlée des médias privés et index de support.
+- Ajout d’un fichier de tests SQL d’existence des fonctions, triggers et politique Storage; ces tests doivent encore être exécutés sur une base locale isolée.
 
 ### Vérifications et limites
 - Les changements sont isolés dans la PR brouillon #83.
-- Le contrôle GitHub du commit initial a été lancé et était encore en attente lors de la rédaction.
+- La CI GitHub du commit initial a réussi (lint et build); le job de déploiement a été ignoré pour la PR.
+- La migration SQL et ses tests sont versionnés dans la branche, mais ne sont pas appliqués et ne sont pas encore validés par `supabase test db`.
 - Aucun SQL ni migration n'a été appliqué au projet Supabase.
 - Aucune donnée utilisateur, aucun secret et aucun paramètre de production n'ont été modifiés.
 - Aucun déploiement n'a été déclenché.
 
 ### Travaux restants avant un noyau social complet
-1. Modification et suppression des publications avec contrôle strict de propriété.
-2. Upload et rendu des photos de profil dans le bucket privé.
-3. Recherche serveur et pagination des résultats.
+1. Tester les RPC et triggers de la migration sur une base locale jetable; vérifier notamment les limites par compte et la création de notifications.
+2. Compléter les tests d’accès RLS multi-comptes et les scénarios de suppression de médias.
+3. Vérifier les notifications de mentions et de messages, non couvertes par les triggers sociaux de cette tranche.
 4. Anti-spam et quotas appliqués côté base/serveur, non seulement dans l'interface.
 5. Modération automatisée assistée et file de revue humaine; les signalements et outils d'administration existent déjà.
 6. Notifications déclenchées de façon fiable par les événements sociaux.
