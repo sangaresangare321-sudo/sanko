@@ -7,13 +7,14 @@ import { createClient } from "@/lib/supabase/client";
 type Preferences = {
   theme: "dark" | "light" | "system";
   text_size: "small" | "normal" | "large";
+  autoplay_videos: boolean;
   notify_messages: boolean;
   notify_comments: boolean;
   notify_mentions: boolean;
   notify_likes: boolean;
   notify_follows: boolean;
 };
-const defaults: Preferences = { theme: "dark", text_size: "normal", notify_messages: true, notify_comments: true, notify_mentions: true, notify_likes: true, notify_follows: true };
+const defaults: Preferences = { theme: "dark", text_size: "normal", autoplay_videos: true, notify_messages: true, notify_comments: true, notify_mentions: true, notify_likes: true, notify_follows: true };
 const labels: Record<keyof Pick<Preferences,"notify_messages"|"notify_comments"|"notify_mentions"|"notify_likes"|"notify_follows">,string> = {
   notify_messages: "Messages", notify_comments: "Commentaires", notify_mentions: "Mentions", notify_likes: "J’aime et réactions", notify_follows: "Nouveaux abonnés"
 };
@@ -36,7 +37,7 @@ export default function PreferencesSettings() {
     const {data:{user}}=await supabase.auth.getUser();
     if(!user){window.location.assign("/connexion");return;}
     const [{data:p},{data:profile}]=await Promise.all([
-      supabase.from("user_preferences").select("theme,text_size,notify_messages,notify_comments,notify_mentions,notify_likes,notify_follows").eq("user_id",user.id).maybeSingle(),
+      supabase.from("user_preferences").select("theme,text_size,autoplay_videos,notify_messages,notify_comments,notify_mentions,notify_likes,notify_follows").eq("user_id",user.id).maybeSingle(),
       supabase.from("profiles").select("visibilite").eq("id",user.id).maybeSingle()
     ]);
     const next={...defaults,...(p||{})} as Preferences;
@@ -77,6 +78,7 @@ export default function PreferencesSettings() {
           <option value="small">Petite</option><option value="normal">Normale</option><option value="large">Grande</option>
         </select>
       </label>
+      <label style={s.toggle}><span>Lire automatiquement les vidéos (sans son)</span><input type="checkbox" checked={prefs.autoplay_videos} onChange={e=>setPrefs(p=>({...p,autoplay_videos:e.target.checked}))}/></label>
       <p style={s.hint}>Le thème et la taille du texte sont appliqués à l’application web, y compris sur mobile.</p>
     </section>
     <section id="notifications" style={s.card}><h2 style={s.h2}>Alertes affichées</h2><p style={s.hint}>Désactivez les catégories que vous ne souhaitez plus voir dans votre centre de notifications. Les alertes masquées restent dans votre compte et peuvent réapparaître si vous réactivez la catégorie.</p>
