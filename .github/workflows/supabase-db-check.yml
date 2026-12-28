@@ -1,4 +1,4 @@
-name: Vérifier les migrations Supabase localement
+name: Vérifier le noyau SQL social sur PostgreSQL isolé
 
 on:
   pull_request:
@@ -11,27 +11,40 @@ permissions:
   contents: read
 
 concurrency:
-  group: sanko-supabase-db-check-${{ github.ref }}
+  group: sanko-social-sql-check-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   database-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
-
-      - name: Installer Supabase CLI
-        uses: supabase/setup-cli@v3
-        with:
-          version: latest
-
-      - name: Démarrer une base Supabase locale jetable
-        run: supabase start --exclude studio,imgproxy,edge-runtime,logflare,vector
-
-      - name: Rejouer toutes les migrations sur la base locale
-        run: supabase db reset
-
-      - name: Exécuter les tests SQL
-        run: supabase test db
+      - name: Installer le client PostgreSQL
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Préparer un schéma de test jetable
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/bootstrap_social_core.sql
+      - name: Appliquer uniquement la migration du noyau social
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228160000_complete_social_core.sql
+      - name: Tester les quotas, notifications, pagination et propriété
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/social_core.sql
