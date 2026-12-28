@@ -5,7 +5,6 @@ import { createClient } from "@/lib/supabase/client";
 
 type TableName = "signalements" | "user_reports" | "content_reports";
 type ReportItem = { id:string; table:TableName; category:string; target:string; target_user_id:string|null; reporter:string; reason:string; status:string; created_at:string; content_preview:string; author_username:string; author_full_name:string; author_created_at:string|null; author_posts_count:number; author_reports_count:number; severity_score:number };
-const statuses=["pending","reviewing","actioned","dismissed"] as const;
 const labels:Record<string,string>={pending:"À examiner",reviewing:"En cours",actioned:"Action prise",dismissed:"Classé"};
 function severity(reason:string) {
   const text=reason.toLowerCase();
