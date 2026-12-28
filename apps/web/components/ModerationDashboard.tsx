@@ -1,32 +1,55 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type TableName = "signalements" | "user_reports" | "content_reports";
 type ReportItem = { id:string; table:TableName; category:string; target:string; reporter:string; reason:string; status:string; created_at:string };
 const statuses=["pending","reviewing","actioned","dismissed"] as const;
 const labels:Record<string,string>={pending:"À examiner",reviewing:"En cours",actioned:"Action prise",dismissed:"Classé"};
+function severity(reason:string) {
+  const text=reason.toLowerCase();
+  if(/menace|violence|chantage|mineur|exploitation|danger|harcèlement/.test(text)) return 3;
+  if(/arnaque|fraude|usurpation|intimidation|haine|nudité/.test(text)) return 2;
+  if(/spam|publicité|faux|robot/.test(text)) return 1;
+  return 0;
+}
 export default function ModerationDashboard({initialReports}:{initialReports:ReportItem[]}) {
   const [reports,setReports]=useState(initialReports);
   const [filter,setFilter]=useState("pending");
   const [busy,setBusy]=useState("");
   const [error,setError]=useState("");
-  const visible=reports.filter(report=>filter==="all"||report.status===filter);
+  const visible=useMemo(()=>reports.filter(report=>filter==="all"||report.status===filter).sort((a,b)=>severity(b.reason)-severity(a.reason)||new Date(a.created_at).getTime()-new Date(b.created_at).getTime()),[reports,filter]);
   async function updateStatus(report:ReportItem,status:string) {
     if(busy) return;
     setBusy(report.id);setError("");
-    const supabase=createClient();
-    const {error:dbError}=await supabase.from(report.table).update({status}).eq("id",report.id);
-    if(dbError) setError("Mise à jour refusée. Vérifie les droits de modération.");
+    const {error:dbError}=await createClient().rpc("admin_update_report_status",{report_table:report.table,report_id:report.id,new_status:status});
+    if(dbError) setError("Action refusée : "+dbError.message);
     else setReports(current=>current.map(item=>item.id===report.id?{...item,status}:item));
+    setBusy("");
+  }
+  async function hideContent(report:ReportItem) {
+    if(busy) return;
+    setBusy(report.id);setError("");
+    const supabase=createClient();
+    const result=report.table==="signalements"
+      ? await supabase.rpc("hide_reported_post",{target_post_id:report.target})
+      : report.table==="content_reports"
+        ? await supabase.rpc("hide_reported_content",{target_report_id:report.id})
+        : {error:{message:"Ce signalement concerne un compte, pas une publication."}};
+    if(result.error) setError("Masquage impossible : "+result.error.message);
+    else {
+      if(report.table==="signalements") await supabase.rpc("admin_update_report_status",{report_table:report.table,report_id:report.id,new_status:"actioned"});
+      setReports(current=>current.map(item=>item.id===report.id?{...item,status:"actioned"}:item));
+    }
     setBusy("");
   }
   return <main style={{minHeight:"100vh",background:"#080d0b",color:"#f4f8f5",padding:"28px 16px"}}>
     <div style={{maxWidth:1100,margin:"0 auto"}}>
-      <span style={{color:"#8fa096",fontSize:11,letterSpacing:2,fontWeight:800}}>ESPACE ÉQUIPE</span>
-      <h1 style={{fontSize:34,margin:"6px 0"}}>Modération SANKO</h1>
-      <p style={{color:"#9baaa1"}}>Les signalements sont chargés et modifiés uniquement si les politiques d’administration Supabase l’autorisent.</p>
+      <a href="/admin" style={{color:"#45d99b",textDecoration:"none",fontWeight:700}}>← Retour au cockpit</a>
+      <span style={{display:"block",marginTop:18,color:"#8fa096",fontSize:11,letterSpacing:2,fontWeight:800}}>ESPACE ADMINISTRATEUR · AAL2</span>
+      <h1 style={{fontSize:34,margin:"6px 0"}}>File de modération</h1>
+      <p style={{color:"#9baaa1"}}>Les signalements les plus sensibles apparaissent en premier. Le masquage conserve une trace au lieu d’effacer définitivement les preuves.</p>
       <div style={{display:"flex",gap:8,flexWrap:"wrap",margin:"20px 0"}}>
         {["pending","reviewing","actioned","dismissed","all"].map(value=><button key={value} onClick={()=>setFilter(value)} style={{padding:"9px 12px",borderRadius:9,border:"1px solid "+(filter===value?"#287c55":"#385044"),background:filter===value?"#173326":"transparent",color:"#f4f8f5"}}>{value==="all"?"Tous":labels[value]} · {value==="all"?reports.length:reports.filter(item=>item.status===value).length}</button>)}
       </div>
@@ -34,11 +57,17 @@ export default function ModerationDashboard({initialReports}:{initialReports:Rep
       {visible.length===0?<div style={{padding:26,border:"1px solid #263c32",borderRadius:16,background:"#101914",color:"#9baaa1"}}>Aucun signalement dans cette catégorie.</div>:<div style={{display:"grid",gap:12}}>
         {visible.map(report=><article key={report.table+report.id} style={{padding:16,border:"1px solid #30483b",borderRadius:14,background:"#101914"}}>
           <div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><b>{report.category}</b><small style={{color:"#8fa096"}}>{new Date(report.created_at).toLocaleString("fr-FR")}</small></div>
-          <p style={{margin:"10px 0",whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{report.reason}</p>
+          <p style={{margin:"10px 0",whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{report.reason||"Motif non précisé"}</p>
           <div style={{fontSize:11,color:"#8fa096",display:"grid",gap:4}}><span>Cible : {report.target}</span><span>Signalé par : {report.reporter}</span><span>Référence : {report.id}</span></div>
-          <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",marginTop:12}}><b style={{fontSize:12,color:"#b9c8be"}}>État : {labels[report.status]||report.status}</b><select aria-label="Changer le statut du signalement" value={report.status} disabled={!!busy} onChange={event=>updateStatus(report,event.target.value)} style={{padding:9,borderRadius:8,border:"1px solid #385044",background:"#0a120e",color:"#f4f8f5"}}>{statuses.map(status=><option key={status} value={status}>{labels[status]}</option>)}</select></div>
+          <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",marginTop:12}}>
+            <b style={{fontSize:12,color:"#b9c8be"}}>État : {labels[report.status]||report.status}</b>
+            <button disabled={!!busy} onClick={()=>updateStatus(report,"reviewing")} style={actionStyle}>Garder / examiner</button>
+            {(report.table==="signalements"||report.table==="content_reports")&&<button disabled={!!busy} onClick={()=>hideContent(report)} style={{...actionStyle,background:"#542b25"}}>Masquer le contenu</button>}
+            <button disabled={!!busy} onClick={()=>updateStatus(report,"dismissed")} style={actionStyle}>Fermer</button>
+          </div>
         </article>)}
       </div>}
     </div>
   </main>;
 }
+const actionStyle:React.CSSProperties={padding:"9px 11px",borderRadius:8,border:"1px solid #385044",background:"#173326",color:"#f4f8f5",cursor:"pointer",fontSize:12,fontWeight:700};
