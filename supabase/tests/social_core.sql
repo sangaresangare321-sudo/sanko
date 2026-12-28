@@ -67,7 +67,7 @@ end;
 $$;
 
 insert into public.profiles(id, username, full_name)
-select gen_random_uuid(), 'member-' || n, 'Member ' || n from generate_series(1, 25) n;
+select gen_random_uuid(), 'member-' || n, 'Member ' || n from generate_series(1, 23) n;
 do $$
 begin
   if (select count(*) from public.search_visible_profiles('', 20, 0)) <> 20 then
