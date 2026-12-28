@@ -8,6 +8,7 @@ import CookieSettingsButton from "@/components/CookieSettingsButton";
 import ReportButton from "@/components/ReportButton";
 import { FeedPostControls, FeedPreferenceReset } from "@/components/FeedPostControls";
 import RichText from "@/components/RichText";
+import MediaAttachment from "@/components/MediaAttachment";
 
 type Profile = {
   id: string; username: string | null; full_name: string | null;
@@ -136,7 +137,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
         return <article className="post-card" id={`post-${post.id}`} key={post.id}>
           <div className="post-header"><div className="avatar">{initials(name)}</div><div className="post-author"><b>{name}</b><small>{handle}{location} · {timeAgo(post.created_at)}</small></div></div>
           {text && <p><RichText text={text} /></p>}
-          {mediaUrl && (mediaType==="video" ? <video className="post-image" src={mediaUrl} controls playsInline /> : <img className="post-image" src={mediaUrl} alt={`Publication de ${name}`} />)}
+          {mediaUrl && <MediaAttachment path={mediaUrl} mediaType={mediaType} alt={`Publication de ${name}`} className="post-image" />}
           <div className="post-stats"><span>Publication Sanko</span></div>
           {authorId && <FeedPostControls postId={post.id} authorId={authorId} followed={followedIds.has(authorId)} />}
           <div className="post-actions"><LikeButton postId={post.id} initialCount={likesResult.error ? (post.likes ?? 0) : likes.filter(like=>like.post_id===post.id).length} initialLiked={Boolean(user && likes.some(like=>like.post_id===post.id && like.user_id===user.id))} initialReaction={user ? likes.find(like=>like.post_id===post.id && like.user_id===user.id)?.reaction ?? null : null} signedIn={Boolean(user)} /><a className="comment-label" href={`#comments-${post.id}`}>▢ <span>Commentaires</span></a><ShareButton postId={post.id} /><SaveButton postId={post.id} signedIn={Boolean(user)} initialSaved={savedPostIds.has(post.id)} /><ReportButton targetId={post.id} targetType="post" currentUserId={user?.id ?? null} /></div>
