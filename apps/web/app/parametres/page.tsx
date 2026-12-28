@@ -43,6 +43,7 @@ export default async function SettingsPage() {
   <header style={styles.header}><p style={styles.eyebrow}>CENTRE DE CONTRÔLE</p><h1 style={styles.title}>Paramètres</h1><p style={styles.intro}>Gérez votre compte, votre sécurité, vos activités et vos préférences depuis un seul endroit.</p>
    <div style={styles.account}><span style={styles.avatar}>{(user.email?.[0]||"S").toUpperCase()}</span><div><strong>Votre compte SANKO</strong><small style={styles.email}>{user.email}</small></div></div>
   </header>
+  {isAdmin===true&&<Link href="/admin" style={{display:"block",padding:16,marginBottom:18,border:"1px solid #287c55",borderRadius:14,background:"#10271b",color:"#55e2a1",fontWeight:850}}>Ouvrir le cockpit administrateur SANKO →</Link>}
   <div style={styles.groups}>{groups.map(group=><section key={group.title} style={styles.section}><div style={styles.sectionHeader}><h2 style={styles.sectionTitle}>{group.title}</h2><p style={styles.description}>{group.description}</p></div><div>{group.items.map(([title,description,href])=><Link href={href} key={title} style={styles.item}><span style={styles.itemIcon}>›</span><span style={styles.itemText}><strong>{title}</strong><small>{description}</small></span><span style={styles.arrow}>↗</span></Link>)}</div></section>)}</div>
   <form action="/auth/signout" method="post" style={styles.signout}><button type="submit" style={styles.signoutButton}>Se déconnecter de cet appareil</button></form>
   <footer style={styles.footer}>© 2026 SANKO · Le monde se connecte.</footer>
