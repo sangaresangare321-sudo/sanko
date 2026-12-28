@@ -60,7 +60,7 @@ export async function middleware(request: NextRequest) {
       : path.startsWith("/messages") ? "messages_enabled"
       : path.startsWith("/communautes") ? "communities_enabled"
       : path.startsWith("/publier") ? "publishing_enabled"
-      : path.startsWith("/direct") || path.startsWith("/live") ? "lives_enabled" : null;
+      : null;
     if (featureKey && controls?.[featureKey] === false) {
       const disabledUrl = request.nextUrl.clone();
       disabledUrl.pathname = "/fonction-desactivee";
