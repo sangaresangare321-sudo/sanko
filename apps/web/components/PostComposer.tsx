@@ -27,11 +27,21 @@ export default function PostComposer({ ownName }: { ownName: string }) {
 
   useEffect(() => {
     let cancelled = false;
+    const term = activeMention.trim();
+    if (!term) {
+      setProfiles([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     const supabase = createClient();
     void (async () => {
       try {
-        const { data, error } = await supabase.rpc("get_visible_profiles");
+        const { data, error } = await supabase.rpc("search_visible_profiles", {
+          search_text: term,
+          result_limit: 6,
+          result_offset: 0,
+        });
         if (error) throw error;
         if (!cancelled) setProfiles((data || []) as Profile[]);
       } catch {
@@ -41,7 +51,7 @@ export default function PostComposer({ ownName }: { ownName: string }) {
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [activeMention]);
 
   function updateText(value: string) {
     setContent(value);
