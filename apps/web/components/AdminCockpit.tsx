@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 type Flag = { id:string; flag_key:string; enabled:boolean; description:string; updated_at:string };
 type AdminUser = { user_id:string; username:string|null; full_name:string|null; created_at:string; suspended_until:string|null; posts_count:number; reports_count:number };
 type Audit = { id:string; moderator_id:string; action:string; target_type:string; target_id:string; created_at:string };
-type Metrics = { users_total?:number; users_today?:number; users_previous_day?:number; posts_total?:number; posts_today?:number; posts_previous_day?:number; reports_pending?:number; errors_24h?:number };
+type Metrics = { users_total?:number; users_today?:number; users_previous_day?:number; users_last_hour?:number; users_previous_hour?:number; posts_total?:number; posts_today?:number; posts_previous_day?:number; posts_last_hour?:number; posts_previous_hour?:number; reports_pending?:number; errors_24h?:number };
 
 const names:Record<string,string> = { maintenance_mode:"Mode maintenance", signup_paused:"Suspendre les inscriptions" };
 const fmt=(v?:number)=>Number(v??0).toLocaleString("fr-FR");
@@ -58,6 +58,8 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
     setBusy("");
   }
 
+  const userDrop=Number(metrics.users_previous_hour??0)>=5 && Number(metrics.users_last_hour??0)<Number(metrics.users_previous_hour??0)*0.5;
+  const postDrop=Number(metrics.posts_previous_hour??0)>=5 && Number(metrics.posts_last_hour??0)<Number(metrics.posts_previous_hour??0)*0.5;
   const nav=[["overview","Vue d’ensemble"],["users","Utilisateurs"],["flags","Urgence"],["audit","Journal"]];
   return <main style={{minHeight:"100vh",background:"#080d0b",color:"#f4f8f5",padding:"24px 16px"}}>
     <div style={{maxWidth:1120,margin:"0 auto"}}>
@@ -77,7 +79,7 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
           ].map(([title,value,sub])=><article key={title} style={cardStyle}><div style={{color:"#a9b8ae",fontSize:13}}>{title}</div><strong style={{display:"block",fontSize:32,margin:"8px 0"}}>{value}</strong><small style={{color:"#39d894"}}>{sub}</small></article>)}
         </div>
         <p style={{color:"#9baaa1",fontSize:13,marginTop:18}}>Inscriptions : aujourd’hui {fmt(metrics.users_today)} · hier {fmt(metrics.users_previous_day)}. Publications : aujourd’hui {fmt(metrics.posts_today)} · hier {fmt(metrics.posts_previous_day)}.</p>
-        <p style={{color:"#9baaa1",fontSize:13}}>Les erreurs sont celles réellement remontées par l’application. Les alertes automatiques de chute des indicateurs ne sont pas encore activées.</p>
+        <p style={{color:"#9baaa1",fontSize:13}}>Comparaison horaire : inscriptions {fmt(metrics.users_last_hour)} / {fmt(metrics.users_previous_hour)} · publications {fmt(metrics.posts_last_hour)} / {fmt(metrics.posts_previous_hour)}. Une baisse de plus de 50 % après au moins 5 événements déclenche une alerte dans ce cockpit.</p><p style={{color:"#9baaa1",fontSize:13}}>Les erreurs sont celles réellement remontées par l’application sur les sessions connectées.</p>
       </section>}
       {tab==="users"&&<section style={cardStyle}>
         <h2>Recherche de comptes</h2><form onSubmit={searchUsers} style={{display:"flex",gap:8,flexWrap:"wrap"}}><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nom, identifiant ou UUID" style={inputStyle}/><button disabled={busy==="search"||!query.trim()} style={buttonStyle}>Rechercher</button></form>
