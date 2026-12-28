@@ -49,7 +49,7 @@ export default function PostManagement({ postId, content, mediaPath, isOwner }: 
       if (authError || !user) throw new Error("Votre session a expiré.");
       const { error } = await supabase.rpc("delete_own_post", { target_post_id: postId });
       if (error) throw error;
-      if (mediaPath && !/^https?:\\/\\//i.test(mediaPath)) {
+      if (mediaPath && !mediaPath.startsWith("https://") && !mediaPath.startsWith("http://")) {
         const { error: mediaError } = await supabase.storage.from("media").remove([mediaPath]);
         if (mediaError) setMessage("Publication supprimée. Le média sera à nettoyer séparément.");
       }
