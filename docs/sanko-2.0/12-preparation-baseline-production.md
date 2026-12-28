@@ -4,12 +4,13 @@
 
 - Production : 76 versions de migration enregistrées.
 - Dépôt `main` après réconciliation documentaire : 19 fichiers SQL.
-- 15 versions distantes ont un fichier local correspondant.
-- 61 versions distantes n'ont pas leur source SQL dans `main`.
-- 4 fichiers SQL locaux ne correspondent pas à une version distante.
-- Les branches historiques `feature/secure-media-upload-download`, `docs/sanko-2-foundation` et `fix/security-closeout-free` vérifiées ne fournissent pas de migration manquante supplémentaire.
+- 15 versions correspondent exactement entre le dépôt et l'historique distant.
+- 4 fichiers de `main` portent un horodatage différent de la version distante, mais le même nom fonctionnel : `add_post_reactions`, `fix_mfa_rls_permission_denied`, `fix_commentaires_insert_policy` et `add_user_preferences`.
+- 57 migrations distantes n'ont toujours pas de source retrouvée.
+- Une copie de `fix_posts_insert_policy` a aussi été retrouvée sur `fix/posts-insert-rls`, avec un horodatage différent de la version de production.
+- Quatre migrations marquées « candidate only » existent sur `fix/security-closeout-free` ; elles ne sont pas dans l'historique de production.
 
-Les noms et versions des migrations distantes ne contiennent pas le SQL d'origine. Il ne faut pas reconstruire les migrations historiques à partir de leurs seuls noms.
+Les correspondances par nom sont des pistes de récupération, pas une preuve d'identité exacte : l'API Supabase ne restitue pas les corps SQL des migrations. Ne pas renommer ou rejouer ces fichiers sans vérification du contenu et du schéma réel.
 
 ## Inventaire de production, lecture seule
 
