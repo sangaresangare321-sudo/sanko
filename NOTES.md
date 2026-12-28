@@ -20,7 +20,8 @@ Mettre à jour ce fichier à chaque modification significative.
   `https://sanko.sangaresangare321-sudo.workers.dev/`.
 - Branche de production : `main`.
 - Branche de préparation de ce chantier : `security/stability-foundation`.
-- La branche seule n'est pas un environnement de préproduction accessible aux utilisateurs. Un Worker de test distinct reste à configurer et à valider.
+- Préproduction préparée dans la PR #82 : Worker Cloudflare distinct `sanko-preview`, URL prévue `https://sanko-preview.sangaresangare321-sudo.workers.dev/`.
+- La préproduction est publiée uniquement par déclenchement manuel depuis une branche autre que `main` et exige les secrets propres à l'environnement GitHub `preview` (`PREVIEW_CLOUDFLARE_API_TOKEN`, `PREVIEW_CLOUDFLARE_ACCOUNT_ID`, `PREVIEW_SUPABASE_URL`, `PREVIEW_SUPABASE_ANON_KEY`). Elle n'est pas encore activée ni validée en ligne.
 
 ## Journal des changements
 
@@ -36,10 +37,19 @@ Mettre à jour ce fichier à chaque modification significative.
 - Aucun fichier `NOTES.md` n'était présent à la racine avant ce changement.
 - Aucun changement de code applicatif, de données Supabase, de secrets ou de déploiement de production n'a été effectué dans cette étape.
 
+### 2026-12-28 — Préparation de la préproduction isolée
+
+- Création de la branche `security/cloudflare-preview-gates` et de la PR brouillon #82.
+- Ajout de l'environnement Wrangler `preview` avec nom de Worker distinct `sanko-preview`.
+- Ajout du job `deploy-preview`, limité au déclenchement manuel hors `main`, avec quatre secrets dédiés et vérification HTTP de l'URL de préproduction.
+- Le job de production conserve le Worker `sanko` et son URL officielle inchangés.
+- Le contrôle Next.js de la PR #82 est en cours au moment de cette note; le workflow historique `Protection Sanko` a réussi mais vérifie l'application HTML legacy, pas le build Next.js.
+- La lecture de l'API de protection de branche renvoie 403 « Resource not accessible by integration » et aucun outil de modification des règles GitHub n'est disponible dans la connexion actuelle. La protection de `main` n'est donc pas activée par cette étape.
+
 ## Prochaines étapes
 
-1. Configurer une préproduction Cloudflare isolée de la production, avec secrets et configuration distincts.
-2. Faire exécuter les contrôles CI sur chaque Pull Request et protéger `main` avec des vérifications obligatoires.
+1. Configurer les quatre secrets de l'environnement GitHub `preview` avec un token Cloudflare limité au Worker `sanko-preview` et un projet Supabase de test distinct, puis déclencher et valider le déploiement manuel.
+2. Activer la protection de `main` depuis les paramètres GitHub (exiger le contrôle `Vérifier et publier l’application web Sanko / Vérifications web (lint + build)` et les contrôles Android pertinents). La connexion API actuelle ne possède pas le droit de modifier les règles.
 3. Valider la configuration réelle des secrets de sauvegarde, puis effectuer un exercice de restauration contrôlé hors production.
 4. Étendre la stratégie de sauvegarde aux éléments nécessaires (notamment fichiers Storage et stratégie Auth), en tenant compte des limites du plan gratuit.
 5. Intégrer Sentry avec filtrage des données sensibles et tester une erreur contrôlée.
