@@ -45,6 +45,10 @@ create table public.follows (
   id uuid primary key default gen_random_uuid(), follower_id uuid not null,
   following_id uuid not null, created_at timestamptz not null default now()
 );
+create table public.messages (
+  id uuid primary key default gen_random_uuid(), expediteur_id uuid, destinataire_id uuid,
+  texte text, created_at timestamptz not null default now()
+);
 create table public.notifications (
   id uuid primary key default gen_random_uuid(), user_id uuid not null,
   acteur_id uuid not null, texte text not null, lu boolean not null default false,
@@ -52,7 +56,8 @@ create table public.notifications (
 );
 create table public.user_preferences (
   user_id uuid primary key, notify_comments boolean not null default true,
-  notify_likes boolean not null default true, notify_follows boolean not null default true
+  notify_likes boolean not null default true, notify_follows boolean not null default true,
+  notify_messages boolean not null default true, notify_mentions boolean not null default true
 );
 create table storage.objects (
   id uuid primary key default gen_random_uuid(), bucket_id text not null, name text not null
@@ -61,5 +66,5 @@ alter table storage.objects enable row level security;
 
 grant usage on schema public, auth, storage to anon, authenticated;
 grant insert, select, update, delete on public.profiles, public.posts, public.likes,
-  public.commentaires, public.comments, public.follows, public.notifications,
+  public.commentaires, public.comments, public.follows, public.messages, public.notifications,
   public.user_preferences, storage.objects to authenticated;
