@@ -1,0 +1,55 @@
+name: Export Supabase production schema baseline
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-schema:
+    name: Export schema without production changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Require database connection secret
+        shell: bash
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Configure the SUPABASE_DB_URL Actions secret before running this workflow."
+            exit 1
+          fi
+
+      - name: Install Supabase CLI v3
+        uses: supabase/setup-cli@v3
+        with:
+          version: latest
+
+      - name: Export application schemas
+        shell: bash
+        run: |
+          mkdir -p baseline-export
+          supabase db dump --remote="$SUPABASE_DB_URL" --schema public,private --file baseline-export/production-schema.sql
+          supabase db dump --remote="$SUPABASE_DB_URL" --role-only --file baseline-export/production-roles.sql
+          {
+            echo "Captured at (UTC): $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            echo "Repository commit: $GITHUB_SHA"
+            echo "Project ref: nwukbnpbltriuzcjkkly"
+            echo "Schemas: public, private"
+            echo "Data included: no"
+            echo "Production writes: none"
+            echo "Note: Supabase-managed schemas (including auth and storage) are excluded by the CLI dump."
+          } > baseline-export/README.txt
+
+      - name: Upload schema snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: sanko-production-schema-baseline
+          path: baseline-export/
+          if-no-files-found: error
+          retention-days: 14
