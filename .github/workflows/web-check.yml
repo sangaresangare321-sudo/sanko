@@ -80,6 +80,22 @@ jobs:
           else
             jq -c '{success,errors}' /tmp/workers-subdomain.json || true
           fi
+      - name: Rétablir le sous-domaine officiel SANKO sur le compte Cloudflare
+        run: |
+          payload="$(jq -n --arg subdomain "sangaresangare321-sudo" '{subdomain: $subdomain}')"
+          http_code="$(curl --silent --show-error --output /tmp/workers-subdomain-update.json --write-out '%{http_code}' \
+            --request PUT \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" \
+            --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "$payload")"
+          echo "Cloudflare workers.dev subdomain update HTTP status: $http_code"
+          if [ "$http_code" != "200" ] || [ "$(jq -r '.success // false' /tmp/workers-subdomain-update.json)" != "true" ]; then
+            jq -c '{success,errors,messages}' /tmp/workers-subdomain-update.json || true
+            echo "::error::Cloudflare n'a pas accepté le sous-domaine officiel. Le déploiement est arrêté."
+            exit 1
+          fi
+          echo "Cloudflare account workers.dev subdomain: $(jq -r '.result.subdomain // "non défini"' /tmp/workers-subdomain-update.json)"
       - name: Installer les dépendances
         run: npm install --no-audit --no-fund
       - name: Construire et publier la version validée
