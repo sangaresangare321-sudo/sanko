@@ -95,28 +95,51 @@ begin
 
   if tg_table_name = 'posts' then
     action_limit := 5;
+    if coalesce(new.author_id, new.user_id) <> actor_id
+       or (new.author_id is not null and new.author_id <> actor_id)
+       or (new.user_id is not null and new.user_id <> actor_id) then
+      raise exception 'Identité de publication invalide.' using errcode = '42501';
+    end if;
     select count(*) into action_count
     from public.posts p
     where (p.author_id = actor_id or p.user_id = actor_id)
       and p.created_at >= now() - interval '10 minutes';
   elsif tg_table_name = 'commentaires' then
     action_limit := 20;
+    if new.user_id <> actor_id then
+      raise exception 'Identité de commentaire invalide.' using errcode = '42501';
+    end if;
     select count(*) into action_count
     from public.commentaires c
     where c.user_id = actor_id
       and c.created_at >= now() - interval '10 minutes';
   elsif tg_table_name = 'likes' then
     action_limit := 60;
+    if new.user_id <> actor_id then
+      raise exception 'Identité de réaction invalide.' using errcode = '42501';
+    end if;
     select count(*) into action_count
     from public.likes l
     where l.user_id = actor_id
       and l.created_at >= now() - interval '10 minutes';
   elsif tg_table_name = 'follows' then
     action_limit := 30;
+    if new.follower_id <> actor_id then
+      raise exception 'Identité de suivi invalide.' using errcode = '42501';
+    end if;
     select count(*) into action_count
     from public.follows f
     where f.follower_id = actor_id
       and f.created_at >= now() - interval '10 minutes';
+  elsif tg_table_name = 'messages' then
+    action_limit := 40;
+    if new.expediteur_id <> actor_id then
+      raise exception 'Identité de messagerie invalide.' using errcode = '42501';
+    end if;
+    select count(*) into action_count
+    from public.messages m
+    where m.expediteur_id = actor_id
+      and m.created_at >= now() - interval '10 minutes';
   else
     return new;
   end if;
@@ -150,6 +173,11 @@ for each row execute function private.enforce_social_write_rate_limit();
 drop trigger if exists follows_social_rate_limit on public.follows;
 create trigger follows_social_rate_limit
 before insert on public.follows
+for each row execute function private.enforce_social_write_rate_limit();
+
+drop trigger if exists messages_social_rate_limit on public.messages;
+create trigger messages_social_rate_limit
+before insert on public.messages
 for each row execute function private.enforce_social_write_rate_limit();
 
 create or replace function private.create_social_notification()
