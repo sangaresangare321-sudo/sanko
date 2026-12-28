@@ -39,6 +39,9 @@ begin
   if not exists (select 1 from pg_trigger where tgname = 'follows_social_rate_limit' and not tgisinternal) then
     raise exception 'follow rate-limit trigger is missing';
   end if;
+  if not exists (select 1 from pg_trigger where tgname = 'messages_social_rate_limit' and not tgisinternal) then
+    raise exception 'message rate-limit trigger is missing';
+  end if;
   if not exists (select 1 from pg_trigger where tgname = 'follows_create_notification' and not tgisinternal) then
     raise exception 'follow notification trigger is missing';
   end if;
@@ -105,6 +108,17 @@ begin
 end;
 $$;
 
+do $
+begin
+  begin
+    insert into public.messages(expediteur_id, destinataire_id, texte)
+    values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','spoof attempt');
+    raise exception 'message sender spoofing was not rejected' using errcode = 'P0002';
+  exception when sqlstate '42501' then
+    null;
+  end;
+end;
+$;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002', true);
 insert into public.likes(user_id, post_id)
 values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000101');
@@ -114,13 +128,29 @@ insert into public.follows(follower_id, following_id)
 values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001');
 insert into public.messages(expediteur_id, destinataire_id, texte)
 values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','Bonjour !');
+do $
+declare n integer;
+begin
+  for n in 1..39 loop
+    insert into public.messages(expediteur_id, destinataire_id, texte)
+    values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','message ' || n);
+  end loop;
+  begin
+    insert into public.messages(expediteur_id, destinataire_id, texte)
+    values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','rate limit probe');
+    raise exception 'message rate limit did not reject the 41st message' using errcode = 'P0002';
+  exception when sqlstate 'P0001' then
+    null;
+  end;
+end;
+$;
 insert into public.posts(author_id, user_id, content, texte)
 values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000002','Salut @owner','Salut @owner');
 
 do $$
 begin
-  if (select count(*) from public.notifications where user_id='00000000-0000-0000-0000-000000000001') <> 5 then
-    raise exception 'likes, comments, follows, messages and mentions should create notifications';
+  if (select count(*) from public.notifications where user_id='00000000-0000-0000-0000-000000000001') <> 44 then
+    raise exception 'likes, comments, follows, 40 messages and mentions should create notifications';
   end if;
   if not exists (select 1 from public.notifications where user_id='00000000-0000-0000-0000-000000000001' and texte like '%mentionné%') then
     raise exception 'mention notification was not created';
