@@ -49,19 +49,20 @@ set search_path = ''
 as $$
 declare
   actor_id uuid := auth.uid();
-  post_owner uuid;
+  owns_post boolean := false;
 begin
   if actor_id is null or not private.is_active_user(actor_id) then
     raise exception 'Authentification requise.' using errcode = '42501';
   end if;
 
-  select coalesce(p.author_id, p.user_id)
-    into post_owner
-  from public.posts as p
-  where p.id = target_post_id
-  for update;
+  select exists (
+    select 1 from public.posts p
+    where p.id = target_post_id
+      and (p.author_id = actor_id or p.user_id = actor_id)
+    for update
+  ) into owns_post;
 
-  if post_owner is null or post_owner <> actor_id then
+  if not owns_post then
     raise exception 'Publication introuvable ou accès refusé.' using errcode = '42501';
   end if;
 
@@ -99,7 +100,7 @@ begin
     action_limit := 5;
     select count(*) into action_count
     from public.posts p
-    where coalesce(p.author_id, p.user_id) = actor_id
+    where (p.author_id = actor_id or p.user_id = actor_id)
       and p.created_at >= now() - interval '10 minutes';
   elsif tg_table_name = 'commentaires' then
     action_limit := 20;
