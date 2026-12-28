@@ -68,6 +68,18 @@ jobs:
           test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "::error::Secret GitHub manquant : CLOUDFLARE_ACCOUNT_ID" && exit 1)
           test -n "$NEXT_PUBLIC_SUPABASE_URL" || (echo "::error::Secret GitHub manquant : NEXT_PUBLIC_SUPABASE_URL" && exit 1)
           test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" || (echo "::error::Secret GitHub manquant : NEXT_PUBLIC_SUPABASE_ANON_KEY" && exit 1)
+      - name: Diagnostiquer le sous-domaine workers.dev du compte
+        continue-on-error: true
+        run: |
+          http_code="$(curl --silent --show-error --output /tmp/workers-subdomain.json --write-out '%{http_code}' \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" \
+            --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN")"
+          echo "Cloudflare workers.dev subdomain API HTTP status: $http_code"
+          if [ "$http_code" = "200" ]; then
+            echo "Cloudflare account workers.dev subdomain: $(jq -r '.result.subdomain // "non défini"' /tmp/workers-subdomain.json)"
+          else
+            jq -c '{success,errors}' /tmp/workers-subdomain.json || true
+          fi
       - name: Installer les dépendances
         run: npm install --no-audit --no-fund
       - name: Construire et publier la version validée
