@@ -142,3 +142,58 @@ html[data-theme="light"] main input,html[data-theme="light"] main textarea,html[
 html[data-theme="light"] main p,html[data-theme="light"] main label,html[data-theme="light"] main h1,html[data-theme="light"] main h2,html[data-theme="light"] main strong,html[data-theme="light"] main b{color:#17231b!important}
 html[data-text-size="small"] body{zoom:.96}
 html[data-text-size="large"] body{zoom:1.06}
+
+
+/* Sélection de texte : interface non sélectionnable, contenu utilisateur copiable */
+button,
+button *,
+[role="button"],
+[role="button"] *,
+nav,
+nav *,
+[role="menu"],
+[role="menu"] *,
+[role="menuitem"],
+[role="menuitem"] *,
+[role="tab"],
+[role="tab"] *,
+.nav-item,
+.more,
+.icon-button,
+.post-actions,
+.post-actions *,
+.composer-actions,
+.composer-actions *,
+.post-header .post-author,
+.post-header .post-author *,
+.person b,
+.discover-person-info b,
+.discover-post-author b,
+[data-no-select],
+[data-no-select] * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Les publications et espaces de rédaction restent sélectionnables/copiables */
+.post-card p,
+.post-card p *,
+.discover-post > p,
+.discover-post > p *,
+.saved-card > p,
+.saved-card > p *,
+textarea,
+textarea *,
+input,
+input *,
+[contenteditable="true"],
+[contenteditable="true"] *,
+[role="textbox"],
+[role="textbox"] *,
+[data-copyable="true"],
+[data-copyable="true"] * {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
