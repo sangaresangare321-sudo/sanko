@@ -4,7 +4,7 @@ import { useMemo, useState, type CSSProperties } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type TableName = "signalements" | "user_reports" | "content_reports";
-type ReportItem = { id:string; table:TableName; category:string; target:string; reporter:string; reason:string; status:string; created_at:string };
+type ReportItem = { id:string; table:TableName; category:string; target:string; target_user_id:string|null; reporter:string; reason:string; status:string; created_at:string; content_preview:string; author_username:string; author_full_name:string; author_created_at:string|null; author_posts_count:number; author_reports_count:number; severity_score:number };
 const statuses=["pending","reviewing","actioned","dismissed"] as const;
 const labels:Record<string,string>={pending:"À examiner",reviewing:"En cours",actioned:"Action prise",dismissed:"Classé"};
 function severity(reason:string) {
@@ -19,7 +19,7 @@ export default function ModerationDashboard({initialReports}:{initialReports:Rep
   const [filter,setFilter]=useState("pending");
   const [busy,setBusy]=useState("");
   const [error,setError]=useState("");
-  const visible=useMemo(()=>reports.filter(report=>filter==="all"||report.status===filter).sort((a,b)=>severity(b.reason)-severity(a.reason)||new Date(a.created_at).getTime()-new Date(b.created_at).getTime()),[reports,filter]);
+  const visible=useMemo(()=>reports.filter(report=>filter==="all"||report.status===filter).sort((a,b)=>b.severity_score-a.severity_score||severity(b.reason)-severity(a.reason)||new Date(a.created_at).getTime()-new Date(b.created_at).getTime()),[reports,filter]);
   async function updateStatus(report:ReportItem,status:string) {
     if(busy) return;
     setBusy(report.id);setError("");
@@ -32,9 +32,10 @@ export default function ModerationDashboard({initialReports}:{initialReports:Rep
     if(busy) return;
     setBusy(report.id);setError("");
     const supabase=createClient();
+    if(!report.target_user_id){setError("Le compte associé à ce signalement est introuvable.");setBusy("");return;}
     const result=action==="warn"
-      ? await supabase.rpc("admin_warn_user",{target_user_id:report.target,warning_text:"Merci de respecter les règles de la communauté SANKO."})
-      : await supabase.rpc("suspend_reported_user",{target_user_id:report.target});
+      ? await supabase.rpc("admin_warn_user",{target_user_id:report.target_user_id,warning_text:"Merci de respecter les règles de la communauté SANKO."})
+      : await supabase.rpc("suspend_reported_user",{target_user_id:report.target_user_id});
     if(result.error) setError("Action impossible : "+result.error.message);
     else setError(action==="warn"?"Avertissement envoyé.":"Compte suspendu pour 7 jours.");
     setBusy("");
@@ -68,12 +69,12 @@ export default function ModerationDashboard({initialReports}:{initialReports:Rep
       {visible.length===0?<div style={{padding:26,border:"1px solid #263c32",borderRadius:16,background:"#101914",color:"#9baaa1"}}>Aucun signalement dans cette catégorie.</div>:<div style={{display:"grid",gap:12}}>
         {visible.map(report=><article key={report.table+report.id} style={{padding:16,border:"1px solid #30483b",borderRadius:14,background:"#101914"}}>
           <div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><b>{report.category}</b><small style={{color:"#8fa096"}}>{new Date(report.created_at).toLocaleString("fr-FR")}</small></div>
-          <p style={{margin:"10px 0",whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{report.reason||"Motif non précisé"}</p>
+          <p style={{margin:"10px 0",whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{report.reason||"Motif non précisé"}</p>\n          {report.content_preview&&<div style={{padding:12,margin:"10px 0",borderRadius:9,background:"#0a120e",color:"#dce8df",fontSize:13,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}><b>Contenu signalé</b><p style={{margin:"6px 0 0"}}>{report.content_preview}</p></div>}\n          {report.target_user_id&&<div style={{fontSize:12,color:"#b7c5bc",margin:"8px 0"}}><b>Auteur :</b> {report.author_full_name||report.author_username||report.target_user_id} {report.author_username&&"(@"+report.author_username+")"} · {report.author_posts_count} publications · {report.author_reports_count} signalements reçus {report.author_created_at&&"· inscrit le "+new Date(report.author_created_at).toLocaleDateString("fr-FR")}</div>}
           <div style={{fontSize:11,color:"#8fa096",display:"grid",gap:4}}><span>Cible : {report.target}</span><span>Signalé par : {report.reporter}</span><span>Référence : {report.id}</span></div>
           <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",marginTop:12}}>
             <b style={{fontSize:12,color:"#b9c8be"}}>État : {labels[report.status]||report.status}</b>
             <button disabled={!!busy} onClick={()=>updateStatus(report,"reviewing")} style={actionStyle}>Garder / examiner</button>
-            {(report.table==="signalements"||report.table==="content_reports")&&<button disabled={!!busy} onClick={()=>hideContent(report)} style={{...actionStyle,background:"#542b25"}}>Masquer le contenu</button>}{report.table==="user_reports"&&<><button disabled={!!busy} onClick={()=>moderateUser(report,"warn")} style={actionStyle}>Avertir le compte</button><button disabled={!!busy} onClick={()=>moderateUser(report,"suspend")} style={{...actionStyle,background:"#542b25"}}>Suspendre 7 jours</button></>}
+            {(report.table==="signalements"||report.table==="content_reports")&&<button disabled={!!busy} onClick={()=>hideContent(report)} style={{...actionStyle,background:"#542b25"}}>Masquer le contenu</button>}{report.target_user_id&&<><button disabled={!!busy} onClick={()=>moderateUser(report,"warn")} style={actionStyle}>Avertir l’auteur</button><button disabled={!!busy} onClick={()=>moderateUser(report,"suspend")} style={{...actionStyle,background:"#542b25"}}>Suspendre 7 jours</button></>}
             <button disabled={!!busy} onClick={()=>updateStatus(report,"dismissed")} style={actionStyle}>Fermer</button>
           </div>
         </article>)}
