@@ -12,6 +12,8 @@
 - Relations, likes, commentaires, notifications, blocages, signalements et outils de modération présents dans le schéma et/ou l'interface.
 - Contrôle Supabase : protection des mots de passe compromis désactivée.
 - Contrôle performance : index dupliqués signalés sur `likes(post_id,user_id)` et `posts(created_at DESC)`; plusieurs clés étrangères sans index couvrant.
+- Modération déjà présente : file admin unifiée avec contexte et score de gravité, triage heuristique des comptes suspects (signalements répétés ou volume inhabituel), journal des actions et outils d'avertissement/suspension/masquage. Une classification automatisée du contenu reste à construire et à valider.
+- Télémétrie déjà présente : les erreurs applicatives sont enregistrées dans `private.app_error_events` et comptées dans le tableau de bord admin; Sentry n'est pas configuré.
 - Le fil initial chargeait un lot fixe de publications sans navigation paginée.
 - Le formulaire de publication n'envoyait pas de fichier au Storage; il acceptait uniquement texte et lien.
 - Le contrôle des tables ne prouve pas à lui seul la correction de chaque politique RLS; des tests d'accès croisés restent nécessaires.
@@ -30,21 +32,24 @@
 ### Vérifications et limites
 - Les changements sont isolés dans la PR brouillon #83.
 - La CI GitHub du commit initial a réussi (lint et build); le job de déploiement a été ignoré pour la PR.
-- La migration SQL et ses tests sont versionnés dans la branche, mais ne sont pas appliqués et ne sont pas encore validés par `supabase test db`.
+- La première tentative `supabase db reset` a révélé que les migrations historiques du dépôt ne constituent pas un schéma initial complet : la première migration suppose que le schéma `private` existe déjà. Cette limite préexistante empêche de rejouer toute la base à partir de zéro.
+- Un workflow PostgreSQL 17 isolé teste maintenant la nouvelle migration sociale sur un schéma de contrat minimal, sans données réelles. Il vérifie les RPC, la pagination, les quotas, les notifications, la propriété de suppression et la politique Storage; son résultat doit encore être confirmé.
 - Aucun SQL ni migration n'a été appliqué au projet Supabase.
 - Aucune donnée utilisateur, aucun secret et aucun paramètre de production n'ont été modifiés.
 - Aucun déploiement n'a été déclenché.
+- Le workflow de sauvegarde chiffrée est actif, mais n'a pas encore exécuté de sauvegarde; il exige les secrets GitHub `SUPABASE_DB_URL` et `SANKO_BACKUP_PASSPHRASE`. La première exécution doit être lancée manuellement après leur configuration.
+- Les types de médias du formulaire ont été alignés sur la liste MIME réellement autorisée par le bucket privé (JPG/PNG/WebP/GIF/MP4/WebM).
 
 ### Travaux restants avant un noyau social complet
 1. Tester les RPC et triggers de la migration sur une base locale jetable; vérifier notamment les limites par compte et la création de notifications.
 2. Compléter les tests d’accès RLS multi-comptes et les scénarios de suppression de médias.
 3. Vérifier les notifications de mentions et de messages, non couvertes par les triggers sociaux de cette tranche.
-4. Anti-spam et quotas appliqués côté base/serveur, non seulement dans l'interface.
-5. Modération automatisée assistée et file de revue humaine; les signalements et outils d'administration existent déjà.
-6. Notifications déclenchées de façon fiable par les événements sociaux.
-7. Activer la protection Supabase contre les mots de passe compromis après validation.
+4. Étendre les quotas et ajouter une protection contre les doublons/replays, puis ajuster les seuils après observation.
+5. Ajouter une classification automatisée du contenu avec explications, revue humaine et procédure d'appel; ne pas masquer automatiquement sur la seule base de mots-clés.
+6. Ajouter les notifications de mentions et de messages, en complément des événements sociaux désormais couverts.
+7. Activer la protection Supabase contre les mots de passe compromis après validation des parcours Auth.
 8. Examiner les index dupliqués et les clés étrangères sans index; ne supprimer aucun index sans vérifier les contraintes et requêtes dépendantes.
-9. Intégrer Sentry avec filtrage des données sensibles.
-10. Vérifier les sauvegardes chiffrées et réaliser un exercice de restauration hors production.
+9. Configurer Sentry si le propriétaire fournit un DSN et confirme un service gratuit compatible avec la politique de confidentialité.
+10. Configurer les deux secrets de sauvegarde, lancer le premier backup et réaliser un exercice de restauration hors production; les objets Storage et Auth nécessitent une stratégie complémentaire.
 11. Tester les politiques RLS par scénarios multi-comptes, notamment visibilité privée, blocages et médias.
-12. Ajouter tests automatisés pour les parcours Auth, publications, relations, signalements et pagination.
+12. Ajouter tests automatisés des parcours Auth, relations, signalements, modération et pagination.
