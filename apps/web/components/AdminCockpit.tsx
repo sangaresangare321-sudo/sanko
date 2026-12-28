@@ -19,7 +19,8 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
   const [flags,setFlags]=useState(initialFlags);
   const [audit,setAudit]=useState(initialAudit);
   const [query,setQuery]=useState("");
-  const [users,setUsers]=useState<AdminUser[]>([]);\n  const [suspects,setSuspects]=useState<Suspect[]>([]);
+  const [users,setUsers]=useState<AdminUser[]>([]);
+  const [suspects,setSuspects]=useState<Suspect[]>([]);
   const [busy,setBusy]=useState("");
   const [notice,setNotice]=useState("");
 
@@ -45,7 +46,20 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
     if(error) setNotice(error.message); else {setNotice("Interrupteur mis à jour.");await refresh();}
     setBusy("");
   }
-  async function searchUsers(event:FormEvent<HTMLFormElement>) { event.preventDefault(); await loadUsers(); }\n  async function findSuspects() {\n    setBusy("suspects");setNotice("");\n    const {data,error}=await createClient().rpc("admin_suspicious_users");\n    if(error) setNotice(error.message); else setSuspects(data??[]);\n    setBusy("");\n  }\n  async function sendPasswordReset(user:AdminUser) {\n    if(!user.user_email) {setNotice("Aucune adresse e-mail disponible pour ce compte.");return;}\n    setBusy(user.user_id);setNotice("");\n    const {error}=await createClient().auth.resetPasswordForEmail(user.user_email,{redirectTo:window.location.origin+"/nouveau-mot-de-passe"});\n    setNotice(error?"Envoi du lien impossible : "+error.message:"Lien de réinitialisation envoyé à "+user.user_email);\n    setBusy("");\n  }
+  async function searchUsers(event:FormEvent<HTMLFormElement>) { event.preventDefault(); await loadUsers(); }
+  async function findSuspects() {
+    setBusy("suspects");setNotice("");
+    const {data,error}=await createClient().rpc("admin_suspicious_users");
+    if(error) setNotice(error.message); else setSuspects(data??[]);
+    setBusy("");
+  }
+  async function sendPasswordReset(user:AdminUser) {
+    if(!user.user_email) {setNotice("Aucune adresse e-mail disponible pour ce compte.");return;}
+    setBusy(user.user_id);setNotice("");
+    const {error}=await createClient().auth.resetPasswordForEmail(user.user_email,{redirectTo:window.location.origin+"/nouveau-mot-de-passe"});
+    setNotice(error?"Envoi du lien impossible : "+error.message:"Lien de réinitialisation envoyé à "+user.user_email);
+    setBusy("");
+  }
   async function userAction(user:AdminUser,action:"suspend"|"reactivate"|"warn") {
     setBusy(user.user_id);setNotice("");
     const supabase=createClient();
