@@ -38,6 +38,7 @@ export default async function SettingsPage() {
  const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();
  if(!user) redirect("/connexion");
+ const {data:isAdmin}=await supabase.rpc("is_sanko_admin");
  return <main style={styles.page}><div style={styles.container}>
   <Link href="/" style={styles.back}>← Retour à SANKO</Link>
   <header style={styles.header}><p style={styles.eyebrow}>CENTRE DE CONTRÔLE</p><h1 style={styles.title}>Paramètres</h1><p style={styles.intro}>Gérez votre compte, votre sécurité, vos activités et vos préférences depuis un seul endroit.</p>
