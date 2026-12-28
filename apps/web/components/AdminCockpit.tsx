@@ -5,7 +5,8 @@ import { useCallback, useEffect, useState, type FormEvent, type CSSProperties } 
 import { createClient } from "@/lib/supabase/client";
 
 type Flag = { id:string; flag_key:string; enabled:boolean; description:string; updated_at:string };
-type AdminUser = { user_id:string; username:string|null; full_name:string|null; created_at:string; suspended_until:string|null; posts_count:number; reports_count:number };
+type AdminUser = { user_id:string; username:string|null; full_name:string|null; user_email:string|null; created_at:string; last_sign_in_at:string|null; suspended_until:string|null; posts_count:number; reports_count:number };
+type Suspect = { user_id:string; username:string|null; full_name:string|null; user_email:string|null; created_at:string; posts_last_24h:number; reports_count:number; signal:string };
 type Audit = { id:string; moderator_id:string; action:string; target_type:string; target_id:string; created_at:string };
 type Metrics = { users_total?:number; users_today?:number; users_previous_day?:number; users_last_hour?:number; users_previous_hour?:number; posts_total?:number; posts_today?:number; posts_previous_day?:number; posts_last_hour?:number; posts_previous_hour?:number; reports_pending?:number; errors_24h?:number };
 
@@ -18,7 +19,7 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
   const [flags,setFlags]=useState(initialFlags);
   const [audit,setAudit]=useState(initialAudit);
   const [query,setQuery]=useState("");
-  const [users,setUsers]=useState<AdminUser[]>([]);
+  const [users,setUsers]=useState<AdminUser[]>([]);\n  const [suspects,setSuspects]=useState<Suspect[]>([]);
   const [busy,setBusy]=useState("");
   const [notice,setNotice]=useState("");
 
@@ -44,7 +45,7 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
     if(error) setNotice(error.message); else {setNotice("Interrupteur mis à jour.");await refresh();}
     setBusy("");
   }
-  async function searchUsers(event:FormEvent<HTMLFormElement>) { event.preventDefault(); await loadUsers(); }
+  async function searchUsers(event:FormEvent<HTMLFormElement>) { event.preventDefault(); await loadUsers(); }\n  async function findSuspects() {\n    setBusy("suspects");setNotice("");\n    const {data,error}=await createClient().rpc("admin_suspicious_users");\n    if(error) setNotice(error.message); else setSuspects(data??[]);\n    setBusy("");\n  }\n  async function sendPasswordReset(user:AdminUser) {\n    if(!user.user_email) {setNotice("Aucune adresse e-mail disponible pour ce compte.");return;}\n    setBusy(user.user_id);setNotice("");\n    const {error}=await createClient().auth.resetPasswordForEmail(user.user_email,{redirectTo:window.location.origin+"/nouveau-mot-de-passe"});\n    setNotice(error?"Envoi du lien impossible : "+error.message:"Lien de réinitialisation envoyé à "+user.user_email);\n    setBusy("");\n  }
   async function userAction(user:AdminUser,action:"suspend"|"reactivate"|"warn") {
     setBusy(user.user_id);setNotice("");
     const supabase=createClient();
@@ -82,11 +83,11 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
         <p style={{color:"#9baaa1",fontSize:13}}>Comparaison horaire : inscriptions {fmt(metrics.users_last_hour)} / {fmt(metrics.users_previous_hour)} · publications {fmt(metrics.posts_last_hour)} / {fmt(metrics.posts_previous_hour)}. Une baisse de plus de 50 % après au moins 5 événements déclenche une alerte dans ce cockpit.</p><p style={{color:"#9baaa1",fontSize:13}}>Les erreurs sont celles réellement remontées par l’application sur les sessions connectées.</p>
       </section>}
       {tab==="users"&&<section style={cardStyle}>
-        <h2>Recherche de comptes</h2><form onSubmit={searchUsers} style={{display:"flex",gap:8,flexWrap:"wrap"}}><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nom, identifiant ou UUID" style={inputStyle}/><button disabled={busy==="search"||!query.trim()} style={buttonStyle}>Rechercher</button></form>
-        <div style={{display:"grid",gap:10,marginTop:16}}>{users.map(user=><article key={user.user_id} style={{padding:14,border:"1px solid #30483b",borderRadius:12}}>
+        <h2>Recherche de comptes</h2><button type="button" disabled={!!busy} onClick={findSuspects} style={{...buttonStyle,marginBottom:12}}>Repérer les comptes suspects</button><form onSubmit={searchUsers} style={{display:"flex",gap:8,flexWrap:"wrap"}}><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nom, identifiant ou UUID" style={inputStyle}/><button disabled={busy==="search"||!query.trim()} style={buttonStyle}>Rechercher</button></form>
+        <div style={{display:"grid",gap:10,marginTop:16}}>{suspects.map(suspect=><article key={"suspect-"+suspect.user_id} style={{padding:14,border:"1px solid #8a5a35",borderRadius:12,background:"#251b12"}}><b>À vérifier · {suspect.full_name||suspect.username||"Compte SANKO"}</b><div style={{fontSize:12,color:"#d6b58f"}}>{suspect.signal} · {suspect.posts_last_24h} publications/24h · {suspect.reports_count} signalements</div><div style={{fontSize:12,color:"#9baaa1"}}>{suspect.user_email||"E-mail indisponible"} · @{suspect.username||"—"}</div><div style={{display:"flex",gap:8,marginTop:8,flexWrap:"wrap"}}><button disabled={!!busy} onClick={()=>userAction({user_id:suspect.user_id,username:suspect.username,full_name:suspect.full_name,user_email:suspect.user_email,created_at:suspect.created_at,last_sign_in_at:null,suspended_until:null,posts_count:suspect.posts_last_24h,reports_count:suspect.reports_count},"warn")} style={buttonStyle}>Avertir</button><button disabled={!!busy} onClick={()=>userAction({user_id:suspect.user_id,username:suspect.username,full_name:suspect.full_name,user_email:suspect.user_email,created_at:suspect.created_at,last_sign_in_at:null,suspended_until:null,posts_count:suspect.posts_last_24h,reports_count:suspect.reports_count},"suspend")} style={{...buttonStyle,background:"#542b25"}}>Suspendre 7 jours</button></div></article>)}{users.map(user=><article key={user.user_id} style={{padding:14,border:"1px solid #30483b",borderRadius:12}}>
           <b>{user.full_name||user.username||"Compte SANKO"}</b><div style={{color:"#9baaa1",fontSize:12,overflowWrap:"anywhere"}}>@{user.username||"—"} · {user.user_id}</div>
-          <p style={{fontSize:12,color:"#b7c5bc"}}>Inscrit le {new Date(user.created_at).toLocaleDateString("fr-FR")} · {user.posts_count} publications · {user.reports_count} signalements reçus · {user.suspended_until&&new Date(user.suspended_until)>new Date()?"Suspendu jusqu’au "+new Date(user.suspended_until).toLocaleString("fr-FR"):"Actif"}</p>
-          <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button disabled={!!busy} onClick={()=>userAction(user,"warn")} style={buttonStyle}>Avertir</button>{user.suspended_until&&new Date(user.suspended_until)>new Date()?<button disabled={!!busy} onClick={()=>userAction(user,"reactivate")} style={buttonStyle}>Réactiver</button>:<button disabled={!!busy} onClick={()=>userAction(user,"suspend")} style={{...buttonStyle,background:"#542b25"}}>Suspendre 7 jours</button>}</div>
+          <p style={{fontSize:12,color:"#b7c5bc"}}>{user.user_email||"E-mail indisponible"} · Inscrit le {new Date(user.created_at).toLocaleDateString("fr-FR")} · Dernière connexion : {user.last_sign_in_at?new Date(user.last_sign_in_at).toLocaleString("fr-FR"):"inconnue"} · {user.posts_count} publications · {user.reports_count} signalements reçus · {user.suspended_until&&new Date(user.suspended_until)>new Date()?"Suspendu jusqu’au "+new Date(user.suspended_until).toLocaleString("fr-FR"):"Actif"}</p>
+          <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button disabled={!!busy} onClick={()=>sendPasswordReset(user)} style={buttonStyle}>Envoyer réinitialisation</button><button disabled={!!busy} onClick={()=>userAction(user,"warn")} style={buttonStyle}>Avertir</button>{user.suspended_until&&new Date(user.suspended_until)>new Date()?<button disabled={!!busy} onClick={()=>userAction(user,"reactivate")} style={buttonStyle}>Réactiver</button>:<button disabled={!!busy} onClick={()=>userAction(user,"suspend")} style={{...buttonStyle,background:"#542b25"}}>Suspendre 7 jours</button>}</div>
         </article>)}</div>
         {users.length===0&&<p style={{color:"#9baaa1",fontSize:13}}>Recherche un nom ou un identifiant pour afficher les comptes.</p>}
       </section>}
