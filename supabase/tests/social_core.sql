@@ -9,6 +9,9 @@ begin
   if to_regprocedure('public.delete_own_post(uuid)') is null then
     raise exception 'delete_own_post RPC is missing';
   end if;
+  if position('private.has_required_aal' in pg_get_functiondef('public.delete_own_post(uuid)'::regprocedure)) = 0 then
+    raise exception 'delete_own_post must enforce the MFA assurance policy';
+  end if;
   if to_regprocedure('private.enforce_social_write_rate_limit()') is null then
     raise exception 'social rate-limit trigger function is missing';
   end if;
