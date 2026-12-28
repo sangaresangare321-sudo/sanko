@@ -49,20 +49,17 @@ set search_path = ''
 as $$
 declare
   actor_id uuid := auth.uid();
-  owns_post boolean := false;
 begin
   if actor_id is null or not private.is_active_user(actor_id) then
     raise exception 'Authentification requise.' using errcode = '42501';
   end if;
 
-  select exists (
-    select 1 from public.posts p
-    where p.id = target_post_id
-      and (p.author_id = actor_id or p.user_id = actor_id)
-    for update
-  ) into owns_post;
+  perform 1 from public.posts p
+  where p.id = target_post_id
+    and (p.author_id = actor_id or p.user_id = actor_id)
+  for update;
 
-  if not owns_post then
+  if not found then
     raise exception 'Publication introuvable ou accès refusé.' using errcode = '42501';
   end if;
 
