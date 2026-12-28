@@ -23,6 +23,8 @@ export default async function VideosPage() {
       .limit(60),
     supabase.rpc("get_visible_profiles"),
   ]);
+  const autoplayResult = user ? await supabase.from("user_preferences").select("autoplay_videos").eq("user_id",user.id).maybeSingle() : {data:null};
+  const autoplayVideos = autoplayResult.data?.autoplay_videos ?? true;
   const posts = (postsData ?? []) as VideoPost[];
   const profiles = (profilesData ?? []) as Profile[];
   const byId = new Map(profiles.map(profile => [profile.id, profile]));
@@ -37,7 +39,7 @@ export default async function VideosPage() {
           const author = byId.get(authorId);
           const media = post.media_url || post.media || "";
           return <article key={post.id} style={s.card}>
-            <video src={media} controls playsInline preload="metadata" style={s.video} />
+            <video src={media} controls playsInline preload="metadata" autoPlay={autoplayVideos} muted={autoplayVideos} style={s.video} />
             <div style={s.cardBody}><div style={s.author}><span style={s.avatar}>{nameOf(author).slice(0,1).toUpperCase()}</span><div><b>{nameOf(author)}</b><small>{author?.username ? "@"+author.username+" · " : ""}{new Date(post.created_at).toLocaleDateString("fr-FR")}</small></div></div>
               { (post.content || post.texte) && <p style={s.caption}>{post.content || post.texte}</p> }
               <div style={s.footer}><span>♥ {post.likes ?? 0}</span><Link href={"/#post-"+post.id}>Voir la publication →</Link></div>
