@@ -26,13 +26,13 @@
 - Utilisation du composant dans le fil, la page profil et la découverte.
 - Pagination du fil en pages de 20 publications; requêtes limitées à la page demandée.
 - Ajout des commandes de modification/suppression réservées à l’auteur sur le fil et son profil.
-- Ajout d’une migration préparée (non appliquée) : RPC de recherche de profils visibles et paginée, suppression de publication avec vérification de propriété, limites anti-spam côté PostgreSQL, notifications automatiques pour les abonnements/likes/commentaires, suppression contrôlée des médias privés et index de support.
-- Ajout d’un fichier de tests SQL d’existence des fonctions, triggers et politique Storage; ces tests doivent encore être exécutés sur une base locale isolée.
+- Ajout d’une migration préparée (non appliquée) : RPC de recherche de profils visibles et paginée, suppression de publication avec vérification de propriété, limites anti-spam côté PostgreSQL, notifications automatiques pour les abonnements/likes/commentaires/messages et mentions @ dans les publications, commentaires et messages, suppression contrôlée des médias privés et index de support.
+- Ajout de tests SQL sur PostgreSQL 17 jetable couvrant les RPC, les quotas, la pagination, la propriété de suppression, la politique Storage et les notifications sociales, messages et mentions.
 
 ### Vérifications et limites
 - Les changements sont isolés dans la PR brouillon #83.
 - La CI GitHub sur c503a576 a réussi : lint et build complets. Le job de déploiement a été ignoré pour la PR.
-- Le test PostgreSQL isolé sur c503a576 a réussi : migration appliquée et tests SQL validés.
+- Le test PostgreSQL isolé sur c503a576 a réussi. Après ajout des notifications de messages et de mentions, le test PostgreSQL 17 isolé a de nouveau réussi sur le commit `3de57b4c0957acb1aba802a516faccd19c5963d6` (workflow `52405585554`).
 - La première tentative `supabase db reset` a révélé que les migrations historiques du dépôt ne constituent pas un schéma initial complet : la première migration suppose que le schéma `private` existe déjà. Cette limite préexistante empêche de rejouer toute la base à partir de zéro.
 - Un workflow PostgreSQL 17 isolé teste la nouvelle migration sociale sur un schéma de contrat minimal, sans données réelles. Il vérifie les RPC, la pagination, les quotas, les notifications, la propriété de suppression et la politique Storage; tous ces tests ont réussi sur le commit applicatif c503a576.
 - Aucun SQL ni migration n'a été appliqué au projet Supabase.
@@ -42,15 +42,11 @@
 - Les types de médias du formulaire ont été alignés sur la liste MIME réellement autorisée par le bucket privé (JPG/PNG/WebP/GIF/MP4/WebM).
 
 ### Travaux restants avant un noyau social complet
-1. Tester les RPC et triggers de la migration sur une base locale jetable; vérifier notamment les limites par compte et la création de notifications.
-2. Compléter les tests d’accès RLS multi-comptes et les scénarios de suppression de médias.
-3. Vérifier les notifications de mentions et de messages, non couvertes par les triggers sociaux de cette tranche.
-4. Étendre les quotas et ajouter une protection contre les doublons/replays, puis ajuster les seuils après observation.
-5. Ajouter une classification automatisée du contenu avec explications, revue humaine et procédure d'appel; ne pas masquer automatiquement sur la seule base de mots-clés.
-6. Ajouter les notifications de mentions et de messages, en complément des événements sociaux désormais couverts.
-7. Activer la protection Supabase contre les mots de passe compromis après validation des parcours Auth.
-8. Examiner les index dupliqués et les clés étrangères sans index; ne supprimer aucun index sans vérifier les contraintes et requêtes dépendantes.
-9. Configurer Sentry si le propriétaire fournit un DSN et confirme un service gratuit compatible avec la politique de confidentialité.
-10. Configurer les deux secrets de sauvegarde, lancer le premier backup et réaliser un exercice de restauration hors production; les objets Storage et Auth nécessitent une stratégie complémentaire.
-11. Tester les politiques RLS par scénarios multi-comptes, notamment visibilité privée, blocages et médias.
-12. Ajouter tests automatisés des parcours Auth, relations, signalements, modération et pagination.
+1. Compléter les tests d’accès RLS multi-comptes sur un environnement fidèle au schéma complet; les tests actuels portent sur un schéma de contrat isolé.
+2. Étendre les quotas et ajouter une protection contre les doublons/replays, puis ajuster les seuils après observation réelle.
+3. Ajouter une classification automatisée du contenu avec explications, revue humaine et procédure d'appel; ne pas masquer automatiquement sur la seule base de mots-clés.
+4. Activer la protection Supabase contre les mots de passe compromis après validation des parcours Auth.
+5. Examiner les index dupliqués et les clés étrangères sans index; ne supprimer aucun index sans vérifier les contraintes et requêtes dépendantes.
+6. Configurer Sentry si le propriétaire fournit un DSN et confirme un service gratuit compatible avec la politique de confidentialité.
+7. Configurer les deux secrets de sauvegarde, lancer le premier backup et réaliser un exercice de restauration hors production; les objets Storage et Auth nécessitent une stratégie complémentaire.
+8. Ajouter tests automatisés des parcours Auth, relations, signalements et modération.
