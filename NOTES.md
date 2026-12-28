@@ -43,7 +43,7 @@ Mettre à jour ce fichier à chaque modification significative.
 - Ajout de l'environnement Wrangler `preview` avec nom de Worker distinct `sanko-preview`.
 - Ajout du job `deploy-preview`, limité au déclenchement manuel hors `main`, avec quatre secrets dédiés et vérification HTTP de l'URL de préproduction.
 - Le job de production conserve le Worker `sanko` et son URL officielle inchangés.
-- Le contrôle Next.js de la PR #82 est en cours au moment de cette note; le workflow historique `Protection Sanko` a réussi mais vérifie l'application HTML legacy, pas le build Next.js.
+- Le workflow Next.js de la PR #82 a depuis été confirmé réussi sur le commit `501a193cc348b83297cc4ebd18b7cade0edfb061`; le workflow historique `Protection Sanko` vérifie séparément l'application HTML legacy.
 - La lecture de l'API de protection de branche renvoie 403 « Resource not accessible by integration » et aucun outil de modification des règles GitHub n'est disponible dans la connexion actuelle. La protection de `main` n'est donc pas activée par cette étape.
 
 ## Prochaines étapes
@@ -63,4 +63,20 @@ Mettre à jour ce fichier à chaque modification significative.
 - Les workflows `Protection Sanko` (contrôles HTML/JS legacy) et `Validate Android release workflows` ont également réussi.
 - Les jobs de publication preview et production ont été ignorés, conformément aux conditions : aucun déploiement Cloudflare n'a été exécuté par la PR.
 - Le projet Supabase de production est toujours `ACTIVE_HEALTHY`; aucune branche Supabase de développement n'existe. Aucune branche n'a été créée car la disponibilité/coût d'un environnement de test n'a pas encore été confirmée.
-- L'API GitHub en lecture seule ne permet pas d'administrer les règles de branche ni les secrets. Une connexion interactive GitHub est demandée pour terminer la protection de `main` et vérifier/configurer les secrets sans les afficher.
+- La connexion GitHub permet ici la lecture du dépôt et les commits/PR, mais l'API de protection de branche renvoie 403. Aucun accès de lecture des secrets n'est disponible ; leur présence ne peut donc pas être confirmée depuis cette intégration.
+
+
+### 2026-12-28 — Vérification finale des contrôles et préparation du rollback
+
+- Sur le dernier commit de la PR #82 (`501a193cc348b83297cc4ebd18b7cade0edfb061`), le run GitHub Actions `52400651594` est terminé avec succès : le job `Vérifications web (lint + build)` et ses étapes installation, lint et build sont tous réussis.
+- Sur ce même commit, les workflows `Protection Sanko` (run `52400651570`) et `Validate Android release workflows` (run `52400651588`) sont également réussis.
+- Les jobs `Publier la préproduction Cloudflare` et `Publier sur Cloudflare Workers` sont `skipped` sur le run de PR, conformément aux conditions. Aucun déploiement n'a été déclenché.
+- La PR #82 reste ouverte, en brouillon, non fusionnée et mergeable. Le diff porte sur le workflow web, `wrangler.jsonc` et ce fichier de notes.
+- Le workflow de sauvegarde chiffrée exige `SUPABASE_DB_URL` et `SANKO_BACKUP_PASSPHRASE` (minimum 32 caractères), exporte les rôles et les schémas/données `public,private`, chiffre l'archive en AES-256 et conserve l'artefact 30 jours. Il exclut les schémas gérés Auth/Storage et les octets des objets Storage.
+- L'exécution réelle du workflow de sauvegarde, la présence des secrets et l'exercice de restauration n'ont pas pu être vérifiés. Aucun artefact de sauvegarde ne doit être considéré comme disponible tant qu'un run réussi et son artefact chiffré ne sont pas confirmés.
+- Le projet Supabase de production reste actif ; aucune branche de développement n'est listée. Aucune branche n'a été créée afin d'éviter toute dépense non autorisée.
+- Sentry n'est pas installé. La recherche de compatibilité a identifié une entrée dédiée `@sentry/nextjs/cloudflare` pour le Worker OpenNext dans les versions récentes du SDK ; l'intégration doit être réalisée sur la préproduction et validée avant toute publication. Le DSN et les jetons de téléversement de source maps ne doivent jamais être inscrits dans Git.
+- Procédure de retour arrière du Worker de production : dans Cloudflare Dashboard, ouvrir Workers & Pages > `sanko` > Deployments, identifier la version stable précédente et choisir Rollback. Équivalent CLI après vérification explicite de l'ID de version : `npx wrangler rollback <VERSION_ID> --name sanko`. Cette opération publie immédiatement la version choisie à 100 % du trafic ; elle ne restaure pas les changements de données ni les ressources externes. Vérifier ensuite l'URL officielle et les parcours critiques. Cloudflare limite le rollback aux 100 versions les plus récentes et la conservation habituelle est de 30 jours.
+- Avant tout rollback, vérifier la compatibilité du code ancien avec le schéma de données actuel ; ne jamais effectuer de restauration SQL de production dans le cadre d'un rollback applicatif.
+- La protection de `main` n'est toujours pas activée et aucun ruleset n'a été confirmé. La connexion GitHub utilisée ne donne pas les droits d'administration nécessaires ; l'exiger manuellement dans GitHub reste un blocage.
+- Aucun secret, donnée Supabase, URL officielle, Worker de production ou déploiement de production n'a été modifié pendant cette vérification.
