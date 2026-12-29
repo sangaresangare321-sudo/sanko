@@ -32,7 +32,6 @@ export default async function VideosPage() {
 
   return <main style={s.page}>
     <div style={s.wrap}>
-      <nav style={s.nav}><Link href="/">← Accueil</Link><Link href="/marche">SANKO Marché</Link>{user ? <Link href="/publier">Publier une vidéo</Link> : <Link href="/connexion">Se connecter</Link>}</nav>
       <header style={s.hero}><span style={s.eyebrow}>SANKO · VIDÉOS</span><h1>Les histoires en mouvement.</h1><p>Découvre les vidéos partagées par la communauté SANKO.</p></header>
       {posts.length === 0 ? <section style={s.empty}><div style={{fontSize:42}}>▶</div><h2>Le fil vidéo commence ici</h2><p>Les vidéos publiées sur SANKO apparaîtront dans cet espace.</p><Link href={user ? "/publier" : "/connexion"} style={s.button}> {user ? "Partager une vidéo" : "Rejoindre SANKO"} </Link></section> :
         <section style={s.grid}>{posts.map(post => {
