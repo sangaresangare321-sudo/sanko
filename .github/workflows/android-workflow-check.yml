@@ -7,10 +7,12 @@ on:
       - ".github/workflows/build-aab.yml"
       - ".github/workflows/android-workflow-check.yml"
       - ".github/workflows/web-check.yml"
+      - ".github/workflows/**"
   push:
     branches: [main]
     paths:
       - ".github/workflows/build-apk.yml"
+      - ".github/workflows/**"
       - ".github/workflows/build-aab.yml"
       - ".github/workflows/android-workflow-check.yml"
   workflow_dispatch:
