@@ -55,3 +55,7 @@ La revue des signalements doit être effectuée chaque jour et les signalements 
 - **Plainte de cybercriminalité :** PLCC (rattachée à l’ANSSI) : +225 27 22 48 97 77 ou numéro vert 100. Référence institutionnelle : https://anssi.gouv.ci/. Vérifier les coordonnées sur le site officiel avant toute procédure.
 
 Lors d’un signalement interne, restreindre immédiatement l’accès au contenu, conserver uniquement les métadonnées et journaux nécessaires (URL, identifiants, horodatage, référence de signalement), éviter toute duplication du fichier illicite, et escalader au responsable sécurité des enfants puis à l’autorité compétente selon la procédure validée.
+
+
+## Protection anti-abus du formulaire externe de suppression
+Le formulaire externe utilise un champ honeypot et une limitation de 24 h par adresse e-mail pour éviter les demandes répétées. La réponse HTTP est uniformisée afin de ne pas révéler si une adresse a déjà une demande en attente. Il n’existe pas encore de limitation robuste par adresse IP ni de CAPTCHA/Turnstile ; la file doit donc être surveillée et les demandes vérifiées avant toute suppression. Ne jamais supprimer un compte sur la seule base d’une demande non vérifiée.
