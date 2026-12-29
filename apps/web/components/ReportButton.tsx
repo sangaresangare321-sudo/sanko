@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 const reasons = [
+  "Exploitation sexuelle ou mise en danger d’un mineur (CSAE/CSAM)",
   "Harcèlement ou intimidation",
   "Discours haineux",
   "Violence ou menace",
