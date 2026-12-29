@@ -11,6 +11,7 @@ export default function EditProfilePage() {
   const [username,setUsername]=useState("");
   const [bio,setBio]=useState("");
   const [city,setCity]=useState("");
+  const [avatarFile,setAvatarFile]=useState<File|null>(null);
   const [message,setMessage]=useState("");
   const [loading,setLoading]=useState(false);
 
@@ -30,7 +31,18 @@ export default function EditProfilePage() {
       if(!user) throw new Error("Vous devez être connecté.");
       const cleanUsername=username.trim().toLowerCase();
       if(!/^[a-z0-9._]{3,30}$/.test(cleanUsername)) throw new Error("Nom d’utilisateur invalide : 3 à 30 lettres, chiffres, points ou soulignements.");
-      const {error}=await supabase.from("profiles").update({full_name:fullName.trim(),username:cleanUsername,bio:bio.trim(),ville:city.trim()}).eq("id",user.id);
+      let photoPath: string | null = null;
+      if(avatarFile){
+        const allowed = new Set(["image/jpeg","image/png","image/webp"]);
+        if(!allowed.has(avatarFile.type)) throw new Error("La photo doit être au format JPG, PNG ou WebP.");
+        if(avatarFile.size > 10 * 1024 * 1024) throw new Error("La photo dépasse la limite de 10 Mo.");
+        const extension = avatarFile.type.split("/")[1].replace("jpeg","jpg");
+        photoPath = `${user.id}/profiles/${crypto.randomUUID()}.${extension}`;
+        const {error:uploadError}=await supabase.storage.from("media").upload(photoPath,avatarFile,{cacheControl:"3600",contentType:avatarFile.type,upsert:false});
+        if(uploadError) throw uploadError;
+      }
+      const update = {full_name:fullName.trim(),username:cleanUsername,bio:bio.trim(),ville:city.trim(),...(photoPath?{photo:photoPath,avatar_url:photoPath}:{})};
+      const {error}=await supabase.from("profiles").update(update).eq("id",user.id);
       if(error) throw error;
       setMessage("Votre profil a été mis à jour.");
       router.refresh();
@@ -41,6 +53,7 @@ export default function EditProfilePage() {
   return <main style={s.page}><section style={s.panel}>
     <Link href="/" style={s.back}>← Retour à Sanko</Link><p style={s.eyebrow}>VOTRE IDENTITÉ</p><h1 style={s.heading}>Modifier mon profil</h1>
     <form onSubmit={save} style={s.form}>
+      <label style={s.label}>Photo de profil (JPG, PNG ou WebP · 10 Mo maximum)<input style={s.input} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setAvatarFile(e.target.files?.[0]??null)}/>{avatarFile&&<small style={{color:"#84958b"}}>{avatarFile.name}</small>}</label>
       <label style={s.label}>Nom complet<input style={s.input} value={fullName} onChange={e=>setFullName(e.target.value)} maxLength={80}/></label>
       <label style={s.label}>Nom d’utilisateur<input style={s.input} value={username} onChange={e=>setUsername(e.target.value)} minLength={3} maxLength={30}/></label>
       <label style={s.label}>Ville<input style={s.input} value={city} onChange={e=>setCity(e.target.value)} maxLength={80}/></label>

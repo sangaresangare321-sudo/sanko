@@ -17,6 +17,7 @@ export default function PostComposer({ ownName }: { ownName: string }) {
   const [message, setMessage] = useState("");
   const [activeMention, setActiveMention] = useState("");
   const [mediaUrl, setMediaUrl] = useState("");
+  const [mediaFile, setMediaFile] = useState<File | null>(null);
 
   const suggestions = useMemo(() => {
     const q = activeMention.toLocaleLowerCase("fr");
@@ -26,11 +27,21 @@ export default function PostComposer({ ownName }: { ownName: string }) {
 
   useEffect(() => {
     let cancelled = false;
+    const term = activeMention.trim();
+    if (!term) {
+      setProfiles([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     const supabase = createClient();
     void (async () => {
       try {
-        const { data, error } = await supabase.rpc("get_visible_profiles");
+        const { data, error } = await supabase.rpc("search_visible_profiles", {
+          search_text: term,
+          result_limit: 6,
+          result_offset: 0,
+        });
         if (error) throw error;
         if (!cancelled) setProfiles((data || []) as Profile[]);
       } catch {
@@ -40,7 +51,7 @@ export default function PostComposer({ ownName }: { ownName: string }) {
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [activeMention]);
 
   function updateText(value: string) {
     setContent(value);
@@ -75,14 +86,31 @@ export default function PostComposer({ ownName }: { ownName: string }) {
       if (authError || !user) throw new Error("Connectez-vous pour publier.");
       const value = content.trim();
       const link = mediaUrl.trim();
-      if (!value && !link) throw new Error("Ajoutez un texte ou un lien.");
+      if (!value && !link && !mediaFile) throw new Error("Ajoutez un texte, un lien ou un média.");
       if (link && !/^https:\/\//i.test(link)) throw new Error("Le lien doit commencer par https://.");
       const publishedText = [value, link].filter(Boolean).join("\n");
+      let uploadedPath: string | null = null;
+      let uploadedType: "image" | "video" | null = null;
+      if (mediaFile) {
+        const allowedTypes = new Set(["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm"]);
+        if (!allowedTypes.has(mediaFile.type)) throw new Error("Format non pris en charge. Utilisez JPG, PNG, WebP, GIF, MP4 ou WebM.");
+        if (mediaFile.size > 50 * 1024 * 1024) throw new Error("Le fichier dépasse la limite de 50 Mo.");
+        const extension = mediaFile.type.split("/")[1].replace("jpeg","jpg");
+        uploadedPath = `${user.id}/posts/${crypto.randomUUID()}.${extension}`;
+        uploadedType = mediaFile.type.startsWith("video/") ? "video" : "image";
+        const { error: uploadError } = await supabase.storage.from("media").upload(uploadedPath, mediaFile, {
+          cacheControl: "3600", contentType: mediaFile.type, upsert: false,
+        });
+        if (uploadError) throw uploadError;
+      }
       const { error } = await supabase.from("posts").insert({
         author_id: user.id, user_id: user.id, content: publishedText, texte: publishedText,
-        media_url: null, media: null, media_type: null, type_media: null,
+        media_url: uploadedPath, media: uploadedPath, media_type: uploadedType, type_media: uploadedType,
       });
-      if (error) throw error;
+      if (error) {
+        if (uploadedPath) await supabase.storage.from("media").remove([uploadedPath]);
+        throw error;
+      }
       router.replace("/"); router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Publication impossible. Réessayez.");
@@ -104,7 +132,11 @@ export default function PostComposer({ ownName }: { ownName: string }) {
         </button>)}
         {!loading && suggestions.length === 0 && <small style={{color:"#9aa89f"}}>Aucun profil trouvé. Vérifiez le pseudo ou partagez le lien de la page.</small>}
       </div>}
-      <label style={s.label}>Lien externe ou média (facultatif)
+      <label style={s.label}>Photo ou vidéo (facultatif)
+        <input style={s.input} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" onChange={e => setMediaFile(e.target.files?.[0] ?? null)} />
+        <small style={{color:"#84958b"}}>JPG, PNG, WebP, GIF, MP4 ou WebM · 50 Mo maximum{mediaFile ? ` · ${mediaFile.name}` : ""}</small>
+      </label>
+      <label style={s.label}>Lien externe (facultatif)
         <input style={s.input} type="url" value={mediaUrl} onChange={e => setMediaUrl(e.target.value)} placeholder="https://exemple.com/page-ou-entreprise" />
       </label>
       {mediaUrl && <a href={mediaUrl} target="_blank" rel="noopener noreferrer nofollow" style={s.preview}>↗ Ouvrir le lien partagé</a>}

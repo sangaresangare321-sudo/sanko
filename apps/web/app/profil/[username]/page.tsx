@@ -5,6 +5,8 @@ import FollowButton from "@/components/FollowButton";
 import ReportButton from "@/components/ReportButton";
 import BlockButton from "@/components/BlockButton";
 import RichText from "@/components/RichText";
+import MediaAttachment from "@/components/MediaAttachment";
+import PostManagement from "@/components/PostManagement";
 
 type ProfilePost = { id: string; content: string | null; texte: string | null; media_url: string | null; media: string | null; media_type: string | null; type_media: string | null; created_at: string; likes: number | null };
 
@@ -42,7 +44,7 @@ export default async function ProfilePage({params}:{params:Promise<{username:str
         <div style={{height:130,background:"linear-gradient(120deg,#14583b,#10251b 55%,#1e382b)"}}/>
         <div style={{padding:"0 28px 28px"}}>
           <div style={{marginTop:-38,width:82,height:82,borderRadius:24,border:"4px solid #101914",background:"#1b3d2d",display:"grid",placeItems:"center",fontSize:25,fontWeight:800,overflow:"hidden"}}>
-            {avatar?<img src={avatar} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:initials}
+            {avatar?<MediaAttachment path={avatar} mediaType="image" alt="Photo de profil" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:initials}
           </div>
           <h1 style={{margin:"14px 0 4px",fontSize:30}}>{name}</h1>
           <p style={{margin:"0 0 12px",color:"#8fa096"}}>@{profile.username || "membre"}</p>
@@ -60,7 +62,8 @@ export default async function ProfilePage({params}:{params:Promise<{username:str
       <h2 style={{marginTop:30}}>Publications</h2>
       {((posts??[]) as ProfilePost[]).length===0?<p style={{color:"#91a198"}}>Aucune publication visible pour le moment.</p>:((posts??[]) as ProfilePost[]).map((post)=><article key={post.id} style={{padding:20,marginTop:14,border:"1px solid #263c32",borderRadius:16,background:"#101914"}}>
         {(post.content||post.texte)&&<p style={{lineHeight:1.6}}><RichText text={post.content||post.texte||""} /></p>}
-        {(post.media_url||post.media)&&((post.media_type||post.type_media)==="video"?<video controls src={(post.media_url||post.media)||undefined} style={{width:"100%",maxHeight:500,borderRadius:12}}/>:<img src={(post.media_url||post.media)||undefined} alt="Publication" style={{width:"100%",maxHeight:500,objectFit:"contain",borderRadius:12}}/>)}
+        {(post.media_url||post.media)&&<MediaAttachment path={(post.media_url||post.media)!} mediaType={post.media_type||post.type_media} alt="Publication" style={{width:"100%",maxHeight:500,objectFit:"contain",borderRadius:12}} />}
+        <PostManagement postId={post.id} content={post.content||post.texte||""} mediaPath={post.media_url||post.media} isOwner={user?.id===profile.id} />
         <small style={{color:"#8fa096"}}>{new Date(post.created_at).toLocaleString("fr-FR")} · ♥ {post.likes??0}</small>
       </article>)}
     </div>
