@@ -74,7 +74,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
-          trap 'rm -f "$GITHUB_WORKSPACE/sanko.keystore"' EXIT
+          trap 'rm -f "$GITHUB_WORKSPACE/sanko.keystore" "$GITHUB_WORKSPACE/.signing_alias"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > sanko.keystore
           test -s sanko.keystore
 
@@ -103,7 +103,6 @@ jobs:
 
       - name: Construire l'APK signé depuis main
         env:
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           VERSION_CODE: ${{ github.run_id }}
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
@@ -111,14 +110,33 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PYEOF'
-          import json, os, subprocess
+          import json, os, re, subprocess, sys
           key = os.path.join(os.environ["GITHUB_WORKSPACE"], "sanko.keystore")
-          result = subprocess.check_output([
-              "keytool", "-list", "-v", "-keystore", key,
-              "-alias", os.environ["KEY_ALIAS"],
-              "-storepass:env", "KEY_STORE_PASSWORD"
-          ], text=True, stderr=subprocess.STDOUT)
-          fingerprint = next(line.split("SHA256:", 1)[1].strip() for line in result.splitlines() if "SHA256:" in line)
+          try:
+              output = subprocess.check_output([
+                  "keytool", "-list", "-v", "-keystore", key,
+                  "-storepass:env", "KEY_STORE_PASSWORD"
+              ], text=True, stderr=subprocess.STDOUT)
+          except subprocess.CalledProcessError as exc:
+              detail = exc.output or ""
+              if "password was incorrect" in detail.lower() or "keystore was tampered" in detail.lower():
+                  print("::error::Le secret KEY_STORE_PASSWORD ne permet pas d'ouvrir le keystore. Vérifier ce secret dans GitHub Actions; sa valeur n'est pas affichée.")
+              else:
+                  print("::error::Lecture du keystore impossible. Détails sensibles masqués; vérifier le fichier de signature et sa configuration.")
+              sys.exit(1)
+          entries = re.split(r"(?m)^Alias name: ", output)
+          private_entries = []
+          for entry in entries[1:]:
+              alias = entry.splitlines()[0].strip()
+              fingerprints = [line.split("SHA256:", 1)[1].strip() for line in entry.splitlines() if "SHA256:" in line]
+              if "Entry type: PrivateKeyEntry" in entry and fingerprints:
+                  private_entries.append((alias, fingerprints[0]))
+          if len(private_entries) != 1:
+              print("::error::Le keystore doit contenir exactement une clé privée; aucune valeur sensible n'a été affichée.")
+              sys.exit(1)
+          signing_alias, fingerprint = private_entries[0]
+          with open(os.path.join(os.environ["GITHUB_WORKSPACE"], ".signing_alias"), "w", encoding="utf-8") as out:
+              out.write(signing_alias)
           host = "sanness.sangaresangare321-sudo.workers.dev"
           manifest = {
               "packageId": "io.github.sangaresangare321_sudo.sanko",
@@ -137,7 +155,7 @@ jobs:
               "iconUrl": "https://sanness.sangaresangare321-sudo.workers.dev/icon-512.png",
               "maskableIconUrl": "https://sanness.sangaresangare321-sudo.workers.dev/icon-512.png",
               "splashScreenFadeOutDuration": 300,
-              "signingKey": {"path": key, "alias": os.environ["KEY_ALIAS"]},
+              "signingKey": {"path": key, "alias": signing_alias},
               "appVersion": os.environ["RELEASE_VERSION"],
               "appVersionCode": int(os.environ["VERSION_CODE"]),
               "shortcuts": [],
@@ -167,7 +185,8 @@ jobs:
           cd twa
           bubblewrap update --skipVersionUpgrade
           bubblewrap fingerprint generateAssetLinks
-          bubblewrap build --signingKeyPath="../sanko.keystore" --signingKeyAlias="$KEY_ALIAS"
+          SIGNING_ALIAS="$(cat ../.signing_alias)"
+          bubblewrap build --signingKeyPath="../sanko.keystore" --signingKeyAlias="$SIGNING_ALIAS"
           test -s app-release-signed.apk
           test -s app-release-bundle.aab
           test -s assetlinks.json
