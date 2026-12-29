@@ -23,7 +23,6 @@ type Post = {
   created_at: string; auteur: string | null; nom: string | null;
   avatar: string | null; likes: number | null;
 };
-type Story = { id: string; author_id: string; media_url: string; media_type: string; created_at: string };
 
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]?.toUpperCase()).join("") || "S";
@@ -46,9 +45,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
   const subscriptionsOnly = fil === "abonnements";
   const personalized = fil === "pour-vous";
   const supabase=await createClient();
-  const [{data:{user}},storiesResult,profilesResult]=await Promise.all([
+  const [{data:{user}},profilesResult]=await Promise.all([
     supabase.auth.getUser(),
-    supabase.from("stories").select("id,author_id,media_url,media_type,created_at").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(30),
     supabase.rpc("get_visible_profiles"),
   ]);
 
@@ -90,14 +88,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
   const commentIds=comments.map(comment=>comment.id);
   const commentReactionsResult=commentIds.length ? await supabase.from("comment_reactions").select("comment_id,user_id,reaction").in("comment_id",commentIds) : {data:[],error:null};
   const commentReactions=(commentReactionsResult.data ?? []) as {comment_id:string;user_id:string;reaction:string}[];
-  const stories=(storiesResult.data ?? []) as Story[];
   const ownProfile=user ? await supabase.from("profiles").select("id,username,full_name,avatar_url,bio,nom,prenom,photo,ville").eq("id",user.id).maybeSingle() : {data:null};
   const me=(ownProfile.data as Profile | null) ?? (user ? byId.get(user.id) : undefined);
   const ownName=displayName(me,user?.email?.split("@")[0]);
   const {count:unreadNotifications}=user ? await supabase.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).eq("lu",false) : {count:0};
   const hasNextPage = (postsResult.count ?? allPosts.length) > page * pageSize;
-  const seenStoryAuthors=new Set<string>();
-  const visibleStories=stories.filter(story=>{if(seenStoryAuthors.has(story.author_id)) return false;seenStoryAuthors.add(story.author_id);return true;});
 
   return <main className="shell">
     <aside className="sidebar">
@@ -120,11 +115,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
 
     <section className="main-column" id="feed">
       <header className="topbar"><div><span className="eyebrow">YOUR WORLD, YOUR PEOPLE</span><h1>Accueil <span className="live-dot" /></h1></div><div style={{display:"flex",alignItems:"center",gap:12}}>{user ? <form action="/auth/signout" method="post"><button className="icon-button" style={{fontSize:12,width:"auto",padding:"0 12px"}}>Déconnexion</button></form> : <><Link href="/connexion" style={{color:"#dce5df",textDecoration:"none",fontSize:13,fontWeight:700}}>Connexion</Link><Link href="/inscription" style={{background:"#20d58a",color:"#062014",padding:"10px 14px",borderRadius:10,textDecoration:"none",fontSize:13,fontWeight:800}}>Créer un compte</Link></>}</div></header>
-      <div className="stories-card"><div className="section-heading"><b>Stories</b><span className="feed-note">Lecture bientôt disponible</span></div><div className="stories">
-        
-        {visibleStories.map(story=>{const author=byId.get(story.author_id);const name=displayName(author);return <div className="story" key={story.id}><div className="story-ring"><div className="story-avatar">{initials(name)}</div></div><small>{name}</small></div>;})}
-        {!user && visibleStories.length===0 && <p style={{color:"#87958c",fontSize:13}}>Connectez-vous pour partager vos stories.</p>}
-      </div></div>
       <div className="composer"><div className="avatar">{initials(ownName)}</div><div className="composer-content"><p className="composer-prompt">{user ? "Quoi de neuf dans votre monde ?" : "Connectez-vous pour publier"}</p><div className="composer-actions"><span className="composer-hint">Partagez une idée, une photo ou une vidéo.</span>{user ? <Link className="post-button" href="/publier">Créer un post <span>↗</span></Link> : <Link className="post-button" href="/connexion">Se connecter <span>↗</span></Link>}</div></div></div>
       <div className="feed-heading"><div><span className="eyebrow">VOTRE ESPACE</span><h2>Votre fil</h2></div><span className="feed-note">{subscriptionsOnly ? "Publications des membres suivis" : personalized ? "Abonnements en priorité, puis publications récentes" : "Les publications les plus récentes"}</span></div>
       <nav aria-label="Choisir le fil" style={{display:"flex",gap:8,margin:"0 0 18px",flexWrap:"wrap"}}>
