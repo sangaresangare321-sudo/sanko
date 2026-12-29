@@ -39,7 +39,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
-          trap 'rm -f "$GITHUB_WORKSPACE/sanko.keystore"' EXIT
+          umask 077
           printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > sanko.keystore
           test -s sanko.keystore
 
@@ -75,6 +75,7 @@ jobs:
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          trap 'rm -f "$GITHUB_WORKSPACE/sanko.keystore"' EXIT
           python3 - <<'PYEOF'
           import json, os, re, subprocess, sys
           key = os.path.join(os.environ["GITHUB_WORKSPACE"], "sanko.keystore")
@@ -85,7 +86,9 @@ jobs:
               ], text=True, stderr=subprocess.STDOUT)
           except subprocess.CalledProcessError as exc:
               detail = exc.output or ""
-              if "password was incorrect" in detail.lower() or "keystore was tampered" in detail.lower():
+              if "does not exist" in detail.lower() or "nosuchfileexception" in detail.lower():
+                  print("::error::Le fichier de keystore est absent au moment de la construction. Vérifier son cycle de vie entre les étapes.")
+              elif "password was incorrect" in detail.lower() or "keystore was tampered" in detail.lower():
                   print("::error::Le mot de passe du keystore est refusé. Vérifier le secret KEY_STORE_PASSWORD dans GitHub Actions; sa valeur n'est pas affichée.")
               else:
                   print("::error::Impossible de lire le keystore avec keytool. Détails sensibles masqués; vérifier le keystore et sa configuration.")
