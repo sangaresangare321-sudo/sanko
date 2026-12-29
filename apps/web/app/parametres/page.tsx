@@ -13,7 +13,6 @@ const groups = [
     ["Préférences des notifications","Messages, commentaires, mentions, réactions et abonnés.","/parametres/preferences#notifications"],
     ["Centre de notifications","Consultez et gérez vos alertes.","/notifications"],
     ["Messages","Accédez à vos conversations privées.","/messages"],
-    ["Communautés","Retrouvez vos communautés.","/communautes"],
     ["Publications enregistrées","Retrouvez vos contenus sauvegardés.","/enregistres"]
   ]},
   { title:"Personnalisation et confidentialité", description:"Adaptez l’apparence et contrôlez la visibilité de vos informations.", items:[
@@ -25,7 +24,6 @@ const groups = [
   { title:"Découvrir SANKO", description:"Accédez aux fonctionnalités de la plateforme.", items:[
     ["Découvrir","Explorez les profils et contenus.","/decouvrir"],
     ["SANKO Vidéos","Accédez à l’espace vidéo.","/videos"],
-    ["SANKO Marché","Consultez les annonces.","/marche"],
     ["Publier","Partagez un texte, une photo ou une vidéo.","/publier"]
   ]},
   { title:"Aide et informations", description:"Obtenez de l’aide et consultez les règles de la plateforme.", items:[
