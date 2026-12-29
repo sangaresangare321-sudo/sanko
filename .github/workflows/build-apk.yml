@@ -1,4 +1,4 @@
-name: Build SANKO APK
+name: Build SANNESS APK
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: sanko-android-official-release
+  group: sanness-android-official-release
   cancel-in-progress: false
 
 jobs:
@@ -119,12 +119,12 @@ jobs:
               "-storepass:env", "KEY_STORE_PASSWORD"
           ], text=True, stderr=subprocess.STDOUT)
           fingerprint = next(line.split("SHA256:", 1)[1].strip() for line in result.splitlines() if "SHA256:" in line)
-          host = "sanko.sangaresangare321-sudo.workers.dev"
+          host = "sanness.sangaresangare321-sudo.workers.dev"
           manifest = {
               "packageId": "io.github.sangaresangare321_sudo.sanko",
               "host": host,
-              "name": "SANKO",
-              "launcherName": "SANKO",
+              "name": "SANNESS",
+              "launcherName": "SANNESS",
               "display": "standalone",
               "themeColor": "#000000",
               "navigationColor": "#000000",
@@ -134,8 +134,8 @@ jobs:
               "backgroundColor": "#000000",
               "enableNotifications": False,
               "startUrl": "/",
-              "iconUrl": "https://sangaresangare321-sudo.github.io/sanko/icon-512.png",
-              "maskableIconUrl": "https://sangaresangare321-sudo.github.io/sanko/icon-512.png",
+              "iconUrl": "https://sanness.sangaresangare321-sudo.workers.dev/icon-512.png",
+              "maskableIconUrl": "https://sanness.sangaresangare321-sudo.workers.dev/icon-512.png",
               "splashScreenFadeOutDuration": 300,
               "signingKey": {"path": key, "alias": os.environ["KEY_ALIAS"]},
               "appVersion": os.environ["RELEASE_VERSION"],
@@ -152,7 +152,7 @@ jobs:
               "fullScopeUrl": f"https://{host}/",
               "minSdkVersion": 24,
               "orientation": "default",
-              "fingerprints": [{"name": "SANKO signing certificate", "value": fingerprint}],
+              "fingerprints": [{"name": "SANNESS signing certificate", "value": fingerprint}],
               "additionalTrustedOrigins": [],
               "retainedBundles": [],
               "protocolHandlers": [],
@@ -192,7 +192,7 @@ jobs:
       - name: Archiver les artefacts de contrôle
         uses: actions/upload-artifact@v7
         with:
-          name: sanko-android-${{ inputs.release_version }}-verification
+          name: sanness-android-${{ inputs.release_version }}-verification
           path: |
             twa/app-release-signed.apk
             twa/app-release-bundle.aab
@@ -210,7 +210,7 @@ jobs:
         run: |
           set -euo pipefail
           gh release create "v${RELEASE_VERSION}" app-release.apk \
-            --title "SANKO Android ${RELEASE_VERSION}" \
-            --notes "Version Android officielle de SANKO, compilée depuis main. Le site web reste servi par le serveur central SANKO." \
+            --title "SANNESS Android ${RELEASE_VERSION}" \
+            --notes "Version Android officielle de SANNESS, compilée depuis main. Le package Android et la signature historique sont conservés pour permettre la mise à jour des installations existantes." \
             --target main \
             --latest
