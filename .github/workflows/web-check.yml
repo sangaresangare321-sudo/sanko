@@ -26,6 +26,8 @@ jobs:
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_ci_placeholder
+      NEXT_PUBLIC_APP_VERSION: ${{ github.run_number }}
+      NEXT_PUBLIC_COMMIT_SHA: ${{ github.sha }}
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v7
@@ -60,6 +62,8 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      NEXT_PUBLIC_APP_VERSION: ${{ github.run_number }}
+      NEXT_PUBLIC_COMMIT_SHA: ${{ github.sha }}
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v7
@@ -94,9 +98,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Construire et publier la version validée
         run: npm run deploy
-      - name: Vérifier la version en production
-        run: |
-          curl --fail --silent --show-error --location --retry 10 --retry-delay 3 --retry-connrefused \
-            https://sanko.sangaresangare321-sudo.workers.dev/ \
-            --output /tmp/sanko-production.html
-          grep -qi "Sanko" /tmp/sanko-production.html
+      - name: Vérifier les parcours publics après déploiement
+        env:
+          SANKO_BASE_URL: https://sanko.sangaresangare321-sudo.workers.dev
+          SANKO_REQUIRE_VERSION: "true"
+        run: npm run test:smoke
