@@ -2,9 +2,12 @@
 begin;
 
 insert into auth.users(id,raw_user_meta_data) values
- ('00000000-0000-0000-0000-000000000301','{}'::jsonb),
+ ('00000000-0000-0000-0000-000000000301','{"age_confirmed":true}'::jsonb),
  ('00000000-0000-0000-0000-000000000302','{"age_confirmed":true}'::jsonb),
- ('00000000-0000-0000-0000-000000000303','{"age_confirmed":"true"}'::jsonb);
+ ('00000000-0000-0000-0000-000000000303','{"age_confirmed":true}'::jsonb);
+-- Simulate historical metadata states after account creation, without bypassing the signup trigger.
+update auth.users set raw_user_meta_data='{}'::jsonb where id='00000000-0000-0000-0000-000000000301';
+update auth.users set raw_user_meta_data='{"age_confirmed":"true"}'::jsonb where id='00000000-0000-0000-0000-000000000303';
 insert into public.profiles(id,username,full_name) values
  ('00000000-0000-0000-0000-000000000301','age-pending','Age pending'),
  ('00000000-0000-0000-0000-000000000302','age-confirmed','Age confirmed'),
