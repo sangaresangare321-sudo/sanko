@@ -39,7 +39,7 @@ jobs:
       PGDATABASE: postgres
     steps:
       - name: Récupérer le code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Installer le client PostgreSQL
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Préparer un schéma de test jetable
