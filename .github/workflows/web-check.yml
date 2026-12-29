@@ -13,8 +13,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: sanko-web-production
-  cancel-in-progress: false
+  # Pull-request validation must never cancel a queued production deployment.
+  group: ${{ github.event_name == 'pull_request' && format('sanko-web-pr-{0}', github.event.pull_request.number) || 'sanko-web-production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
