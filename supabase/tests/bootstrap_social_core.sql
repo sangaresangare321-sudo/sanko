@@ -101,6 +101,30 @@ create table public.user_preferences (
   notify_likes boolean not null default true, notify_follows boolean not null default true,
   notify_messages boolean not null default true, notify_mentions boolean not null default true
 );
+-- Minimal UGC fixtures with permissive policies, reproducing the production access shape.
+create table public.groupes (
+  id uuid primary key default gen_random_uuid(), nom text, description text, createur uuid
+);
+create table public.group_messages (
+  id uuid primary key default gen_random_uuid(), group_id uuid not null references public.groupes(id),
+  sender_id uuid not null, texte text not null, created_at timestamptz not null default now()
+);
+create table public.marketplace_listings (
+  id uuid primary key default gen_random_uuid(), seller_id uuid not null, title text not null,
+  description text not null, price_xof bigint not null, category text not null, city text not null,
+  status text not null default 'active', created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.groupes enable row level security;
+alter table public.group_messages enable row level security;
+alter table public.marketplace_listings enable row level security;
+create policy groupes_public_read on public.groupes for select to public using (true);
+create policy groupes_authenticated_insert on public.groupes for insert to authenticated with check (createur = auth.uid());
+create policy group_messages_authenticated_read on public.group_messages for select to authenticated using (true);
+create policy group_messages_authenticated_insert on public.group_messages for insert to authenticated with check (sender_id = auth.uid());
+create policy marketplace_public_read on public.marketplace_listings for select to anon, authenticated using (status = 'active');
+create policy marketplace_authenticated_insert on public.marketplace_listings for insert to authenticated with check (seller_id = auth.uid());
+
 create table storage.objects (
   id uuid primary key default gen_random_uuid(), bucket_id text not null, name text not null
 );
@@ -116,4 +140,4 @@ using (bucket_id = 'media' and private.can_read_media(name));
 grant usage on schema public, auth, storage to anon, authenticated;
 grant insert, select, update, delete on public.profiles, public.posts, public.likes,
   public.commentaires, public.comments, public.follows, public.messages, public.notifications,
-  public.user_preferences, storage.objects to authenticated;
+  public.user_preferences, public.groupes, public.group_messages, public.marketplace_listings, storage.objects to authenticated;
