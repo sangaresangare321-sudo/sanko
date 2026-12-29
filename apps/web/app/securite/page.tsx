@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 export default function SecurityPage() {
   const router = useRouter();
   const [factorId, setFactorId] = useState("");
+  const [factorStatus, setFactorStatus] = useState<"verified" | "unverified" | "">("");
   const [qrCode, setQrCode] = useState("");
   const [secret, setSecret] = useState("");
   const [code, setCode] = useState("");
@@ -21,8 +22,9 @@ export default function SecurityPage() {
     if (!user) { router.replace("/connexion"); return; }
     const { data, error } = await supabase.auth.mfa.listFactors();
     if (error) { setMessage(error.message); setLoading(false); return; }
-    const verified = data.totp.find(item => item.status === "verified");
-    setFactorId(verified?.id || "");
+    const existing = data.totp.find(item => item.status === "verified") || data.totp.find(item => item.status === "unverified");
+    setFactorId(existing?.id || "");
+    setFactorStatus(existing?.status === "verified" ? "verified" : existing ? "unverified" : "");
     setLoading(false);
   }
 
@@ -36,6 +38,7 @@ export default function SecurityPage() {
       const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "SANKO – Authenticator" });
       if (error) throw error;
       setFactorId(data.id);
+      setFactorStatus("unverified");
       setQrCode(data.totp.qr_code);
       setSecret(data.totp.secret);
       setMessage("Scannez le QR code avec Google Authenticator, Microsoft Authenticator ou une application compatible, puis saisissez le code.");
@@ -70,7 +73,7 @@ export default function SecurityPage() {
       if (verifyError) throw verifyError;
       const { error } = await supabase.auth.mfa.unenroll({ factorId });
       if (error) throw error;
-      setFactorId(""); setCode("");
+      setFactorId(""); setFactorStatus(""); setCode("");
       setMessage("Authentification à deux facteurs désactivée.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Désactivation impossible."); }
     finally { setBusy(false); }
@@ -92,7 +95,7 @@ export default function SecurityPage() {
     <p style={s.copy}>Renforcez votre connexion et fermez les sessions ouvertes sur vos autres appareils.</p>
     {loading ? <p style={s.copy}>Chargement…</p> : <section style={s.card}>
       <h2 style={s.subTitle}>Authentification à deux facteurs</h2>
-      <p style={s.copy}>{factorId && !qrCode ? "Votre compte est protégé par une application d’authentification." : "Ajoutez un code temporaire généré par une application d’authentification pour protéger votre compte, même si votre mot de passe est compromis."}</p>
+      <p style={s.copy}>{factorStatus === "verified" ? "Votre compte est protégé par une application d’authentification." : factorStatus === "unverified" ? "Une configuration existe déjà. Saisissez le code affiché dans votre application pour terminer son activation." : "Ajoutez un code temporaire généré par une application d’authentification pour protéger votre compte, même si votre mot de passe est compromis."}</p>
       {!factorId && <button disabled={busy} onClick={startSetup} style={s.button}>Activer la double authentification</button>}
       {qrCode && <div style={s.qr}>
         <img src={qrCode} alt="QR code de configuration de l’authentification à deux facteurs" style={{width:190,height:190,background:"#fff",padding:8,borderRadius:10}}/>
