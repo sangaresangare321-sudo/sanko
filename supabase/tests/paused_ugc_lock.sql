@@ -22,6 +22,24 @@ begin
 end;
 $$;
 
+-- Give anon real table privileges in the fixture so the restrictive policy itself is tested.
+set local role anon;
+do $
+begin
+  if exists (select 1 from public.groupes) or exists (select 1 from public.group_messages)
+     or exists (select 1 from public.marketplace_listings) then
+    raise exception 'Anonymous client can still read paused UGC tables';
+  end if;
+  begin
+    insert into public.marketplace_listings(seller_id,title,description,price_xof,category,city)
+    values ('00000000-0000-0000-0000-000000000001','blocked-test','blocked-test',1,'other','Abidjan');
+    raise exception 'Anonymous client can still publish a listing';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$;
+reset role;
+
 -- Confirm that a permissive policy cannot override the restrictive false policy.
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', true);
@@ -56,7 +74,22 @@ begin
   exception when insufficient_privilege then null;
   end;
 end;
-$$;
+$;
+reset role;
+
+-- The trusted backend service role must retain its intended RLS bypass.
+set local role service_role;
+do $
+declare new_group_id uuid;
+begin
+  insert into public.groupes(nom, createur)
+  values ('service-role-test', '00000000-0000-0000-0000-000000000001') returning id into new_group_id;
+  insert into public.group_messages(group_id, sender_id, texte)
+  values (new_group_id, '00000000-0000-0000-0000-000000000001', 'service-role-test');
+  insert into public.marketplace_listings(seller_id,title,description,price_xof,category,city)
+  values ('00000000-0000-0000-0000-000000000001','service-role-test','service-role-test',1,'other','Abidjan');
+end;
+$;
 reset role;
 
 rollback;
