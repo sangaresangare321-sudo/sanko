@@ -12,7 +12,7 @@ Ce document est un inventaire de préparation, pas une déclaration à copier av
 | Identifiant de compte | Identifiant Supabase associé au profil et aux contenus | Informations personnelles — identifiants utilisateur |
 | Données techniques de connexion | Adresse IP, navigateur/appareil, horodatages et journaux techniques susceptibles d'être traités par l'hébergement et Supabase pour acheminer les requêtes, sécuriser le service et prévenir les abus | Déterminer les catégories exactes du formulaire selon l'AAB et les prestataires ; ne pas confondre avec une collecte de GPS |
 | Âge, date de naissance si fournie et genre | Champs de profil et contrôle d'âge minimum 13 ans ; une date de naissance locale peut être transférée au profil | Informations personnelles — autres informations personnelles ; confirmer la catégorie exacte du formulaire |
-| Photos et vidéos | Photo de profil, couverture, publications, stories et médias choisis par l'utilisateur | Photos et vidéos |
+| Photos et vidéos | Photo de profil, publications et médias choisis par l'utilisateur | Photos et vidéos |
 | Messages | Conversations privées et messages publiés par les utilisateurs | Messages — autres messages intégrés à l'application |
 | Commentaires et publications | Contenus UGC, commentaires, réactions et interactions | Activité dans l'application — interactions ; contenus générés par l'utilisateur |
 | Signalements et blocages | Sécurité, modération et prévention des abus | Activité dans l'application — autres actions ; vérifier les choix proposés dans le formulaire |
@@ -51,7 +51,7 @@ Ce document est un inventaire de préparation, pas une déclaration à copier av
 
 - Âge minimum déclaré dans les Conditions : 13 ans.
 - Ne pas sélectionner de tranche d'âge inférieure à 13 ans si l'application n'est pas conçue pour les enfants.
-- Déclarer honnêtement les contenus créés par les utilisateurs, les interactions sociales, les messages, les photos/vidéos et les fonctions Live réellement actives.
+- Déclarer honnêtement les contenus créés par les utilisateurs, les interactions sociales, les messages privés et les photos/vidéos réellement actifs dans l'AAB. Ne pas déclarer Stories, groupes publics ou Live pour la TWA actuelle, sauf si le manifeste et le client distribués les réintroduisent.
 - Déclarer la présence de publicités seulement si des annonces sont réellement intégrées à la version soumise.
 - Déclarer les achats et abonnements seulement selon le fonctionnement effectivement livré ; les flux de revenus encore planifiés ne sont pas des fonctionnalités actives.
 
