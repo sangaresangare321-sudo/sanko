@@ -1,4 +1,4 @@
-name: Build SANKO AAB (validation manuelle)
+name: Build SANNESS AAB (validation manuelle)
 
 on:
   workflow_dispatch:
@@ -115,12 +115,12 @@ jobs:
           alias_path = os.path.join(os.environ["GITHUB_WORKSPACE"], ".signing_alias")
           with open(alias_path, "w", encoding="utf-8") as alias_file:
               alias_file.write(signing_alias)
-          host = "sanko.sangaresangare321-sudo.workers.dev"
+          host = "sanness.sangaresangare321-sudo.workers.dev"
           manifest = {
               "packageId": "io.github.sangaresangare321_sudo.sanko",
               "host": host,
-              "name": "SANKO",
-              "launcherName": "SANKO",
+              "name": "SANNESS",
+              "launcherName": "SANNESS",
               "display": "standalone",
               "themeColor": "#000000",
               "themeColorDark": "#000000",
@@ -131,8 +131,8 @@ jobs:
               "backgroundColor": "#000000",
               "enableNotifications": False,
               "startUrl": "/",
-              "iconUrl": "https://sangaresangare321-sudo.github.io/sanko/icon-512.png",
-              "maskableIconUrl": "https://sangaresangare321-sudo.github.io/sanko/icon-512.png",
+              "iconUrl": "https://sanness.sangaresangare321-sudo.workers.dev/icon-512.png",
+              "maskableIconUrl": "https://sanness.sangaresangare321-sudo.workers.dev/icon-512.png",
               "splashScreenFadeOutDuration": 300,
               "signingKey": {"path": key, "alias": signing_alias},
               "appVersion": "1.0.0",
@@ -149,7 +149,7 @@ jobs:
               "fullScopeUrl": f"https://{host}/",
               "minSdkVersion": 24,
               "orientation": "default",
-              "fingerprints": [{"name": "SANKO signing certificate", "value": fingerprint}],
+              "fingerprints": [{"name": "SANNESS signing certificate", "value": fingerprint}],
               "additionalTrustedOrigins": [],
               "retainedBundles": [],
               "protocolHandlers": [],
@@ -192,7 +192,7 @@ jobs:
       - name: Archiver les artefacts de validation (pas de publication publique)
         uses: actions/upload-artifact@v7
         with:
-          name: sanko-aab-validation
+          name: sanness-aab-validation
           path: |
             twa/app-release-bundle.aab
             twa/app-release-signed.apk
