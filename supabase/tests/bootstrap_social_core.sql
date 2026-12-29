@@ -8,7 +8,8 @@ create schema private;
 create schema storage;
 
 create table auth.users (
-  id uuid primary key
+  id uuid primary key,
+  raw_user_meta_data jsonb not null default '{}'::jsonb
 );
 
 create table private.app_error_events (
