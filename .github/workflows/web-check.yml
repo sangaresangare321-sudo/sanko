@@ -35,8 +35,12 @@ jobs:
           node-version: 22
       - name: Installer les dépendances
         run: npm install --no-audit --no-fund
+      - name: Auditer les dépendances npm
+        run: npm audit --audit-level=low
       - name: Vérifier le code
         run: npm run lint
+      - name: Vérifier les types TypeScript
+        run: npm run typecheck
       - name: Construire l’application
         run: npm run build
 
