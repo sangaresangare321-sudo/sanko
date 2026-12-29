@@ -48,7 +48,6 @@ Les demandes externes de suppression sont enregistrées dans `public.account_del
 
 La revue des signalements doit être effectuée chaque jour et les signalements urgents traités immédiatement. Le responsable nominatif est désormais désigné : SANGARÉ AMARZ. Avant toute auto-certification dans Play Console, il reste nécessaire de tester la réception réelle de la boîte, de confirmer l'accès durable et les notifications, de formaliser une procédure de relève en cas d'indisponibilité et de vérifier les contacts externes. La personne désignée doit appliquer effectivement la revue quotidienne et l'escalade urgente décrites ci-dessus.
 
-
 ## Ressources externes de protection de l’enfant — Côte d’Ivoire
 - **Danger ou besoin de protection d’un enfant :** Direction de la Protection de l’Enfant, Allo116, numéro vert gratuit **116**, disponible 24 h/24 et 7 j/7 ; portail officiel : https://www.allo116.ci/.
 - **Images/vidéos suspectées d’abus sexuels sur mineur :** portail IWF dédié à la Côte d’Ivoire : https://report.iwf.org.uk/ci/. Ne pas télécharger, copier, transférer ni joindre le contenu suspect à un e-mail.
@@ -56,7 +55,6 @@ La revue des signalements doit être effectuée chaque jour et les signalements 
 
 Lors d’un signalement interne, restreindre immédiatement l’accès au contenu, conserver uniquement les métadonnées et journaux nécessaires (URL, identifiants, horodatage, référence de signalement), éviter toute duplication du fichier illicite, et escalader au responsable sécurité des enfants puis à l’autorité compétente selon la procédure validée.
 
+## Protection anti-abus du formulaire externe de suppression
 
-## Désignation nominative du point de contact — action bloquante
-
-**Désignation confirmée le 29 décembre 2026 : SANGARÉ AMARZ**, responsable officiel de la sécurité des enfants pour SANKO. L'intéressé a accepté la responsabilité et confirmé qu'il surveillera régulièrement `sangaresangare321@gmail.com`. Cette désignation répond à l'étape de nomination d'une personne physique. Elle ne prouve toutefois pas encore le fonctionnement technique de la boîte ni la mise en place effective de la procédure : tester l'envoi et la réception depuis une adresse externe, vérifier les dossiers spam/indésirables, confirmer l'accès durable du responsable, configurer des notifications et formaliser une relève en cas d'indisponibilité. Renseigner le nom complet et l'adresse dans les champs du point de contact de sécurité des enfants de Play Console. Ne pas déclarer la conformité opérationnelle avant ces vérifications et avant que la revue quotidienne et l'escalade urgente soient réellement appliquées.
+Le formulaire externe utilise un champ honeypot et une limitation de 24 h par adresse e-mail pour éviter les demandes répétées. La réponse HTTP est uniformisée afin de ne pas révéler si une adresse a déjà une demande en attente. Il n’existe pas encore de limitation robuste par adresse IP ni de CAPTCHA/Turnstile ; la file doit donc être surveillée et les demandes vérifiées avant toute suppression. Ne jamais supprimer un compte sur la seule base d’une demande non vérifiée.
