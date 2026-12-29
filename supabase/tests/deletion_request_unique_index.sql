@@ -8,7 +8,7 @@ CREATE TABLE public.account_deletion_requests (
   created_at timestamptz not null default now()
 );
 
-\ir ../migrations/20261229120000_prevent_duplicate_open_deletion_requests.sql
+\ir ../migrations/20261229083415_prevent_duplicate_open_deletion_requests.sql
 
 INSERT INTO public.account_deletion_requests (email, status)
 VALUES ('test@example.com', 'pending');
