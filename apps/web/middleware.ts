@@ -28,6 +28,29 @@ export async function middleware(request: NextRequest) {
   });
 
   const { data: { user } } = await supabase.auth.getUser();
+
+  // Legacy accounts must explicitly accept the same 13+ self-attestation as new signups.
+  const ageGatePath = request.nextUrl.pathname;
+  const ageGateExempt = ageGatePath === "/confirmer-age"
+    || ageGatePath === "/connexion"
+    || ageGatePath === "/maintenance"
+    || ageGatePath === "/fonction-desactivee"
+    || ageGatePath === "/confidentialite"
+    || ageGatePath === "/conditions"
+    || ageGatePath === "/standards"
+    || ageGatePath === "/manifest.webmanifest"
+    || ageGatePath.startsWith("/auth/")
+    || ageGatePath.startsWith("/.well-known/")
+    || ageGatePath.startsWith("/_next/");
+  if (user && user.user_metadata?.age_confirmed !== true && !ageGateExempt) {
+    const ageUrl = request.nextUrl.clone();
+    ageUrl.pathname = "/confirmer-age";
+    ageUrl.search = "";
+    ageUrl.searchParams.set("next", ageGatePath + request.nextUrl.search);
+    const ageResponse = NextResponse.redirect(ageUrl);
+    response.cookies.getAll().forEach(cookie => ageResponse.cookies.set(cookie));
+    return addSecurityHeaders(ageResponse);
+  }
   if (user && !request.nextUrl.pathname.startsWith("/connexion") && !request.nextUrl.pathname.startsWith("/auth/")) {
     const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
