@@ -30,7 +30,8 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
    - Le fichier `.well-known/assetlinks.json` contient encore une empreinte SHA-256 de remplacement.
    - Vérification publique effectuée après publication : `https://sangaresangare321-sudo.github.io/.well-known/assetlinks.json` renvoie 404 ; le chemin sous `/sanko/.well-known/` renvoie également 404. Le GitHub Pages de projet ne contrôle pas la racine de l'origine.
    - Il faut un hébergement contrôlant le chemin `/.well-known/assetlinks.json` sur la même origine que l'application, puis y publier l'empreinte SHA-256 du certificat de signature réellement utilisé par l'application distribuée via Google Play.
-   - Si Play App Signing est activé, vérifier le certificat de signature de l'application dans Play Console ; l'empreinte du certificat d'upload seule peut être différente.
+   - Si Play App Signing est activé, utiliser le SHA-256 du **certificat de clé de signature de l'application** dans Play Console → Intégrité de l'application → Certificat de clé de signature. Le fichier `assetlinks-upload-key.json` généré par le workflow utilise la clé d'envoi et ne doit pas être copié en production si Play App Signing utilise une clé différente.
+   - Après réception du SHA-256 App Signing, créer `apps/web/public/.well-known/assetlinks.json` et le servir à la racine de `https://sanko.sangaresangare321-sudo.workers.dev/` ; le fichier `.well-known` de GitHub Pages ne remplace pas ce chemin.
    - Les secrets de signature restent dans GitHub Actions Secrets. Ne jamais les publier dans le dépôt ou dans un chat.
 
 2. **Génération et validation de l'AAB**
