@@ -61,7 +61,7 @@ jobs:
       - name: Tester la suppression d’un compte modérateur
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/moderator_account_deletion.sql
       - name: Appliquer le contrôle d’âge aux comptes existants
-        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229120000_gate_existing_users_on_age_attestation.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229074458_gate_existing_users_on_age_attestation.sql
       - name: Tester le contrôle d’âge des comptes existants
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/existing_user_age_gate.sql
       - name: Tester les quotas, notifications, pagination et propriété
