@@ -56,10 +56,10 @@ export default function BuildVersion() {
         className="build-version"
         data-build-version={version}
         data-build-commit={commit}
-        title={`Version SANKO ${version} — commit ${commit}`}
-        aria-label={`Version SANKO ${version}, commit ${commit.slice(0, 7)}`}
+        title={`Version SANNESS ${version} — commit ${commit}`}
+        aria-label={`Version SANNESS ${version}, commit ${commit.slice(0, 7)}`}
       >
-        SANKO · v{version} · {commit.slice(0, 7)}
+        SANNESS · v{version} · {commit.slice(0, 7)}
       </div>
 
       {update && (
@@ -72,12 +72,12 @@ export default function BuildVersion() {
         >
           <section style={styles.panel}>
             <div style={styles.icon} aria-hidden="true">↻</div>
-            <p style={styles.eyebrow}>SANKO · MISE À JOUR</p>
+            <p style={styles.eyebrow}>SANNESS · MISE À JOUR</p>
             <h2 id="sanko-update-title" style={styles.title}>
               Une nouvelle version est disponible
             </h2>
             <p id="sanko-update-description" style={styles.copy}>
-              SANKO a été mis à jour. Actualisez maintenant pour utiliser la dernière version
+              SANNESS a été mis à jour. Actualisez maintenant pour utiliser la dernière version
               et profiter des améliorations.
             </p>
             <button

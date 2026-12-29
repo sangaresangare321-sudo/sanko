@@ -5,12 +5,12 @@ import BuildVersion from "@/components/BuildVersion";
 import ErrorReporter from "@/components/ErrorReporter";
 
 export const metadata: Metadata = {
-  title: "Sanko — Le monde se connecte",
-  description: "Sanko, le réseau social qui rapproche le monde.",
-  applicationName: "Sanko",
+  title: "SANNESS — Le monde se connecte",
+  description: "SANNESS, le réseau social qui rapproche le monde.",
+  applicationName: "SANNESS",
   manifest: "/manifest.webmanifest",
   themeColor: "#090d0c",
-  appleWebApp: { capable: true, title: "SANKO", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "SANNESS", statusBarStyle: "black-translucent" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

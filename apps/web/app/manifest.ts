@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "SANKO — Le monde se connecte",
-    short_name: "SANKO",
-    description: "SANKO, le réseau social qui rapproche le monde.",
+    name: "SANNESS — Le monde se connecte",
+    short_name: "SANNESS",
+    description: "SANNESS, le réseau social qui rapproche le monde.",
     start_url: "/",
     scope: "/",
     display: "standalone",
