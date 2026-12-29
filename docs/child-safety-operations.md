@@ -10,7 +10,7 @@ Cette procédure accompagne la page publique `child-safety.html` et les formulai
 - En Côte d’Ivoire, la PLCC de l’ANSSI est un contact de signalement des infractions cyber : `cybercrime@anssi.gouv.ci`, `+225 27 22 48 97 77`.
 - Pour les images/vidéos de CSAM, le portail IWF Côte d’Ivoire est disponible : `https://report.iwf.org.uk/ci/`. Ces contacts externes ne remplacent pas la désignation du contact SANKO dans Play Console.
 
-Le formulaire d’inscription demande une auto-déclaration d’âge minimum de 13 ans. Cette déclaration est une barrière d’interface, pas une vérification d’âge côté serveur ; aucune date de naissance n’est collectée par ce contrôle. Ne pas la présenter comme une vérification d’identité ou une garantie absolue contre les déclarations mensongères.
+Le formulaire d’inscription demande une auto-déclaration d’âge minimum de 13 ans. La déclaration est transmise aux métadonnées Auth et contrôlée par un trigger PostgreSQL avant la création du compte (migration `20261229100000_enforce_server_side_age_attestation.sql`). Il s’agit d’une barrière serveur fondée sur une auto-déclaration, pas d’une vérification d’identité ou d’une garantie absolue contre les déclarations mensongères ; aucune date de naissance ni pièce d’identité n’est collectée par ce contrôle.
 
 ## File de signalements
 
