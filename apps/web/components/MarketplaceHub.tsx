@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import ReportButton from "@/components/ReportButton";
 
 type Listing = { id:string; seller_id:string; title:string; description:string; price_xof:number; category:string; city:string; status:string; created_at:string; };
 type Profile = { id:string; username:string|null; full_name:string|null; nom:string|null; prenom:string|null; };
@@ -87,7 +88,7 @@ export default function MarketplaceHub({currentUserId,initialListings,profiles}:
         <div style={s.cardTop}><span style={s.category}>{categories.find(([value])=>value===item.category)?.[1]??"Autres"}</span><span style={s.price}>{money(item.price_xof)}</span></div>
         <h3>{item.title}</h3><p style={s.description}>{item.description}</p><div style={s.meta}><span>⌖ {item.city}</span><span>{new Date(item.created_at).toLocaleDateString("fr-FR")}</span></div>
         <div style={s.seller}><span><b>{sellerName(byId.get(item.seller_id))}</b><small>{byId.get(item.seller_id)?.username?"@"+byId.get(item.seller_id)?.username:"Vendeur SANKO"}</small></span><Link href={"/profil/"+(byId.get(item.seller_id)?.username||item.seller_id)}>Profil</Link></div>
-        <button type="button" onClick={()=>void shareListing(item)} style={{...s.contact,width:"100%",border:0,cursor:"pointer"}}>Partager / promouvoir ce produit ↗</button>{currentUserId&&currentUserId!==item.seller_id&&<Link href={"/messages?to="+item.seller_id} style={s.contact}>Contacter via SANKO Messages →</Link>}
+        <div style={{marginTop:10}}><ReportButton targetId={item.id} targetType="marketplace_listing" currentUserId={currentUserId} reportedUserId={item.seller_id} /></div><button type="button" onClick={()=>void shareListing(item)} style={{...s.contact,width:"100%",border:0,cursor:"pointer"}}>Partager / promouvoir ce produit ↗</button>{currentUserId&&currentUserId!==item.seller_id&&<Link href={"/messages?to="+item.seller_id} style={s.contact}>Contacter via SANKO Messages →</Link>}
       </article>)}</section>}
     <footer style={s.footer}>SANKO Marché · Transactions entre membres. Vérifie toujours l’article et le vendeur avant tout paiement.</footer>
   </div></main>;
