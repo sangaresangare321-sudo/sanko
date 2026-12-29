@@ -2,7 +2,7 @@
 -- This is intentionally not a copy of production data or a replacement for the full schema.
 create role anon nologin;
 create role authenticated nologin;
-create role service_role nologin;
+create role service_role nologin bypassrls;
 create schema auth;
 create schema private;
 create schema storage;
@@ -141,3 +141,5 @@ grant usage on schema public, auth, storage to anon, authenticated;
 grant insert, select, update, delete on public.profiles, public.posts, public.likes,
   public.commentaires, public.comments, public.follows, public.messages, public.notifications,
   public.user_preferences, public.groupes, public.group_messages, public.marketplace_listings, storage.objects to authenticated;
+grant select, insert on public.groupes, public.group_messages, public.marketplace_listings to anon;
+grant select, insert, update, delete on public.groupes, public.group_messages, public.marketplace_listings to service_role;
