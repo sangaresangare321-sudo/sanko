@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import RichText from "@/components/RichText";
+import EmojiPicker from "@/components/EmojiPicker";
 import CommentReactionButton from "@/components/CommentReactionButton";
 import ReportButton from "@/components/ReportButton";
 

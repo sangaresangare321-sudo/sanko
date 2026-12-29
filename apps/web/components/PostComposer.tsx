@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import EmojiPicker from "@/components/EmojiPicker";
 
 type Profile = { id: string; username: string | null; full_name: string | null; nom: string | null; prenom: string | null; ville: string | null; };
 function profileName(p: Profile) { return p.full_name?.trim() || [p.prenom, p.nom].filter(Boolean).join(" ") || p.username || "Membre SANKO"; }
@@ -128,6 +129,7 @@ export default function PostComposer({ ownName }: { ownName: string }) {
     <p style={s.help}>Mentionnez un profil, un compte ou un ami avec @pseudo. Pour une page ou une entreprise, ajoutez son lien public HTTPS et son nom dans votre message : le lien sera cliquable dans la publication.</p>
     <form onSubmit={submit} style={s.form}>
       <label style={s.label}>Votre message
+        <div style={{display:"flex",alignItems:"center",gap:8}}><EmojiPicker onSelect={emoji => setContent(current => current + emoji)} /><span style={{color:"#9aa89f",fontSize:11}}>Insérer un emoji dans votre message</span></div>
         <textarea id="sanko-post-content" style={s.input} rows={7} maxLength={5000} value={content} onChange={e => updateText(e.target.value)} placeholder={`Qu’avez-vous envie de partager, ${ownName} ? Utilisez @ pour mentionner quelqu’un…`} />
       </label>
       {activeMention !== "" && <div style={s.suggestions} role="listbox" aria-label="Suggestions de profils">
