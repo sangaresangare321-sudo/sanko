@@ -52,6 +52,6 @@ La revue des signalements doit être effectuée chaque jour et les signalements 
 ## Ressources externes de protection de l’enfant — Côte d’Ivoire
 - **Danger ou besoin de protection d’un enfant :** Direction de la Protection de l’Enfant, Allo116, numéro vert gratuit **116**, disponible 24 h/24 et 7 j/7 ; portail officiel : https://www.allo116.ci/.
 - **Images/vidéos suspectées d’abus sexuels sur mineur :** portail IWF dédié à la Côte d’Ivoire : https://report.iwf.org.uk/ci/. Ne pas télécharger, copier, transférer ni joindre le contenu suspect à un e-mail.
-- **Plainte de cybercriminalité :** PLCC / ANSSI Côte d’Ivoire ; coordonnées publiques : cybercrime@anssi.gouv.ci et +225 27 22 48 97 77. Vérifier les coordonnées sur le site officiel avant toute procédure.
+- **Plainte de cybercriminalité :** PLCC (rattachée à l’ANSSI) : +225 27 22 48 97 77 ou numéro vert 100. Référence institutionnelle : https://anssi.gouv.ci/. Vérifier les coordonnées sur le site officiel avant toute procédure.
 
 Lors d’un signalement interne, restreindre immédiatement l’accès au contenu, conserver uniquement les métadonnées et journaux nécessaires (URL, identifiants, horodatage, référence de signalement), éviter toute duplication du fichier illicite, et escalader au responsable sécurité des enfants puis à l’autorité compétente selon la procédure validée.
