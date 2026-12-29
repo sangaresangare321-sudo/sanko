@@ -23,8 +23,8 @@ begin
 end;
 $$;
 
-insert into auth.users(id)
-values ('00000000-0000-0000-0000-000000000091');
+insert into auth.users(id, raw_user_meta_data)
+values ('00000000-0000-0000-0000-000000000091', '{"age_confirmed":true}'::jsonb);
 
 insert into private.app_error_events(user_id, route, message)
 values ('00000000-0000-0000-0000-000000000091', '/profil', 'private test diagnostic');
