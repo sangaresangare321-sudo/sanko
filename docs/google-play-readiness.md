@@ -50,11 +50,12 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 4. **Contenus générés par les utilisateurs et sécurité des enfants**
    - Les Conditions, l'acceptation des règles et la page publique de sécurité des enfants sont en place.
    - Le signalement des publications, comptes, stories, commentaires, messages et commentaires Live est ajouté. Le blocage est accessible depuis la recherche et la liste des conversations.
+   - Le contact public actuel est une adresse de rôle (« SANKO Child Safety Contact »), pas le nom d'une personne identifiée. Google demande un point de contact humain désigné, joignable et capable de parler des pratiques CSAM : le nom réel du responsable doit être confirmé et publié avant auto-certification.
    - Les signalements sont enregistrés dans des tables protégées par RLS et non lisibles par les comptes ordinaires.
    - Une file de modération intégrée, réservée au compte administrateur autorisé, couvre les signalements de comptes, publications, stories, commentaires, messages et commentaires Live, ainsi que les demandes externes de suppression.
    - La suppression/suspension effective d'un contenu ou d'un compte reste une décision humaine ; il n'y a pas encore d'alertes automatiques.
    - **Risque restant important :** aucun filtre automatique de prépublication des contenus textuels et médias n'a été validé. Google exige une modération UGC robuste et, lorsque du contenu sexuel accessoire est admis, un filtrage par défaut et des restrictions adaptées aux mineurs. SANKO interdit tout contenu sexuel explicite ; avant la production, il faut vérifier qu'aucun contenu interdit ne peut être diffusé sans contrôle efficace et que les signalements sont surveillés et traités sans délai.
-   - Appliquer la procédure quotidienne documentée dans `docs/child-safety-operations.md`.
+   - Appliquer la procédure quotidienne documentée dans `docs/child-safety-operations.md`. Une procédure écrite ne suffit pas : un responsable doit réellement consulter la file chaque jour et pouvoir agir rapidement sur les signalements urgents.
 
 5. **Paiements et monétisation**
    - Les abonnements numériques, cadeaux virtuels, monnaies virtuelles et fonctions Premium vendus dans l'application Android doivent utiliser Google Play Billing, sauf exception officielle applicable.
