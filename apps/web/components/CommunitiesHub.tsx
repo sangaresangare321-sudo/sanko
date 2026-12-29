@@ -4,10 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import ReportButton from "@/components/ReportButton";
 
 type Community = { id: string; nom: string | null; description: string | null; createur: string | null };
 type Member = { id: string; full_name: string | null; username: string | null; nom: string | null; prenom: string | null };
-type GroupMessage = { id: string; group_id: string; sender_id: string; texte: string; created_at: string };
+type GroupMessage = { id: string; group_id: string; sender_id: string; texte: string; created_at: string; moderation_hidden_at?: string | null };
 function memberName(member?: Member) {
   return member?.full_name?.trim() || [member?.prenom, member?.nom].filter(Boolean).join(" ") || member?.username || "Membre SANKO";
 }
@@ -33,6 +34,12 @@ export default function CommunitiesHub({ currentUserId, initialGroups, initialMe
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "group_messages" }, payload => {
         const incoming = payload.new as GroupMessage;
         setMessages(current => current.some(message => message.id === incoming.id) ? current : [...current, incoming]);
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "group_messages" }, payload => {
+        const updated = payload.new as GroupMessage;
+        setMessages(current => updated.moderation_hidden_at
+          ? current.filter(message => message.id !== updated.id)
+          : current.map(message => message.id === updated.id ? updated : message));
       })
       .subscribe();
     return () => { void supabase.removeChannel(channel); };
@@ -80,9 +87,9 @@ export default function CommunitiesHub({ currentUserId, initialGroups, initialMe
           {groups.length===0?<p style={{color:"#9baaa1",fontSize:13}}>Aucune communauté pour le moment. Crée le premier espace.</p>:groups.map(group=><button key={group.id} onClick={()=>setActiveGroupId(group.id)} style={{width:"100%",textAlign:"left",padding:12,marginBottom:7,borderRadius:12,border:activeGroupId===group.id?"1px solid #287c55":"1px solid transparent",background:activeGroupId===group.id?"#173326":"transparent",color:"#f4f8f5",cursor:"pointer"}}><b style={{display:"block"}}>{group.nom||"Communauté SANKO"}</b><small style={{display:"block",color:"#9baaa1",marginTop:4}}>{group.description||"Espace de discussion public"}</small></button>)}
         </aside>
         <section style={{display:"flex",flexDirection:"column",minWidth:0}}>
-          {activeGroup?<><header style={{padding:18,borderBottom:"1px solid #263c32"}}><span style={{fontSize:10,letterSpacing:1.5,color:"#42d995",fontWeight:800}}>COMMUNAUTÉ PUBLIQUE</span><h2 style={{margin:"5px 0",fontSize:22}}>{activeGroup.nom}</h2><p style={{margin:0,color:"#9baaa1",fontSize:13}}>{activeGroup.description||"Un espace ouvert aux membres actifs de SANKO."}</p></header>
+          {activeGroup?<><header style={{padding:18,borderBottom:"1px solid #263c32"}}><span style={{fontSize:10,letterSpacing:1.5,color:"#42d995",fontWeight:800}}>COMMUNAUTÉ PUBLIQUE</span><h2 style={{margin:"5px 0",fontSize:22}}>{activeGroup.nom}</h2><p style={{margin:0,color:"#9baaa1",fontSize:13}}>{activeGroup.description||"Un espace ouvert aux membres actifs de SANKO."}</p><div style={{marginTop:10}}><ReportButton targetId={activeGroup.id} targetType="community" currentUserId={currentUserId} reportedUserId={activeGroup.createur} /></div></header>
             <div style={{padding:18,flex:1,overflowY:"auto",display:"flex",flexDirection:"column",gap:12}}>
-              {thread.length===0?<div style={{margin:"auto",textAlign:"center",color:"#9baaa1"}}><div style={{fontSize:32}}>✦</div><b style={{color:"#f4f8f5"}}>Lance la discussion</b><p style={{fontSize:13}}>Sois le premier à partager une idée.</p></div>:thread.map(message=><article key={message.id} style={{padding:12,borderRadius:13,background:"#17251d",border:"1px solid #30483b"}}><b style={{fontSize:12,color:"#42d995"}}>{memberName(memberById.get(message.sender_id))}{message.sender_id===currentUserId?" · Toi":""}</b><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",lineHeight:1.5,margin:"6px 0"}}>{message.texte}</p><small style={{color:"#829489"}}>{new Date(message.created_at).toLocaleString("fr-FR")}</small></article>)}
+              {thread.length===0?<div style={{margin:"auto",textAlign:"center",color:"#9baaa1"}}><div style={{fontSize:32}}>✦</div><b style={{color:"#f4f8f5"}}>Lance la discussion</b><p style={{fontSize:13}}>Sois le premier à partager une idée.</p></div>:thread.map(message=><article key={message.id} style={{padding:12,borderRadius:13,background:"#17251d",border:"1px solid #30483b"}}><b style={{fontSize:12,color:"#42d995"}}>{memberName(memberById.get(message.sender_id))}{message.sender_id===currentUserId?" · Toi":""}</b><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",lineHeight:1.5,margin:"6px 0"}}>{message.texte}</p><small style={{color:"#829489"}}>{new Date(message.created_at).toLocaleString("fr-FR")}</small>{message.sender_id!==currentUserId&&<div style={{marginTop:7}}><ReportButton targetId={message.id} targetType="group_message" currentUserId={currentUserId} reportedUserId={message.sender_id} /></div>}</article>)}
             </div>
             <form onSubmit={sendMessage} style={{padding:14,borderTop:"1px solid #263c32",display:"flex",gap:10,alignItems:"end"}}><textarea value={draft} onChange={event=>setDraft(event.target.value)} maxLength={4000} rows={2} placeholder="Partager avec la communauté…" aria-label="Écrire dans la communauté" style={{flex:1,minWidth:0,resize:"vertical",padding:12,borderRadius:12,border:"1px solid #30483b",background:"#0a120e",color:"#f4f8f5",font:"inherit"}}/><button type="submit" disabled={!draft.trim()||sending} style={{padding:"12px 16px",border:0,borderRadius:12,background:"#20d58a",color:"#062014",fontWeight:800,cursor:"pointer"}}>{sending?"Envoi…":"Publier"}</button></form>
           </>:<div style={{margin:"auto",padding:24,textAlign:"center",color:"#9baaa1"}}>Crée ou sélectionne une communauté.</div>}
