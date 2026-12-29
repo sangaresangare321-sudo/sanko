@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import ReportButton from "@/components/ReportButton";
 
 type VideoPost = {
   id: string; author_id: string | null; user_id: string | null;
@@ -42,7 +43,7 @@ export default async function VideosPage() {
             <video src={media} controls playsInline preload="metadata" autoPlay={autoplayVideos} muted={autoplayVideos} style={s.video} />
             <div style={s.cardBody}><div style={s.author}><span style={s.avatar}>{nameOf(author).slice(0,1).toUpperCase()}</span><div><b>{nameOf(author)}</b><small>{author?.username ? "@"+author.username+" · " : ""}{new Date(post.created_at).toLocaleDateString("fr-FR")}</small></div></div>
               { (post.content || post.texte) && <p style={s.caption}>{post.content || post.texte}</p> }
-              <div style={s.footer}><span>♥ {post.likes ?? 0}</span><Link href={"/#post-"+post.id}>Voir la publication →</Link></div>
+              <div style={s.footer}><span>♥ {post.likes ?? 0}</span><Link href={"/#post-"+post.id}>Voir la publication →</Link><ReportButton targetId={post.id} targetType="post" currentUserId={user?.id ?? null} /></div>
             </div>
           </article>;
         })}</section>}
