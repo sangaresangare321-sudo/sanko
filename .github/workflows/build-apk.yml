@@ -40,6 +40,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Empêcher la réutilisation d'une version publiée
         uses: actions/github-script@v9
@@ -73,6 +74,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
+          trap 'rm -f "$GITHUB_WORKSPACE/sanko.keystore"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > sanko.keystore
           test -s sanko.keystore
 
