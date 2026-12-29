@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     orientation: "any",
     background_color: "#090d0c",
-    theme_color: "#090d0c",
+    theme_color: "#20c997",
     icons: [
       {
         src: "https://sangaresangare321-sudo.github.io/sanko/icon-192.png",
@@ -23,7 +23,7 @@ export default function manifest(): MetadataRoute.Manifest {
         src: "https://sangaresangare321-sudo.github.io/sanko/icon-512.png",
         sizes: "512x512",
         type: "image/png",
-        purpose: "maskable"
+        purpose: "any maskable"
       }
     ]
   };
