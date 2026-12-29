@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="fr"><body>{children}<CookieConsent /><ErrorReporter /></body></html>;
+  return <html lang="fr"><body>{children}<CookieConsent /><ErrorReporter /><BuildVersion /></body></html>;
 }
