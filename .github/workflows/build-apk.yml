@@ -76,7 +76,6 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
-          trap 'rm -f "$GITHUB_WORKSPACE/sanko.keystore" "$GITHUB_WORKSPACE/.signing_alias"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > sanko.keystore
           test -s sanko.keystore
 
