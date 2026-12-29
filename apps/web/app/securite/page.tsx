@@ -104,8 +104,13 @@ export default function SecurityPage() {
         <button disabled={busy || code.length!==6} onClick={confirmSetup} style={s.button}>Confirmer l’activation</button>
       </div>}
       {factorId && !qrCode && <>
-        <label style={s.label}>Code de votre application<input style={s.input} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,""))}/></label>
-        <button disabled={busy || code.length!==6} onClick={disableMfa} style={s.secondary}>Désactiver la double authentification</button>
+        {factorStatus === "unverified" ? <>
+          <label style={s.label}>Code à 6 chiffres pour terminer l’activation<input style={s.input} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,""))}/></label>
+          <button disabled={busy || code.length!==6} onClick={confirmSetup} style={s.button}>Confirmer l’activation</button>
+        </> : <>
+          <label style={s.label}>Code de votre application<input style={s.input} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,""))}/></label>
+          <button disabled={busy || code.length!==6} onClick={disableMfa} style={s.secondary}>Désactiver la double authentification</button>
+        </>}
       </>}
     </section>}
     <section style={s.card}>
