@@ -15,7 +15,7 @@ jobs:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Require database connection secret
         shell: bash
@@ -47,7 +47,7 @@ jobs:
           } > baseline-export/README.txt
 
       - name: Upload schema snapshot
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sanko-production-schema-baseline
           path: baseline-export/
