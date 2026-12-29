@@ -28,7 +28,7 @@ function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]?.toUpperCase()).join("") || "S";
 }
 function displayName(profile?: Profile, fallback?: string | null) {
-  return profile?.full_name?.trim() || [profile?.prenom,profile?.nom].filter(Boolean).join(" ") || profile?.username || fallback || "Membre Sanko";
+  return profile?.full_name?.trim() || [profile?.prenom,profile?.nom].filter(Boolean).join(" ") || profile?.username || fallback || "Membre SANNESS";
 }
 function timeAgo(value: string) {
   const seconds=Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/1000));
@@ -96,21 +96,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
 
   return <main className="shell">
     <aside className="sidebar">
-      <Link className="brand" href="/"><span className="brand-mark">s</span><span>SANKO</span></Link>
+      <Link className="brand" href="/"><span className="brand-mark">s</span><span>SANNESS</span></Link>
       <div className="side-label">MENU</div>
       <nav className="nav-list">
         <a className="nav-item active" href="#feed"><span>⌂</span> Accueil</a>
         <Link className="nav-item" href="/decouvrir"><span>⌕</span> Découvrir</Link>
-        <Link className="nav-item" href="/videos"><span>▶</span> SANKO Vidéos</Link>
+        <Link className="nav-item" href="/videos"><span>▶</span> SANNESS Vidéos</Link>
         {user && <Link className="nav-item" href="/messages"><span>✉</span> Messages</Link>}
         {user && <Link className="nav-item" href="/notifications"><span>♧</span> Notifications {Boolean(unreadNotifications) && <small style={{marginLeft:"auto",background:"#20d58a",color:"#062014",borderRadius:99,padding:"2px 7px",fontWeight:900}}>{unreadNotifications}</small>}</Link>}
         <Link className="nav-item" href="/publier"><span>＋</span> Publier</Link>
         {user && <Link className="nav-item" href={`/profil/${me?.username || user.id}`}><span>◎</span> Mon profil</Link>}
         {user && <Link className="nav-item" href="/enregistres"><span>♡</span> Enregistrés</Link>}
         {user && <><Link className="nav-item" href="/parametres"><span>⚙</span> Paramètres</Link><Link className="nav-item" href="/securite"><span>♙</span> Sécurité du compte</Link></>}
-        {!user && <Link className="nav-item" href="/inscription"><span>＋</span> Rejoindre Sanko</Link>}
+        {!user && <Link className="nav-item" href="/inscription"><span>＋</span> Rejoindre SANNESS</Link>}
       </nav>
-      <div className="sidebar-bottom"><div className="avatar small">{initials(ownName)}</div><div><b>{user ? ownName : "Visiteur"}</b><small>{me?.username ? `@${me.username}` : user ? user.email : "Bienvenue sur Sanko"}</small></div><span className="more">•••</span></div>
+      <div className="sidebar-bottom"><div className="avatar small">{initials(ownName)}</div><div><b>{user ? ownName : "Visiteur"}</b><small>{me?.username ? `@${me.username}` : user ? user.email : "Bienvenue sur SANNESS"}</small></div><span className="more">•••</span></div>
     </aside>
 
     <section className="main-column" id="feed">
@@ -123,7 +123,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
         {user && <Link href="/?fil=pour-vous" aria-current={personalized ? "page" : undefined} style={{padding:"9px 14px",borderRadius:999,textDecoration:"none",fontSize:13,fontWeight:800,background:personalized?"#20d58a":"#142019",color:personalized?"#062014":"#dce5df",border:"1px solid #294235"}}>Pour vous</Link>}
       </nav>
       <div style={{display:"flex",justifyContent:"flex-end",marginBottom:12}}><FeedPreferenceReset /></div>
-      {posts.length===0 ? <div className="post-card"><p style={{color:"#9baaa1"}}>{postsResult.error ? "Le fil n’a pas pu être chargé pour le moment." : subscriptionsOnly ? (followedResult.error ? "Vos abonnements n’ont pas pu être chargés." : "Aucune publication récente des membres suivis. Explorez SANKO pour trouver des personnes à suivre.") : "Pas encore de publication visible. Soyez le premier à partager un moment !"}</p>{subscriptionsOnly && <Link href="/decouvrir" className="post-button">Découvrir des membres ↗</Link>}</div> : posts.map(post=>{
+      {posts.length===0 ? <div className="post-card"><p style={{color:"#9baaa1"}}>{postsResult.error ? "Le fil n’a pas pu être chargé pour le moment." : subscriptionsOnly ? (followedResult.error ? "Vos abonnements n’ont pas pu être chargés." : "Aucune publication récente des membres suivis. Explorez SANNESS pour trouver des personnes à suivre.") : "Pas encore de publication visible. Soyez le premier à partager un moment !"}</p>{subscriptionsOnly && <Link href="/decouvrir" className="post-button">Découvrir des membres ↗</Link>}</div> : posts.map(post=>{
         const authorId=post.author_id || post.user_id;
         const author=authorId ? byId.get(authorId) : undefined;
         const name=displayName(author,post.auteur || post.nom);
@@ -137,7 +137,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
           {text && <p><RichText text={text} /></p>}
           {mediaUrl && <MediaAttachment path={mediaUrl} mediaType={mediaType} alt={`Publication de ${name}`} className="post-image" />}
           <PostManagement postId={post.id} content={text} mediaPath={mediaUrl} isOwner={Boolean(user && (post.author_id === user.id || post.user_id === user.id))} />
-          <div className="post-stats"><span>Publication Sanko</span></div>
+          <div className="post-stats"><span>Publication SANNESS</span></div>
           {authorId && <FeedPostControls postId={post.id} authorId={authorId} followed={followedIds.has(authorId)} />}
           <div className="post-actions"><LikeButton postId={post.id} initialCount={likesResult.error ? (post.likes ?? 0) : likes.filter(like=>like.post_id===post.id).length} initialLiked={Boolean(user && likes.some(like=>like.post_id===post.id && like.user_id===user.id))} initialReaction={user ? likes.find(like=>like.post_id===post.id && like.user_id===user.id)?.reaction ?? null : null} signedIn={Boolean(user)} /><a className="comment-label" href={`#comments-${post.id}`}>▢ <span>Commentaires</span></a><ShareButton postId={post.id} /><SaveButton postId={post.id} signedIn={Boolean(user)} initialSaved={savedPostIds.has(post.id)} /><ReportButton targetId={post.id} targetType="post" currentUserId={user?.id ?? null} /></div>
           <CommentSection postId={post.id} initialComments={comments.filter(comment=>comment.post_id===post.id).map(comment=>({id:comment.id,authorId:comment.user_id,text:comment.texte,createdAt:comment.created_at,authorName:displayName(byId.get(comment.user_id)),reactionCount:commentReactions.filter(reaction=>reaction.comment_id===comment.id).length,ownReaction:user ? commentReactions.find(reaction=>reaction.comment_id===comment.id && reaction.user_id===user.id)?.reaction ?? null : null}))} signedIn={Boolean(user)} currentUserId={user?.id ?? null} ownName={ownName} />
@@ -148,9 +148,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
         <span style={{color:"#91a197",fontSize:12}}>Page {page}</span>
         {hasNextPage && <Link href={`/?${fil !== "recent" ? `fil=${fil}&` : ""}page=${page + 1}`} className="post-button">Suivant →</Link>}
       </nav>
-      <footer>© 2026 SANKO · Le monde se connecte. <span style={{display:"inline-flex",gap:12,marginLeft:10,flexWrap:"wrap"}}><Link href="/confidentialite">Confidentialité</Link><Link href="/conditions">Conditions d’utilisation</Link><Link href="/standards">Standards de la communauté</Link><Link href="/cookies">Cookies</Link><CookieSettingsButton label="Gérer les cookies" /></span></footer>
+      <footer>© 2026 SANNESS · Le monde se connecte. <span style={{display:"inline-flex",gap:12,marginLeft:10,flexWrap:"wrap"}}><Link href="/confidentialite">Confidentialité</Link><Link href="/conditions">Conditions d’utilisation</Link><Link href="/standards">Standards de la communauté</Link><Link href="/cookies">Cookies</Link><CookieSettingsButton label="Gérer les cookies" /></span></footer>
     </section>
 
-    <aside className="right-column"><section className="right-card welcome"><span className="eyebrow">WELCOME TO SANKO</span><h2>The world<br/>connects here.</h2><p>Découvrez de nouvelles perspectives, partagez vos moments et trouvez votre communauté, où qu’elle soit.</p>{user ? <Link href={`/profil/${me?.username || user.id}`} className="post-button">Voir mon profil <span>→</span></Link> : <Link href="/inscription" className="post-button">Rejoindre Sanko <span>→</span></Link>}</section><section className="right-card trends"><div className="section-heading"><b>Tendances mondiales</b></div><p className="coming-soon">Explorez les membres et les conversations qui font vivre SANKO.</p><Link href="/decouvrir" className="post-button">Explorer SANKO <span>→</span></Link></section><section className="right-card suggestions"><div className="section-heading"><b>À découvrir</b></div>{profiles.filter(profile=>profile.id!==user?.id).slice(0,3).map(profile=><div className="person" key={profile.id}><div className="avatar small">{initials(displayName(profile))}</div><div><b>{displayName(profile)}</b><small>{profile.username ? `@${profile.username}` : "Membre Sanko"}</small></div><Link href={`/profil/${profile.username || profile.id}`}>Voir</Link></div>)}</section><div className="legal"><Link href="/confidentialite">Politique de confidentialité</Link><br/><Link href="/conditions">Conditions d’utilisation</Link><br/><Link href="/standards">Standards de la communauté</Link><br/><Link href="/cookies">Politique cookies</Link><br/><CookieSettingsButton label="Gérer les cookies" /><br/>Français / English</div></aside>
+    <aside className="right-column"><section className="right-card welcome"><span className="eyebrow">WELCOME TO SANNESS</span><h2>The world<br/>connects here.</h2><p>Découvrez de nouvelles perspectives, partagez vos moments et trouvez votre communauté, où qu’elle soit.</p>{user ? <Link href={`/profil/${me?.username || user.id}`} className="post-button">Voir mon profil <span>→</span></Link> : <Link href="/inscription" className="post-button">Rejoindre SANNESS <span>→</span></Link>}</section><section className="right-card trends"><div className="section-heading"><b>Tendances mondiales</b></div><p className="coming-soon">Explorez les membres et les conversations qui font vivre SANNESS.</p><Link href="/decouvrir" className="post-button">Explorer SANNESS <span>→</span></Link></section><section className="right-card suggestions"><div className="section-heading"><b>À découvrir</b></div>{profiles.filter(profile=>profile.id!==user?.id).slice(0,3).map(profile=><div className="person" key={profile.id}><div className="avatar small">{initials(displayName(profile))}</div><div><b>{displayName(profile)}</b><small>{profile.username ? `@${profile.username}` : "Membre SANNESS"}</small></div><Link href={`/profil/${profile.username || profile.id}`}>Voir</Link></div>)}</section><div className="legal"><Link href="/confidentialite">Politique de confidentialité</Link><br/><Link href="/conditions">Conditions d’utilisation</Link><br/><Link href="/standards">Standards de la communauté</Link><br/><Link href="/cookies">Politique cookies</Link><br/><CookieSettingsButton label="Gérer les cookies" /><br/>Français / English</div></aside>
   </main>;
 }

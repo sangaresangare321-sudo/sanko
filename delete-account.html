@@ -1,26 +1,26 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Demander la suppression de votre compte et de vos données SANKO."><title>Suppression du compte — SANKO</title>
+<meta name="description" content="Demander la suppression de votre compte et de vos données SANNESS."><title>Suppression du compte — SANNESS</title>
 <style>body{font-family:system-ui,-apple-system,Arial,sans-serif;background:#f7faf8;color:#18211c;line-height:1.6;margin:0;padding:24px 14px}main{max-width:680px;margin:auto;background:#fff;padding:26px;border-radius:14px;box-shadow:0 2px 12px #0001}h1,h2{color:#087f5b}label{display:block;margin:12px 0 5px}input,textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd5cf;border-radius:8px;font:inherit}.btn{display:inline-block;margin-top:16px;padding:12px 18px;background:#00b86b;color:white;border:0;border-radius:8px;font-weight:700;text-decoration:none;cursor:pointer}a{color:#087f5b}.note{font-size:13px;color:#58645d}</style></head>
 <body><main>
-<h1>Suppression du compte SANKO</h1>
-<p>Vous pouvez demander la suppression de votre compte SANKO et des données personnelles qui y sont associées, même si vous ne pouvez plus ouvrir l’application.</p>
+<h1>Suppression du compte SANNESS</h1>
+<p>Vous pouvez demander la suppression de votre compte SANNESS et des données personnelles qui y sont associées, même si vous ne pouvez plus ouvrir l’application.</p>
 <h2>Envoyer une demande</h2>
 <p>Indiquez l’adresse e-mail liée à votre compte et votre nom d’utilisateur. Nous pourrons vous demander une vérification raisonnable pour éviter la suppression du compte d’une autre personne.</p>
 <form id="requestForm">
 <label for="accountEmail">Adresse e-mail du compte</label><input id="accountEmail" type="email" required autocomplete="email">
-<label for="username">Nom d’utilisateur SANKO (si connu)</label><input id="username" type="text" autocomplete="username">
+<label for="username">Nom d’utilisateur SANNESS (si connu)</label><input id="username" type="text" autocomplete="username">
 <label for="details">Précisions (facultatif)</label><textarea id="details" rows="3" maxlength="1000"></textarea>
 <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label for="website">Ne pas remplir</label><input id="website" type="text" tabindex="-1" autocomplete="off"></div>
-<label style="display:flex;gap:9px;align-items:flex-start"><input id="confirm" type="checkbox" required style="width:auto;margin-top:5px">Je demande la suppression de mon compte SANKO et des données associées.</label>
+<label style="display:flex;gap:9px;align-items:flex-start"><input id="confirm" type="checkbox" required style="width:auto;margin-top:5px">Je demande la suppression de mon compte SANNESS et des données associées.</label>
 <button class="btn" id="submitDeletion" type="submit">Envoyer ma demande de suppression</button>
 <p id="requestStatus" role="status" aria-live="polite"></p>
 </form>
-<p class="note">Votre demande est transmise de manière sécurisée à SANKO et enregistrée pour traitement. Nous vérifierons raisonnablement que vous êtes propriétaire du compte avant toute suppression. N’envoyez jamais votre mot de passe ni un code de connexion. Certaines données peuvent être conservées uniquement si la loi l’exige ou pour prévenir la fraude, conformément à la politique de confidentialité.</p>
+<p class="note">Votre demande est transmise de manière sécurisée à SANNESS et enregistrée pour traitement. Nous vérifierons raisonnablement que vous êtes propriétaire du compte avant toute suppression. N’envoyez jamais votre mot de passe ni un code de connexion. Certaines données peuvent être conservées uniquement si la loi l’exige ou pour prévenir la fraude, conformément à la politique de confidentialité.</p>
 <h2>Depuis l’application</h2><p>Si vous avez accès à votre compte : ouvrez Paramètres → Personnalisation et confidentialité → Supprimer mon compte, puis suivez les instructions. Selon la version de l’application, le libellé peut légèrement varier.</p>
 <p>Contact : <a href="mailto:sangaresangare321@gmail.com">sangaresangare321@gmail.com</a></p>
 <p><a href="privacy.html">Politique de confidentialité</a> · <a href="terms.html">Conditions d’utilisation</a></p>
-<hr><h2>English</h2><p>To request deletion of your SANKO account and associated personal data, enter the email address linked to your account and your username, and submit the secure web form on this page. Do not include your password or sign-in codes. You can also request account deletion from the app under Settings → Privacy and personalization → Delete my account. The exact label may vary slightly by app version. Contact: <a href="mailto:sangaresangare321@gmail.com">sangaresangare321@gmail.com</a>.</p>
+<hr><h2>English</h2><p>To request deletion of your SANNESS account and associated personal data, enter the email address linked to your account and your username, and submit the secure web form on this page. Do not include your password or sign-in codes. You can also request account deletion from the app under Settings → Privacy and personalization → Delete my account. The exact label may vary slightly by app version. Contact: <a href="mailto:sangaresangare321@gmail.com">sangaresangare321@gmail.com</a>.</p>
 <script>
 document.getElementById("requestForm").addEventListener("submit",async function(event){
  event.preventDefault();
@@ -45,7 +45,7 @@ document.getElementById("requestForm").addEventListener("submit",async function(
   });
   const result=await response.json();
   if(!response.ok||!result.success)throw new Error(result.error||"Envoi impossible.");
-  status.textContent="Demande reçue. SANKO la vérifiera et la traitera. Conserve cette page jusqu’à l’affichage de cette confirmation.";
+  status.textContent="Demande reçue. SANNESS la vérifiera et la traitera. Conserve cette page jusqu’à l’affichage de cette confirmation.";
   this.reset();
  }catch(error){
   status.textContent="La demande n’a pas pu être envoyée. Réessaie plus tard ou écris à sangaresangare321@gmail.com.";

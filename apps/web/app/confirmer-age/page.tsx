@@ -51,10 +51,10 @@ export default function ConfirmAgePage() {
   }
 
   return <main style={s.page}><section style={s.panel}>
-    <p style={s.eyebrow}>SANKO · PROTECTION DES UTILISATEURS</p>
+    <p style={s.eyebrow}>SANNESS · PROTECTION DES UTILISATEURS</p>
     <h1 style={s.title}>Confirme ton âge</h1>
-    <p style={s.copy}>Pour continuer à utiliser les fonctionnalités de SANKO, tu dois confirmer avoir au moins 13 ans. Cette déclaration est enregistrée dans ton compte et vérifiée côté serveur.</p>
-    <p style={s.note}>SANKO ne demande ni date de naissance ni pièce d’identité pour cette auto-déclaration. Elle ne constitue pas une vérification d’identité et ne peut pas empêcher une déclaration mensongère.</p>
+    <p style={s.copy}>Pour continuer à utiliser les fonctionnalités de SANNESS, tu dois confirmer avoir au moins 13 ans. Cette déclaration est enregistrée dans ton compte et vérifiée côté serveur.</p>
+    <p style={s.note}>SANNESS ne demande ni date de naissance ni pièce d’identité pour cette auto-déclaration. Elle ne constitue pas une vérification d’identité et ne peut pas empêcher une déclaration mensongère.</p>
     {loading ? <p style={s.copy}>Vérification de la session…</p> : !signedIn ? <p style={s.copy}>Connecte-toi pour confirmer ton âge. <Link href="/connexion" style={s.link}>Se connecter</Link></p> : <>
       <form onSubmit={submit} style={s.form}>
         <label style={s.check}><input type="checkbox" checked={checked} onChange={e => setChecked(e.target.checked)}/> Je confirme avoir au moins 13 ans.</label>

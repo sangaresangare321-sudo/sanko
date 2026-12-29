@@ -17,13 +17,13 @@ export default function InscriptionPage() {
 
   async function submit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if(!ageConfirmed){setMessage("Vous devez confirmer avoir au moins 13 ans pour créer un compte SANKO.");return;}
+    if(!ageConfirmed){setMessage("Vous devez confirmer avoir au moins 13 ans pour créer un compte SANNESS.");return;}
     if(!accepted){setMessage("Veuillez accepter la politique de confidentialité, les conditions d’utilisation et les Standards de la communauté.");return;}
     setLoading(true); setMessage("");
     try {
       const supabase=createClient();
       const {data:controls}=await supabase.rpc("get_runtime_controls");
-      if(controls?.signup_paused) throw new Error("Les inscriptions SANKO sont temporairement suspendues. Réessayez plus tard.");
+      if(controls?.signup_paused) throw new Error("Les inscriptions SANNESS sont temporairement suspendues. Réessayez plus tard.");
       const {error}=await supabase.auth.signUp({
         email:email.trim(),
         password,
@@ -41,7 +41,7 @@ export default function InscriptionPage() {
   }
 
   return <main style={s.page}><section style={s.panel}>
-    <Link href="/" style={s.brand}><span style={s.mark}>s</span> SANKO</Link>
+    <Link href="/" style={s.brand}><span style={s.mark}>s</span> SANNESS</Link>
     <p style={s.eyebrow}>REJOIGNEZ LA COMMUNAUTÉ</p>
     <h1 style={s.heading}>Le monde se<br/>connecte ici.</h1>
     <p style={s.sub}>Créez votre compte et partagez vos moments avec le monde entier.</p>
@@ -51,9 +51,9 @@ export default function InscriptionPage() {
       <label style={s.label}>Nom d’utilisateur<input style={s.input} required minLength={3} maxLength={30} pattern="[A-Za-z0-9._]+" value={username} onChange={e=>setUsername(e.target.value)} placeholder="ex. alex.traore"/><small style={s.hint}>3 à 30 caractères : lettres, chiffres, point ou soulignement.</small></label>
       <label style={s.label}>Adresse e-mail<input style={s.input} type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="vous@exemple.com"/></label>
       <label style={s.label}>Mot de passe<input style={s.input} type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="8 caractères minimum"/></label>
-      <label style={{display:"flex",alignItems:"flex-start",gap:9,color:"#aebbb2",fontSize:12,lineHeight:1.6}}><input type="checkbox" required checked={ageConfirmed} onChange={e=>setAgeConfirmed(e.target.checked)} style={{marginTop:3,accentColor:"#20d58a"}}/><span>Je confirme avoir au moins 13 ans. SANKO n’accepte pas les comptes de personnes de moins de 13 ans.</span></label>
+      <label style={{display:"flex",alignItems:"flex-start",gap:9,color:"#aebbb2",fontSize:12,lineHeight:1.6}}><input type="checkbox" required checked={ageConfirmed} onChange={e=>setAgeConfirmed(e.target.checked)} style={{marginTop:3,accentColor:"#20d58a"}}/><span>Je confirme avoir au moins 13 ans. SANNESS n’accepte pas les comptes de personnes de moins de 13 ans.</span></label>
       {message && <p role="alert" style={s.message}>{message}</p>}
-      <label style={{display:"flex",alignItems:"flex-start",gap:9,color:"#aebbb2",fontSize:12,lineHeight:1.6}}><input type="checkbox" required checked={accepted} onChange={e=>setAccepted(e.target.checked)} style={{marginTop:3,accentColor:"#20d58a"}}/><span>J’accepte la <Link href="/confidentialite" target="_blank" style={s.link}>politique de confidentialité</Link> et les <Link href="/conditions" target="_blank" style={s.link}>conditions d’utilisation</Link> ainsi que les <Link href="/standards" target="_blank" style={s.link}>Standards de la communauté</Link> et les <Link href="https://sangaresangare321-sudo.github.io/sanko/child-safety.html" target="_blank" style={s.link}>Normes de sécurité des enfants</Link> de SANKO.</span></label>
+      <label style={{display:"flex",alignItems:"flex-start",gap:9,color:"#aebbb2",fontSize:12,lineHeight:1.6}}><input type="checkbox" required checked={accepted} onChange={e=>setAccepted(e.target.checked)} style={{marginTop:3,accentColor:"#20d58a"}}/><span>J’accepte la <Link href="/confidentialite" target="_blank" style={s.link}>politique de confidentialité</Link> et les <Link href="/conditions" target="_blank" style={s.link}>conditions d’utilisation</Link> ainsi que les <Link href="/standards" target="_blank" style={s.link}>Standards de la communauté</Link> et les <Link href="https://sangaresangare321-sudo.github.io/sanko/child-safety.html" target="_blank" style={s.link}>Normes de sécurité des enfants</Link> de SANNESS.</span></label>
       <button type="submit" disabled={loading||!accepted||!ageConfirmed} style={s.submit}>{loading?"Création du compte…":"Créer mon compte"} <span>↗</span></button>
     </form>}
     <p style={s.bottom}>Vous avez déjà un compte ? <a href="/connexion" style={s.link}>Se connecter</a></p>

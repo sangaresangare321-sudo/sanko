@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import EmojiPicker from "@/components/EmojiPicker";
 
 type Profile = { id: string; username: string | null; full_name: string | null; nom: string | null; prenom: string | null; ville: string | null; };
-function profileName(p: Profile) { return p.full_name?.trim() || [p.prenom, p.nom].filter(Boolean).join(" ") || p.username || "Membre SANKO"; }
+function profileName(p: Profile) { return p.full_name?.trim() || [p.prenom, p.nom].filter(Boolean).join(" ") || p.username || "Membre SANNESS"; }
 
 export default function PostComposer({ ownName }: { ownName: string }) {
   const router = useRouter();
@@ -133,9 +133,9 @@ export default function PostComposer({ ownName }: { ownName: string }) {
         <textarea id="sanko-post-content" style={s.input} rows={7} maxLength={5000} value={content} onChange={e => updateText(e.target.value)} placeholder={`Qu’avez-vous envie de partager, ${ownName} ? Utilisez @ pour mentionner quelqu’un…`} />
       </label>
       {activeMention !== "" && <div style={s.suggestions} role="listbox" aria-label="Suggestions de profils">
-        <b style={s.suggestionTitle}>Profils SANKO {loading ? "· recherche…" : ""}</b>
+        <b style={s.suggestionTitle}>Profils SANNESS {loading ? "· recherche…" : ""}</b>
         {suggestions.map(profile => <button type="button" role="option" aria-selected="false" key={profile.id} onClick={() => insertMention(profile)} style={s.suggestion}>
-          <span><b>{profileName(profile)}</b><small>{profile.username ? "@"+profile.username : "Compte SANKO"}{profile.ville ? " · "+profile.ville : ""}</small></span><span style={{color:"#42d995"}}>Mentionner</span>
+          <span><b>{profileName(profile)}</b><small>{profile.username ? "@"+profile.username : "Compte SANNESS"}{profile.ville ? " · "+profile.ville : ""}</small></span><span style={{color:"#42d995"}}>Mentionner</span>
         </button>)}
         {!loading && suggestions.length === 0 && <small style={{color:"#9aa89f"}}>Aucun profil trouvé. Vérifiez le pseudo ou partagez le lien de la page.</small>}
       </div>}
@@ -148,7 +148,7 @@ export default function PostComposer({ ownName }: { ownName: string }) {
       </label>
       {mediaUrl && <a href={mediaUrl} target="_blank" rel="noopener noreferrer nofollow" style={s.preview}>↗ Ouvrir le lien partagé</a>}
       {message && <p role="alert" style={s.message}>{message}</p>}
-      <button disabled={busy} style={s.submit}>{busy ? "Publication…" : "Publier sur SANKO ↗"}</button>
+      <button disabled={busy} style={s.submit}>{busy ? "Publication…" : "Publier sur SANNESS ↗"}</button>
     </form>
   </section></main>;
 }
