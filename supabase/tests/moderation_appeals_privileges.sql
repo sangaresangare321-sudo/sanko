@@ -7,7 +7,7 @@ CREATE TABLE public.moderation_appeals (id bigint generated always as identity p
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
 ON TABLE public.moderation_appeals TO authenticated;
 
-\ir ../migrations/20261229110000_revoke_moderation_appeal_ddl_privileges.sql
+\ir ../migrations/20261229082915_revoke_moderation_appeal_ddl_privileges.sql
 
 DO $$
 BEGIN
