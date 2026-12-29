@@ -1,7 +1,7 @@
 {
-  "name": "SANKO",
-  "short_name": "SANKO",
-  "description": "SANKO — Le monde se connecte. Partagez, échangez et créez des communautés.",
+  "name": "SANNESS",
+  "short_name": "SANNESS",
+  "description": "SANNESS — Le monde se connecte. Partagez, échangez et créez des communautés.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
