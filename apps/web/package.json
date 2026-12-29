@@ -14,25 +14,12 @@
     "test:smoke": "node scripts/production-smoke.mjs"
   },
   "dependencies": {
-    "0": "@",
-    "1": "s",
-    "2": "u",
-    "3": "p",
-    "4": "a",
-    "5": "b",
-    "6": "a",
-    "7": "s",
-    "8": "e",
-    "9": "/",
-    "10": "s",
-    "11": "s",
-    "12": "r",
     "next": "15.5.31",
     "react": "19.1.1",
     "react-dom": "19.1.1",
     "lucide-react": "^0.468.0",
-    "@supabase/ssr": "^0.6.1",
-    "@supabase/supabase-js": "^2.57.0"
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.110.5"
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "1.21.2",
