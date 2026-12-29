@@ -11,6 +11,7 @@ function response(body: unknown, status = 200, origin = allowedOrigin) {
       "Access-Control-Allow-Headers": "content-type",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Vary": "Origin",
+      "Cache-Control": "no-store",
     },
   });
 }
@@ -59,16 +60,16 @@ Deno.serve(async (req: Request) => {
       .limit(1);
     if (recentError) throw recentError;
     if (recent && recent.length) {
-      return response({ success: true, already_received: true }, 200);
+      return response({ success: true }, 202);
     }
 
-    const { data, error } = await admin
+    const { error } = await admin
       .from("account_deletion_requests")
-      .insert({ email, username, details })
-      .select("id")
-      .single();
+      .insert({ email, username, details });
     if (error) throw error;
-    return response({ success: true, request_id: data.id }, 201);
+    // Use the same response for new and already-pending requests to avoid
+    // disclosing whether an email address has a pending deletion request.
+    return response({ success: true }, 202);
   } catch (error) {
     console.error("Account deletion request could not be recorded.");
     return response({ error: "La demande n’a pas pu être enregistrée. Réessaie plus tard ou contacte le support SANKO." }, 500);
