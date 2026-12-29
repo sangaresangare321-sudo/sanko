@@ -8,16 +8,23 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 
 - Politique de confidentialité révisée et reliée depuis l'application.
 - Page publique de demande de suppression de compte : `delete-account.html`, avec formulaire web relié à une fonction serveur et une file privée de traitement.
-- Suppression du compte déjà proposée dans les paramètres de l'application ; les demandes externes sont enregistrées et doivent être vérifiées puis traitées par un responsable.
+- La page externe de demande de suppression existe. Le parcours de paramètres Next.js ajoute un lien visible vers cette page externe ; l'ancien client statique conserve aussi une commande de suppression intégrée. Les demandes externes sont enregistrées et doivent être vérifiées puis traitées par un responsable.
 - Fonction serveur de suppression renforcée pour retirer également les données du portefeuille privé, les demandes de retrait, les vues de stories, les favoris et les données Live. La fonction reste à valider de bout en bout avec un compte de test.
 - Acceptation explicite des Conditions d'utilisation et des Règles de la communauté ajoutée à l'inscription ; les anciens comptes doivent accepter la version actuelle avant d'entrer dans l'application.
 - Page publique de normes de sécurité des enfants avec interdiction CSAE/CSAM et point de contact dédié.
 - Signalement des profils, publications, stories, commentaires, messages et commentaires Live ; blocage accessible depuis la recherche et les conversations.
 - Conditions d'utilisation mises à jour avec les règles de conduite et les moyens de signalement/blocage existants.
-- Package Android harmonisé entre les workflows de génération et `.well-known/assetlinks.json` : `io.github.sangaresangare321_sudo.sanko`.
+- Package Android déclaré dans les workflows : `io.github.sangaresangare321_sudo.sanko`. Le domaine TWA des workflows a été corrigé dans la branche de conformité pour pointer vers l'origine de production vérifiée `sanko.sangaresangare321-sudo.workers.dev` ; un nouvel AAB doit être généré après intégration de cette correction.
+- Le fichier `.well-known/assetlinks.json` du dépôt contient encore une empreinte de remplacement et n'est pas servi à la racine de l'origine TWA. La liaison Android n'est donc pas validée.
 - Workflows Android configurés avec Bubblewrap 1.27.0, Android SDK Platform 36 et Build Tools 36.1.0. La version publiée de Bubblewrap 1.27.0 génère un targetSdkVersion 36 ; un AAB signé précédent a déjà confirmé le package ID, targetSdkVersion 36 et les signatures APK/AAB. Le build final après les derniers changements est en cours.
 
 ## Bloqueurs avant toute soumission en production
+
+0. **Identité de l'éditeur et cohérence juridique**
+   - Les pages légales identifient désormais SANKO et l'adresse de contact, sans champs de remplacement visibles.
+   - Le nom légal exact de la personne ou de l'entité qui publiera l'application, son adresse professionnelle/postale et le nom du compte développeur Google Play doivent encore être confirmés et harmonisés. Ne pas inventer ces informations.
+   - La politique publique et les conditions doivent être relues par l'éditeur avant publication définitive.
+
 
 1. **Signature Android et Digital Asset Links**
    - Le fichier `.well-known/assetlinks.json` contient encore une empreinte SHA-256 de remplacement.
@@ -36,7 +43,7 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 3. **Suppression des données**
    - La page externe et le formulaire sont publiés ; la fonction serveur de réception est ACTIVE. Les demandes sont enregistrées dans une table protégée par RLS et apparaissent dans la file privée de modération.
    - La file apparaît dans la console de modération privée. Le traitement final reste manuel après vérification de l'identité.
-   - Le chemin de suppression intégré et la fonction serveur doivent être testés de bout en bout sur un compte de test, avec contrôle de toutes les tables, médias, messages, commentaires, stories, Lives et données liées.
+   - Le chemin de suppression intégré et la fonction serveur doivent être testés de bout en bout sur un compte de test, avec contrôle de toutes les tables, médias, messages, commentaires, stories, Lives et données liées. Le code actuel de suppression doit aussi être revu pour les tables de réactions aux commentaires, messages de groupe, annonces, préférences, recours et signalements avant toute auto-certification.
    - Le traitement final des demandes externes reste manuel après vérification de l'identité ; ne marquer une demande comme terminée qu'après suppression réelle des données.
    - Ne pas tester la suppression sur le compte fondateur ou sur un compte réel sans autorisation explicite.
 
@@ -53,7 +60,7 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
    - Les abonnements numériques, cadeaux virtuels, monnaies virtuelles et fonctions Premium vendus dans l'application Android doivent utiliser Google Play Billing, sauf exception officielle applicable.
    - Ne pas activer de paiement numérique externe dans la version distribuée sur Google Play sans vérifier l'exception autorisée. Les intégrations de paiement physiques ou de services réels doivent être séparées.
 6. **Déclarations Play Console**
-   - Utiliser `docs/google-play-data-safety.md` comme inventaire de départ, puis remplir le formulaire Sécurité des données à partir des données réellement traitées par l'AAB final et ses SDK/prestataires.
+   - Utiliser `docs/google-play-data-safety.md` comme inventaire de départ, puis remplir le formulaire Sécurité des données à partir des données réellement traitées par l'AAB final et ses SDK/prestataires. Le code audité montre caméra/microphone déclenchés par l'utilisateur, diagnostics techniques pour les sessions Next.js connectées, et aucun appel GPS côté web ; les permissions du manifeste Android restent à extraire du nouvel AAB.
    - Déclarer correctement le public cible, la classification du contenu, les annonces (si elles sont ajoutées), les permissions et les identifiants de connexion destinés aux examinateurs.
    - Renseigner l'URL de confidentialité (https://sangaresangare321-sudo.github.io/sanko/privacy.html) et l'URL externe de suppression du compte (https://sangaresangare321-sudo.github.io/sanko/delete-account.html).
    - Préparer une fiche Play Store exacte : nom, description, captures d'écran réelles, icône, coordonnées et accès de démonstration.
