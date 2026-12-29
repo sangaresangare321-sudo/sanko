@@ -14,17 +14,29 @@ const reasons = [
   "Autre",
 ] as const;
 
-export default function ReportButton({ targetId, targetType, currentUserId }: {
+type ReportTarget = "post" | "profile" | "comment" | "message";
+
+const targetLabels: Record<ReportTarget, string> = {
+  post: "cette publication",
+  profile: "ce profil",
+  comment: "ce commentaire",
+  message: "ce message",
+};
+
+export default function ReportButton({ targetId, targetType, currentUserId, reportedUserId }: {
   targetId: string;
-  targetType: "post" | "profile";
+  targetType: ReportTarget;
   currentUserId: string | null;
+  reportedUserId?: string | null;
 }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<string>(reasons[0]);
   const [details, setDetails] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
-  if (!currentUserId || !targetId || (targetType === "profile" && targetId === currentUserId)) return null;
+  if (!currentUserId || !targetId) return null;
+  if (targetType === "profile" && targetId === currentUserId) return null;
+  if ((targetType === "comment" || targetType === "message") && (!reportedUserId || reportedUserId === currentUserId)) return null;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,7 +46,15 @@ export default function ReportButton({ targetId, targetType, currentUserId }: {
     const fullReason = details.trim() ? reason + " — " + details.trim().slice(0, 800) : reason;
     const result = targetType === "post"
       ? await supabase.from("signalements").insert({ post_id: targetId, user_id: currentUserId, raison: fullReason })
-      : await supabase.from("user_reports").insert({ reporter_id: currentUserId, reported_user_id: targetId, reason: fullReason });
+      : targetType === "profile"
+        ? await supabase.from("user_reports").insert({ reporter_id: currentUserId, reported_user_id: targetId, reason: fullReason })
+        : await supabase.from("content_reports").insert({
+            reporter_id: currentUserId,
+            reported_user_id: reportedUserId,
+            content_type: targetType,
+            content_id: targetId,
+            reason: fullReason,
+          });
     setStatus(result.error ? "error" : "sent");
   }
 
@@ -43,7 +63,7 @@ export default function ReportButton({ targetId, targetType, currentUserId }: {
     {open && <div style={{position:"absolute",zIndex:20,right:0,top:"calc(100% + 8px)",width:"min(310px,calc(100vw - 48px))",padding:14,border:"1px solid #385044",borderRadius:14,background:"#101914",boxShadow:"0 16px 40px #0009",color:"#f4f8f5"}}>
       {status==="sent" ? <div role="status"><b>Signalement envoyé</b><p style={{fontSize:12,color:"#a9b8ae",lineHeight:1.5}}>Merci. L’équipe de modération pourra examiner ce signalement.</p><button type="button" onClick={()=>setOpen(false)} style={{padding:"8px 12px",border:0,borderRadius:8,background:"#20d58a",color:"#062014",fontWeight:800}}>Fermer</button></div> :
       <form onSubmit={submit}>
-        <b style={{display:"block",marginBottom:10}}>Pourquoi signaler {targetType==="post"?"cette publication":"ce profil"} ?</b>
+        <b style={{display:"block",marginBottom:10}}>Pourquoi signaler {targetLabels[targetType]} ?</b>
         <select value={reason} onChange={event=>setReason(event.target.value)} style={{width:"100%",padding:10,borderRadius:8,border:"1px solid #385044",background:"#0a120e",color:"#f4f8f5",marginBottom:9}}>
           {reasons.map(item=><option key={item} value={item}>{item}</option>)}
         </select>
