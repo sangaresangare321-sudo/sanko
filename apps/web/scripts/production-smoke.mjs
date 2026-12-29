@@ -1,7 +1,10 @@
-const baseUrl = (process.env.SANNESS_BASE_URL || "https://sanko.sangaresangare321-sudo.workers.dev").replace(/\/$/, "");
+const baseUrl = (process.env.SANNESS_BASE_URL || process.env.SANKO_BASE_URL || "https://sanko.sangaresangare321-sudo.workers.dev").replace(/\/$/, "");
 
 const routes = [
-  { path: "/", required: ["SANNESS", "Votre fil"], version: true },
+  // The brand is delivered through document metadata and the PWA manifest.
+  // The streamed HTML body is not a reliable place to assert the document title.
+  { path: "/", required: ["Votre fil"], version: true },
+  { path: "/manifest.webmanifest", jsonBrand: true },
   { path: "/connexion", required: [] },
   { path: "/inscription", required: [] },
   { path: "/publier", required: ["Connectez-vous pour publier"] },
@@ -22,14 +25,21 @@ for (const route of routes) {
       headers: { "cache-control": "no-cache" },
       signal: AbortSignal.timeout(20_000),
     });
-    const html = await response.text();
+    const body = await response.text();
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const missing = route.required.filter(value => !html.toLocaleLowerCase("fr").includes(value.toLocaleLowerCase("fr")));
+    if (route.jsonBrand) {
+      let manifest;
+      try { manifest = JSON.parse(body); } catch { throw new Error("manifest PWA non JSON"); }
+      if (manifest.name !== "SANNESS — Le monde se connecte" || manifest.short_name !== "SANNESS") {
+        throw new Error("nom ou nom court SANNESS absent du manifeste PWA");
+      }
+    }
+    const missing = (route.required || []).filter(value => !body.toLocaleLowerCase("fr").includes(value.toLocaleLowerCase("fr")));
     if (missing.length) throw new Error(`texte attendu absent : ${missing.join(", ")}`);
     if (route.finalPath && new URL(response.url).pathname !== route.finalPath) {
       throw new Error(`redirection attendue vers ${route.finalPath}, reçue : ${new URL(response.url).pathname}`);
     }
-    if (route.version && process.env.SANNESS_REQUIRE_VERSION === "true" && !html.includes("data-build-version=")) {
+    if (route.version && process.env.SANNESS_REQUIRE_VERSION === "true" && !body.includes("data-build-version=")) {
       throw new Error("identifiant de version absent de la page d’accueil");
     }
     console.log(`OK ${route.path} → ${response.status}`);
