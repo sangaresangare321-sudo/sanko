@@ -10,6 +10,7 @@ Ce document est un inventaire de préparation, pas une déclaration à copier av
 | Nom et prénom | Profil membre | Informations personnelles — nom |
 | Numéro de téléphone | Profil, fourni par le membre | Informations personnelles — numéro de téléphone |
 | Identifiant de compte | Identifiant Supabase associé au profil et aux contenus | Informations personnelles — identifiants utilisateur |
+| Données techniques de connexion | Adresse IP, navigateur/appareil, horodatages et journaux techniques susceptibles d'être traités par l'hébergement et Supabase pour acheminer les requêtes, sécuriser le service et prévenir les abus | Déterminer les catégories exactes du formulaire selon l'AAB et les prestataires ; ne pas confondre avec une collecte de GPS |
 | Âge, date de naissance si fournie et genre | Champs de profil et contrôle d'âge minimum 13 ans ; une date de naissance locale peut être transférée au profil | Informations personnelles — autres informations personnelles ; confirmer la catégorie exacte du formulaire |
 | Photos et vidéos | Photo de profil, couverture, publications, stories et médias choisis par l'utilisateur | Photos et vidéos |
 | Messages | Conversations privées et messages publiés par les utilisateurs | Messages — autres messages intégrés à l'application |
@@ -19,9 +20,18 @@ Ce document est un inventaire de préparation, pas une déclaration à copier av
 
 ## Prestataires et transferts
 
-- Supabase : authentification, base de données, stockage et enregistrement des demandes de suppression. Projet configuré dans la région UE/Irlande.
-- LiveKit : service prévu pour le transport audio/vidéo des fonctions Live, région UE/Francfort. Vérifier si les fonctions caméra/microphone sont effectivement présentes et accessibles dans l'AAB soumis ; ne déclarer les catégories audio/vidéo correspondantes que si elles sont utilisées par cette version.
+- Supabase : authentification, base de données, stockage des médias, signalisation Realtime, demandes de suppression et diagnostics techniques. Projet configuré dans la région UE/Irlande.
+- Client Android/TWA prévu par les workflows : l'AAB est configuré pour ouvrir l'application Next.js dans `apps/web`. Aucun appel à `getUserMedia`, à l'API GPS ou à une fonction Live n'a été trouvé dans ce client. Les médias sont choisis par l'utilisateur via les formulaires de sélection de fichiers et stockés dans Supabase.
+- Client web statique historique : `index.html` utilise `getUserMedia` après une action de l'utilisateur pour la capture et le Live. Le Live historique utilise WebRTC pair-à-pair avec Supabase Realtime comme signalisation ; les participants peuvent voir l'adresse IP des autres participants selon le réseau.
+- LiveKit : la fonction Edge Supabase `live-token` est ACTIVE et importe `livekit-server-sdk`. Aucun appel à cette fonction n'a été trouvé dans le client Next.js audité. Vérifier si les secrets LiveKit sont configurés et si l'AAB final peut atteindre cette fonction. Ne pas déclarer LiveKit comme prestataire de la version Play sans confirmer son utilisation ; si le service est utilisé, déclarer le partage et les données correspondantes.
 - Aucun SDK publicitaire ni intégration de paiement numérique n'a été identifié dans la version principale inspectée. Vérifier le contenu réel de l'AAB et tous les SDK avant de répondre « non » aux questions sur les annonces et les achats.
+
+## Autres points de collecte et permissions
+
+- Géolocalisation : aucun appel à `navigator.geolocation`, aucune collecte de latitude/longitude ni SDK GPS n'a été trouvé dans le client Next.js audité. La ville du profil est une information saisie volontairement. Les workflows de build Android incluent désormais un contrôle `aapt dump permissions` qui échoue si l'APK demande GPS, caméra ou microphone ; il faut exécuter le build final et conserver son artefact de permissions avant de répondre définitivement dans Play Console.
+- Diagnostics : la version Next.js peut transmettre à Supabase, pour les sessions connectées, la route, le message d'erreur, la date et l'identifiant du compte. À classer dans les catégories de diagnostic/performances appropriées proposées par le formulaire.
+- Caméra/microphone : aucun appel direct à `getUserMedia` n'a été trouvé dans `apps/web`. Le client statique historique demande ces accès pour la capture/Live, mais cela ne doit pas être automatiquement reporté dans la déclaration de l'AAB Next.js. Vérifier le manifeste et l'AAB réellement envoyé.
+- Publicité/analytique : aucun SDK publicitaire ni SDK d'analytics n'a été identifié dans le code audité. Le panneau de consentement ne charge pas de SDK facultatif.
 
 ## Contrôles avant de remplir Play Console
 

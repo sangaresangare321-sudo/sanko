@@ -117,7 +117,7 @@ jobs:
               "-storepass:env", "KEY_STORE_PASSWORD"
           ], text=True, stderr=subprocess.STDOUT)
           fingerprint = next(line.split("SHA256:", 1)[1].strip() for line in result.splitlines() if "SHA256:" in line)
-          host = "sanko.sangaresangare321.workers.dev"
+          host = "sanko.sangaresangare321-sudo.workers.dev"
           manifest = {
               "packageId": "io.github.sangaresangare321_sudo.sanko",
               "host": host,
@@ -175,6 +175,11 @@ jobs:
           set -euo pipefail
           "$ANDROID_HOME/build-tools/36.1.0/aapt" dump badging twa/app-release-signed.apk | tee apk-manifest-check.txt
           grep -F "package: name='io.github.sangaresangare321_sudo.sanko'" apk-manifest-check.txt
+          "$ANDROID_HOME/build-tools/36.1.0/aapt" dump permissions twa/app-release-signed.apk | tee apk-permissions-check.txt
+          if grep -E "android.permission.(ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|ACCESS_BACKGROUND_LOCATION|ACCESS_MEDIA_LOCATION|CAMERA|RECORD_AUDIO)" apk-permissions-check.txt; then
+            echo "::error::L'AAB/ APK TWA demande une permission GPS, caméra ou microphone non prévue par le client Next.js. Vérifier le manifeste et la politique avant publication."
+            exit 1
+          fi
           "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose twa/app-release-signed.apk
 
       - name: Archiver les artefacts de contrôle
@@ -186,6 +191,7 @@ jobs:
             twa/app-release-bundle.aab
             twa/assetlinks.json
             apk-manifest-check.txt
+            apk-permissions-check.txt
           retention-days: 30
 
       - name: Préparer le fichier APK officiel

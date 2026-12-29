@@ -44,7 +44,11 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Préparer un schéma de test jetable
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/bootstrap_social_core.sql
-      - name: Appliquer uniquement la migration du noyau social
+      - name: Appliquer la migration du noyau social
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228160000_complete_social_core.sql
+      - name: Appliquer le nettoyage des données privées à la suppression du compte
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229022000_cleanup_private_user_data.sql
       - name: Tester les quotas, notifications, pagination et propriété
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/social_core.sql
+      - name: Tester la suppression des diagnostics et données privées
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/private_user_deletion.sql

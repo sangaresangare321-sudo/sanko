@@ -14,7 +14,7 @@ type Profile = {
   id: string; username: string | null; full_name: string | null;
   nom: string | null; prenom: string | null; avatar_url: string | null; photo: string | null;
 };
-const baseUrl = "https://sanko.sangaresangare321.workers.dev";
+const baseUrl = "https://sanko.sangaresangare321-sudo.workers.dev";
 
 async function getPost(id: string) {
   const supabase = await createClient();

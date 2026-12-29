@@ -42,5 +42,6 @@ Le workflow AAB est une validation manuelle depuis `main`. Il ne publie pas de R
 
 - Les outils de cette session permettent de préparer les modifications et une Pull Request, mais pas d'activer directement les règles de protection GitHub du dépôt. Un administrateur doit appliquer le ruleset décrit ci-dessus.
 - Les URL des icônes Android historiques pointent encore vers GitHub Pages. Elles doivent être migrées vers des fichiers d'icônes servis par l'application Cloudflare après ajout/validation de ces fichiers dans `apps/web/public`. Ne pas déclarer cette migration terminée avant un test HTTP réel.
-- Le domaine TWA reste `sanko.sangaresangare321.workers.dev`. Les mises à jour web ordinaires continuent d'être distribuées par ce serveur sans nouvelle installation de l'APK.
+- Le domaine TWA de production est `sanko.sangaresangare321-sudo.workers.dev`. Les workflows Android ont été corrigés pour utiliser cette origine ; un nouvel AAB/APK doit être construit après intégration de la correction.
+- Le fichier `/.well-known/assetlinks.json` doit être publié sur cette même origine avec l'empreinte du certificat App Signing réellement utilisé par Google Play. Le fichier de remplacement actuellement dans le dépôt n'est pas valide et le Digital Asset Links n'est pas encore vérifié.
 - Ne pas fusionner cette Pull Request avant réussite des vérifications CI et activation du ruleset `main`.
