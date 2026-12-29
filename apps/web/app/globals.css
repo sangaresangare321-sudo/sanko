@@ -197,3 +197,5 @@ input *,
   user-select: text;
   -webkit-touch-callout: default;
 }
+
+.build-version{position:fixed;right:10px;bottom:8px;z-index:40;padding:5px 8px;border:1px solid #294235;border-radius:999px;background:rgba(9,13,12,.88);color:#91a69a;font-size:9px;font-weight:700;letter-spacing:.2px;backdrop-filter:blur(10px);pointer-events:none}
