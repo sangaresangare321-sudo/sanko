@@ -28,7 +28,7 @@ Ce document est un inventaire de préparation, pas une déclaration à copier av
 
 ## Autres points de collecte et permissions
 
-- Géolocalisation : aucun appel à `navigator.geolocation`, aucune collecte de latitude/longitude ni SDK GPS n'a été trouvé dans le client Next.js audité. La ville du profil est une information saisie volontairement. Le manifeste Android de l'AAB final doit encore être extrait et contrôlé avant de répondre définitivement sur les permissions natives.
+- Géolocalisation : aucun appel à `navigator.geolocation`, aucune collecte de latitude/longitude ni SDK GPS n'a été trouvé dans le client Next.js audité. La ville du profil est une information saisie volontairement. Les workflows de build Android incluent désormais un contrôle `aapt dump permissions` qui échoue si l'APK demande GPS, caméra ou microphone ; il faut exécuter le build final et conserver son artefact de permissions avant de répondre définitivement dans Play Console.
 - Diagnostics : la version Next.js peut transmettre à Supabase, pour les sessions connectées, la route, le message d'erreur, la date et l'identifiant du compte. À classer dans les catégories de diagnostic/performances appropriées proposées par le formulaire.
 - Caméra/microphone : aucun appel direct à `getUserMedia` n'a été trouvé dans `apps/web`. Le client statique historique demande ces accès pour la capture/Live, mais cela ne doit pas être automatiquement reporté dans la déclaration de l'AAB Next.js. Vérifier le manifeste et l'AAB réellement envoyé.
 - Publicité/analytique : aucun SDK publicitaire ni SDK d'analytics n'a été identifié dans le code audité. Le panneau de consentement ne charge pas de SDK facultatif.
