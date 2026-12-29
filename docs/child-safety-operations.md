@@ -4,9 +4,11 @@ Cette procédure accompagne la page publique `child-safety.html` et les formulai
 
 ## Contact désigné
 
-- Point de contact sécurité des enfants : SANKO Child Safety Contact
+- Point de contact sécurité des enfants : personne physique à désigner par l’éditeur (le nom réel doit être renseigné dans Play Console ; ce libellé générique ne suffit pas).
 - Adresse : sangaresangare321@gmail.com
 - Cette adresse doit être surveillée et rester accessible pour les notifications Google Play et les signalements urgents.
+- En Côte d’Ivoire, la PLCC de l’ANSSI est un contact de signalement des infractions cyber : `cybercrime@anssi.gouv.ci`, `+225 27 22 48 97 77`.
+- Pour les images/vidéos de CSAM, le portail IWF Côte d’Ivoire est disponible : `https://report.iwf.org.uk/ci/`. Ces contacts externes ne remplacent pas la désignation du contact SANKO dans Play Console.
 
 ## File de signalements
 
@@ -16,7 +18,7 @@ Les signalements et demandes de suppression sont stockés dans les tables suivan
 - `public.signalements` : signalements de publications existants.
 - `public.account_deletion_requests` : demandes externes de suppression de compte, avec statut et date de demande.
 
-Les comptes ordinaires peuvent créer des signalements mais ne peuvent pas lire ces tables. La revue doit être effectuée avec un accès administrateur sécurisé au projet Supabase. Ne jamais exposer une clé de service dans l'application, dans le dépôt ou dans une conversation.
+Le formulaire de signalement propose un motif explicite « Exploitation sexuelle ou mise en danger d’un mineur (CSAE/CSAM) ». Ce motif contient les termes reconnus par le classement de priorité de la file admin. Les comptes ordinaires peuvent créer des signalements mais ne peuvent pas lire ces tables. La revue doit être effectuée avec un accès administrateur sécurisé au projet Supabase. Ne jamais exposer une clé de service dans l'application, dans le dépôt ou dans une conversation.
 
 ## Rythme et traitement
 
