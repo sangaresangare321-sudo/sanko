@@ -35,6 +35,26 @@ export default function SecurityPage() {
     setBusy(true); setMessage("");
     try {
       const supabase = createClient();
+
+      // Reuse an existing factor before attempting enrollment. Supabase rejects
+      // a second factor with the same friendly name (HTTP 422).
+      const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
+      if (factorsError) throw factorsError;
+      const existing = factors.totp.find(item => item.friendly_name === "SANKO – Authenticator")
+        || factors.totp.find(item => (item.status as string) === "unverified")
+        || factors.totp.find(item => (item.status as string) === "verified");
+
+      if (existing) {
+        setFactorId(existing.id);
+        setFactorStatus((existing.status as string) === "verified" ? "verified" : "unverified");
+        setQrCode("");
+        setSecret("");
+        setMessage((existing.status as string) === "verified"
+          ? "Une authentification à deux facteurs est déjà activée pour ce compte."
+          : "Une configuration existe déjà. Saisissez le code de votre application pour terminer son activation.");
+        return;
+      }
+
       const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "SANKO – Authenticator" });
       if (error) throw error;
       setFactorId(data.id);
@@ -42,8 +62,9 @@ export default function SecurityPage() {
       setQrCode(data.totp.qr_code);
       setSecret(data.totp.secret);
       setMessage("Scannez le QR code avec Google Authenticator, Microsoft Authenticator ou une application compatible, puis saisissez le code.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Activation impossible."); }
-    finally { setBusy(false); }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Activation impossible.");
+    } finally { setBusy(false); }
   }
 
   async function confirmSetup() {
