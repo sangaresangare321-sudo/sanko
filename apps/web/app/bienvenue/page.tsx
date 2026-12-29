@@ -6,7 +6,7 @@ const copy = {
     badge: "LE RÉSEAU QUI RAPPROCHE",
     title: "Le monde se connecte ici.",
     intro: "Partagez vos moments, découvrez des voix nouvelles et créez des liens qui dépassent les frontières.",
-    join: "Rejoindre SANKO", login: "J’ai déjà un compte",
+    join: "Rejoindre SANNESS", login: "J’ai déjà un compte",
     featuresTitle: "Un monde de connexions, à votre façon.",
     features: [
       ["Partagez", "Publiez vos idées, photos et vidéos avec votre communauté."],
@@ -19,7 +19,7 @@ const copy = {
     badge: "THE NETWORK THAT BRINGS US CLOSER",
     title: "The world connects here.",
     intro: "Share your moments, discover new voices and build connections beyond borders.",
-    join: "Join SANKO", login: "I already have an account",
+    join: "Join SANNESS", login: "I already have an account",
     featuresTitle: "A world of connections, your way.",
     features: [
       ["Share", "Post your ideas, photos and videos with your community."],
@@ -32,7 +32,7 @@ const copy = {
     badge: "LA RED QUE NOS ACERCA",
     title: "El mundo se conecta aquí.",
     intro: "Comparte tus momentos, descubre nuevas voces y crea vínculos sin fronteras.",
-    join: "Unirme a SANKO", login: "Ya tengo una cuenta",
+    join: "Unirme a SANNESS", login: "Ya tengo una cuenta",
     featuresTitle: "Un mundo de conexiones, a tu manera.",
     features: [
       ["Comparte", "Publica tus ideas, fotos y vídeos con tu comunidad."],
@@ -45,7 +45,7 @@ const copy = {
     badge: "A REDE QUE NOS APROXIMA",
     title: "O mundo se conecta aqui.",
     intro: "Compartilhe momentos, descubra novas vozes e crie conexões sem fronteiras.",
-    join: "Faça parte da SANKO", login: "Já tenho uma conta",
+    join: "Faça parte da SANNESS", login: "Já tenho uma conta",
     featuresTitle: "Um mundo de conexões, do seu jeito.",
     features: [
       ["Compartilhe", "Publique ideias, fotos e vídeos com sua comunidade."],
@@ -57,11 +57,11 @@ const copy = {
 } as const;
 
 export const metadata: Metadata = {
-  title: "SANKO — Le monde se connecte",
-  description: "Découvrez SANKO : partagez vos moments, explorez des communautés et connectez-vous au monde. Rejoignez la communauté SANKO.",
+  title: "SANNESS — Le monde se connecte",
+  description: "Découvrez SANNESS : partagez vos moments, explorez des communautés et connectez-vous au monde. Rejoignez la communauté SANNESS.",
   alternates: { canonical: "/bienvenue" },
-  openGraph: { title: "SANKO — Le monde se connecte", description: "Partagez vos moments et créez des liens qui dépassent les frontières.", type: "website", siteName: "SANKO", url: "/bienvenue" },
-  twitter: { card: "summary", title: "SANKO — Le monde se connecte", description: "Partagez vos moments et connectez-vous au monde." },
+  openGraph: { title: "SANNESS — Le monde se connecte", description: "Partagez vos moments et créez des liens qui dépassent les frontières.", type: "website", siteName: "SANNESS", url: "/bienvenue" },
+  twitter: { card: "summary", title: "SANNESS — Le monde se connecte", description: "Partagez vos moments et connectez-vous au monde." },
 };
 
 export default async function BienvenuePage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
@@ -71,7 +71,7 @@ export default async function BienvenuePage({ searchParams }: { searchParams: Pr
   const t = copy[lang];
   return <main style={{minHeight:"100vh",background:"radial-gradient(ellipse at 72% 8%,#164b35 0%,#0a1510 34%,#080d0b 72%)",color:"#f2f8f4",fontFamily:"Inter,ui-sans-serif,system-ui,sans-serif",overflow:"hidden"}}>
     <header style={{maxWidth:1120,margin:"auto",padding:"26px 24px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:18}}>
-      <Link href="/bienvenue" style={{display:"flex",alignItems:"center",gap:10,fontWeight:900,letterSpacing:3,fontSize:20}}><span style={{width:34,height:34,borderRadius:11,display:"grid",placeItems:"center",background:"linear-gradient(145deg,#39e8a0,#08764a)",color:"#06150e",fontSize:25}}>s</span>SANKO</Link>
+      <Link href="/bienvenue" style={{display:"flex",alignItems:"center",gap:10,fontWeight:900,letterSpacing:3,fontSize:20}}><span style={{width:34,height:34,borderRadius:11,display:"grid",placeItems:"center",background:"linear-gradient(145deg,#39e8a0,#08764a)",color:"#06150e",fontSize:25}}>s</span>SANNESS</Link>
       <nav aria-label="Language" style={{display:"flex",gap:8,flexWrap:"wrap"}}>
         {(["fr","en","es","pt"] as const).map(code=><Link key={code} href={`/bienvenue?lang=${code}`} hrefLang={code} aria-current={lang===code?"page":undefined} style={{padding:"7px 10px",borderRadius:9,border:"1px solid "+(lang===code?"#2bd890":"#26372d"),background:lang===code?"#173a29":"transparent",fontSize:12,fontWeight:750}}>{code.toUpperCase()}</Link>)}
       </nav>
@@ -90,7 +90,7 @@ export default async function BienvenuePage({ searchParams }: { searchParams: Pr
         <div style={{position:"absolute",width:"min(78vw,350px)",aspectRatio:"1",borderRadius:"50%",background:"radial-gradient(circle,#2be69a44 0%,#1b8d5b1c 48%,transparent 70%)",filter:"blur(8px)"}}/>
         <div style={{position:"relative",width:"min(78vw,330px)",aspectRatio:"1",borderRadius:38,border:"1px solid #2d6549",background:"linear-gradient(145deg,#193d2b,#0c1711 72%)",boxShadow:"0 35px 100px #0009",display:"grid",placeItems:"center",transform:"rotate(-5deg)"}}>
           <div style={{width:"72%",aspectRatio:"1",borderRadius:"50%",border:"1px solid #4ae8a366",display:"grid",placeItems:"center",boxShadow:"0 0 65px #27d88d22"}}><span style={{fontSize:110,fontWeight:950,color:"#45e6a0",textShadow:"0 0 40px #27d88d55"}}>s</span></div>
-          <span style={{position:"absolute",bottom:25,fontSize:11,letterSpacing:5,fontWeight:900,color:"#b8e8ce"}}>SANKO</span>
+          <span style={{position:"absolute",bottom:25,fontSize:11,letterSpacing:5,fontWeight:900,color:"#b8e8ce"}}>SANNESS</span>
         </div>
       </div>
     </section>

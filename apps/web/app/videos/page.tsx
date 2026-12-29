@@ -11,7 +11,7 @@ type VideoPost = {
 type Profile = { id: string; username: string | null; full_name: string | null; nom: string | null; prenom: string | null; };
 
 function nameOf(profile?: Profile) {
-  return profile?.full_name?.trim() || [profile?.prenom, profile?.nom].filter(Boolean).join(" ") || profile?.username || "Membre SANKO";
+  return profile?.full_name?.trim() || [profile?.prenom, profile?.nom].filter(Boolean).join(" ") || profile?.username || "Membre SANNESS";
 }
 
 export default async function VideosPage() {
@@ -33,21 +33,21 @@ export default async function VideosPage() {
 
   return <main style={s.page}>
     <div style={s.wrap}>
-      <header style={s.hero}><span style={s.eyebrow}>SANKO · VIDÉOS</span><h1>Les histoires en mouvement.</h1><p>Découvre les vidéos partagées par la communauté SANKO.</p></header>
-      {posts.length === 0 ? <section style={s.empty}><div style={{fontSize:42}}>▶</div><h2>Le fil vidéo commence ici</h2><p>Les vidéos publiées sur SANKO apparaîtront dans cet espace.</p><Link href={user ? "/publier" : "/connexion"} style={s.button}> {user ? "Partager une vidéo" : "Rejoindre SANKO"} </Link></section> :
+      <header style={s.hero}><span style={s.eyebrow}>SANNESS · VIDÉOS</span><h1>Les histoires en mouvement.</h1><p>Découvre les vidéos partagées par la communauté SANNESS.</p></header>
+      {posts.length === 0 ? <section style={s.empty}><div style={{fontSize:42}}>▶</div><h2>Le fil vidéo commence ici</h2><p>Les vidéos publiées sur SANNESS apparaîtront dans cet espace.</p><Link href={user ? "/publier" : "/connexion"} style={s.button}> {user ? "Partager une vidéo" : "Rejoindre SANNESS"} </Link></section> :
         <section style={s.grid}>{posts.map(post => {
           const authorId = post.author_id || post.user_id || "";
           const author = byId.get(authorId);
           const media = post.media_url || post.media || "";
           return <article key={post.id} style={s.card}>
-            <MediaAttachment path={media} mediaType="video" alt="Vidéo publiée sur SANKO" autoPlay={autoplayVideos} style={s.video} />
+            <MediaAttachment path={media} mediaType="video" alt="Vidéo publiée sur SANNESS" autoPlay={autoplayVideos} style={s.video} />
             <div style={s.cardBody}><div style={s.author}><span style={s.avatar}>{nameOf(author).slice(0,1).toUpperCase()}</span><div><b>{nameOf(author)}</b><small>{author?.username ? "@"+author.username+" · " : ""}{new Date(post.created_at).toLocaleDateString("fr-FR")}</small></div></div>
               { (post.content || post.texte) && <p style={s.caption}>{post.content || post.texte}</p> }
               <div style={s.footer}><span>♥ {post.likes ?? 0}</span><Link href={"/#post-"+post.id}>Voir la publication →</Link><ReportButton targetId={post.id} targetType="post" currentUserId={user?.id ?? null} /></div>
             </div>
           </article>;
         })}</section>}
-      <footer style={s.foot}>SANKO · Le monde se connecte.</footer>
+      <footer style={s.foot}>SANNESS · Le monde se connecte.</footer>
     </div>
   </main>;
 }

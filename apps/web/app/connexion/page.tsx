@@ -27,7 +27,7 @@ export default function ConnexionPage() {
         const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
         if (factorsError) throw factorsError;
         const factor = factors.totp.find(item => item.status === "verified");
-        if (!factor) throw new Error("Une vérification supplémentaire est requise. Contactez l’assistance SANKO.");
+        if (!factor) throw new Error("Une vérification supplémentaire est requise. Contactez l’assistance SANNESS.");
         const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: factor.id });
         if (challengeError) throw challengeError;
         setMfaFactorId(factor.id);
@@ -89,7 +89,7 @@ export default function ConnexionPage() {
 
   return <main style={styles.page}>
     <section style={styles.panel}>
-      <Link href="/" style={styles.brand}><span style={styles.mark}>s</span> SANKO</Link>
+      <Link href="/" style={styles.brand}><span style={styles.mark}>s</span> SANNESS</Link>
       <p style={styles.eyebrow}>HEUREUX DE VOUS REVOIR</p>
       <h1 style={styles.heading}>Connectez-vous<br/>à votre monde.</h1>
       <p style={styles.sub}>Retrouvez vos proches et les communautés qui vous inspirent.</p>
