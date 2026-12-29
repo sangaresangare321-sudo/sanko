@@ -16,6 +16,7 @@ Ce document est un inventaire de préparation, pas une déclaration à copier av
 | Messages | Conversations privées et messages publiés par les utilisateurs | Messages — autres messages intégrés à l'application |
 | Commentaires et publications | Contenus UGC, commentaires, réactions et interactions | Activité dans l'application — interactions ; contenus générés par l'utilisateur |
 | Signalements et blocages | Sécurité, modération et prévention des abus | Activité dans l'application — autres actions ; vérifier les choix proposés dans le formulaire |
+| Détails des signalements | Identifiant du contenu, compte concerné, motif, détails facultatifs et aperçu du contenu consulté par les modérateurs autorisés | Données d'activité / contenu utilisateur ; préciser que l'accès sert uniquement à l'examen et au traitement des signalements |
 | Demande de suppression | E-mail, nom d'utilisateur et précisions facultatives envoyés sur la page externe | Traité par SANKO via Supabase ; décrire dans la politique de confidentialité |
 
 ## Prestataires et transferts
