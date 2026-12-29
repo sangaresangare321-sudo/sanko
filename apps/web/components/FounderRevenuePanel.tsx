@@ -32,7 +32,7 @@ export default function FounderRevenuePanel({initialSnapshot}:{initialSnapshot:S
     const parsed=Number(amount);
     if(!Number.isSafeInteger(parsed)||parsed<1000||parsed>100000000){setNotice("Le montant doit être compris entre 1 000 et 100 000 000 FCFA.");return;}
     setBusy(true);setNotice("");
-    const {data,error}=await createClient().rpc("request_founder_payout",{p_method:method,p_amount_xof:parsed});
+    const {error}=await createClient().rpc("request_founder_payout",{p_method:method,p_amount_xof:parsed});
     if(error){setNotice("Demande non enregistrée : "+error.message);setBusy(false);return;}
     setNotice("Demande de retrait enregistrée. Aucun transfert d'argent n'a été effectué automatiquement.");
     setAmount("");
@@ -47,7 +47,7 @@ export default function FounderRevenuePanel({initialSnapshot}:{initialSnapshot:S
         <Link href="/admin" style={{color:"#45d99b",fontWeight:700,textDecoration:"none"}}>← Retour au cockpit</Link>
       </div>
       {notice&&<p role="status" style={{padding:12,borderRadius:10,background:"#14271c",color:"#b9f5d2",overflowWrap:"anywhere"}}>{notice}</p>}
-      {!snapshot?<section style={cardStyle}><h2>Portefeuille fondateur indisponible</h2><p style={{color:"#b7c5bc",lineHeight:1.6}}>Aucun portefeuille fondateur n'est associé à ton compte administrateur. Aucun retrait ne peut être demandé depuis ce compte pour le moment.</p><button type="button" onClick={()=>void refresh()} style={buttonStyle}>Réessayer</button></section>:<>
+      {!snapshot?<section style={cardStyle}><h2>Portefeuille fondateur indisponible</h2><p style={{color:"#b7c5bc",lineHeight:1.6}}>Aucun portefeuille fondateur n’est associé à ton compte administrateur. Aucun retrait ne peut être demandé depuis ce compte pour le moment.</p><button type="button" onClick={()=>void refresh()} style={buttonStyle}>Réessayer</button></section>:<>
         <section style={gridStyle}>
           <article style={balanceStyle}><div style={{color:"#b7c5bc",fontSize:13}}>Solde disponible</div><strong style={{fontSize:32,display:"block",marginTop:8}}>{money(snapshot.available_xof)}</strong></article>
           <article style={cardStyle}><div style={muted}>Revenus en attente</div><strong style={numberStyle}>{money(snapshot.pending_xof)}</strong></article>
