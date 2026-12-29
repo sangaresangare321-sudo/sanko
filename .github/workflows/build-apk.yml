@@ -105,7 +105,7 @@ jobs:
       - name: Construire l'APK signé depuis main
         env:
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
-          VERSION_CODE: ${{ github.run_id }}
+          VERSION_CODE: ${{ github.run_number }}
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
@@ -205,7 +205,10 @@ jobs:
           path = "twa-manifest.json"
           with open(path, encoding="utf-8") as f:
               manifest = json.load(f)
-          manifest["appVersionCode"] = int(os.environ["VERSION_CODE"])
+          version_code = int(os.environ["VERSION_CODE"])
+          if not 1 <= version_code <= 2100000000:
+              raise SystemExit(f"VERSION_CODE hors limites Android: {version_code}")
+          manifest["appVersionCode"] = version_code
           manifest["appVersion"] = os.environ["RELEASE_VERSION"]
           with open(path, "w", encoding="utf-8") as f:
               json.dump(manifest, f, indent=2)
