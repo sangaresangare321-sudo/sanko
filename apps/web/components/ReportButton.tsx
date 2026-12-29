@@ -14,13 +14,16 @@ const reasons = [
   "Autre",
 ] as const;
 
-type ReportTarget = "post" | "profile" | "comment" | "message";
+type ReportTarget = "post" | "profile" | "comment" | "message" | "group_message" | "marketplace_listing" | "community";
 
 const targetLabels: Record<ReportTarget, string> = {
   post: "cette publication",
   profile: "ce profil",
   comment: "ce commentaire",
   message: "ce message",
+  group_message: "ce message de communauté",
+  marketplace_listing: "cette annonce",
+  community: "cette communauté",
 };
 
 export default function ReportButton({ targetId, targetType, currentUserId, reportedUserId }: {
@@ -36,7 +39,7 @@ export default function ReportButton({ targetId, targetType, currentUserId, repo
 
   if (!currentUserId || !targetId) return null;
   if (targetType === "profile" && targetId === currentUserId) return null;
-  if ((targetType === "comment" || targetType === "message") && (!reportedUserId || reportedUserId === currentUserId)) return null;
+  if ((targetType === "comment" || targetType === "message" || targetType === "group_message" || targetType === "marketplace_listing" || targetType === "community") && (!reportedUserId || reportedUserId === currentUserId)) return null;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
