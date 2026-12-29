@@ -29,7 +29,7 @@ export default function InscriptionPage() {
         password,
         options:{
           emailRedirectTo:`${window.location.origin}/auth/callback?next=/`,
-          data:{full_name:fullName.trim(),username:username.trim().toLowerCase()},
+          data:{full_name:fullName.trim(),username:username.trim().toLowerCase(),age_confirmed:true},
         },
       });
       if(error) throw error;
