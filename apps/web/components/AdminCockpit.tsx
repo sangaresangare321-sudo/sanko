@@ -11,6 +11,7 @@ type Audit = { id:string; moderator_id:string; action:string; target_type:string
 type DeletionRequest = { id:string; email:string; username:string; details:string; status:"pending"|"reviewing"|"completed"|"rejected"; created_at:string; processed_at:string|null; admin_note:string };
 type Metrics = { users_total?:number; users_today?:number; users_previous_day?:number; users_last_hour?:number; users_previous_hour?:number; posts_total?:number; posts_today?:number; posts_previous_day?:number; posts_last_hour?:number; posts_previous_hour?:number; reports_pending?:number; errors_24h?:number };
 
+const pausedFeatureFlags = new Set(["market_enabled","communities_enabled"]);
 const names:Record<string,string> = { maintenance_mode:"Mode maintenance", signup_paused:"Pause des inscriptions", videos_enabled:"SANKO Vidéos", market_enabled:"SANKO Marché", messages_enabled:"Messagerie", communities_enabled:"Communautés", publishing_enabled:"Publication" };
 const fmt=(v?:number)=>Number(v??0).toLocaleString("fr-FR");
 
@@ -54,6 +55,7 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
   useEffect(()=>{const timer=window.setInterval(()=>{void refresh();},30000);return()=>window.clearInterval(timer);},[refresh]);
 
   async function toggleFlag(flag:Flag) {
+    if(pausedFeatureFlags.has(flag.flag_key)){setNotice("Cette fonction reste en pause dans le code jusqu’à la validation complète de sa modération.");return;}
     setBusy(flag.flag_key);setNotice("");
     const {error}=await createClient().rpc("admin_set_feature_flag",{flag_name:flag.flag_key,flag_value:!flag.enabled});
     if(error) setNotice(error.message); else {setNotice("Interrupteur mis à jour.");await refresh();}
@@ -135,7 +137,7 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
         </article>)}</div>
         {users.length===0&&<p style={{color:"#9baaa1",fontSize:13}}>Recherche un nom ou un identifiant pour afficher les comptes.</p>}
       </section>}
-      {tab==="flags"&&<section style={{display:"grid",gap:12}}><article style={cardStyle}><h2>Interrupteurs d’urgence</h2><p style={{color:"#9baaa1",fontSize:13}}>Ces commandes sont appliquées immédiatement, sans nouvelle publication de l’application.</p>{flags.map(flag=><div key={flag.flag_key} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,padding:"14px 0",borderTop:"1px solid #263c32"}}><div><b>{names[flag.flag_key]||flag.flag_key}</b><div style={{color:"#9baaa1",fontSize:12}}>{flag.description}</div></div><button disabled={!!busy} onClick={()=>toggleFlag(flag)} style={{...buttonStyle,background:flag.enabled?"#6a3027":"#1c5b3d"}}>{busy===flag.flag_key?"…":flag.flag_key==="maintenance_mode"?(flag.enabled?"Quitter maintenance":"Activer maintenance"):flag.flag_key==="signup_paused"?(flag.enabled?"Lever la pause":"Suspendre les inscriptions"):(flag.enabled?"Désactiver":"Activer")}</button></div>)}</article></section>}
+      {tab==="flags"&&<section style={{display:"grid",gap:12}}><article style={cardStyle}><h2>Interrupteurs d’urgence</h2><p style={{color:"#9baaa1",fontSize:13}}>Ces commandes sont appliquées immédiatement, sans nouvelle publication de l’application.</p>{flags.map(flag=><div key={flag.flag_key} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,padding:"14px 0",borderTop:"1px solid #263c32"}}><div><b>{names[flag.flag_key]||flag.flag_key}</b><div style={{color:"#9baaa1",fontSize:12}}>{flag.description}</div></div><button disabled={!!busy||pausedFeatureFlags.has(flag.flag_key)} onClick={()=>toggleFlag(flag)} style={{...buttonStyle,background:pausedFeatureFlags.has(flag.flag_key)?"#3b3322":flag.enabled?"#6a3027":"#1c5b3d",cursor:pausedFeatureFlags.has(flag.flag_key)?"not-allowed":"pointer"}}>{pausedFeatureFlags.has(flag.flag_key)?"Pause sécurité":busy===flag.flag_key?"…":flag.flag_key==="maintenance_mode"?(flag.enabled?"Quitter maintenance":"Activer maintenance"):flag.flag_key==="signup_paused"?(flag.enabled?"Lever la pause":"Suspendre les inscriptions"):(flag.enabled?"Désactiver":"Activer")}</button></div>)}</article></section>}
       {tab==="audit"&&<section style={cardStyle}><h2>Journal de contrôle</h2><p style={{color:"#9baaa1",fontSize:13}}>100 dernières actions enregistrées côté base de données.</p><div style={{display:"grid",gap:8}}>{audit.map(item=><div key={item.id} style={{padding:"10px 0",borderTop:"1px solid #263c32"}}><b>{item.action}</b><div style={{fontSize:12,color:"#9baaa1"}}>{item.target_type} · {item.target_id} · {new Date(item.created_at).toLocaleString("fr-FR")}</div><div style={{fontSize:11,color:"#718078"}}>Modérateur : {item.moderator_id}</div></div>)}</div>{audit.length===0&&<p style={{color:"#9baaa1"}}>Aucune action enregistrée pour le moment.</p>}</section>}
       {tab==="deletions"&&<section style={{display:"grid",gap:12}}>
         <article style={cardStyle}>
