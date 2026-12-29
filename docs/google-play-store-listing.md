@@ -1,18 +1,18 @@
-# Proposition de fiche Google Play — SANKO
+# Proposition de fiche Google Play — SANNESS
 
 À utiliser comme brouillon après validation fonctionnelle sur Android. Ne pas publier de promesses concernant les fonctions Live, appels, paiements ou monétisation tant qu'elles ne sont pas terminées et testées.
 
 ## Français
 
-**Nom :** SANKO
+**Nom :** SANNESS
 
-**Description courte :** Partage, échange et crée des communautés avec SANKO.
+**Description courte :** Partage, échange et crée des communautés avec SANNESS.
 
 **Description complète :**
 
-SANKO est un réseau social pour rester en contact, partager des moments et découvrir les publications de sa communauté.
+SANNESS est un réseau social pour rester en contact, partager des moments et découvrir les publications de sa communauté.
 
-Avec SANKO, vous pouvez :
+Avec SANNESS, vous pouvez :
 - créer votre profil et le personnaliser ;
 - publier des textes, photos et vidéos ;
 - partager des stories ;
@@ -23,19 +23,19 @@ Avec SANKO, vous pouvez :
 - choisir votre langue : français, anglais, espagnol ou portugais ;
 - signaler un contenu ou un compte et bloquer un utilisateur.
 
-SANKO demande aux membres d'avoir au moins 13 ans. Les contenus illégaux, le harcèlement et toute forme d'exploitation ou de mise en danger des mineurs sont interdits.
+SANNESS demande aux membres d'avoir au moins 13 ans. Les contenus illégaux, le harcèlement et toute forme d'exploitation ou de mise en danger des mineurs sont interdits.
 
 Le monde se connecte.
 
 ## English
 
-**Short description:** Share posts, connect with friends and build communities with SANKO.
+**Short description:** Share posts, connect with friends and build communities with SANNESS.
 
 **Full description:**
 
-SANKO is a social network to stay connected, share moments and discover posts from your community.
+SANNESS is a social network to stay connected, share moments and discover posts from your community.
 
-With SANKO, you can:
+With SANNESS, you can:
 - create and personalize your profile;
 - share text posts, photos and videos;
 - post stories;
@@ -46,19 +46,19 @@ With SANKO, you can:
 - choose English, French, Spanish or Portuguese;
 - report content or accounts and block users.
 
-SANKO is for people aged 13 and over. Illegal content, harassment and any form of child exploitation or endangerment are prohibited.
+SANNESS is for people aged 13 and over. Illegal content, harassment and any form of child exploitation or endangerment are prohibited.
 
 The world connects.
 
 ## Español
 
-**Descripción breve:** Comparte publicaciones, conecta con amigos y crea comunidades con SANKO.
+**Descripción breve:** Comparte publicaciones, conecta con amigos y crea comunidades con SANNESS.
 
 **Descripción completa:**
 
-SANKO es una red social para mantener el contacto, compartir momentos y descubrir publicaciones de tu comunidad.
+SANNESS es una red social para mantener el contacto, compartir momentos y descubrir publicaciones de tu comunidad.
 
-Con SANKO puedes:
+Con SANNESS puedes:
 - crear y personalizar tu perfil;
 - publicar textos, fotos y vídeos;
 - compartir historias;
@@ -69,19 +69,19 @@ Con SANKO puedes:
 - elegir español, francés, inglés o portugués;
 - denunciar contenido o cuentas y bloquear usuarios.
 
-SANKO está dirigido a personas de 13 años o más. Se prohíben los contenidos ilegales, el acoso y cualquier forma de explotación o puesta en peligro de menores.
+SANNESS está dirigido a personas de 13 años o más. Se prohíben los contenidos ilegales, el acoso y cualquier forma de explotación o puesta en peligro de menores.
 
 El mundo se conecta.
 
 ## Português
 
-**Descrição curta:** Partilhe publicações, ligue-se a amigos e crie comunidades com SANKO.
+**Descrição curta:** Partilhe publicações, ligue-se a amigos e crie comunidades com SANNESS.
 
 **Descrição completa:**
 
-SANKO é uma rede social para manter o contacto, partilhar momentos e descobrir publicações da sua comunidade.
+SANNESS é uma rede social para manter o contacto, partilhar momentos e descobrir publicações da sua comunidade.
 
-Com SANKO, pode:
+Com SANNESS, pode:
 - criar e personalizar o seu perfil;
 - publicar textos, fotografias e vídeos;
 - partilhar stories;
@@ -92,14 +92,14 @@ Com SANKO, pode:
 - escolher português, francês, inglês ou espanhol;
 - denunciar conteúdos ou contas e bloquear utilizadores.
 
-SANKO destina-se a pessoas com 13 anos ou mais. Conteúdos ilegais, assédio e qualquer forma de exploração ou colocação de menores em perigo são proibidos.
+SANNESS destina-se a pessoas com 13 anos ou mais. Conteúdos ilegais, assédio e qualquer forma de exploração ou colocação de menores em perigo são proibidos.
 
 O mundo conecta-se.
 
 ## Éléments à renseigner dans Play Console
 
 - Catégorie : Social.
-- Public cible : sélectionner uniquement les tranches d'âge réellement visées ; SANKO fixe un âge minimum de 13 ans.
+- Public cible : sélectionner uniquement les tranches d'âge réellement visées ; SANNESS fixe un âge minimum de 13 ans.
 - Annonces : déclarer selon la version effectivement publiée (aucun SDK publicitaire n'a été identifié dans le code principal audité).
 - Achats intégrés : ne pas déclarer d'achats numériques actifs tant qu'ils ne sont pas intégrés ; utiliser Google Play Billing pour les achats numériques lorsqu'ils seront ajoutés.
 - URL de confidentialité : https://sangaresangare321-sudo.github.io/sanko/privacy.html

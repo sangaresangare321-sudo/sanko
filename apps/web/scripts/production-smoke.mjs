@@ -1,7 +1,7 @@
-const baseUrl = (process.env.SANKO_BASE_URL || "https://sanko.sangaresangare321-sudo.workers.dev").replace(/\/$/, "");
+const baseUrl = (process.env.SANNESS_BASE_URL || "https://sanko.sangaresangare321-sudo.workers.dev").replace(/\/$/, "");
 
 const routes = [
-  { path: "/", required: ["SANKO", "Votre fil"], version: true },
+  { path: "/", required: ["SANNESS", "Votre fil"], version: true },
   { path: "/connexion", required: [] },
   { path: "/inscription", required: [] },
   { path: "/publier", required: ["Connectez-vous pour publier"] },
@@ -29,7 +29,7 @@ for (const route of routes) {
     if (route.finalPath && new URL(response.url).pathname !== route.finalPath) {
       throw new Error(`redirection attendue vers ${route.finalPath}, reçue : ${new URL(response.url).pathname}`);
     }
-    if (route.version && process.env.SANKO_REQUIRE_VERSION === "true" && !html.includes("data-build-version=")) {
+    if (route.version && process.env.SANNESS_REQUIRE_VERSION === "true" && !html.includes("data-build-version=")) {
       throw new Error("identifiant de version absent de la page d’accueil");
     }
     console.log(`OK ${route.path} → ${response.status}`);

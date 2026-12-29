@@ -1,6 +1,6 @@
-# SANKO
+# SANNESS
 
-**Le monde se connecte.** SANKO is a social platform project with a legacy static/PWA web experience and a newer Next.js application.
+**Le monde se connecte.** SANNESS is a social platform project with a legacy static/PWA web experience and a newer Next.js application.
 
 ## Repository structure
 
@@ -78,7 +78,7 @@ See [the web deployment guide](apps/web/DEPLOYMENT.md) before configuring a prod
 
 ## Architecture documentation
 
-See [SANKO software architecture, layer by layer](docs/architecture-logiciels-sanko.md) for the current stack, what is implemented, what is only configured, and the recommended technical priorities.
+See [SANNESS software architecture, layer by layer](docs/architecture-logiciels-sanko.md) for the current stack, what is implemented, what is only configured, and the recommended technical priorities.
 
 ## Product principles
 
