@@ -10,6 +10,7 @@ Ce document est un inventaire de préparation, pas une déclaration à copier av
 | Nom et prénom | Profil membre | Informations personnelles — nom |
 | Numéro de téléphone | Profil, fourni par le membre | Informations personnelles — numéro de téléphone |
 | Identifiant de compte | Identifiant Supabase associé au profil et aux contenus | Informations personnelles — identifiants utilisateur |
+| Données techniques de connexion | Adresse IP, navigateur/appareil, horodatages et journaux techniques susceptibles d'être traités par l'hébergement et Supabase pour acheminer les requêtes, sécuriser le service et prévenir les abus | Déterminer les catégories exactes du formulaire selon l'AAB et les prestataires ; ne pas confondre avec une collecte de GPS |
 | Âge, date de naissance si fournie et genre | Champs de profil et contrôle d'âge minimum 13 ans ; une date de naissance locale peut être transférée au profil | Informations personnelles — autres informations personnelles ; confirmer la catégorie exacte du formulaire |
 | Photos et vidéos | Photo de profil, couverture, publications, stories et médias choisis par l'utilisateur | Photos et vidéos |
 | Messages | Conversations privées et messages publiés par les utilisateurs | Messages — autres messages intégrés à l'application |
