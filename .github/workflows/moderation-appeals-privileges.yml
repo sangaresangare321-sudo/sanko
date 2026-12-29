@@ -1,0 +1,44 @@
+name: Test moderation appeal privileges
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/tests/moderation_appeals_privileges.sql"
+      - ".github/workflows/moderation-appeals-privileges.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-privileges:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: sanko_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sanko_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Installer psql
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Tester les privilèges sur PostgreSQL isolé
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: sanko_test
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/moderation_appeals_privileges.sql
