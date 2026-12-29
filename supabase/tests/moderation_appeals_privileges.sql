@@ -1,13 +1,7 @@
 \set ON_ERROR_STOP on
 
--- This test runs against an isolated PostgreSQL 17 service in GitHub Actions.
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
-    CREATE ROLE authenticated NOLOGIN;
-  END IF;
-END
-$$;
+-- This test runs against a fresh, isolated PostgreSQL 17 service in GitHub Actions.
+CREATE ROLE authenticated NOLOGIN;
 
 CREATE TABLE public.moderation_appeals (id bigint generated always as identity primary key);
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
