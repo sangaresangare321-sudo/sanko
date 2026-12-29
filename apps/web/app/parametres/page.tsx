@@ -19,7 +19,8 @@ const groups = [
   { title:"Personnalisation et confidentialité", description:"Adaptez l’apparence et contrôlez la visibilité de vos informations.", items:[
     ["Apparence et confidentialité","Thème clair/sombre, taille du texte, visibilité du profil et e-mail public.","/parametres/preferences"],
     ["Préférences des cookies","Modifiez votre consentement aux cookies facultatifs.","/cookies"],
-    ["Politique de confidentialité","Consultez le traitement de vos données.","/confidentialite"]
+    ["Politique de confidentialité","Consultez le traitement de vos données.","/confidentialite"],
+    ["Supprimer mon compte","Demander la suppression de votre compte et des données associées.","https://sangaresangare321-sudo.github.io/sanko/delete-account.html"]
   ]},
   { title:"Découvrir SANKO", description:"Accédez aux fonctionnalités de la plateforme.", items:[
     ["Découvrir","Explorez les profils et contenus.","/decouvrir"],
