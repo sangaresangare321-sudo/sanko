@@ -12,7 +12,7 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 - Fonction serveur de suppression renforcée pour retirer également les données du portefeuille privé, les demandes de retrait, les vues de stories, les favoris et les données Live. La fonction reste à valider de bout en bout avec un compte de test.
 - Acceptation explicite des Conditions d'utilisation et des Règles de la communauté ajoutée à l'inscription ; les anciens comptes doivent accepter la version actuelle avant d'entrer dans l'application.
 - Page publique de normes de sécurité des enfants avec interdiction CSAE/CSAM et point de contact dédié.
-- Signalement des profils, publications, stories, commentaires, messages et commentaires Live ; blocage accessible depuis la recherche et les conversations.
+- Le client Next.js TWA permet de signaler les profils, publications, commentaires et messages reçus ; le blocage est accessible depuis le profil du membre. Les stories ne sont pas actuellement consultables et les fonctions Live ne sont pas exposées dans cette version.
 - Conditions d'utilisation mises à jour avec les règles de conduite et les moyens de signalement/blocage existants.
 - Package Android déclaré dans les workflows : `io.github.sangaresangare321_sudo.sanko`. Le domaine TWA des workflows a été corrigé dans la branche de conformité pour pointer vers l'origine de production vérifiée `sanko.sangaresangare321-sudo.workers.dev` ; un nouvel AAB doit être généré après intégration de cette correction.
 - Le fichier `.well-known/assetlinks.json` du dépôt contient encore une empreinte de remplacement et n'est pas servi à la racine de l'origine TWA. La liaison Android n'est donc pas validée.
@@ -50,7 +50,7 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 
 4. **Contenus générés par les utilisateurs et sécurité des enfants**
    - Les Conditions, l'acceptation des règles et la page publique de sécurité des enfants sont en place.
-   - Le signalement des publications, comptes, stories, commentaires, messages et commentaires Live est ajouté. Le blocage est accessible depuis la recherche et la liste des conversations.
+   - Le signalement des profils, publications, commentaires et messages reçus est ajouté dans le client Next.js TWA ; le blocage est accessible depuis le profil du membre. Les stories et Live ne sont pas exposés dans cette version.
    - Le contact public actuel est une adresse de rôle (« SANKO Child Safety Contact »), pas le nom d'une personne identifiée. Google demande un point de contact humain désigné, joignable et capable de parler des pratiques CSAM : le nom réel du responsable doit être confirmé et publié avant auto-certification.
    - Les signalements sont enregistrés dans des tables protégées par RLS et non lisibles par les comptes ordinaires.
    - Une file de modération intégrée, réservée au compte administrateur autorisé, couvre les signalements de comptes, publications, stories, commentaires, messages et commentaires Live, ainsi que les demandes externes de suppression.
