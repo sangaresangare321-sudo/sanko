@@ -120,11 +120,20 @@ jobs:
                   "-storepass:env", "KEY_STORE_PASSWORD"
               ], text=True, stderr=subprocess.STDOUT)
           except subprocess.CalledProcessError as exc:
-              detail = exc.output or ""
-              if "password was incorrect" in detail.lower() or "keystore was tampered" in detail.lower():
-                  print("::error::Le secret KEY_STORE_PASSWORD ne permet pas d'ouvrir le keystore. Vérifier ce secret dans GitHub Actions; sa valeur n'est pas affichée.")
+              detail = (exc.output or "").strip()
+              lowered = detail.lower()
+              if "password was incorrect" in lowered or "keystore was tampered" in lowered:
+                  message = "Le secret KEY_STORE_PASSWORD ne permet pas d'ouvrir le keystore. Vérifier ce secret dans GitHub Actions; sa valeur n'est pas affichée."
+              elif "no such file" in lowered or "file not found" in lowered:
+                  message = "Le fichier de signature est introuvable au chemin attendu dans le runner."
+              elif "illegal option" in lowered or "unknown option" in lowered:
+                  message = "La version de keytool ne reconnaît pas une option utilisée pour lire le keystore."
               else:
-                  print("::error::Lecture du keystore impossible. Détails sensibles masqués; vérifier le fichier de signature et sa configuration.")
+                  safe_lines = [line for line in detail.splitlines() if line.strip()]
+                  safe_detail = " | ".join(safe_lines[-2:])[:500]
+                  safe_detail = safe_detail.replace(key, "[chemin du keystore]")
+                  message = "Échec keytool : " + (safe_detail or "aucun détail fourni")
+              print("::error::" + message)
               sys.exit(1)
           entries = re.split(r"(?m)^Alias name: ", output)
           private_entries = []
