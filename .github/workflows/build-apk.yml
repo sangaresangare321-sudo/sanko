@@ -129,9 +129,13 @@ jobs:
               elif "illegal option" in lowered or "unknown option" in lowered:
                   message = "La version de keytool ne reconnaît pas une option utilisée pour lire le keystore."
               else:
-                  safe_lines = [line for line in detail.splitlines() if line.strip()]
-                  safe_detail = " | ".join(safe_lines[-2:])[:500]
+                  safe_lines = [
+                      line.strip() for line in detail.splitlines()
+                      if line.strip() and not line.lstrip().startswith("at ")
+                  ]
+                  safe_detail = " | ".join(safe_lines[:3])[:700]
                   safe_detail = safe_detail.replace(key, "[chemin du keystore]")
+                  safe_detail = safe_detail.replace(os.environ.get("KEY_STORE_PASSWORD", ""), "[secret masqué]") if os.environ.get("KEY_STORE_PASSWORD") else safe_detail
                   message = "Échec keytool : " + (safe_detail or "aucun détail fourni")
               print("::error::" + message)
               sys.exit(1)
