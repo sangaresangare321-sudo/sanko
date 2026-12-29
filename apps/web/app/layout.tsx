@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import CookieConsent from "@/components/CookieConsent";
+import BuildVersion from "@/components/BuildVersion";
 import ErrorReporter from "@/components/ErrorReporter";
 
 export const metadata: Metadata = {
