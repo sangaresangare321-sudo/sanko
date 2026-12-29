@@ -29,6 +29,7 @@ const groups = [
   { title:"Aide et informations", description:"Obtenez de l’aide et consultez les règles de la plateforme.", items:[
     ["Centre d’aide et assistance","Contacter l’équipe SANKO et signaler un problème.","/aide"],
     ["Standards de la communauté","Consultez les règles de bonne conduite.","/standards"],
+    ["Normes de sécurité des enfants","Consultez les règles et les moyens de signalement dédiés.","https://sangaresangare321-sudo.github.io/sanko/child-safety.html"],
     ["Conditions d’utilisation","Consultez les conditions de SANKO.","/conditions"]
   ]}
 ];
