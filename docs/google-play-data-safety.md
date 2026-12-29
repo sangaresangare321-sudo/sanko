@@ -12,10 +12,11 @@ Ce document est un inventaire de préparation, pas une déclaration à copier av
 | Identifiant de compte | Identifiant Supabase associé au profil et aux contenus | Informations personnelles — identifiants utilisateur |
 | Données techniques de connexion | Adresse IP, navigateur/appareil, horodatages et journaux techniques susceptibles d'être traités par l'hébergement et Supabase pour acheminer les requêtes, sécuriser le service et prévenir les abus | Déterminer les catégories exactes du formulaire selon l'AAB et les prestataires ; ne pas confondre avec une collecte de GPS |
 | Âge, date de naissance si fournie et genre | Champs de profil et contrôle d'âge minimum 13 ans ; une date de naissance locale peut être transférée au profil | Informations personnelles — autres informations personnelles ; confirmer la catégorie exacte du formulaire |
-| Photos et vidéos | Photo de profil, couverture, publications, stories et médias choisis par l'utilisateur | Photos et vidéos |
+| Photos et vidéos | Photo de profil, publications et médias choisis par l'utilisateur | Photos et vidéos |
 | Messages | Conversations privées et messages publiés par les utilisateurs | Messages — autres messages intégrés à l'application |
 | Commentaires et publications | Contenus UGC, commentaires, réactions et interactions | Activité dans l'application — interactions ; contenus générés par l'utilisateur |
 | Signalements et blocages | Sécurité, modération et prévention des abus | Activité dans l'application — autres actions ; vérifier les choix proposés dans le formulaire |
+| Détails des signalements | Identifiant du contenu, compte concerné, motif, détails facultatifs et aperçu du contenu consulté par les modérateurs autorisés | Données d'activité / contenu utilisateur ; préciser que l'accès sert uniquement à l'examen et au traitement des signalements |
 | Demande de suppression | E-mail, nom d'utilisateur et précisions facultatives envoyés sur la page externe | Traité par SANKO via Supabase ; décrire dans la politique de confidentialité |
 
 ## Prestataires et transferts
@@ -24,6 +25,7 @@ Ce document est un inventaire de préparation, pas une déclaration à copier av
 - Cloudflare Workers : hébergement et diffusion de l'application web ; peut traiter les données réseau nécessaires aux requêtes et à la sécurité.
 - GitHub Pages : hébergement des pages publiques de confidentialité, sécurité des enfants et demande de suppression ; peut traiter les métadonnées réseau de consultation de ces pages. Évaluer ces traitements dans la déclaration Data safety selon les règles Google applicables aux prestataires de service.
 - Client Android/TWA prévu par les workflows : l'AAB est configuré pour ouvrir l'application Next.js dans `apps/web`. Aucun appel à `getUserMedia`, à l'API GPS ou à une fonction Live n'a été trouvé dans ce client. Les médias sont choisis par l'utilisateur via les formulaires de sélection de fichiers et stockés dans Supabase.
+- Le client Next.js TWA actuel n'expose pas les salons publics de groupe ni la lecture des stories ; ne pas déclarer ces flux comme actifs dans le formulaire Data safety de l'AAB actuel. Les fonctions Stories/groupes/Live appartiennent au client web statique historique et ne doivent être incluses que si elles sont réellement distribuées dans la version Play.
 - Client web statique historique : `index.html` utilise `getUserMedia` après une action de l'utilisateur pour la capture et le Live. Le Live historique utilise WebRTC pair-à-pair avec Supabase Realtime comme signalisation ; les participants peuvent voir l'adresse IP des autres participants selon le réseau.
 - LiveKit : la fonction Edge Supabase `live-token` est ACTIVE et importe `livekit-server-sdk`. Aucun appel à cette fonction n'a été trouvé dans le client Next.js audité. Vérifier si les secrets LiveKit sont configurés et si l'AAB final peut atteindre cette fonction. Ne pas déclarer LiveKit comme prestataire de la version Play sans confirmer son utilisation ; si le service est utilisé, déclarer le partage et les données correspondantes.
 - Aucun SDK publicitaire ni intégration de paiement numérique n'a été identifié dans la version principale inspectée. Vérifier le contenu réel de l'AAB et tous les SDK avant de répondre « non » aux questions sur les annonces et les achats.
@@ -49,7 +51,7 @@ Ce document est un inventaire de préparation, pas une déclaration à copier av
 
 - Âge minimum déclaré dans les Conditions : 13 ans.
 - Ne pas sélectionner de tranche d'âge inférieure à 13 ans si l'application n'est pas conçue pour les enfants.
-- Déclarer honnêtement les contenus créés par les utilisateurs, les interactions sociales, les messages, les photos/vidéos et les fonctions Live réellement actives.
+- Déclarer honnêtement les contenus créés par les utilisateurs, les interactions sociales, les messages privés et les photos/vidéos réellement actifs dans l'AAB. Ne pas déclarer Stories, groupes publics ou Live pour la TWA actuelle, sauf si le manifeste et le client distribués les réintroduisent.
 - Déclarer la présence de publicités seulement si des annonces sont réellement intégrées à la version soumise.
 - Déclarer les achats et abonnements seulement selon le fonctionnement effectivement livré ; les flux de revenus encore planifiés ne sont pas des fonctionnalités actives.
 

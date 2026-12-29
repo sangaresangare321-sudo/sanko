@@ -63,7 +63,7 @@ export default async function ProfilePage({params}:{params:Promise<{username:str
       {((posts??[]) as ProfilePost[]).length===0?<p style={{color:"#91a198"}}>Aucune publication visible pour le moment.</p>:((posts??[]) as ProfilePost[]).map((post)=><article key={post.id} style={{padding:20,marginTop:14,border:"1px solid #263c32",borderRadius:16,background:"#101914"}}>
         {(post.content||post.texte)&&<p style={{lineHeight:1.6}}><RichText text={post.content||post.texte||""} /></p>}
         {(post.media_url||post.media)&&<MediaAttachment path={(post.media_url||post.media)!} mediaType={post.media_type||post.type_media} alt="Publication" style={{width:"100%",maxHeight:500,objectFit:"contain",borderRadius:12}} />}
-        <PostManagement postId={post.id} content={post.content||post.texte||""} mediaPath={post.media_url||post.media} isOwner={user?.id===profile.id} />
+        <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}><PostManagement postId={post.id} content={post.content||post.texte||""} mediaPath={post.media_url||post.media} isOwner={user?.id===profile.id} /><ReportButton targetId={post.id} targetType="post" currentUserId={user?.id ?? null} /></div>
         <small style={{color:"#8fa096"}}>{new Date(post.created_at).toLocaleString("fr-FR")} · ♥ {post.likes??0}</small>
       </article>)}
     </div>

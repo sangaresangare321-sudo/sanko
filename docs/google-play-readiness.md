@@ -12,7 +12,7 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 - Fonction serveur de suppression renforcée pour retirer également les données du portefeuille privé, les demandes de retrait, les vues de stories, les favoris et les données Live. La fonction reste à valider de bout en bout avec un compte de test.
 - Acceptation explicite des Conditions d'utilisation et des Règles de la communauté ajoutée à l'inscription ; les anciens comptes doivent accepter la version actuelle avant d'entrer dans l'application.
 - Page publique de normes de sécurité des enfants avec interdiction CSAE/CSAM et point de contact dédié.
-- Signalement des profils, publications, stories, commentaires, messages et commentaires Live ; blocage accessible depuis la recherche et les conversations.
+- Le client Next.js TWA permet de signaler les profils, publications, commentaires et messages reçus ; le blocage est accessible depuis le profil du membre. Les stories ne sont pas actuellement consultables et les fonctions Live ne sont pas exposées dans cette version.
 - Conditions d'utilisation mises à jour avec les règles de conduite et les moyens de signalement/blocage existants.
 - Package Android déclaré dans les workflows : `io.github.sangaresangare321_sudo.sanko`. Le domaine TWA des workflows a été corrigé dans la branche de conformité pour pointer vers l'origine de production vérifiée `sanko.sangaresangare321-sudo.workers.dev` ; un nouvel AAB doit être généré après intégration de cette correction.
 - Le fichier `.well-known/assetlinks.json` du dépôt contient encore une empreinte de remplacement et n'est pas servi à la racine de l'origine TWA. La liaison Android n'est donc pas validée.
@@ -30,7 +30,8 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
    - Le fichier `.well-known/assetlinks.json` contient encore une empreinte SHA-256 de remplacement.
    - Vérification publique effectuée après publication : `https://sangaresangare321-sudo.github.io/.well-known/assetlinks.json` renvoie 404 ; le chemin sous `/sanko/.well-known/` renvoie également 404. Le GitHub Pages de projet ne contrôle pas la racine de l'origine.
    - Il faut un hébergement contrôlant le chemin `/.well-known/assetlinks.json` sur la même origine que l'application, puis y publier l'empreinte SHA-256 du certificat de signature réellement utilisé par l'application distribuée via Google Play.
-   - Si Play App Signing est activé, vérifier le certificat de signature de l'application dans Play Console ; l'empreinte du certificat d'upload seule peut être différente.
+   - Si Play App Signing est activé, utiliser le SHA-256 du **certificat de clé de signature de l'application** dans Play Console → Intégrité de l'application → Certificat de clé de signature. Le fichier `assetlinks-upload-key.json` généré par le workflow utilise la clé d'envoi et ne doit pas être copié en production si Play App Signing utilise une clé différente.
+   - Après réception du SHA-256 App Signing, créer `apps/web/public/.well-known/assetlinks.json` et le servir à la racine de `https://sanko.sangaresangare321-sudo.workers.dev/` ; le fichier `.well-known` de GitHub Pages ne remplace pas ce chemin.
    - Les secrets de signature restent dans GitHub Actions Secrets. Ne jamais les publier dans le dépôt ou dans un chat.
 
 2. **Génération et validation de l'AAB**
@@ -38,7 +39,7 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
    - Le build final a réussi : package `io.github.sangaresangare321_sudo.sanko`, versionCode `21`, versionName `1.0.0`, `targetSdkVersion 36`, APK signé vérifié par apksigner (v2/v3) et bundle AAB signé vérifié par jarsigner.
    - Artefact GitHub Actions `sanko-aab` : run `51971849822`. L'archive contient l'AAB, l'APK de test et le fichier assetlinks généré. L'artefact expire le 26 mars 2027.
    - Générer l'AAB signé, vérifier le package ID, le versionCode, le targetSdkVersion 36 et installer la version de test sur de vrais appareils Android.
-   - Lancer Bubblewrap/TWA validation et vérifier le plein écran, les liens externes, le retour Android, l'authentification, les médias, le Live et les pages légales.
+   - Lancer Bubblewrap/TWA validation et vérifier le plein écran, les liens externes, le retour Android, l'authentification, les médias, les signalements, le blocage et les pages légales. Le Live n'est pas exposé dans la TWA actuelle.
 
 3. **Suppression des données**
    - La page externe et le formulaire sont publiés ; la fonction serveur de réception est ACTIVE. Les demandes sont enregistrées dans une table protégée par RLS et apparaissent dans la file privée de modération.
@@ -50,10 +51,10 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
 
 4. **Contenus générés par les utilisateurs et sécurité des enfants**
    - Les Conditions, l'acceptation des règles et la page publique de sécurité des enfants sont en place.
-   - Le signalement des publications, comptes, stories, commentaires, messages et commentaires Live est ajouté. Le blocage est accessible depuis la recherche et la liste des conversations.
+   - Le signalement des profils, publications, commentaires et messages reçus est ajouté dans le client Next.js TWA ; le blocage est accessible depuis le profil du membre. Les stories et Live ne sont pas exposés dans cette version.
    - Le contact public actuel est une adresse de rôle (« SANKO Child Safety Contact »), pas le nom d'une personne identifiée. Google demande un point de contact humain désigné, joignable et capable de parler des pratiques CSAM : le nom réel du responsable doit être confirmé et publié avant auto-certification.
    - Les signalements sont enregistrés dans des tables protégées par RLS et non lisibles par les comptes ordinaires.
-   - Une file de modération intégrée, réservée au compte administrateur autorisé, couvre les signalements de comptes, publications, stories, commentaires, messages et commentaires Live, ainsi que les demandes externes de suppression.
+   - Une file de modération intégrée, réservée au compte administrateur autorisé, couvre les signalements de comptes, publications, commentaires et messages du client TWA, ainsi que les demandes externes de suppression. La base conserve aussi les types story/live_comment pour les anciennes fonctions web, non exposées dans la TWA actuelle.
    - La suppression/suspension effective d'un contenu ou d'un compte reste une décision humaine ; il n'y a pas encore d'alertes automatiques.
    - **Risque restant important :** aucun filtre automatique de prépublication des contenus textuels et médias n'a été validé. Google exige une modération UGC robuste et, lorsque du contenu sexuel accessoire est admis, un filtrage par défaut et des restrictions adaptées aux mineurs. SANKO interdit tout contenu sexuel explicite ; avant la production, il faut vérifier qu'aucun contenu interdit ne peut être diffusé sans contrôle efficace et que les signalements sont surveillés et traités sans délai.
    - Appliquer la procédure quotidienne documentée dans `docs/child-safety-operations.md`. Une procédure écrite ne suffit pas : un responsable doit réellement consulter la file chaque jour et pouvoir agir rapidement sur les signalements urgents.

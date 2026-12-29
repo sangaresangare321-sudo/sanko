@@ -5,9 +5,11 @@ import type { FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import RichText from "@/components/RichText";
 import CommentReactionButton from "@/components/CommentReactionButton";
+import ReportButton from "@/components/ReportButton";
 
 type Comment = {
   id: string;
+  authorId: string;
   text: string;
   createdAt: string;
   authorName: string;
@@ -19,10 +21,11 @@ type CommentSectionProps = {
   postId: string;
   initialComments: Comment[];
   signedIn: boolean;
+  currentUserId: string | null;
   ownName: string;
 };
 
-export default function CommentSection({ postId, initialComments, signedIn, ownName }: CommentSectionProps) {
+export default function CommentSection({ postId, initialComments, signedIn, currentUserId, ownName }: CommentSectionProps) {
   const [comments, setComments] = useState(initialComments);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,6 +56,7 @@ export default function CommentSection({ postId, initialComments, signedIn, ownN
       if (error) throw error;
       setComments(current => [...current, {
         id: data.id,
+        authorId: user.id,
         text: value,
         createdAt: data.created_at,
         authorName: ownName,
@@ -81,6 +85,7 @@ export default function CommentSection({ postId, initialComments, signedIn, ownN
             <div key={comment.id} style={{ background: "rgba(255,255,255,.035)", borderRadius: 10, padding: "9px 12px" }}>
               <b style={{ fontSize: 12 }}>{comment.authorName}</b>
               <p style={{ margin: "4px 0 0", fontSize: 13, color: "#d4ddd7", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}><RichText text={comment.text} /></p>\n              <CommentReactionButton commentId={comment.id} signedIn={signedIn} initialCount={comment.reactionCount} initialReaction={comment.ownReaction} />
+              <ReportButton targetId={comment.id} targetType="comment" currentUserId={currentUserId} reportedUserId={comment.authorId} />
             </div>
           ))}
         </div>

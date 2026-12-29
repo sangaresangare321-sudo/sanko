@@ -23,7 +23,6 @@ type Post = {
   created_at: string; auteur: string | null; nom: string | null;
   avatar: string | null; likes: number | null;
 };
-type Story = { id: string; author_id: string; media_url: string; media_type: string; created_at: string };
 
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]?.toUpperCase()).join("") || "S";
@@ -46,9 +45,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
   const subscriptionsOnly = fil === "abonnements";
   const personalized = fil === "pour-vous";
   const supabase=await createClient();
-  const [{data:{user}},storiesResult,profilesResult]=await Promise.all([
+  const [{data:{user}},profilesResult]=await Promise.all([
     supabase.auth.getUser(),
-    supabase.from("stories").select("id,author_id,media_url,media_type,created_at").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(30),
     supabase.rpc("get_visible_profiles"),
   ]);
 
@@ -90,14 +88,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
   const commentIds=comments.map(comment=>comment.id);
   const commentReactionsResult=commentIds.length ? await supabase.from("comment_reactions").select("comment_id,user_id,reaction").in("comment_id",commentIds) : {data:[],error:null};
   const commentReactions=(commentReactionsResult.data ?? []) as {comment_id:string;user_id:string;reaction:string}[];
-  const stories=(storiesResult.data ?? []) as Story[];
   const ownProfile=user ? await supabase.from("profiles").select("id,username,full_name,avatar_url,bio,nom,prenom,photo,ville").eq("id",user.id).maybeSingle() : {data:null};
   const me=(ownProfile.data as Profile | null) ?? (user ? byId.get(user.id) : undefined);
   const ownName=displayName(me,user?.email?.split("@")[0]);
   const {count:unreadNotifications}=user ? await supabase.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).eq("lu",false) : {count:0};
   const hasNextPage = (postsResult.count ?? allPosts.length) > page * pageSize;
-  const seenStoryAuthors=new Set<string>();
-  const visibleStories=stories.filter(story=>{if(seenStoryAuthors.has(story.author_id)) return false;seenStoryAuthors.add(story.author_id);return true;});
 
   return <main className="shell">
     <aside className="sidebar">
@@ -107,10 +102,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
         <a className="nav-item active" href="#feed"><span>⌂</span> Accueil</a>
         <Link className="nav-item" href="/decouvrir"><span>⌕</span> Découvrir</Link>
         <Link className="nav-item" href="/videos"><span>▶</span> SANKO Vidéos</Link>
-        <Link className="nav-item" href="/marche"><span>▦</span> SANKO Marché</Link>
         {user && <Link className="nav-item" href="/messages"><span>✉</span> Messages</Link>}
         {user && <Link className="nav-item" href="/notifications"><span>♧</span> Notifications {Boolean(unreadNotifications) && <small style={{marginLeft:"auto",background:"#20d58a",color:"#062014",borderRadius:99,padding:"2px 7px",fontWeight:900}}>{unreadNotifications}</small>}</Link>}
-        {user && <Link className="nav-item" href="/communautes"><span>♧</span> Communautés</Link>}
         <Link className="nav-item" href="/publier"><span>＋</span> Publier</Link>
         {user && <Link className="nav-item" href={`/profil/${me?.username || user.id}`}><span>◎</span> Mon profil</Link>}
         {user && <Link className="nav-item" href="/enregistres"><span>♡</span> Enregistrés</Link>}
@@ -122,11 +115,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
 
     <section className="main-column" id="feed">
       <header className="topbar"><div><span className="eyebrow">YOUR WORLD, YOUR PEOPLE</span><h1>Accueil <span className="live-dot" /></h1></div><div style={{display:"flex",alignItems:"center",gap:12}}>{user ? <form action="/auth/signout" method="post"><button className="icon-button" style={{fontSize:12,width:"auto",padding:"0 12px"}}>Déconnexion</button></form> : <><Link href="/connexion" style={{color:"#dce5df",textDecoration:"none",fontSize:13,fontWeight:700}}>Connexion</Link><Link href="/inscription" style={{background:"#20d58a",color:"#062014",padding:"10px 14px",borderRadius:10,textDecoration:"none",fontSize:13,fontWeight:800}}>Créer un compte</Link></>}</div></header>
-      <div className="stories-card"><div className="section-heading"><b>Stories</b><span className="feed-note">Lecture bientôt disponible</span></div><div className="stories">
-        
-        {visibleStories.map(story=>{const author=byId.get(story.author_id);const name=displayName(author);return <div className="story" key={story.id}><div className="story-ring"><div className="story-avatar">{initials(name)}</div></div><small>{name}</small></div>;})}
-        {!user && visibleStories.length===0 && <p style={{color:"#87958c",fontSize:13}}>Connectez-vous pour partager vos stories.</p>}
-      </div></div>
       <div className="composer"><div className="avatar">{initials(ownName)}</div><div className="composer-content"><p className="composer-prompt">{user ? "Quoi de neuf dans votre monde ?" : "Connectez-vous pour publier"}</p><div className="composer-actions"><span className="composer-hint">Partagez une idée, une photo ou une vidéo.</span>{user ? <Link className="post-button" href="/publier">Créer un post <span>↗</span></Link> : <Link className="post-button" href="/connexion">Se connecter <span>↗</span></Link>}</div></div></div>
       <div className="feed-heading"><div><span className="eyebrow">VOTRE ESPACE</span><h2>Votre fil</h2></div><span className="feed-note">{subscriptionsOnly ? "Publications des membres suivis" : personalized ? "Abonnements en priorité, puis publications récentes" : "Les publications les plus récentes"}</span></div>
       <nav aria-label="Choisir le fil" style={{display:"flex",gap:8,margin:"0 0 18px",flexWrap:"wrap"}}>
@@ -152,7 +140,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
           <div className="post-stats"><span>Publication Sanko</span></div>
           {authorId && <FeedPostControls postId={post.id} authorId={authorId} followed={followedIds.has(authorId)} />}
           <div className="post-actions"><LikeButton postId={post.id} initialCount={likesResult.error ? (post.likes ?? 0) : likes.filter(like=>like.post_id===post.id).length} initialLiked={Boolean(user && likes.some(like=>like.post_id===post.id && like.user_id===user.id))} initialReaction={user ? likes.find(like=>like.post_id===post.id && like.user_id===user.id)?.reaction ?? null : null} signedIn={Boolean(user)} /><a className="comment-label" href={`#comments-${post.id}`}>▢ <span>Commentaires</span></a><ShareButton postId={post.id} /><SaveButton postId={post.id} signedIn={Boolean(user)} initialSaved={savedPostIds.has(post.id)} /><ReportButton targetId={post.id} targetType="post" currentUserId={user?.id ?? null} /></div>
-          <CommentSection postId={post.id} initialComments={comments.filter(comment=>comment.post_id===post.id).map(comment=>({id:comment.id,text:comment.texte,createdAt:comment.created_at,authorName:displayName(byId.get(comment.user_id)),reactionCount:commentReactions.filter(reaction=>reaction.comment_id===comment.id).length,ownReaction:user ? commentReactions.find(reaction=>reaction.comment_id===comment.id && reaction.user_id===user.id)?.reaction ?? null : null}))} signedIn={Boolean(user)} ownName={ownName} />
+          <CommentSection postId={post.id} initialComments={comments.filter(comment=>comment.post_id===post.id).map(comment=>({id:comment.id,authorId:comment.user_id,text:comment.texte,createdAt:comment.created_at,authorName:displayName(byId.get(comment.user_id)),reactionCount:commentReactions.filter(reaction=>reaction.comment_id===comment.id).length,ownReaction:user ? commentReactions.find(reaction=>reaction.comment_id===comment.id && reaction.user_id===user.id)?.reaction ?? null : null}))} signedIn={Boolean(user)} currentUserId={user?.id ?? null} ownName={ownName} />
         </article>;
       })}
       <nav aria-label="Pagination du fil" style={{display:"flex",justifyContent:"center",alignItems:"center",gap:12,margin:"24px 0"}}>
