@@ -19,9 +19,16 @@ Ce document est un inventaire de préparation, pas une déclaration à copier av
 
 ## Prestataires et transferts
 
-- Supabase : authentification, base de données, stockage et enregistrement des demandes de suppression. Projet configuré dans la région UE/Irlande.
-- LiveKit : service prévu pour le transport audio/vidéo des fonctions Live, région UE/Francfort. Vérifier si les fonctions caméra/microphone sont effectivement présentes et accessibles dans l'AAB soumis ; ne déclarer les catégories audio/vidéo correspondantes que si elles sont utilisées par cette version.
+- Supabase : authentification, base de données, stockage des médias, signalisation Realtime, demandes de suppression et diagnostics techniques. Projet configuré dans la région UE/Irlande.
+- Fonctions Live et capture : le code web historique utilise `getUserMedia` après une action de l'utilisateur pour accéder à la caméra et, selon le mode, au microphone. Les flux Live utilisent WebRTC pair-à-pair ; Supabase Realtime transporte la signalisation, pas le flux audio/vidéo. Les participants peuvent voir l'adresse IP des autres participants selon le réseau. Ne pas déclarer LiveKit : aucun SDK LiveKit n'a été identifié dans le code audité.
 - Aucun SDK publicitaire ni intégration de paiement numérique n'a été identifié dans la version principale inspectée. Vérifier le contenu réel de l'AAB et tous les SDK avant de répondre « non » aux questions sur les annonces et les achats.
+
+## Autres points de collecte et permissions
+
+- Géolocalisation : aucun appel à `navigator.geolocation`, aucune collecte de latitude/longitude ni SDK GPS n'a été trouvé dans le code web audité. La ville du profil est une information saisie volontairement. Le manifeste Android de l'AAB final doit encore être extrait et contrôlé avant de répondre définitivement sur les permissions natives.
+- Diagnostics : la version Next.js peut transmettre à Supabase, pour les sessions connectées, la route, le message d'erreur, la date et l'identifiant du compte. À classer dans les catégories de diagnostic/performances appropriées proposées par le formulaire.
+- Caméra/microphone : accès déclenché par l'utilisateur pour la capture vidéo ou Live. Vérifier les permissions du manifeste Android et les comportements de la version AAB avant de finaliser les réponses.
+- Publicité/analytique : aucun SDK publicitaire ni SDK d'analytics n'a été identifié dans le code audité. Le panneau de consentement ne charge pas de SDK facultatif.
 
 ## Contrôles avant de remplir Play Console
 
