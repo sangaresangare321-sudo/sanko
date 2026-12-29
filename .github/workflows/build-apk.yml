@@ -199,6 +199,19 @@ jobs:
           PYEOF
           cd twa
           bubblewrap update --skipVersionUpgrade
+          # Bubblewrap 1.27.0 doit recevoir un versionCode numérique après la mise à jour du manifeste.
+          python3 - <<'PYEOF'
+          import json, os
+          path = "twa-manifest.json"
+          with open(path, encoding="utf-8") as f:
+              manifest = json.load(f)
+          manifest["appVersionCode"] = int(os.environ["VERSION_CODE"])
+          manifest["appVersion"] = os.environ["RELEASE_VERSION"]
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+          assert isinstance(manifest["appVersionCode"], int) and manifest["appVersionCode"] > 0
+          print("Version Android validée pour Gradle:", manifest["appVersion"], "code", manifest["appVersionCode"])
+          PYEOF
           bubblewrap fingerprint generateAssetLinks
           SIGNING_ALIAS="$(cat ../.signing_alias)"
           bubblewrap build --signingKeyPath="../sanko.keystore" --signingKeyAlias="$SIGNING_ALIAS"
