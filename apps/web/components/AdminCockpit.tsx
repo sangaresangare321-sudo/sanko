@@ -8,6 +8,7 @@ type Flag = { id:string; flag_key:string; enabled:boolean; description:string; u
 type AdminUser = { user_id:string; username:string|null; full_name:string|null; user_email:string|null; created_at:string; last_sign_in_at:string|null; suspended_until:string|null; posts_count:number; reports_count:number };
 type Suspect = { user_id:string; username:string|null; full_name:string|null; user_email:string|null; created_at:string; posts_last_24h:number; reports_count:number; signal:string };
 type Audit = { id:string; moderator_id:string; action:string; target_type:string; target_id:string; created_at:string };
+type DeletionRequest = { id:string; email:string; username:string; details:string; status:"pending"|"reviewing"|"completed"|"rejected"; created_at:string; processed_at:string|null; admin_note:string };
 type Metrics = { users_total?:number; users_today?:number; users_previous_day?:number; users_last_hour?:number; users_previous_hour?:number; posts_total?:number; posts_today?:number; posts_previous_day?:number; posts_last_hour?:number; posts_previous_hour?:number; reports_pending?:number; errors_24h?:number };
 
 const names:Record<string,string> = { maintenance_mode:"Mode maintenance", signup_paused:"Pause des inscriptions", videos_enabled:"SANKO Vidéos", market_enabled:"SANKO Marché", messages_enabled:"Messagerie", communities_enabled:"Communautés", publishing_enabled:"Publication" };
@@ -23,6 +24,8 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
   const [suspects,setSuspects]=useState<Suspect[]>([]);
   const [busy,setBusy]=useState("");
   const [notice,setNotice]=useState("");
+  const [deletionRequests,setDeletionRequests]=useState<DeletionRequest[]>([]);
+  const [deletionLoading,setDeletionLoading]=useState(false);
 
   const refresh=useCallback(async()=>{
     const supabase=createClient();
@@ -38,6 +41,16 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
     if(error) setNotice(error.message); else setUsers(data??[]);
     setBusy("");
   },[query]);
+  const loadDeletionRequests=useCallback(async()=>{
+    setDeletionLoading(true);setNotice("");
+    const {data,error}=await createClient().from("account_deletion_requests")
+      .select("id,email,username,details,status,created_at,processed_at,admin_note")
+      .order("created_at",{ascending:true}).limit(100);
+    if(error) setNotice("Impossible de charger les demandes externes : "+error.message);
+    else setDeletionRequests((data??[]) as DeletionRequest[]);
+    setDeletionLoading(false);
+  },[]);
+
   useEffect(()=>{const timer=window.setInterval(()=>{void refresh();},30000);return()=>window.clearInterval(timer);},[refresh]);
 
   async function toggleFlag(flag:Flag) {
@@ -73,16 +86,32 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
     setBusy("");
   }
 
+  async function updateDeletionRequest(request:DeletionRequest,status:"reviewing"|"completed"|"rejected") {
+    if(busy) return;
+    setBusy(request.id);setNotice("");
+    const {error}=await createClient().from("account_deletion_requests").update({
+      status,
+      processed_at:status==="reviewing"?null:new Date().toISOString(),
+      admin_note:request.admin_note||"",
+    }).eq("id",request.id);
+    if(error) setNotice("Mise à jour impossible : "+error.message);
+    else {
+      setNotice(status==="completed"?"Demande marquée comme traitée. Vérifie que la suppression effective du compte et des données a bien été réalisée avant cette étape.":"Statut de la demande mis à jour.");
+      await loadDeletionRequests();
+    }
+    setBusy("");
+  }
+
   const userDrop=Number(metrics.users_previous_hour??0)>=5 && Number(metrics.users_last_hour??0)<Number(metrics.users_previous_hour??0)*0.5;
   const postDrop=Number(metrics.posts_previous_hour??0)>=5 && Number(metrics.posts_last_hour??0)<Number(metrics.posts_previous_hour??0)*0.5;
-  const nav=[["overview","Vue d’ensemble"],["users","Utilisateurs"],["flags","Urgence"],["audit","Journal"]];
+  const nav=[["overview","Vue d’ensemble"],["users","Utilisateurs"],["flags","Urgence"],["audit","Journal"],["deletions","Demandes de suppression"]];
   return <main style={{minHeight:"100vh",background:"#080d0b",color:"#f4f8f5",padding:"24px 16px"}}>
     <div style={{maxWidth:1120,margin:"0 auto"}}>
       <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",flexWrap:"wrap"}}>
         <div><div style={{color:"#35d994",fontSize:11,fontWeight:900,letterSpacing:2}}>ACCÈS ADMINISTRATEUR · DOUBLE VÉRIFICATION</div><h1 style={{fontSize:32,margin:"6px 0"}}>Cockpit SANKO</h1><p style={{color:"#9baaa1",margin:0}}>Centre de contrôle privé · actualisation automatique toutes les 30 secondes</p></div>
         <Link href="/" style={linkStyle}>← Retour à SANKO</Link>
       </div>
-      <nav style={{display:"flex",gap:8,flexWrap:"wrap",margin:"24px 0"}}>{nav.map(([key,label])=><button key={key} onClick={()=>setTab(key)} style={{...buttonStyle,background:tab===key?"#1c5b3d":"#111b15"}}>{label}</button>)}<Link href="/admin/moderation" style={{...buttonStyle,background:"#111b15",textDecoration:"none"}}>Modération ↗</Link></nav>
+      <nav style={{display:"flex",gap:8,flexWrap:"wrap",margin:"24px 0"}}>{nav.map(([key,label])=><button key={key} onClick={()=>{setTab(key);if(key==="deletions")void loadDeletionRequests();}} style={{...buttonStyle,background:tab===key?"#1c5b3d":"#111b15"}}>{label}</button>)}<Link href="/admin/moderation" style={{...buttonStyle,background:"#111b15",textDecoration:"none"}}>Modération ↗</Link></nav>
       {notice&&<p role="status" style={{padding:12,borderRadius:10,background:"#14271c",color:"#b9f5d2"}}>{notice}</p>}
       {tab==="overview"&&<section>
         {(userDrop||postDrop)&&<div role="alert" style={{padding:14,marginBottom:12,border:"1px solid #9b4d3e",borderRadius:12,background:"#321b18",color:"#ffd0c7",fontWeight:750}}>Alerte activité : baisse supérieure à 50 % sur la dernière heure par rapport à l’heure précédente ({userDrop?"inscriptions":""}{userDrop&&postDrop?" et ":""}{postDrop?"publications":""}). Vérifie immédiatement SANKO.</div>}
@@ -108,6 +137,24 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
       </section>}
       {tab==="flags"&&<section style={{display:"grid",gap:12}}><article style={cardStyle}><h2>Interrupteurs d’urgence</h2><p style={{color:"#9baaa1",fontSize:13}}>Ces commandes sont appliquées immédiatement, sans nouvelle publication de l’application.</p>{flags.map(flag=><div key={flag.flag_key} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,padding:"14px 0",borderTop:"1px solid #263c32"}}><div><b>{names[flag.flag_key]||flag.flag_key}</b><div style={{color:"#9baaa1",fontSize:12}}>{flag.description}</div></div><button disabled={!!busy} onClick={()=>toggleFlag(flag)} style={{...buttonStyle,background:flag.enabled?"#6a3027":"#1c5b3d"}}>{busy===flag.flag_key?"…":flag.flag_key==="maintenance_mode"?(flag.enabled?"Quitter maintenance":"Activer maintenance"):flag.flag_key==="signup_paused"?(flag.enabled?"Lever la pause":"Suspendre les inscriptions"):(flag.enabled?"Désactiver":"Activer")}</button></div>)}</article></section>}
       {tab==="audit"&&<section style={cardStyle}><h2>Journal de contrôle</h2><p style={{color:"#9baaa1",fontSize:13}}>100 dernières actions enregistrées côté base de données.</p><div style={{display:"grid",gap:8}}>{audit.map(item=><div key={item.id} style={{padding:"10px 0",borderTop:"1px solid #263c32"}}><b>{item.action}</b><div style={{fontSize:12,color:"#9baaa1"}}>{item.target_type} · {item.target_id} · {new Date(item.created_at).toLocaleString("fr-FR")}</div><div style={{fontSize:11,color:"#718078"}}>Modérateur : {item.moderator_id}</div></div>)}</div>{audit.length===0&&<p style={{color:"#9baaa1"}}>Aucune action enregistrée pour le moment.</p>}</section>}
+      {tab==="deletions"&&<section style={{display:"grid",gap:12}}>
+        <article style={cardStyle}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}><h2 style={{margin:0}}>Demandes externes de suppression</h2><button type="button" disabled={deletionLoading||!!busy} onClick={()=>void loadDeletionRequests()} style={buttonStyle}>{deletionLoading?"Actualisation…":"Actualiser"}</button></div>
+          <p style={{color:"#9baaa1",fontSize:13,lineHeight:1.6}}>Cette liste est protégée par les règles administrateur et la double vérification. Une demande enregistrée ne supprime pas automatiquement un compte. Vérifie l’identité du demandeur, réalise la suppression complète par la procédure sécurisée, puis marque la demande comme traitée. Ne marque jamais une demande terminée avant d’avoir vérifié la suppression effective.</p>
+          {deletionLoading?<p style={{color:"#9baaa1"}}>Chargement…</p>:deletionRequests.length===0?<p style={{color:"#9baaa1"}}>Aucune demande externe enregistrée.</p>:<div style={{display:"grid",gap:10}}>{deletionRequests.map(request=><article key={request.id} style={{padding:14,border:"1px solid #30483b",borderRadius:12,background:"#0b130e"}}>
+            <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><b>{request.email}</b><span style={{fontSize:12,color:"#9baaa1"}}>{request.status==="pending"?"À examiner":request.status==="reviewing"?"En cours":request.status==="completed"?"Terminée":"Rejetée"}</span></div>
+            <div style={{fontSize:12,color:"#b7c5bc",marginTop:6}}>Nom d’utilisateur : {request.username||"Non renseigné"} · Reçue le {new Date(request.created_at).toLocaleString("fr-FR")}</div>
+            {request.details&&<p style={{fontSize:13,whiteSpace:"pre-wrap",overflowWrap:"anywhere",color:"#dce8df"}}>{request.details}</p>}
+            {request.processed_at&&<small style={{color:"#83948a"}}>Mise à jour : {new Date(request.processed_at).toLocaleString("fr-FR")}</small>}
+            <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}>
+              <button type="button" disabled={!!busy||request.status==="reviewing"} onClick={()=>void updateDeletionRequest(request,"reviewing")} style={buttonStyle}>Prendre en charge</button>
+              <button type="button" disabled={!!busy||request.status==="completed"} onClick={()=>void updateDeletionRequest(request,"completed")} style={{...buttonStyle,background:"#1c5b3d"}}>Marquer traitée après suppression</button>
+              <button type="button" disabled={!!busy||request.status==="rejected"} onClick={()=>void updateDeletionRequest(request,"rejected")} style={{...buttonStyle,background:"#542b25"}}>Rejeter</button>
+            </div>
+          </article>)}</div>}
+          <small style={{color:"#718078"}}>Aucune notification automatique n’est envoyée par cette file. Le responsable doit la consulter régulièrement et traiter immédiatement les demandes sensibles.</small>
+        </article>
+      </section>}
     </div>
   </main>;
 }
