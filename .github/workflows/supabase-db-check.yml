@@ -53,7 +53,7 @@ jobs:
       - name: Tester le verrouillage des Communautés et du Marché
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/paused_ugc_lock.sql
       - name: Appliquer la vérification d’âge côté serveur
-        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229100000_enforce_server_side_age_attestation.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229072230_enforce_server_side_age_attestation.sql
       - name: Tester la déclaration d’âge côté serveur
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/signup_age_attestation.sql
       - name: Tester les quotas, notifications, pagination et propriété
