@@ -22,9 +22,13 @@ export default function SecurityPage() {
     if (!user) { router.replace("/connexion"); return; }
     const { data, error } = await supabase.auth.mfa.listFactors();
     if (error) { setMessage(error.message); setLoading(false); return; }
-    const existing = data.totp.find(item => item.status === "verified") || data.totp.find(item => (item.status as string) === "unverified");
+    // data.totp contains verified TOTP factors only. data.all is required
+    // to discover pending (unverified) enrollments and resume them safely.
+    const totpFactors = data.all.filter(item => item.factor_type === "totp");
+    const existing = totpFactors.find(item => item.status === "verified")
+      || totpFactors.find(item => item.status === "unverified");
     setFactorId(existing?.id || "");
-    setFactorStatus((existing?.status as string) === "verified" ? "verified" : existing ? "unverified" : "");
+    setFactorStatus(existing?.status === "verified" ? "verified" : existing ? "unverified" : "");
     setLoading(false);
   }
 
@@ -33,30 +37,54 @@ export default function SecurityPage() {
 
   async function startSetup() {
     setBusy(true); setMessage("");
+    const supabase = createClient();
     try {
-      const supabase = createClient();
-
-      // Reuse an existing factor before attempting enrollment. Supabase rejects
-      // a second factor with the same friendly name (HTTP 422).
+      // Supabase exposes every factor in data.all. The data.totp shortcut
+      // contains verified factors only, so it cannot resume pending enrollments.
       const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
       if (factorsError) throw factorsError;
-      const existing = factors.totp.find(item => item.friendly_name === "SANKO – Authenticator")
-        || factors.totp.find(item => (item.status as string) === "unverified")
-        || factors.totp.find(item => (item.status as string) === "verified");
+      const totpFactors = factors.all.filter(item => item.factor_type === "totp");
+      const existing = totpFactors.find(item => item.friendly_name === "SANKO – Authenticator")
+        || totpFactors.find(item => item.status === "unverified")
+        || totpFactors.find(item => item.status === "verified");
 
       if (existing) {
         setFactorId(existing.id);
-        setFactorStatus((existing.status as string) === "verified" ? "verified" : "unverified");
+        setFactorStatus(existing.status === "verified" ? "verified" : "unverified");
         setQrCode("");
         setSecret("");
-        setMessage((existing.status as string) === "verified"
+        setMessage(existing.status === "verified"
           ? "Une authentification à deux facteurs est déjà activée pour ce compte."
           : "Une configuration existe déjà. Saisissez le code de votre application pour terminer son activation.");
         return;
       }
 
       const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "SANKO – Authenticator" });
-      if (error) throw error;
+      if (error) {
+        // A concurrent/stale list can still race with enroll. Re-read factors
+        // on this specific conflict and resume a TOTP factor if it now exists.
+        if (error.code === "mfa_factor_name_conflict") {
+          const { data: refreshed, error: refreshError } = await supabase.auth.mfa.listFactors();
+          if (refreshError) throw refreshError;
+          const refreshedTotp = refreshed.all.find(item =>
+            item.factor_type === "totp" && item.friendly_name === "SANKO – Authenticator"
+          ) || refreshed.all.find(item => item.factor_type === "totp" && item.status === "unverified")
+            || refreshed.all.find(item => item.factor_type === "totp" && item.status === "verified");
+          if (refreshedTotp) {
+            setFactorId(refreshedTotp.id);
+            setFactorStatus(refreshedTotp.status === "verified" ? "verified" : "unverified");
+            setQrCode("");
+            setSecret("");
+            setMessage(refreshedTotp.status === "verified"
+              ? "Une authentification à deux facteurs est déjà activée pour ce compte."
+              : "Une configuration existante a été retrouvée. Saisissez le code de votre application pour terminer son activation.");
+            return;
+          }
+          setMessage("Supabase signale qu’un facteur porte déjà ce nom, mais aucun facteur TOTP n’est visible dans cette session. Aucun facteur n’a été modifié. Actualisez la page ou contactez le support SANKO.");
+          return;
+        }
+        throw error;
+      }
       setFactorId(data.id);
       setFactorStatus("unverified");
       setQrCode(data.totp.qr_code);
