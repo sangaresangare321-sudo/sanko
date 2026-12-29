@@ -108,8 +108,13 @@ export default function PostComposer({ ownName }: { ownName: string }) {
         media_url: uploadedPath, media: uploadedPath, media_type: uploadedType, type_media: uploadedType,
       });
       if (error) {
-        if (uploadedPath) await supabase.storage.from("media").remove([uploadedPath]);
-        throw error;
+        if (uploadedPath) {
+          const { error: cleanupError } = await supabase.storage.from("media").remove([uploadedPath]);
+          if (cleanupError) {
+            throw new Error("La publication a échoué et le fichier temporaire n’a pas pu être supprimé. Le stockage devra être nettoyé après vérification par un administrateur.");
+          }
+        }
+        throw new Error("La publication n’a pas pu être enregistrée. Vérifiez votre connexion et réessayez.");
       }
       router.replace("/"); router.refresh();
     } catch (error) {
