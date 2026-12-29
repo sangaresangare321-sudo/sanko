@@ -66,6 +66,9 @@ Deno.serve(async (req: Request) => {
     const { error } = await admin
       .from("account_deletion_requests")
       .insert({ email, username, details });
+    // A concurrent request may win the unique partial index after our read check.
+    // Treat that race exactly like an already-pending request to avoid enumeration.
+    if (error?.code === "23505") return response({ success: true }, 202);
     if (error) throw error;
     // Identical success response for new and already-pending requests.
     return response({ success: true }, 202);
