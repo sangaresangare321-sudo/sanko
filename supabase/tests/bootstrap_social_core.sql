@@ -29,6 +29,27 @@ create table private.feature_flags (
   updated_at timestamptz not null default now()
 );
 
+create table private.moderation_actions (
+  id uuid primary key default gen_random_uuid(),
+  moderator_id uuid not null references auth.users(id) on delete restrict,
+  action text not null,
+  target_type text not null,
+  target_id uuid,
+  created_at timestamptz not null default now()
+);
+
+create table public.moderation_appeals (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  decision_reference text not null,
+  explanation text not null,
+  status text not null default 'pending',
+  moderator_note text,
+  reviewed_by uuid references auth.users(id),
+  reviewed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
 create table private.founder_wallets (
   id uuid primary key,
   founder_id uuid not null references auth.users(id)
