@@ -70,7 +70,7 @@ jobs:
         env:
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          VERSION_CODE: ${{ github.run_id }}
+          VERSION_CODE: ${{ github.run_number }}
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
@@ -108,6 +108,10 @@ jobs:
           if not signing_alias or "\n" in signing_alias or "\r" in signing_alias:
               print("::error::Alias de signature invalide.")
               sys.exit(1)
+          version_code = int(os.environ["VERSION_CODE"])
+          if not 1 <= version_code <= 2100000000:
+              print("::error::VERSION_CODE doit être compris entre 1 et 2100000000.")
+              sys.exit(1)
           alias_path = os.path.join(os.environ["GITHUB_WORKSPACE"], ".signing_alias")
           with open(alias_path, "w", encoding="utf-8") as alias_file:
               alias_file.write(signing_alias)
@@ -132,7 +136,7 @@ jobs:
               "splashScreenFadeOutDuration": 300,
               "signingKey": {"path": key, "alias": signing_alias},
               "appVersion": "1.0.0",
-              "appVersionCode": int(os.environ["VERSION_CODE"]),
+              "appVersionCode": version_code,
               "shortcuts": [],
               "generatorApp": "bubblewrap-cli",
               "webManifestUrl": f"https://{host}/manifest.webmanifest",
@@ -161,16 +165,6 @@ jobs:
           test -n "$SIGNING_ALIAS"
           cd twa
           bubblewrap update --skipVersionUpgrade
-          python3 - <<'PYEOF'
-          from pathlib import Path
-          import re
-          lines = Path("app/build.gradle").read_text(encoding="utf-8").splitlines()
-          for number in range(55, min(66, len(lines) + 1)):
-              line = lines[number - 1]
-              if re.search(r"password|secret|keystore|storeFile|keyAlias", line, re.IGNORECASE):
-                  line = "[REDACTED]"
-              print(f"GENERATED_GRADLE_LINE_{number}: {line}")
-          PYEOF
           bubblewrap fingerprint generateAssetLinks
           bubblewrap build --signingKeyPath="../sanko.keystore" --signingKeyAlias="$SIGNING_ALIAS"
           test -s app-release-bundle.aab
