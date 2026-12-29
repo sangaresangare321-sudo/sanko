@@ -42,7 +42,7 @@ export function LegalDocument({kind}:{kind:"confidentialite"|"conditions"}) {
    <Link href="/" style={{color:"#55dca0",textDecoration:"none"}}>← Retour à SANKO</Link>
    <p style={{marginTop:32,color:"#55dca0",fontSize:11,fontWeight:800,letterSpacing:2}}>SANKO · DOCUMENT OFFICIEL</p>
    <h1 style={{fontSize:"clamp(30px,5vw,42px)",lineHeight:1.15,margin:"10px 0"}}>{title}</h1>
-   <p style={{color:"#8fa096",fontSize:13}}>Dernière mise à jour : 26 décembre 2026</p>
+   <p style={{color:"#8fa096",fontSize:13}}>Dernière mise à jour : 29 décembre 2026</p>
    {sections.map(section=><section key={section.title} style={{marginTop:28}}>
     <h2 style={{fontSize:19,marginBottom:10}}>{section.title}</h2>
     {section.paragraphs?.map((p,i)=><p key={i} style={{color:"#c2cec6",lineHeight:1.8,fontSize:14,margin:"8px 0"}}>{p}</p>)}
