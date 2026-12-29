@@ -161,6 +161,16 @@ jobs:
           test -n "$SIGNING_ALIAS"
           cd twa
           bubblewrap update --skipVersionUpgrade
+          python3 - <<'PYEOF'
+          from pathlib import Path
+          import re
+          lines = Path("app/build.gradle").read_text(encoding="utf-8").splitlines()
+          for number in range(55, min(66, len(lines) + 1)):
+              line = lines[number - 1]
+              if re.search(r"password|secret|keystore|storeFile|keyAlias", line, re.IGNORECASE):
+                  line = "[REDACTED]"
+              print(f"GENERATED_GRADLE_LINE_{number}: {line}")
+          PYEOF
           bubblewrap fingerprint generateAssetLinks
           bubblewrap build --signingKeyPath="../sanko.keystore" --signingKeyAlias="$SIGNING_ALIAS"
           test -s app-release-bundle.aab
