@@ -191,6 +191,7 @@ jobs:
             twa/app-release-bundle.aab
             twa/assetlinks.json
             apk-manifest-check.txt
+            apk-permissions-check.txt
           retention-days: 30
 
       - name: Préparer le fichier APK officiel
