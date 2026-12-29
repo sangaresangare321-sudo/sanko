@@ -38,7 +38,7 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
    - Le build final a réussi : package `io.github.sangaresangare321_sudo.sanko`, versionCode `21`, versionName `1.0.0`, `targetSdkVersion 36`, APK signé vérifié par apksigner (v2/v3) et bundle AAB signé vérifié par jarsigner.
    - Artefact GitHub Actions `sanko-aab` : run `51971849822`. L'archive contient l'AAB, l'APK de test et le fichier assetlinks généré. L'artefact expire le 26 mars 2027.
    - Générer l'AAB signé, vérifier le package ID, le versionCode, le targetSdkVersion 36 et installer la version de test sur de vrais appareils Android.
-   - Lancer Bubblewrap/TWA validation et vérifier le plein écran, les liens externes, le retour Android, l'authentification, les médias, le Live et les pages légales.
+   - Lancer Bubblewrap/TWA validation et vérifier le plein écran, les liens externes, le retour Android, l'authentification, les médias, les signalements, le blocage et les pages légales. Le Live n'est pas exposé dans la TWA actuelle.
 
 3. **Suppression des données**
    - La page externe et le formulaire sont publiés ; la fonction serveur de réception est ACTIVE. Les demandes sont enregistrées dans une table protégée par RLS et apparaissent dans la file privée de modération.
@@ -53,7 +53,7 @@ Ce document est une liste de contrôle interne. Il ne constitue pas une approbat
    - Le signalement des profils, publications, commentaires et messages reçus est ajouté dans le client Next.js TWA ; le blocage est accessible depuis le profil du membre. Les stories et Live ne sont pas exposés dans cette version.
    - Le contact public actuel est une adresse de rôle (« SANKO Child Safety Contact »), pas le nom d'une personne identifiée. Google demande un point de contact humain désigné, joignable et capable de parler des pratiques CSAM : le nom réel du responsable doit être confirmé et publié avant auto-certification.
    - Les signalements sont enregistrés dans des tables protégées par RLS et non lisibles par les comptes ordinaires.
-   - Une file de modération intégrée, réservée au compte administrateur autorisé, couvre les signalements de comptes, publications, stories, commentaires, messages et commentaires Live, ainsi que les demandes externes de suppression.
+   - Une file de modération intégrée, réservée au compte administrateur autorisé, couvre les signalements de comptes, publications, commentaires et messages du client TWA, ainsi que les demandes externes de suppression. La base conserve aussi les types story/live_comment pour les anciennes fonctions web, non exposées dans la TWA actuelle.
    - La suppression/suspension effective d'un contenu ou d'un compte reste une décision humaine ; il n'y a pas encore d'alertes automatiques.
    - **Risque restant important :** aucun filtre automatique de prépublication des contenus textuels et médias n'a été validé. Google exige une modération UGC robuste et, lorsque du contenu sexuel accessoire est admis, un filtrage par défaut et des restrictions adaptées aux mineurs. SANKO interdit tout contenu sexuel explicite ; avant la production, il faut vérifier qu'aucun contenu interdit ne peut être diffusé sans contrôle efficace et que les signalements sont surveillés et traités sans délai.
    - Appliquer la procédure quotidienne documentée dans `docs/child-safety-operations.md`. Une procédure écrite ne suffit pas : un responsable doit réellement consulter la file chaque jour et pouvoir agir rapidement sur les signalements urgents.
