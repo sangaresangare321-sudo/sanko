@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -67,7 +67,7 @@ export default function ConfirmAgePage() {
   </section></main>;
 }
 
-const s: Record<string, React.CSSProperties> = {
+const s: Record<string, CSSProperties> = {
   page: { minHeight: "100vh", display: "grid", placeItems: "center", padding: 20, background: "#080d0b", color: "#f4f8f5" },
   panel: { width: "100%", maxWidth: 560, padding: "clamp(22px,5vw,40px)", borderRadius: 20, border: "1px solid #294234", background: "#101914" },
   eyebrow: { color: "#55dca0", fontSize: 11, fontWeight: 800, letterSpacing: 2 }, title: { fontSize: 34, margin: "12px 0" },
