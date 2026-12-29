@@ -98,8 +98,8 @@ export default function AdminCockpit({initialMetrics,initialFlags,initialAudit}:
     }).eq("id",request.id);
     if(error) setNotice("Mise à jour impossible : "+error.message);
     else {
-      setNotice(status==="completed"?"Demande marquée comme traitée. Vérifie que la suppression effective du compte et des données a bien été réalisée avant cette étape.":"Statut de la demande mis à jour.");
       await loadDeletionRequests();
+      setNotice(status==="completed"?"Demande marquée comme traitée. Vérifie que la suppression effective du compte et des données a bien été réalisée avant cette étape.":"Statut de la demande mis à jour.");
     }
     setBusy("");
   }
