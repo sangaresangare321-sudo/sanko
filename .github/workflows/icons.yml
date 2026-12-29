@@ -1,5 +1,6 @@
 name: icons
-on: workflow_dispatch
+on:
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -7,30 +8,59 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: |
+      - name: Générer les icônes SANKO vert émeraude
+        run: |
           python3 - << 'PY'
-          import zlib,struct
-          def png(size,name):
-              raw=b''
+          import math, struct, zlib
+
+          GREEN = (32, 201, 151)   # identité visuelle SANKO
+          BLACK = (7, 17, 13)
+
+          def inside_round_rect(x, y, size, inset, radius):
+              left = top = inset
+              right = bottom = size - inset - 1
+              cx = min(max(x, left + radius), right - radius)
+              cy = min(max(y, top + radius), bottom - radius)
+              return (x-cx)**2 + (y-cy)**2 <= radius**2
+
+          def in_s(x, y, size):
+              # S géométrique épais, centré et lisible à petite taille.
+              u, v = x / size, y / size
+              return (
+                  (0.32 <= u <= 0.68 and 0.245 <= v <= 0.355) or
+                  (0.32 <= u <= 0.43 and 0.245 <= v <= 0.535) or
+                  (0.32 <= u <= 0.68 and 0.445 <= v <= 0.555) or
+                  (0.57 <= u <= 0.68 and 0.465 <= v <= 0.755) or
+                  (0.32 <= u <= 0.68 and 0.645 <= v <= 0.755)
+              )
+
+          def png(size, name):
+              raw = bytearray()
+              inset, radius = size * 0.035, size * 0.19
               for y in range(size):
-                  raw+=b'\x00'
+                  raw.append(0)
                   for x in range(size):
-                      m=size*0.08
-                      inside=m<x<size-m and m<y<size-m
-                      # lettre S simple en blocs
-                      u=(x/size); v=(y/size)
-                      s=(0.35<u<0.65 and (0.28<v<0.38 or 0.45<v<0.55 or 0.62<v<0.72)) or (0.35<u<0.45 and 0.28<v<0.55) or (0.55<u<0.65 and 0.45<v<0.72)
-                      raw+=bytes((255,255,255) if s else (37,99,235) if inside else (15,23,42))
-              def chunk(t,d):
-                  c=struct.pack('>I',len(d))+t+d
-                  return c+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
-              data=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',size,size,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b'')
-              open(name,'wb').write(data)
-          png(512,'icon-512.png')
-          png(192,'icon-192.png')
+                      if not inside_round_rect(x, y, size, inset, radius):
+                          raw.extend((0, 0, 0, 0))
+                      elif in_s(x, y, size):
+                          raw.extend((*BLACK, 255))
+                      else:
+                          raw.extend((*GREEN, 255))
+              def chunk(kind, data):
+                  payload = kind + data
+                  return struct.pack(">I", len(data)) + payload + struct.pack(">I", zlib.crc32(payload) & 0xffffffff)
+              data = (b"\x89PNG\r\n\x1a\n" +
+                      chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)) +
+                      chunk(b"IDAT", zlib.compress(bytes(raw), 9)) +
+                      chunk(b"IEND", b""))
+              with open(name, "wb") as f:
+                  f.write(data)
+
+          png(512, "icon-512.png")
+          png(192, "icon-192.png")
           PY
           git config user.name github-actions
           git config user.email actions@github.com
           git add icon-512.png icon-192.png
-          git commit -m "icons carrees" || exit 0
+          git commit -m "Mettre à jour les icônes SANKO vert émeraude" || exit 0
           git push
