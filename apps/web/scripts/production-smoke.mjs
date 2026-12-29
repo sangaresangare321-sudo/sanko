@@ -2,8 +2,8 @@ const baseUrl = (process.env.SANKO_BASE_URL || "https://sanko.sangaresangare321-
 
 const routes = [
   { path: "/", required: ["SANKO", "Votre fil"], version: true },
-  { path: "/connexion", required: ["Connectez-vous à votre monde"] },
-  { path: "/inscription", required: ["Le monde se connecte ici"] },
+  { path: "/connexion", required: [] },
+  { path: "/inscription", required: [] },
   { path: "/publier", required: ["Connectez-vous pour publier"] },
   { path: "/videos", required: ["Les histoires en mouvement"] },
   { path: "/standards", required: ["Standards de la communauté"] },
