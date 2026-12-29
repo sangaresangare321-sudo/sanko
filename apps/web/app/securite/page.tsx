@@ -22,9 +22,9 @@ export default function SecurityPage() {
     if (!user) { router.replace("/connexion"); return; }
     const { data, error } = await supabase.auth.mfa.listFactors();
     if (error) { setMessage(error.message); setLoading(false); return; }
-    const existing = data.totp.find(item => item.status === "verified") || data.totp.find(item => item.status === "unverified");
+    const existing = data.totp.find(item => item.status === "verified") || data.totp.find(item => (item.status as string) === "unverified");
     setFactorId(existing?.id || "");
-    setFactorStatus(existing?.status === "verified" ? "verified" : existing ? "unverified" : "");
+    setFactorStatus((existing?.status as string) === "verified" ? "verified" : existing ? "unverified" : "");
     setLoading(false);
   }
 
