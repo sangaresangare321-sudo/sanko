@@ -9,7 +9,7 @@ L’application dans `apps/web` utilise Next.js 15, le rendu serveur et Supabase
 Dans Cloudflare Workers, connecter le dépôt GitHub `sangaresangare321-sudo/sanko` et définir :
 
 - **Root directory** : `apps/web`
-- **Build command** : `npm run deploy`
+- **Build command** : `NEXT_PUBLIC_COMMIT_SHA=$(git rev-parse HEAD) npm run deploy`
 - **Preview command** (si demandé) : `npm run preview`
 
 Le script de déploiement exécute la compilation Next.js, adapte le résultat à Workers puis le déploie avec Wrangler.
@@ -18,6 +18,7 @@ Ajouter dans les variables d’environnement / secrets du projet Worker, pour Pr
 
 - `NEXT_PUBLIC_SUPABASE_URL` : URL du projet Supabase.
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` : clé publishable Supabase (ou ancienne clé anon publique).
+- `NEXT_PUBLIC_APP_VERSION` (facultatif) : version lisible affichée dans l’application, par exemple `1.2.0`. Le SHA est injecté automatiquement par la commande de build ci-dessus.
 
 Ces deux variables sont publiques par conception et peuvent être intégrées au navigateur. Ne jamais ajouter la clé `service_role` à une variable `NEXT_PUBLIC_*`, au dépôt Git ou au navigateur.
 
@@ -45,6 +46,12 @@ Pour tester le runtime Cloudflare localement :
 ```bash
 npm run preview
 ```
+
+## Mises à jour dans l’application
+
+Le composant `BuildVersion` interroge `/api/version` au chargement, au retour dans l’onglet et toutes les 60 secondes. Lorsqu’il détecte un SHA de déploiement différent, il affiche une fenêtre de mise à jour avec un bouton qui recharge SANKO sans cache. Le point de contrôle `/api/version` est servi sans cache.
+
+**Important :** conserver la commande de build avec `NEXT_PUBLIC_COMMIT_SHA=$(git rev-parse HEAD)`. Sans un identifiant de build unique, les sessions ouvertes ne peuvent pas distinguer deux déploiements. Cette actualisation met à jour l’application web servie par le TWA ; une modification du paquet Android lui-même doit toujours être publiée comme nouvelle version Android via le canal de distribution (Google Play ou APK officiel).
 
 ## Notes
 
