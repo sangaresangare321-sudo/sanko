@@ -55,3 +55,8 @@ La revue des signalements doit être effectuée chaque jour et les signalements 
 - **Plainte de cybercriminalité :** PLCC (rattachée à l’ANSSI) : +225 27 22 48 97 77 ou numéro vert 100. Référence institutionnelle : https://anssi.gouv.ci/. Vérifier les coordonnées sur le site officiel avant toute procédure.
 
 Lors d’un signalement interne, restreindre immédiatement l’accès au contenu, conserver uniquement les métadonnées et journaux nécessaires (URL, identifiants, horodatage, référence de signalement), éviter toute duplication du fichier illicite, et escalader au responsable sécurité des enfants puis à l’autorité compétente selon la procédure validée.
+
+
+## Désignation nominative du point de contact — action bloquante
+
+Aucune personne physique n'est désignée dans ce dépôt. L'éditeur doit confirmer par écrit le nom complet d'une personne responsable, son rôle, son adresse de contact professionnelle et son suppléant éventuel, puis renseigner ces informations dans Play Console. Ne pas remplacer cette étape par un nom fictif, une adresse générique ou une simple fonction. La personne désignée doit accepter la responsabilité, avoir accès à la boîte `sangaresangare321@gmail.com` ou à une boîte dédiée, tester sa réception, activer une surveillance quotidienne et une procédure d'escalade urgente. Tant que l'éditeur n'a pas confirmé la personne et le fonctionnement réel de la boîte, la conformité opérationnelle du point de contact n'est pas établie et aucune auto-certification Play Console ne doit être faite.
