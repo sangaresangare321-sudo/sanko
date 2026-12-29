@@ -75,7 +75,7 @@ jobs:
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          trap 'rm -f "$GITHUB_WORKSPACE/sanko.keystore"' EXIT
+          trap 'rm -f "$GITHUB_WORKSPACE/sanko.keystore" "$GITHUB_WORKSPACE/.signing_alias"' EXIT
           python3 - <<'PYEOF'
           import json, os, re, subprocess, sys
           key = os.path.join(os.environ["GITHUB_WORKSPACE"], "sanko.keystore")
@@ -108,8 +108,9 @@ jobs:
           if not signing_alias or "\n" in signing_alias or "\r" in signing_alias:
               print("::error::Alias de signature invalide.")
               sys.exit(1)
-          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
-              env_file.write(f"SIGNING_ALIAS={signing_alias}\n")
+          alias_path = os.path.join(os.environ["GITHUB_WORKSPACE"], ".signing_alias")
+          with open(alias_path, "w", encoding="utf-8") as alias_file:
+              alias_file.write(signing_alias)
           host = "sanko.sangaresangare321-sudo.workers.dev"
           manifest = {
               "packageId": "io.github.sangaresangare321_sudo.sanko",
@@ -155,6 +156,8 @@ jobs:
           with open("twa/twa-manifest.json", "w", encoding="utf-8") as f:
               json.dump(manifest, f, indent=2)
           PYEOF
+          SIGNING_ALIAS="$(cat "$GITHUB_WORKSPACE/.signing_alias")"
+          test -n "$SIGNING_ALIAS"
           cd twa
           bubblewrap update --skipVersionUpgrade
           bubblewrap fingerprint generateAssetLinks
