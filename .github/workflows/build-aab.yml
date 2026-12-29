@@ -158,4 +158,5 @@ jobs:
             twa/app-release-signed.apk
             twa/assetlinks.json
             apk-manifest-check.txt
+            apk-permissions-check.txt
           retention-days: 30
