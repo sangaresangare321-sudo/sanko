@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import RichText from "@/components/RichText";
 import MediaAttachment from "@/components/MediaAttachment";
+import ReportButton from "@/components/ReportButton";
 
 type Profile={id:string;username:string|null;full_name:string|null;avatar_url:string|null;bio:string|null;nom:string|null;prenom:string|null;photo:string|null;ville:string|null};
 type Post={id:string;author_id:string|null;user_id:string|null;content:string|null;texte:string|null;media_url:string|null;media:string|null;media_type:string|null;type_media:string|null;created_at:string;likes:number|null};
@@ -16,7 +17,8 @@ export default async function DiscoverPage({searchParams}:{searchParams:Promise<
  const supabase=await createClient();
  const postsQuery=supabase.from("posts").select("id,author_id,user_id,content,texte,media_url,media,media_type,type_media,created_at,likes",{count:"exact"}).order("created_at",{ascending:false}).range((postsPage-1)*pageSize,postsPage*pageSize-1);
  if(searchTerm) postsQuery.ilike("content",`%${searchTerm}%`);
- const [{data:profileData},{data:postsData,count:postsCount}]=await Promise.all([
+ const [{data:{user}},{data:profileData},{data:postsData,count:postsCount}]=await Promise.all([
+  supabase.auth.getUser(),
   supabase.rpc("search_visible_profiles",{search_text:searchTerm,result_limit:pageSize+1,result_offset:(peoplePage-1)*pageSize}),
   postsQuery
  ]);
@@ -36,7 +38,7 @@ export default async function DiscoverPage({searchParams}:{searchParams:Promise<
    <nav aria-label="Pagination des profils" style={{display:"flex",gap:12,justifyContent:"center",marginTop:18}}>{peoplePage>1&&<Link href={`/decouvrir?q=${encodeURIComponent(query)}&people_page=${peoplePage-1}&posts_page=${postsPage}`}>← Précédent</Link>}{hasNextPeople&&<Link href={`/decouvrir?q=${encodeURIComponent(query)}&people_page=${peoplePage+1}&posts_page=${postsPage}`}>Profils suivants →</Link>}</nav>
   </section>
   <section className="discover-section"><div className="discover-section-title"><div><span className="eyebrow">LES CONVERSATIONS</span><h2>{query?"Publications correspondantes":"Publications récentes"}</h2></div><span>{matchingPosts.length} post(s) · page {postsPage}</span></div>
-   {matchingPosts.length===0?<p className="discover-empty">Aucune publication ne correspond à cette recherche.</p>:matchingPosts.map(post=>{const author=byId.get(post.author_id||post.user_id||"");const text=post.content||post.texte||"";const media=post.media_url||post.media;const type=post.media_type||post.type_media;return <article className="discover-post" key={post.id}><div className="discover-post-author"><span className="discover-avatar small">{initials(nameOf(author))}</span><div><b>{nameOf(author)}</b><small>{new Date(post.created_at).toLocaleDateString("fr-FR",{dateStyle:"medium"})}</small></div></div>{text&&<p><RichText text={text} /></p>}{media&&<MediaAttachment path={media} mediaType={type} alt="Publication partagée" />}<div className="discover-post-footer"><span>♥ {post.likes??0}</span><Link href={"/#post-"+post.id}>Voir la conversation →</Link></div></article>})}
+   {matchingPosts.length===0?<p className="discover-empty">Aucune publication ne correspond à cette recherche.</p>:matchingPosts.map(post=>{const author=byId.get(post.author_id||post.user_id||"");const text=post.content||post.texte||"";const media=post.media_url||post.media;const type=post.media_type||post.type_media;return <article className="discover-post" key={post.id}><div className="discover-post-author"><span className="discover-avatar small">{initials(nameOf(author))}</span><div><b>{nameOf(author)}</b><small>{new Date(post.created_at).toLocaleDateString("fr-FR",{dateStyle:"medium"})}</small></div></div>{text&&<p><RichText text={text} /></p>}{media&&<MediaAttachment path={media} mediaType={type} alt="Publication partagée" />}<div className="discover-post-footer"><span>♥ {post.likes??0}</span><Link href={"/#post-"+post.id}>Voir la conversation →</Link><ReportButton targetId={post.id} targetType="post" currentUserId={user?.id ?? null} /></div></article>})}
    <nav aria-label="Pagination des publications" style={{display:"flex",gap:12,justifyContent:"center",marginTop:18}}>{postsPage>1&&<Link href={`/decouvrir?q=${encodeURIComponent(query)}&people_page=${peoplePage}&posts_page=${postsPage-1}`}>← Précédent</Link>}{hasNextPosts&&<Link href={`/decouvrir?q=${encodeURIComponent(query)}&people_page=${peoplePage}&posts_page=${postsPage+1}`}>Publications suivantes →</Link>}</nav>
   </section><footer className="discover-footer">SANKO · Le monde se connecte.</footer>
  </div></main>;
