@@ -182,6 +182,10 @@ jobs:
           fi
           "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose twa/app-release-signed.apk
 
+      - name: Identifier le fichier Digital Asset Links généré avec la clé d’envoi
+        run: |
+          if [ -f twa/assetlinks.json ]; then mv twa/assetlinks.json twa/assetlinks-upload-key.json; fi
+
       - name: Archiver les artefacts de contrôle
         uses: actions/upload-artifact@v7
         with:
@@ -189,7 +193,7 @@ jobs:
           path: |
             twa/app-release-signed.apk
             twa/app-release-bundle.aab
-            twa/assetlinks.json
+            twa/assetlinks-upload-key.json
             apk-manifest-check.txt
             apk-permissions-check.txt
           retention-days: 30
