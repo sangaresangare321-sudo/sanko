@@ -119,6 +119,7 @@ jobs:
               "launcherName": "SANKO",
               "display": "standalone",
               "themeColor": "#000000",
+              "themeColorDark": "#000000",
               "navigationColor": "#000000",
               "navigationColorDark": "#000000",
               "navigationDividerColor": "#000000",
