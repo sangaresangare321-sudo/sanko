@@ -22,7 +22,7 @@ jobs:
       BACKUP_PASSPHRASE: ${{ secrets.SANKO_BACKUP_PASSPHRASE }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Validate required configuration
         shell: bash
@@ -76,7 +76,7 @@ jobs:
           sha256sum sanko-postgres-backup.tar.gz.gpg > sanko-postgres-backup.tar.gz.gpg.sha256
 
       - name: Upload encrypted backup artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sanko-postgres-encrypted-${{ github.run_id }}
           path: |
