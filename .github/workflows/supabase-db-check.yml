@@ -45,11 +45,11 @@ jobs:
       - name: Préparer un schéma de test jetable
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/bootstrap_social_core.sql
       - name: Appliquer la migration du noyau social
-        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228160000_complete_social_core.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229014334_complete_social_core.sql
       - name: Appliquer le nettoyage des données privées à la suppression du compte
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229021547_cleanup_private_user_data.sql
       - name: Verrouiller les tables des fonctionnalités en pause
-        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229080000_lock_paused_ugc_features.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229071543_lock_paused_ugc_features.sql
       - name: Tester le verrouillage des Communautés et du Marché
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/paused_ugc_lock.sql
       - name: Tester les quotas, notifications, pagination et propriété
