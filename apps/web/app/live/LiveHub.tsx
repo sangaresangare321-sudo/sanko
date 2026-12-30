@@ -1,7 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
@@ -47,7 +47,7 @@ type Props = {
 };
 
 export default function LiveHub({ initialLives, hostNames, currentUserId }: Props) {
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
   const [lives, setLives] = useState(initialLives);
   const [sdkReady, setSdkReady] = useState(false);
   const [title, setTitle] = useState("");
@@ -130,6 +130,8 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
         if (track && videoRef.current) track.attach().remove();
       });
       await room.connect(tokenData.url, tokenData.token);
+      roomRef.current = room;
+      if (videoRef.current) videoRef.current.replaceChildren();
       if (requestedRole === "host") {
         await room.localParticipant.enableCameraAndMicrophone();
         const localVideo = room.localParticipant.getTrackPublication?.("camera")?.videoTrack;
@@ -146,7 +148,6 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
           videoRef.current.appendChild(element);
         }
       }
-      roomRef.current = room;
       setActiveLive(live);
       setRole(requestedRole);
       const { data: existingComments } = await supabase.from("live_comments")
@@ -159,6 +160,8 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
       setNotice(requestedRole === "host" ? "Tu es en direct. Garde cette page ouverte." : "Tu regardes maintenant le direct.");
       return true;
     } catch (cause) {
+      await roomRef.current?.disconnect().catch(() => undefined);
+      roomRef.current = null;
       const message = cause instanceof Error ? cause.message : "Une erreur est survenue pendant la connexion.";
       setError(message);
       if (requestedRole === "host") {
@@ -253,7 +256,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
         </header>
         <section style={styles.intro}>
           <p style={styles.eyebrow}>SANNESS · EN DIRECT</p>
-          <h1>Partage l’instant.<br /><span>En temps réel.</span></h1>
+          <h1 style={{fontSize:"clamp(36px,6vw,58px)",lineHeight:1.04,letterSpacing:"-2px",margin:"0 0 14px"}}>Partage l’instant.<br /><span style={{color:"#70e6a8"}}>En temps réel.</span></h1>
           <p style={styles.subtitle}>Lance une diffusion vidéo, retrouve ta communauté et échange avec les spectateurs.</p>
         </section>
 
@@ -263,20 +266,20 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
         {activeLive ? (
           <section style={styles.stage}>
             <div style={styles.stageTop}>
-              <div><span style={styles.livePill}><i /> EN DIRECT</span><h2>{activeLive.title}</h2><small>{role === "host" ? "Ta diffusion" : "Diffusion en cours"}</small></div>
+              <div><span style={styles.livePill}><i /> EN DIRECT</span><h2 style={{fontSize:22,margin:"9px 0 3px"}}>{activeLive.title}</h2><small style={{color:"#9db0a3"}}>{role === "host" ? "Ta diffusion" : "Diffusion en cours"}</small></div>
               <button style={styles.secondaryButton} onClick={leaveRoom} disabled={busy}>Quitter</button>
             </div>
             <div ref={videoRef} style={styles.videoStage}><div style={styles.videoPlaceholder}>Connexion vidéo…</div></div>
             <div style={styles.chat}>
-              <h3>Commentaires en direct</h3>
+              <h3 style={{fontSize:17}}>Commentaires en direct</h3>
               <div style={styles.commentList} aria-live="polite">
                 {comments.length === 0 ? <p style={styles.muted}>Les commentaires apparaîtront ici.</p> : comments.map((comment) => (
                   <p key={comment.id} style={styles.comment}><b>{comment.user_id === currentUserId ? "Toi" : "Membre " + comment.user_id.slice(0, 6)}</b><span>{comment.text}</span></p>
                 ))}
               </div>
               <form onSubmit={sendComment} style={styles.commentForm}>
-                <input value={commentText} onChange={(event) => setCommentText(event.target.value)} maxLength={500} placeholder="Écris un commentaire…" aria-label="Commentaire" />
-                <button type="submit" disabled={!commentText.trim()}>Envoyer</button>
+                <input style={{flex:1,minWidth:0,padding:12,border:"1px solid #365442",borderRadius:10,background:"#08110c",color:"#fff"}} value={commentText} onChange={(event) => setCommentText(event.target.value)} maxLength={500} placeholder="Écris un commentaire…" aria-label="Commentaire" />
+                <button type="submit" style={{padding:"10px 14px",border:0,borderRadius:10,background:"#5de69d",color:"#062112",fontWeight:800}} disabled={!commentText.trim()}>Envoyer</button>
               </form>
             </div>
             {role === "host" && <button style={styles.endButton} onClick={endLive} disabled={busy}>Terminer le direct</button>}
@@ -284,22 +287,22 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
         ) : (
           <>
             <section style={styles.createCard}>
-              <div><span style={styles.cardEyebrow}>POUR LES CRÉATEURS</span><h2>Commencer un direct</h2><p>Autorise l’accès à la caméra et au micro lorsque ton navigateur le demande.</p></div>
-              <label htmlFor="live-title">Titre du direct</label>
-              <input id="live-title" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} placeholder="Ex. Discussion avec la communauté" />
+              <div><span style={styles.cardEyebrow}>POUR LES CRÉATEURS</span><h2 style={{fontSize:24,margin:"7px 0"}}>Commencer un direct</h2><p style={{color:"#9db0a3",margin:"0 0 10px"}}>Autorise l’accès à la caméra et au micro lorsque ton navigateur le demande.</p></div>
+              <label htmlFor="live-title" style={{color:"#c6d4ca",fontSize:13,fontWeight:700}}>Titre du direct</label>
+              <input id="live-title" style={{padding:13,border:"1px solid #365442",borderRadius:11,background:"#08110c",color:"#fff"}} value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} placeholder="Ex. Discussion avec la communauté" />
               <button style={styles.primaryButton} onClick={startLive} disabled={busy || !sdkReady || !title.trim()}>
                 {busy ? "Préparation…" : sdkReady ? "Démarrer mon direct" : "Chargement du service vidéo…"}
               </button>
               <small style={styles.hint}>Les directs sont réservés aux membres connectés. Pas de cadeaux ni de paiements dans cette première version.</small>
             </section>
             <section style={styles.listSection}>
-              <div style={styles.listHeading}><div><p style={styles.eyebrow}>À REGARDER</p><h2>Les directs en cours</h2></div><span>{lives.length} actif{lives.length > 1 ? "s" : ""}</span></div>
+              <div style={styles.listHeading}><div><p style={styles.eyebrow}>À REGARDER</p><h2 style={{fontSize:27,margin:0}}>Les directs en cours</h2></div><span style={{color:"#9fb3a5"}}>{lives.length} actif{lives.length > 1 ? "s" : ""}</span></div>
               {lives.length === 0 ? <div style={styles.empty}><div style={styles.emptyIcon}>◉</div><h3>Aucun direct pour le moment</h3><p>Quand un membre lancera une diffusion, elle apparaîtra ici.</p></div> :
                 <div style={styles.liveGrid}>{lives.map((live) => (
                   <article key={live.id} style={styles.liveCard}>
                     <div style={styles.liveCardTop}><span style={styles.livePill}><i /> EN DIRECT</span><span style={styles.hostBadge}>HÔTE</span></div>
-                    <h3>{live.title}</h3>
-                    <p>{hostNames[live.host_id] || (live.host_id === currentUserId ? "Toi" : "Membre SANNESS")}</p>
+                    <h3 style={{fontSize:18,margin:"16px 0 5px"}}>{live.title}</h3>
+                    <p style={{color:"#9db0a3",fontSize:13,margin:"0 0 6px"}}>{hostNames[live.host_id] || (live.host_id === currentUserId ? "Toi" : "Membre SANNESS")}</p>
                     <button style={styles.joinButton} onClick={() => joinLive(live)} disabled={busy || !sdkReady || live.host_id === currentUserId}>
                       {live.host_id === currentUserId ? "Ton direct" : "Rejoindre le direct"}
                     </button>
