@@ -255,6 +255,35 @@ jobs:
           tree.write(strings, encoding="utf-8", xml_declaration=True)
           print("Ressource Android app_name créée/vérifiée: SANNESS.")
           PYEOF
+          # Verrouiller le libellé Android de l'application et de l'icône du lanceur.
+          python3 - <<'PYEOF'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          android = "{http://schemas.android.com/apk/res/android}"
+          manifest_path = Path("app/src/main/AndroidManifest.xml")
+          tree = ET.parse(manifest_path)
+          root = tree.getroot()
+          application = root.find("application")
+          if application is None:
+              raise SystemExit("Balise application absente du manifeste Android.")
+          application.set(android + "label", "@string/app_name")
+          launchers = []
+          for activity in list(application):
+              if activity.tag not in ("activity", "activity-alias"):
+                  continue
+              for intent_filter in activity.findall("intent-filter"):
+                  actions = [e.get(android + "name") for e in intent_filter.findall("action")]
+                  categories = [e.get(android + "name") for e in intent_filter.findall("category")]
+                  if "android.intent.action.MAIN" in actions and "android.intent.category.LAUNCHER" in categories:
+                      activity.set(android + "label", "@string/app_name")
+                      launchers.append(activity)
+                      break
+          if not launchers:
+              raise SystemExit("Aucune activité MAIN/LAUNCHER trouvée.")
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
+          print("android:label de l'application et de l'icône fixé à SANNESS.")
+          PYEOF
           # Bubblewrap 1.27.0 doit recevoir un versionCode numérique après la mise à jour du manifeste.
           python3 - <<'PYEOF'
           import json, os
