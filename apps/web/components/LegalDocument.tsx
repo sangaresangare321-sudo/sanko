@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 type Section={title:string;paragraphs?:string[];items?:string[]};
-const common={editor:"SANNESS",country:"Côte d’Ivoire",email:"sangaresangare321@gmail.com",site:"https://sanko.sangaresangare321-sudo.workers.dev/"};
+const common={editor:"SANNESS",country:"Côte d’Ivoire",email:"sangaresangare321@gmail.com",site:"https://sanness.sangaresangare321-sudo.workers.dev/"};
 export function LegalDocument({kind}:{kind:"confidentialite"|"conditions"}) {
  const privacy:Section[]=[
  {title:"1. Notre engagement",paragraphs:["SANNESS est un réseau social pour publier, découvrir et échanger. Les espaces Communautés et SANNESS Marché sont temporairement désactivés dans la TWA pendant la finalisation des mécanismes de signalement et de modération. Notre principe : tu es un membre, pas un produit. Nous ne vendons ni ne louons les données personnelles de nos membres."]},
