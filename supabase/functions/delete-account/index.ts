@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Méthode non autorisée." }, 405, origin);
 
   const authorization = req.headers.get("Authorization") || "";
-  const tokenMatch = authorization.match(/^Bearer\\s+(.+)$/i);
+  const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
   if (!tokenMatch) return json({ error: "Connexion requise." }, 401, origin);
   const accessToken = tokenMatch[1].trim();
 
