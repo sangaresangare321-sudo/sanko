@@ -21,6 +21,15 @@ const routes = [
   { path: "/marche", finalPath: "/fonction-desactivee", required: ["Fonction temporairement indisponible"] },
   { path: "/communautes", finalPath: "/fonction-desactivee", required: ["Fonction temporairement indisponible"] },
 ];
+if (process.env.SANNESS_REQUIRE_VERSION === "true") {
+  routes.splice(1, 0,
+  { path: "/robots.txt", required: ["Sitemap: https://sanness.sangaresangare321-sudo.workers.dev/sitemap.xml"] },
+  { path: "/sitemap.xml", required: ["/a-propos", "/telecharger", "/decouvrir"] },
+  { path: "/a-propos", required: ["Découvrez SANNESS", "réseau social"] },
+  { path: "/telecharger", required: ["Installer SANNESS", "Android", "iPhone"] },
+  { path: "/sw.js", required: ["self.skipWaiting", "clients.claim", "event.respondWith(fetch(event.request))"] },
+  );
+}
 
 let failures = 0;
 for (const route of routes) {
