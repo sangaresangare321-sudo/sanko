@@ -352,8 +352,8 @@ jobs:
           arch: x86_64
           profile: pixel_2
           cores: 2
-          ram-size: 2048M
-          heap-size: 512M
+          ram-size: 4096M
+          heap-size: 1024M
           disk-size: 6G
           force-avd-creation: true
           emulator-boot-timeout: 900
@@ -364,8 +364,57 @@ jobs:
             set -euo pipefail
             curl -fL --retry 3 "https://github.com/sangaresangare321-sudo/sanko/releases/download/v1.0.0/app-release-signed.apk" -o /tmp/sanness-existing-1.0.0.apk
             "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging /tmp/sanness-existing-1.0.0.apk | grep -F "package: name='io.github.sangaresangare321_sudo.sanko'"
-            adb install /tmp/sanness-existing-1.0.0.apk
-            adb install -r twa/app-release-signed.apk
+
+            # Android may report sys.boot_completed before PackageManager is ready,
+            # especially under TCG software emulation. Wait for the package service
+            # and reconnect ADB before attempting either install.
+            adb wait-for-device
+            adb reconnect
+            PACKAGE_MANAGER_READY=false
+            for attempt in $(seq 1 60); do
+              if adb shell cmd package list packages >/dev/null 2>&1; then
+                PACKAGE_MANAGER_READY=true
+                break
+              fi
+              adb reconnect
+              sleep 5
+            done
+            if [ "$PACKAGE_MANAGER_READY" != "true" ]; then
+              echo "::error::Le service PackageManager Android 14 ne devient pas disponible après 5 minutes."
+              adb logcat -d -t 2000 || true
+              exit 1
+            fi
+
+            install_with_retry() {
+              local apk="$1"
+              local description="$2"
+              for attempt in 1 2 3; do
+                if adb install "$apk"; then
+                  return 0
+                fi
+                echo "Installation $description échouée (tentative $attempt/3); reconnexion ADB et vérification du service."
+                adb reconnect
+                sleep 10
+                adb shell cmd package list packages >/dev/null 2>&1 || true
+              done
+              echo "::error::Échec de $description après trois tentatives."
+              adb logcat -d -t 3000 || true
+              return 1
+            }
+
+            install_with_retry /tmp/sanness-existing-1.0.0.apk "de la version historique"
+            for attempt in 1 2 3; do
+              if adb install -r twa/app-release-signed.apk; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "::error::La mise à jour par-dessus la version historique échoue après trois tentatives."
+                adb logcat -d -t 3000 || true
+                exit 1
+              fi
+              adb reconnect
+              sleep 10
+            done
             adb shell dumpsys package io.github.sangaresangare321_sudo.sanko | grep -F "versionName=$RELEASE_VERSION"
             echo "Mise à jour de l'application existante réussie sur un émulateur Android 14."
       - name: Identifier le fichier Digital Asset Links généré avec la clé d’envoi
