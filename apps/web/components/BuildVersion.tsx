@@ -77,18 +77,18 @@ export default function BuildVersion() {
               Une nouvelle version est disponible
             </h2>
             <p id="sanko-update-description" style={styles.copy}>
-              SANNESS a été mis à jour. Actualisez maintenant pour utiliser la dernière version
-              et profiter des améliorations.
+              Une nouvelle version de SANNESS est prête. Actualisez la page pour la charger.
+              Cette action ne télécharge ni n’installe d’application Android.
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
               style={styles.primary}
             >
-              Mettre à jour maintenant
+              Actualiser SANNESS
             </button>
             <p style={styles.note}>
-              Version actuelle : {version} · Nouvelle version : {update.version}
+              Version actuelle : {version} · Nouvelle version : {update.version}. Aucune réinstallation n’est nécessaire.
             </p>
           </section>
         </div>
