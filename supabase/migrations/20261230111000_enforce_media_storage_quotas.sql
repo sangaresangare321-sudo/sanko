@@ -132,7 +132,73 @@ begin
   if tg_op = 'UPDATE' and old.bucket_id = 'media' then
     old_parts := storage.foldername(old.name);
     if old_parts is null or array_length(old_parts, 1) < 2
-       or old_parts[1] !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+       or old_parts[1] !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+    else
+      old_owner_id := old_parts[1]::uuid;
+    end if;
+    if old_owner_id is distinct from owner_id then
+      raise exception 'Le propriétaire d’un média ne peut pas être modifié.' using errcode = '42501';
+    end if;
+    old_size := coalesce(nullif(old.metadata ->> 'size', '')::bigint, 0);
+    object_delta := 0;
+  else
+    old_size := 0;
+    object_delta := 1;
+  end if;
+  byte_delta := new_size - old_size;
+
+  -- Serialize quota checks across uploads to prevent concurrent requests exceeding limits.
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('sanness-media-quota', 0));
+
+  select coalesce(u.object_count, 0), coalesce(u.total_bytes, 0)
+    into user_objects, user_bytes
+    from private.media_usage u
+   where u.user_id = owner_id;
+  if not found then
+    user_objects := 0;
+    user_bytes := 0;
+  end if;
+
+  select coalesce(sum(u.object_count), 0), coalesce(sum(u.total_bytes), 0)
+    into global_objects, global_bytes
+    from private.media_usage u;
+
+  if user_objects + object_delta > user_limit_objects
+     or user_bytes + byte_delta > user_limit_bytes then
+    raise exception 'Quota média personnel atteint (250 Mio ou 200 fichiers).' using errcode = '54000';
+  end if;
+  if global_objects + object_delta > global_limit_objects
+     or global_bytes + byte_delta > global_limit_bytes then
+    raise exception 'Capacité média globale atteinte. Réessayez plus tard.' using errcode = '54000';
+  end if;
+
+  insert into private.media_usage (user_id, object_count, total_bytes, updated_at)
+  values (owner_id, object_delta, greatest(byte_delta, 0), pg_catalog.now())
+  on conflict (user_id) do update
+     set object_count = private.media_usage.object_count + object_delta,
+         total_bytes = private.media_usage.total_bytes + byte_delta,
+         updated_at = pg_catalog.now();
+
+  return new;
+end;
+$function$;
+
+comment on table private.media_usage is
+  'Server-maintained media usage counters. Limits: 250 MiB and 200 objects per user; 768 MiB and 1,000 objects project-wide. Sentinel UUID tracks inaccessible malformed legacy objects.';
+
+comment on function private.sync_media_usage() is
+  'Maintains storage usage atomically and enforces media quotas. Runs as SECURITY DEFINER with an empty search_path.';
+
+drop trigger if exists media_usage_sync on storage.objects;
+create trigger media_usage_sync
+after insert or update or delete on storage.objects
+for each row execute function private.sync_media_usage();
+
+revoke all on function private.sync_media_usage() from public, anon, authenticated;
+
+commit;
+
+       or old_parts[2] not in ('posts', 'stories', 'profiles') then
       old_owner_id := orphan_owner;
     else
       old_owner_id := old_parts[1]::uuid;
