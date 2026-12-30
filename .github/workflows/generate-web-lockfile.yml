@@ -1,0 +1,46 @@
+name: Generate and validate web dependency lockfile
+
+on:
+  push:
+    branches:
+      - automation/generate-web-lockfile
+
+permissions:
+  contents: write
+
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Generate the lockfile with npm
+        working-directory: apps/web
+        run: npm install --package-lock-only
+      - name: Validate a clean install from the lockfile
+        working-directory: apps/web
+        run: npm ci
+      - name: Audit, lint, typecheck and build
+        working-directory: apps/web
+        run: |
+          npm audit --audit-level=low
+          npm run lint
+          npm run typecheck
+          npm run build
+      - name: Commit the generated lockfile
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/web/package-lock.json
+          if git diff --cached --quiet; then
+            echo "No lockfile changes to commit."
+            exit 0
+          fi
+          git commit -m "ci: add reproducible web dependency lockfile"
+          git push
