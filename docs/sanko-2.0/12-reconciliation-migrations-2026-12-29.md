@@ -4,9 +4,9 @@ Projet Supabase : `nwukbnpbltriuzcjkkly` · région `eu-west-1` · PostgreSQL 17
 
 ## État vérifié en lecture seule
 
-- Versions de migrations enregistrées sur Supabase : **92**.
-- Fichiers SQL présents dans `supabase/migrations` sur `main` : **35**.
-- Fichiers dont la version et le nom correspondent exactement à l'historique distant : **35**.
+- Versions de migrations enregistrées sur Supabase : **93**.
+- Fichiers SQL présents dans `supabase/migrations` sur `main` : **36**.
+- Fichiers dont la version et le nom correspondent exactement à l'historique distant : **36**.
 - Migrations distantes sans fichier local de même version : **57**.
 - Fichiers locaux dont la version n'existe pas dans l'historique distant : **0**.
 
@@ -18,8 +18,9 @@ Les migrations ajoutées et appliquées pendant les correctifs de sécurité des
 - `20261230113416_revoke_public_table_ddl_privileges.sql`
 - `20261230115015_revoke_public_table_default_ddl_privileges.sql`
 - `20261230115444_revoke_public_table_maintain_privileges.sql`
+- `20261230120426_revoke_public_function_default_execute.sql`
 
-Les deux versions correspondantes figurent dans l'historique Supabase. Cela ne résout pas les 57 sources manquantes antérieures.
+Les versions des migrations récentes figurent dans l'historique Supabase. Cela ne résout pas les 57 sources manquantes antérieures.
 
 **Conclusion : le dépôt ne permet toujours pas de reproduire l'historique complet de production.** Ne pas lancer `supabase db push`, `migration repair`, ni réappliquer en bloc des migrations à partir de noms seulement. Ne pas supprimer ou réécrire les versions distantes pour faire correspondre artificiellement Git et Supabase.
 
@@ -87,7 +88,7 @@ Les deux versions correspondantes figurent dans l'historique Supabase. Cela ne r
 
 ## Fichiers locaux hors historique distant
 
-Aucun. Les 35 fichiers locaux correspondent désormais tous à une version présente dans l'historique distant. Quatre fichiers dont les horodatages locaux étaient incorrects ont été renommés selon les versions réellement appliquées.
+Aucun. Les 36 fichiers locaux correspondent désormais tous à une version présente dans l'historique distant. Quatre fichiers dont les horodatages locaux étaient incorrects ont été renommés selon les versions réellement appliquées.
 
 ## Export de la structure de production
 
@@ -111,6 +112,6 @@ Le 30 décembre 2026, le workflow `Export Supabase production schema baseline` (
 - Les quotas médias et la limitation atomique des demandes publiques de suppression sont actifs en production et leurs tests PostgreSQL isolés passent.
 - Les migrations de sécurité récentes ont des noms de fichiers alignés sur les versions distantes, notamment `20261230111926` (quotas médias), `20261230112812` (limitation des demandes de suppression), `20261230113416` (privilèges DDL), `20261230115015` (ACL par défaut du rôle postgres) et `20261230115444` (MAINTAIN).
 
-La migration `20261230115015` retire aussi les privilèges DDL/maintenance des privilèges par défaut du rôle `postgres` pour les futures tables publiques. Les privilèges par défaut de `supabase_admin` restent à corriger avec un accès administrateur approprié : le rôle `postgres` du projet n'est pas membre de `supabase_admin` et PostgreSQL refuse la modification de ses ACL par défaut. En revanche, les privilèges TRUNCATE/REFERENCES/TRIGGER/MAINTAIN des rôles API ont été retirés de toutes les tables publiques existantes, puis vérifiés par une requête globale qui ne retourne plus aucune table.
+La migration `20261230115015` retire aussi les privilèges DDL/maintenance des privilèges par défaut du rôle `postgres` pour les futures tables publiques. La migration `20261230120426` retire EXECUTE par défaut à `PUBLIC`, `anon` et `authenticated` pour les nouvelles fonctions publiques créées par `postgres`, tout en conservant l'accès `service_role`; une fonction temporaire créée puis annulée dans une transaction de production a confirmé ces droits. Les privilèges par défaut de `supabase_admin` restent à corriger avec un accès administrateur approprié : le rôle `postgres` du projet n'est pas membre de `supabase_admin` et PostgreSQL refuse la modification de ses ACL par défaut. En revanche, les privilèges TRUNCATE/REFERENCES/TRIGGER/MAINTAIN des rôles API ont été retirés de toutes les tables publiques existantes, puis vérifiés par une requête globale qui ne retourne plus aucune table.
 
-Ces corrections ciblées ne rendent pas l'ensemble des 92 migrations reproductibles. Les autres changements SQL candidats des branches clôturées ne doivent pas être appliqués en bloc.
+Ces corrections ciblées ne rendent pas l'ensemble des 93 migrations reproductibles. Les autres changements SQL candidats des branches clôturées ne doivent pas être appliqués en bloc.
