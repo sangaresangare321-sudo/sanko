@@ -196,6 +196,48 @@ jobs:
               raise SystemExit("targetSdk 34 non confirmé.")
           print("targetSdkVersion fixé à 34 pour cohérence Android 14.")
           PYEOF
+          # Garantir le nom visible sous l'icône Android, pas seulement le nom du manifeste web.
+          python3 - <<'PYEOF'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          android = "{http://schemas.android.com/apk/res/android}"
+          strings = Path("app/src/main/res/values/strings.xml")
+          strings.parent.mkdir(parents=True, exist_ok=True)
+          if strings.exists():
+              tree = ET.parse(strings)
+              root = tree.getroot()
+          else:
+              root = ET.Element("resources")
+              tree = ET.ElementTree(root)
+          app_name = root.find("./string[@name='app_name']")
+          if app_name is None:
+              app_name = ET.SubElement(root, "string", {"name": "app_name"})
+          app_name.text = "SANNESS"
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree.write(strings, encoding="utf-8", xml_declaration=True)
+          manifest_path = Path("app/src/main/AndroidManifest.xml")
+          tree = ET.parse(manifest_path)
+          root = tree.getroot()
+          application = root.find("application")
+          if application is None:
+              raise SystemExit("Balise application absente du manifeste Android.")
+          application.set(android + "label", "@string/app_name")
+          launchers = []
+          for activity in list(application):
+              if activity.tag not in ("activity", "activity-alias"):
+                  continue
+              for intent_filter in activity.findall("intent-filter"):
+                  actions = [e.get(android + "name") for e in intent_filter.findall("action")]
+                  categories = [e.get(android + "name") for e in intent_filter.findall("category")]
+                  if "android.intent.action.MAIN" in actions and "android.intent.category.LAUNCHER" in categories:
+                      activity.set(android + "label", "@string/app_name")
+                      launchers.append(activity)
+                      break
+          if not launchers:
+              raise SystemExit("Aucune activité LAUNCHER trouvée pour appliquer le nom SANNESS.")
+          tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
+          print("Nom de l'application et de l'icône Android forcé à SANNESS.")
+          PYEOF
           bubblewrap fingerprint generateAssetLinks
           bubblewrap build --signingKeyPath="../sanko.keystore" --signingKeyAlias="$SIGNING_ALIAS"
           test -s app-release-bundle.aab
