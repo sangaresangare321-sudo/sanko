@@ -32,7 +32,8 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Méthode non autorisée." }, 405, origin);
 
   const authorization = req.headers.get("Authorization") || "";
-  if (!/^Bearer\s+\S+/i.test(authorization)) return json({ error: "Connexion requise." }, 401, origin);
+  const accessToken = authorization.replace(/^Bearer\s+/i, "");
+  if (!accessToken || accessToken === authorization) return json({ error: "Connexion requise." }, 401, origin);
 
   let body: { confirm?: boolean };
   try {
@@ -53,7 +54,7 @@ Deno.serve(async (req: Request) => {
     global: { headers: { Authorization: authorization } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: authData, error: authError } = await userClient.auth.getUser();
+  const { data: authData, error: authError } = await userClient.auth.getUser(accessToken);
   if (authError || !authData.user) return json({ error: "Session invalide ou expirée." }, 401, origin);
 
   const currentMetadata = authData.user.app_metadata || {};
