@@ -17,7 +17,7 @@ ON TABLE public.user_preferences TO authenticated;
 
 \ir ../migrations/20261229082915_revoke_moderation_appeal_ddl_privileges.sql
 \ir ../migrations/20261230113416_revoke_public_table_ddl_privileges.sql
-\ir ../migrations/20261230140000_revoke_public_table_maintain_privileges.sql
+\ir ../migrations/20261230115444_revoke_public_table_maintain_privileges.sql
 
 DO $$
 BEGIN
