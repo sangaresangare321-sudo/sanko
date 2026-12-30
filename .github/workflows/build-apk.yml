@@ -25,6 +25,7 @@ jobs:
       ANDROID_HOME: "/usr/local/lib/android/sdk"
       ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
       RELEASE_VERSION: ${{ inputs.release_version }}
+      ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - name: Refuser toute version invalide
         shell: bash
