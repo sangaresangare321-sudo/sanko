@@ -89,14 +89,16 @@ create table public.profiles (
   id uuid primary key, username text, full_name text, avatar_url text, bio text,
   nom text, prenom text, photo text, ville text,
   created_at timestamptz not null default now(), visibilite text not null default 'public',
-  moderation_suspended_until timestamptz
+  moderation_suspended_until timestamptz,
+  moderation_suspended_by uuid references auth.users(id)
 );
 insert into public.profiles(id, username, full_name) values
   ('00000000-0000-0000-0000-000000000001', 'owner', 'Owner'),
   ('00000000-0000-0000-0000-000000000002', 'sender', 'Sender');
 create table public.posts (
   id uuid primary key default gen_random_uuid(), author_id uuid, user_id uuid,
-  content text, texte text, created_at timestamptz not null default now()
+  content text, texte text, created_at timestamptz not null default now(),
+  moderation_hidden_by uuid references auth.users(id)
 );
 create index idx_posts_created_at on public.posts (created_at desc);
 create index posts_created_at_desc_idx on public.posts (created_at desc);
@@ -106,6 +108,24 @@ create table public.likes (
   constraint likes_post_id_user_id_key unique (post_id, user_id)
 );
 create unique index likes_post_user_unique on public.likes (post_id, user_id);
+
+create table public.comment_reactions (
+  id uuid primary key default gen_random_uuid(),
+  comment_id uuid not null,
+  user_id uuid not null references auth.users(id) on delete cascade
+);
+create table public.content_reports (
+  id uuid primary key default gen_random_uuid(),
+  reported_user_id uuid references auth.users(id) on delete set null,
+  reporter_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create table public.user_reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter_id uuid not null references auth.users(id) on delete cascade,
+  reported_user_id uuid not null,
+  created_at timestamptz not null default now()
+);
 create table public.commentaires (
   id uuid primary key default gen_random_uuid(), user_id uuid not null,
   post_id uuid not null, texte text, created_at timestamptz not null default now()
