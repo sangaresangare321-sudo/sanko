@@ -1,9 +1,6 @@
 name: Export Supabase production schema baseline
 
 on:
-  push:
-    branches:
-      - ops/export-supabase-baseline-once
   workflow_dispatch:
 
 permissions:
