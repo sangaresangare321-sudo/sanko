@@ -43,7 +43,7 @@ export default function FounderRevenuePanel({initialSnapshot}:{initialSnapshot:S
   return <main style={{minHeight:"100vh",background:"#080d0b",color:"#f4f8f5",padding:"24px 16px"}}>
     <div style={{maxWidth:980,margin:"0 auto"}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
-        <div><div style={{color:"#35d994",fontSize:11,fontWeight:900,letterSpacing:2}}>ESPACE FONDATEUR · PRIVÉ</div><h1 style={{fontSize:30,margin:"6px 0"}}>Mes revenus SANKO</h1><p style={{color:"#9baaa1",margin:0}}>Portefeuille et demandes de retrait</p></div>
+        <div><div style={{color:"#35d994",fontSize:11,fontWeight:900,letterSpacing:2}}>ESPACE FONDATEUR · PRIVÉ</div><h1 style={{fontSize:30,margin:"6px 0"}}>Mes revenus SANNESS</h1><p style={{color:"#9baaa1",margin:0}}>Portefeuille et demandes de retrait</p></div>
         <Link href="/admin" style={{color:"#45d99b",fontWeight:700,textDecoration:"none"}}>← Retour au cockpit</Link>
       </div>
       {notice&&<p role="status" style={{padding:12,borderRadius:10,background:"#14271c",color:"#b9f5d2",overflowWrap:"anywhere"}}>{notice}</p>}
