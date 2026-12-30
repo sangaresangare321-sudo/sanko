@@ -1,4 +1,4 @@
-const baseUrl = (process.env.SANNESS_BASE_URL || process.env.SANKO_BASE_URL || "https://sanko.sangaresangare321-sudo.workers.dev").replace(/\/$/, "");
+const baseUrl = (process.env.SANNESS_BASE_URL || process.env.SANKO_BASE_URL || "https://sanness.sangaresangare321-sudo.workers.dev").replace(/\/$/, "");
 
 const routes = [
   // The brand is delivered through document metadata and the PWA manifest.
