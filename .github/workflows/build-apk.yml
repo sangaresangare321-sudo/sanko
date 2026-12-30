@@ -348,6 +348,9 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
+          # GitHub-hosted Ubuntu runners provide KVM; keep hardware acceleration enabled.
+          # The previous action default passed -accel off, which made the emulator exit immediately.
+          disable-linux-hw-accel: false
           disable-animations: true
           script: |
             set -euo pipefail
