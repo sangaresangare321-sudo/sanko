@@ -32,7 +32,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Méthode non autorisée." }, 405, origin);
 
   const authorization = req.headers.get("Authorization") || "";
-  if (!/^Bearer\\s+\\S+/i.test(authorization)) return json({ error: "Connexion requise." }, 401, origin);
+  if (!/^Bearer\s+\S+/i.test(authorization)) return json({ error: "Connexion requise." }, 401, origin);
 
   let body: { confirm?: boolean };
   try {
