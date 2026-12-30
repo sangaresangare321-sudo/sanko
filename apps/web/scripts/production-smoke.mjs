@@ -9,6 +9,7 @@ const routes = [
   { path: "/a-propos", required: ["Découvrez SANNESS", "réseau social"] },
   { path: "/telecharger", required: ["Installer SANNESS", "Android", "iPhone"] },
   { path: "/manifest.webmanifest", jsonBrand: true },
+  { path: "/sw.js", required: ["self.skipWaiting", "clients.claim", "event.respondWith(fetch(event.request))"] },
   { path: "/connexion", required: [] },
   { path: "/inscription", required: [] },
   { path: "/publier", required: ["Connectez-vous pour publier"] },
