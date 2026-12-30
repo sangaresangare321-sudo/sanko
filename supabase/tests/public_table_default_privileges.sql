@@ -1,24 +1,24 @@
 \set ON_ERROR_STOP on
 
 -- Verify default table privileges for both roles that create public application tables.
-do $
+do $$
 begin
   create role anon nologin;
 exception when duplicate_object then null;
 end;
-$;
-do $
+$$;
+do $$
 begin
   create role authenticated nologin;
 exception when duplicate_object then null;
 end;
-$;
-do $
+$$;
+do $$
 begin
   create role supabase_admin nologin;
 exception when duplicate_object then null;
 end;
-$;
+$$;
 
 grant create on schema public to supabase_admin;
 
