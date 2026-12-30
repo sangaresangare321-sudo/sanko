@@ -25,7 +25,7 @@ export default function NouveauMotDePassePage() {
   }
 
   return <main style={s.page}><section style={s.panel}>
-    <Link href="/" style={s.brand}><span style={s.mark}>s</span> SANKO</Link>
+    <Link href="/" style={s.brand}><span style={s.mark}>s</span> SANNESS</Link>
     <p style={s.eyebrow}>SÉCURITÉ DU COMPTE</p><h1 style={s.heading}>Choisissez un<br/>nouveau mot de passe.</h1>
     <form onSubmit={submit} style={s.form}>
       <label style={s.label}>Nouveau mot de passe<input style={s.input} type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="8 caractères minimum"/></label>
