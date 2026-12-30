@@ -129,6 +129,20 @@ create table public.user_reports (
   reported_user_id uuid not null,
   created_at timestamptz not null default now()
 );
+
+create table public.account_deletion_requests (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  username text not null default '',
+  details text not null default '',
+  status text not null default 'pending',
+  created_at timestamptz not null default now(),
+  processed_at timestamptz,
+  admin_note text not null default ''
+);
+create unique index account_deletion_requests_one_open_per_email_idx
+  on public.account_deletion_requests (lower(email))
+  where status in ('pending','reviewing');
 create table public.commentaires (
   id uuid primary key default gen_random_uuid(), user_id uuid not null,
   post_id uuid not null, texte text, created_at timestamptz not null default now()
