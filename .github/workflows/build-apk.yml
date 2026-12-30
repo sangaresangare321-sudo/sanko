@@ -208,6 +208,34 @@ jobs:
           PYEOF
           cd twa
           bubblewrap update --skipVersionUpgrade
+          # Bubblewrap 1.27.0 cible API 36 par défaut. On fixe ici API 34
+          # pour rester compatible avec le téléphone Android 14 concerné.
+          python3 - <<'PYEOF'
+          from pathlib import Path
+          import re
+          gradle = Path("app/build.gradle")
+          if not gradle.is_file():
+              raise SystemExit("Fichier app/build.gradle introuvable après Bubblewrap.")
+          content = gradle.read_text(encoding="utf-8")
+          patterns = [
+              r"(?m)^(\s*targetSdkVersion\s+)\d+(\s*(?://.*)?)$",
+              r"(?m)^(\s*targetSdk\s*=\s*)\d+(\s*(?://.*)?)$",
+          ]
+          matches = [(pattern, re.findall(pattern, content)) for pattern in patterns]
+          count = sum(len(found) for _, found in matches)
+          if count != 1:
+              raise SystemExit(f"Impossible de fixer targetSdk sans ambiguïté: {count} déclarations trouvées.")
+          for pattern, found in matches:
+              if found:
+                  content, changed = re.subn(pattern, r"\g<1>34\g<2>", content, count=1)
+                  if changed != 1:
+                      raise SystemExit("Échec de la mise à jour targetSdk.")
+                  break
+          gradle.write_text(content, encoding="utf-8")
+          if not re.search(r"(?m)^\s*targetSdk(?:Version)?\s*(?:=\s*)?34\s*$", content):
+              raise SystemExit("La cible Android 34 n'a pas été confirmée dans Gradle.")
+          print("targetSdkVersion fixé à 34 pour compatibilité Android 14.")
+          PYEOF
           # Fixer explicitement le libellé Android visible sous l'icône.
           python3 - <<'PYEOF'
           from pathlib import Path
@@ -264,8 +292,8 @@ jobs:
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging twa/app-release-signed.apk | tee apk-manifest-check.txt
           grep -F "package: name='io.github.sangaresangare321_sudo.sanko'" apk-manifest-check.txt
           grep -F "application-label:'SANNESS'" apk-manifest-check.txt
-          # Bubblewrap 1.27.0 generates targetSdkVersion 36; Android 14 can install apps targeting newer SDKs.
-          grep -E "targetSdkVersion:'[0-9]+'" apk-manifest-check.txt
+          # Vérifier que l'APK publié cible Android 14 (API 34).
+          grep -F "targetSdkVersion:'34'" apk-manifest-check.txt
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions twa/app-release-signed.apk | tee apk-permissions-check.txt
           if grep -E "android.permission.(ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|ACCESS_BACKGROUND_LOCATION|ACCESS_MEDIA_LOCATION|CAMERA|RECORD_AUDIO)" apk-permissions-check.txt; then
             echo "::error::L'AAB/ APK TWA demande une permission GPS, caméra ou microphone non prévue par le client Next.js. Vérifier le manifeste et la politique avant publication."
