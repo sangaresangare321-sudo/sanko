@@ -44,7 +44,7 @@ export async function middleware(request: NextRequest) {
     || ageGatePath.startsWith("/auth/")
     || ageGatePath.startsWith("/.well-known/")
     || ageGatePath.startsWith("/_next/");
-  if (user && user.user_metadata?.age_confirmed !== true && !ageGateExempt) {
+  if (user && user.app_metadata?.age_confirmed !== true && !ageGateExempt) {
     const ageUrl = request.nextUrl.clone();
     ageUrl.pathname = "/confirmer-age";
     ageUrl.search = "";

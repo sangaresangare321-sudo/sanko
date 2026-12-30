@@ -19,7 +19,7 @@ export default function ConfirmAgePage() {
       const { data: { user }, error } = await createClient().auth.getUser();
       if (!alive) return;
       setSignedIn(!!user && !error);
-      if (user?.user_metadata?.age_confirmed === true) {
+      if (user?.app_metadata?.age_confirmed === true) {
         const next = new URLSearchParams(window.location.search).get("next") || "/";
         router.replace(next.startsWith("/") && !next.startsWith("//") ? next : "/");
         return;
@@ -34,9 +34,16 @@ export default function ConfirmAgePage() {
     if (!checked || busy || !signedIn) return;
     setBusy(true);
     setMessage("");
-    const { error } = await createClient().auth.updateUser({ data: { age_confirmed: true } });
-    if (error) {
+    const supabase = createClient();
+    const { data, error } = await supabase.functions.invoke("confirm-age", { body: { confirm: true } });
+    if (error || data?.success !== true) {
       setMessage("La confirmation n’a pas pu être enregistrée. Réessaie après t’être reconnecté.");
+      setBusy(false);
+      return;
+    }
+    const { error: refreshError } = await supabase.auth.refreshSession();
+    if (refreshError) {
+      setMessage("Confirmation enregistrée, mais la session doit être actualisée. Recharge la page.");
       setBusy(false);
       return;
     }
