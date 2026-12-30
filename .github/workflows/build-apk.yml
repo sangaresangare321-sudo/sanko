@@ -428,7 +428,7 @@ jobs:
       - name: Archiver les artefacts de contrôle
         uses: actions/upload-artifact@v7
         with:
-          name: sanness-android-${{ inputs.release_version }}-verification
+          name: sanness-android-${{ inputs.release_version || '1.0.10' }}-verification
           path: |
             twa/app-release-signed.apk
             twa/app-release-bundle.aab
