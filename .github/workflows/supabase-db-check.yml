@@ -46,6 +46,10 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/bootstrap_social_core.sql
       - name: Appliquer la migration du noyau social
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229014334_complete_social_core.sql
+      - name: Corriger l’accès anonyme contrôlé aux profils visibles
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261230170000_fix_anonymous_visible_profiles_rpc.sql
+      - name: Vérifier la visibilité publique et privée des profils
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/visible_profiles_anonymous.sql
       - name: Appliquer le nettoyage des données privées à la suppression du compte
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229021547_cleanup_private_user_data.sql
       - name: Verrouiller les tables des fonctionnalités en pause
