@@ -17,19 +17,17 @@ permissions:
 
 concurrency:
   group: sanness-android-official-release
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     # Une publication Android officielle ne peut partir que du code déjà fusionné dans main.
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Use the current Intel macOS runner for a hardware-accelerated Android emulator.
+    runs-on: macos-26-intel
+    timeout-minutes: 60
     env:
-      ANDROID_HOME: "/usr/local/lib/android/sdk"
-      ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
       RELEASE_VERSION: ${{ inputs.release_version || '1.0.10' }}
-      ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - name: Refuser toute version invalide
         shell: bash
@@ -87,10 +85,14 @@ jobs:
       - name: Installer Android SDK et Bubblewrap
         run: |
           set -euo pipefail
+          ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+          ANDROID_SDK_ROOT="$ANDROID_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
           npm install -g @bubblewrap/cli@1.27.0
           mkdir -p "$ANDROID_HOME/cmdline-tools"
           if [ ! -d "$ANDROID_HOME/cmdline-tools/latest" ]; then
-            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o cmdline-tools.zip
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-mac-11076708_latest.zip -o cmdline-tools.zip
             unzip -q cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools"
             mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
             rm -f cmdline-tools.zip
@@ -377,7 +379,6 @@ jobs:
           force-avd-creation: true
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          disable-linux-hw-accel: auto
           disable-animations: true
           script: bash scripts/android14-upgrade-test.sh
       - name: Identifier le fichier Digital Asset Links généré avec la clé d’envoi
