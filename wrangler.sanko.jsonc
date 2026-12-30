@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sanko",
+  "main": "cloudflare/redirect-sanko.js",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": true
+}
