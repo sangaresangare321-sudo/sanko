@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import CookieConsent from "@/components/CookieConsent";
 import BuildVersion from "@/components/BuildVersion";
@@ -17,7 +17,6 @@ export const metadata: Metadata = {
   description: siteDescription,
   applicationName: "SANNESS",
   manifest: "/manifest.webmanifest",
-  themeColor: "#090d0c",
   keywords: [
     "SANNESS",
     "réseau social",
@@ -64,6 +63,8 @@ export const metadata: Metadata = {
   },
   appleWebApp: { capable: true, title: "SANNESS", statusBarStyle: "black-translucent" },
 };
+
+export const viewport: Viewport = { themeColor: "#090d0c" };
 
 const structuredData = {
   "@context": "https://schema.org",
