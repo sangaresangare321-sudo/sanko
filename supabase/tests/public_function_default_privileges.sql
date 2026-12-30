@@ -5,7 +5,7 @@ create role service_role nologin;
 alter default privileges for role postgres in schema public
   grant execute on functions to anon, authenticated, service_role;
 
-\ir ../migrations/20261230160000_revoke_public_function_default_execute.sql
+\ir ../migrations/20261230120426_revoke_public_function_default_execute.sql
 
 create function public.__sanness_default_execute_probe()
 returns integer
