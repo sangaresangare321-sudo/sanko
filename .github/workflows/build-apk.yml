@@ -20,7 +20,7 @@ jobs:
     # Une publication Android officielle ne peut partir que du code déjà fusionné dans main.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       ANDROID_HOME: "/usr/local/lib/android/sdk"
       ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
@@ -236,20 +236,6 @@ jobs:
               raise SystemExit("La cible Android 34 n'a pas été confirmée dans Gradle.")
           print("targetSdkVersion fixé à 34 pour compatibilité Android 14.")
           PYEOF
-          # Certains installateurs Android/OEM gèrent mieux les APK également signés en v1.
-          # Conserver v2 en parallèle; ne jamais modifier le certificat historique.
-          python3 - <<'PYEOF'
-          from pathlib import Path
-          gradle = Path("app/build.gradle")
-          content = gradle.read_text(encoding="utf-8")
-          block = """\n\n// Explicit compatibility signatures for Android package installers.\nandroid {\n    signingConfigs {\n        release {\n            enableV1Signing = true\n            enableV2Signing = true\n        }\n    }\n}\n"""
-          if "enableV1Signing" not in content:
-              gradle.write_text(content + block, encoding="utf-8")
-          content = gradle.read_text(encoding="utf-8")
-          if "enableV1Signing = true" not in content or "enableV2Signing = true" not in content:
-              raise SystemExit("Les signatures APK v1 et v2 n'ont pas pu être activées.")
-          print("Signatures APK v1 et v2 activées explicitement.")
-          PYEOF
           # Fixer explicitement le libellé Android visible sous l'icône.
           python3 - <<'PYEOF'
           from pathlib import Path
@@ -329,26 +315,6 @@ jobs:
           test -s app-release-bundle.aab || true
           test -s assetlinks.json
 
-      - name: Re-signer explicitement l'APK en v1 et v2
-        env:
-          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          SIGNING_ALIAS="$(cat .signing_alias)"
-          APK_SIGNER="$ANDROID_HOME/build-tools/34.0.0/apksigner"
-          "$APK_SIGNER" sign \
-            --ks sanko.keystore \
-            --ks-key-alias "$SIGNING_ALIAS" \
-            --ks-pass env:KEY_STORE_PASSWORD \
-            --key-pass env:KEY_PASSWORD \
-            --v1-signing-enabled true \
-            --v2-signing-enabled true \
-            --out twa/app-release-signed-v1v2.apk \
-            twa/app-release-signed.apk
-          mv twa/app-release-signed-v1v2.apk twa/app-release-signed.apk
-          echo "APK re-signé explicitement avec les schémas v1 et v2 et le keystore historique."
-
       - name: Vérifier la signature et le package Android
         run: |
           set -euo pipefail
@@ -365,8 +331,9 @@ jobs:
           grep -F "versionCode='${GITHUB_RUN_NUMBER}' versionName='${RELEASE_VERSION}'" apk-manifest-check.txt
           grep -F "sdkVersion:'24'" apk-manifest-check.txt
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs twa/app-release-signed.apk | tee apk-signature-check.txt
-          grep -F "Verified using v1 scheme (JAR signing): true" apk-signature-check.txt
+          # minSdk 24 : v1 n’est pas requis sur les appareils Android pris en charge.
           grep -F "Verified using v2 scheme (APK Signature Scheme v2): true" apk-signature-check.txt
+          grep -F "Verified using v3 scheme (APK Signature Scheme v3): true" apk-signature-check.txt
           APK_CERTIFICATE="$(grep -Eo '[0-9a-fA-F]{64}' apk-signature-check.txt | head -n 1 | tr '[:lower:]' '[:upper:]')"
           EXPECTED_CERTIFICATE="$(cat .signing_fingerprint)"
           if [ "$APK_CERTIFICATE" != "$EXPECTED_CERTIFICATE" ]; then
@@ -375,6 +342,22 @@ jobs:
           fi
           echo "Certificat Android historique confirmé pour la mise à jour par-dessus l'installation existante."
 
+      - name: Tester l'installation et la mise à jour sur Android 14
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            OLD_APK="/tmp/sanness-existing-1.0.0.apk"
+            curl -fL --retry 3 "https://github.com/sangaresangare321-sudo/sanko/releases/download/v1.0.0/app-release.apk" -o "$OLD_APK"
+            "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$OLD_APK" | grep -F "package: name='io.github.sangaresangare321_sudo.sanko'"
+            adb install "$OLD_APK"
+            adb install -r twa/app-release-signed.apk
+            adb shell dumpsys package io.github.sangaresangare321_sudo.sanko | grep -F "versionName=$RELEASE_VERSION"
+            echo "Mise à jour de l'application existante réussie sur un émulateur Android 14."
       - name: Identifier le fichier Digital Asset Links généré avec la clé d’envoi
         run: |
           if [ -f twa/assetlinks.json ]; then mv twa/assetlinks.json twa/assetlinks-upload-key.json; fi
