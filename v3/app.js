@@ -56,7 +56,7 @@ function renderPosts(posts) {
     const article = document.createElement("article");
     const author = document.createElement("small");
     author.className = "post-author";
-    author.textContent = post.user_id === currentUser?.id ? "Vous" : "Membre SANKO";
+    author.textContent = post.user_id === currentUser?.id ? "Vous" : "Membre SANNESS";
 
     const content = document.createElement("p");
     content.textContent = post.texte || post.content || "";
@@ -127,7 +127,7 @@ async function signUp() {
     if (error) throw error;
     if (data.session && data.user) {
       showApp(data.user);
-      showMessage("Compte créé. Bienvenue sur SANKO !");
+      showMessage("Compte créé. Bienvenue sur SANNESS !");
     } else {
       showMessage("Compte créé. Vérifie ton e-mail si une confirmation est demandée.");
     }
@@ -204,6 +204,6 @@ else showAuth();
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   navigator.serviceWorker.register("../sw.js").catch((error) => {
-    console.warn("Service worker SANKO non enregistré :", error);
+    console.warn("Service worker SANNESS non enregistré :", error);
   });
 }
