@@ -30,7 +30,7 @@ export default async function ProfilePage({params}:{params:Promise<{username:str
     user && user.id!==profile.id ? supabase.from("bloques").select("id").eq("user_id",user.id).eq("bloque_id",profile.id).maybeSingle() : Promise.resolve({data:null,error:null}),
     user && user.id!==profile.id ? supabase.from("blocages").select("bloque_id").eq("user_id",user.id).eq("bloque_id",profile.id).maybeSingle() : Promise.resolve({data:null,error:null}),
   ]);
-  const name=profile.full_name?.trim() || [profile.prenom,profile.nom].filter(Boolean).join(" ") || profile.username || "Membre Sanko";
+  const name=profile.full_name?.trim() || [profile.prenom,profile.nom].filter(Boolean).join(" ") || profile.username || "Membre SANNESS";
   const avatar=profile.avatar_url || profile.photo;
   const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
   const followRows=follows ?? [];
@@ -39,7 +39,7 @@ export default async function ProfilePage({params}:{params:Promise<{username:str
   const isFollowing=Boolean(user && followRows.some((row:{follower_id:string;following_id:string})=>row.follower_id===user.id && row.following_id===profile.id));
   return <main style={{minHeight:"100vh",background:"#080d0b",color:"#f4f8f5",padding:24}}>
     <div style={{maxWidth:850,margin:"0 auto"}}>
-      <Link href="/" style={{color:"#42d995",textDecoration:"none"}}>← Retour à Sanko</Link>
+      <Link href="/" style={{color:"#42d995",textDecoration:"none"}}>← Retour à SANNESS</Link>
       <section style={{marginTop:24,border:"1px solid #263c32",borderRadius:22,overflow:"hidden",background:"#101914"}}>
         <div style={{height:130,background:"linear-gradient(120deg,#14583b,#10251b 55%,#1e382b)"}}/>
         <div style={{padding:"0 28px 28px"}}>

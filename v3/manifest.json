@@ -1,10 +1,12 @@
 {
-  "name": "Sanko",
-  "short_name": "Sanko",
-  "start_url": "./index.html",
+  "name": "SANNESS",
+  "short_name": "SANNESS",
+  "description": "SANNESS, le réseau social qui rapproche le monde.",
+  "start_url": "../",
+  "scope": "../",
   "display": "standalone",
-  "background_color": "#1877F2",
-  "theme_color": "#1877F2",
+  "background_color": "#07130d",
+  "theme_color": "#20c997",
   "icons": [
     {
       "src": "icon.svg",

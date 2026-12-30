@@ -1,6 +1,10 @@
 name: Build SANNESS APK
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-apk.yml"
   workflow_dispatch:
     inputs:
       release_version:
@@ -24,7 +28,7 @@ jobs:
     env:
       ANDROID_HOME: "/usr/local/lib/android/sdk"
       ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
-      RELEASE_VERSION: ${{ inputs.release_version }}
+      RELEASE_VERSION: ${{ inputs.release_version || '1.0.10' }}
       ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - name: Refuser toute version invalide
@@ -237,24 +241,39 @@ jobs:
               raise SystemExit("La cible Android 34 n'a pas été confirmée dans Gradle.")
           print("targetSdkVersion fixé à 34 pour compatibilité Android 14.")
           PYEOF
-          # Fixer explicitement le libellé Android visible sous l'icône.
+          # Fixer le nom SANNESS dans toutes les variantes de langue du lanceur Android.
           python3 - <<'PYEOF'
           from pathlib import Path
           import xml.etree.ElementTree as ET
-          strings = Path("app/src/main/res/values/strings.xml")
-          strings.parent.mkdir(parents=True, exist_ok=True)
-          if strings.is_file():
-              tree = ET.parse(strings)
-              root = tree.getroot()
-          else:
-              root = ET.Element("resources")
-              tree = ET.ElementTree(root)
-          app_name = root.find("./string[@name='app_name']")
-          if app_name is None:
-              app_name = ET.SubElement(root, "string", {"name": "app_name"})
-          app_name.text = "SANNESS"
-          tree.write(strings, encoding="utf-8", xml_declaration=True)
-          print("Ressource Android app_name créée/vérifiée: SANNESS.")
+
+          resource_root = Path("app/src/main/res")
+          default_strings = resource_root / "values" / "strings.xml"
+          default_strings.parent.mkdir(parents=True, exist_ok=True)
+          string_files = sorted(resource_root.glob("*/strings.xml"))
+          if default_strings not in string_files:
+              string_files.append(default_strings)
+
+          updated = []
+          for strings in string_files:
+              if strings.is_file():
+                  tree = ET.parse(strings)
+                  root = tree.getroot()
+              else:
+                  root = ET.Element("resources")
+                  tree = ET.ElementTree(root)
+
+              app_name = root.find("./string[@name='app_name']")
+              if app_name is None:
+                  if strings != default_strings:
+                      continue
+                  app_name = ET.SubElement(root, "string", {"name": "app_name"})
+              app_name.text = "SANNESS"
+              tree.write(strings, encoding="utf-8", xml_declaration=True)
+              updated.append(str(strings))
+
+          if default_strings not in [Path(item) for item in updated]:
+              raise SystemExit("La ressource Android app_name par défaut n'a pas été créée.")
+          print("Libellé Android SANNESS confirmé dans:", ", ".join(updated))
           PYEOF
           # Verrouiller le libellé Android de l'application et de l'icône du lanceur.
           python3 - <<'PYEOF'
@@ -424,7 +443,7 @@ jobs:
       - name: Archiver les artefacts de contrôle
         uses: actions/upload-artifact@v7
         with:
-          name: sanness-android-${{ inputs.release_version }}-verification
+          name: sanness-android-${{ inputs.release_version || '1.0.10' }}-verification
           path: |
             twa/app-release-signed.apk
             twa/app-release-bundle.aab

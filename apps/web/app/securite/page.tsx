@@ -44,7 +44,7 @@ export default function SecurityPage() {
       const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
       if (factorsError) throw factorsError;
       const totpFactors = factors.all.filter(item => item.factor_type === "totp");
-      const existing = totpFactors.find(item => item.friendly_name === "SANKO – Authenticator")
+      const existing = totpFactors.find(item => item.friendly_name === "SANNESS – Authenticator")
         || totpFactors.find(item => item.status === "unverified")
         || totpFactors.find(item => item.status === "verified");
 
@@ -59,7 +59,7 @@ export default function SecurityPage() {
         return;
       }
 
-      const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "SANKO – Authenticator" });
+      const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "SANNESS – Authenticator" });
       if (error) {
         // A concurrent/stale list can still race with enroll. Re-read factors
         // on this specific conflict and resume a TOTP factor if it now exists.
@@ -67,7 +67,7 @@ export default function SecurityPage() {
           const { data: refreshed, error: refreshError } = await supabase.auth.mfa.listFactors();
           if (refreshError) throw refreshError;
           const refreshedTotp = refreshed.all.find(item =>
-            item.factor_type === "totp" && item.friendly_name === "SANKO – Authenticator"
+            item.factor_type === "totp" && item.friendly_name === "SANNESS – Authenticator"
           ) || refreshed.all.find(item => item.factor_type === "totp" && item.status === "unverified")
             || refreshed.all.find(item => item.factor_type === "totp" && item.status === "verified");
           if (refreshedTotp) {

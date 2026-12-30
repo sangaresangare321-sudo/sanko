@@ -66,7 +66,7 @@ export default function PreferencesSettings() {
   return <main style={s.page}><div style={s.wrap}>
     <Link href="/parametres" style={s.back}>← Retour aux paramètres</Link>
     <p style={s.eyebrow}>PERSONNALISATION</p><h1 style={s.title}>Préférences et confidentialité</h1>
-    <p style={s.copy}>Choisissez l’apparence de SANKO, les alertes que vous souhaitez afficher et la visibilité de votre profil.</p>
+    <p style={s.copy}>Choisissez l’apparence de SANNESS, les alertes que vous souhaitez afficher et la visibilité de votre profil.</p>
     <section style={s.card}><h2 style={s.h2}>Apparence</h2>
       <label style={s.label}>Thème
         <select style={s.control} value={prefs.theme} onChange={e=>setPrefs(p=>({...p,theme:e.target.value as Preferences["theme"]}))}>
