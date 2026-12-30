@@ -28,6 +28,7 @@ jobs:
       NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_ci_placeholder
       NEXT_PUBLIC_APP_VERSION: ${{ github.run_number }}
       NEXT_PUBLIC_COMMIT_SHA: ${{ github.sha }}
+      SANNESS_BASE_URL: https://sanness.sangaresangare321-sudo.workers.dev
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v7
@@ -45,6 +46,8 @@ jobs:
         run: npm run typecheck
       - name: Construire l’application
         run: npm run build
+      - name: Vérifier les parcours publics de production
+        run: npm run test:smoke
 
   deploy-production:
     name: Publier sur Cloudflare Workers
