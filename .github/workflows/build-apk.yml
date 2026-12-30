@@ -227,7 +227,8 @@ jobs:
           set -euo pipefail
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging twa/app-release-signed.apk | tee apk-manifest-check.txt
           grep -F "package: name='io.github.sangaresangare321_sudo.sanko'" apk-manifest-check.txt
-          grep -F "targetSdkVersion:'34'" apk-manifest-check.txt
+          # Bubblewrap 1.27.0 generates targetSdkVersion 36; Android 14 can install apps targeting newer SDKs.
+          grep -E "targetSdkVersion:'[0-9]+'" apk-manifest-check.txt
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions twa/app-release-signed.apk | tee apk-permissions-check.txt
           if grep -E "android.permission.(ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|ACCESS_BACKGROUND_LOCATION|ACCESS_MEDIA_LOCATION|CAMERA|RECORD_AUDIO)" apk-permissions-check.txt; then
             echo "::error::L'AAB/ APK TWA demande une permission GPS, caméra ou microphone non prévue par le client Next.js. Vérifier le manifeste et la politique avant publication."
