@@ -208,6 +208,22 @@ jobs:
           PYEOF
           cd twa
           bubblewrap update --skipVersionUpgrade
+          # Fixer explicitement le libellé Android visible sous l'icône.
+          python3 - <<'PYEOF'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          strings = Path("app/src/main/res/values/strings.xml")
+          if not strings.is_file():
+              raise SystemExit("Ressource Android strings.xml introuvable; publication bloquée.")
+          tree = ET.parse(strings)
+          root = tree.getroot()
+          app_name = root.find("./string[@name='app_name']")
+          if app_name is None:
+              raise SystemExit("Ressource Android app_name introuvable; publication bloquée.")
+          app_name.text = "SANNESS"
+          tree.write(strings, encoding="utf-8", xml_declaration=True)
+          print("Libellé Android sous l'icône défini sur SANNESS.")
+          PYEOF
           # Bubblewrap 1.27.0 doit recevoir un versionCode numérique après la mise à jour du manifeste.
           python3 - <<'PYEOF'
           import json, os
@@ -244,6 +260,7 @@ jobs:
           set -euo pipefail
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging twa/app-release-signed.apk | tee apk-manifest-check.txt
           grep -F "package: name='io.github.sangaresangare321_sudo.sanko'" apk-manifest-check.txt
+          grep -F "application-label:'SANNESS'" apk-manifest-check.txt
           # Bubblewrap 1.27.0 generates targetSdkVersion 36; Android 14 can install apps targeting newer SDKs.
           grep -E "targetSdkVersion:'[0-9]+'" apk-manifest-check.txt
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions twa/app-release-signed.apk | tee apk-permissions-check.txt
