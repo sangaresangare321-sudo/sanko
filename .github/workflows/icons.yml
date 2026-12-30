@@ -8,12 +8,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Générer les icônes SANKO vert émeraude
+      - name: Générer les icônes SANNESS vert émeraude
         run: |
           python3 - << 'PY'
           import math, struct, zlib
 
-          GREEN = (32, 201, 151)   # identité visuelle SANKO
+          GREEN = (32, 201, 151)   # identité visuelle SANNESS
           BLACK = (7, 17, 13)
 
           def inside_round_rect(x, y, size, inset, radius):
@@ -62,5 +62,5 @@ jobs:
           git config user.name github-actions
           git config user.email actions@github.com
           git add icon-512.png icon-192.png
-          git commit -m "Mettre à jour les icônes SANKO vert émeraude" || exit 0
+          git commit -m "Mettre à jour les icônes SANNESS vert émeraude" || exit 0
           git push
