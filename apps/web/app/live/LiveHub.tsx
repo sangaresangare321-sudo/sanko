@@ -223,6 +223,19 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
     else setNotice("Ton direct est terminé.");
   };
 
+  const reportComment = async (comment: CommentItem) => {
+    if (comment.user_id === currentUserId) return;
+    const { error: reportError } = await supabase.from("content_reports").insert({
+      reporter_id: currentUserId,
+      reported_user_id: comment.user_id,
+      content_type: "live_comment",
+      content_id: comment.id,
+      reason: "Commentaire inapproprié pendant un direct",
+    });
+    if (reportError) setError("Impossible d'envoyer le signalement pour le moment.");
+    else setNotice("Merci. Le commentaire a été signalé à la modération SANNESS.");
+  };
+
   const sendComment = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!activeLive || !commentText.trim()) return;
@@ -274,7 +287,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
               <h3 style={{fontSize:17}}>Commentaires en direct</h3>
               <div style={styles.commentList} aria-live="polite">
                 {comments.length === 0 ? <p style={styles.muted}>Les commentaires apparaîtront ici.</p> : comments.map((comment) => (
-                  <p key={comment.id} style={styles.comment}><b>{comment.user_id === currentUserId ? "Toi" : "Membre " + comment.user_id.slice(0, 6)}</b><span>{comment.text}</span></p>
+                  <p key={comment.id} style={styles.comment}><b>{comment.user_id === currentUserId ? "Toi" : "Membre " + comment.user_id.slice(0, 6)}</b><span style={{flex:1}}>{comment.text}</span>{comment.user_id !== currentUserId && <button type="button" onClick={() => void reportComment(comment)} style={{border:0,background:"transparent",color:"#e5a7b0",fontSize:11,cursor:"pointer"}}>Signaler</button>}</p>
                 ))}
               </div>
               <form onSubmit={sendComment} style={styles.commentForm}>
