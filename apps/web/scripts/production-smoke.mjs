@@ -3,7 +3,11 @@ const baseUrl = (process.env.SANNESS_BASE_URL || process.env.SANKO_BASE_URL || "
 const routes = [
   // The brand is delivered through document metadata and the PWA manifest.
   // The streamed HTML body is not a reliable place to assert the document title.
-  { path: "/", required: ["Votre fil"], version: true },
+  { path: "/", required: ["Votre fil"], titleContains: "SANNESS", version: true },
+  { path: "/robots.txt", required: ["Sitemap: https://sanness.sangaresangare321-sudo.workers.dev/sitemap.xml"] },
+  { path: "/sitemap.xml", required: ["/a-propos", "/telecharger", "/decouvrir"] },
+  { path: "/a-propos", required: ["Découvrez SANNESS", "réseau social"] },
+  { path: "/telecharger", required: ["Installer SANNESS", "Android", "iPhone"] },
   { path: "/manifest.webmanifest", jsonBrand: true },
   { path: "/connexion", required: [] },
   { path: "/inscription", required: [] },
@@ -33,6 +37,9 @@ for (const route of routes) {
       if (manifest.name !== "SANNESS" || manifest.short_name !== "SANNESS") {
         throw new Error(`nom ou nom court SANNESS absent du manifeste PWA (name=${JSON.stringify(manifest.name)}, short_name=${JSON.stringify(manifest.short_name)})`);
       }
+    }
+    if (route.titleContains && !new RegExp(`<title[^>]*>[^<]*${route.titleContains}[^<]*</title>`, "i").test(body)) {
+      throw new Error(`titre de page absent ou incorrect : ${route.titleContains}`);
     }
     const missing = (route.required || []).filter(value => !body.toLocaleLowerCase("fr").includes(value.toLocaleLowerCase("fr")));
     if (missing.length) throw new Error(`texte attendu absent : ${missing.join(", ")}`);
