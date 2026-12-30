@@ -29,6 +29,7 @@ type ParticipantLike = {
 };
 type RoomLike = {
   switchActiveDevice: (kind: "videoinput", deviceId: string) => Promise<boolean>;
+  getActiveDevice: (kind: "videoinput") => string | undefined;
   on: (event: string, handler: (...args: unknown[]) => void) => RoomLike;
   connect: (url: string, token: string) => Promise<void>;
   disconnect: () => Promise<void>;
@@ -143,6 +144,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
         const availableCameras = await navigator.mediaDevices.enumerateDevices();
         const videoInputs = availableCameras.filter((device) => device.kind === "videoinput");
         setCameraDevices(videoInputs);
+        setActiveCameraId(room.getActiveDevice("videoinput") || videoInputs[0]?.deviceId || "");
         const localVideo = room.localParticipant.getTrackPublication?.("camera")?.videoTrack;
         if (localVideo && videoRef.current) {
           const element = localVideo.attach();
@@ -326,10 +328,10 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
                   Basculer caméra avant / arrière
                 </button>
                 <label style={styles.brightnessControl}>
-                  <span>Luminosité de l’image</span>
+                  <span>Luminosité de l’aperçu</span>
                   <input type="range" min="50" max="150" step="5" value={brightness}
                     onChange={(event) => setBrightness(Number(event.target.value))}
-                    aria-label="Luminosité de l’image du direct" />
+                    aria-label="Luminosité de l’aperçu vidéo" />
                   <output>{brightness}%</output>
                 </label>
               </div>
