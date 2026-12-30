@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 
 BASELINE_APK_URL="https://github.com/sangaresangare321-sudo/sanko/releases/download/v1.0.0/app-release-signed.apk"
 BASELINE_APK="/tmp/sanness-existing-1.0.0.apk"
