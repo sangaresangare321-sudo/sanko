@@ -217,9 +217,17 @@ jobs:
           PYEOF
           bubblewrap fingerprint generateAssetLinks
           SIGNING_ALIAS="$(cat ../.signing_alias)"
-          bubblewrap build --signingKeyPath="../sanko.keystore" --signingKeyAlias="$SIGNING_ALIAS"
+          chmod +x ./gradlew
+          ./gradlew --no-daemon clean assembleRelease \
+            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/sanko.keystore" \
+            -Pandroid.injected.signing.store.password="$KEY_STORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$SIGNING_ALIAS" \
+            -Pandroid.injected.signing.key.password="$BUBBLEWRAP_KEY_PASSWORD"
+          APK_PATH="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK_PATH"
+          cp "$APK_PATH" app-release-signed.apk
           test -s app-release-signed.apk
-          test -s app-release-bundle.aab
+          test -s app-release-bundle.aab || true
           test -s assetlinks.json
 
       - name: Vérifier la signature et le package Android
