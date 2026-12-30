@@ -236,6 +236,20 @@ jobs:
               raise SystemExit("La cible Android 34 n'a pas été confirmée dans Gradle.")
           print("targetSdkVersion fixé à 34 pour compatibilité Android 14.")
           PYEOF
+          # Certains installateurs Android/OEM gèrent mieux les APK également signés en v1.
+          # Conserver v2 en parallèle; ne jamais modifier le certificat historique.
+          python3 - <<'PYEOF'
+          from pathlib import Path
+          gradle = Path("app/build.gradle")
+          content = gradle.read_text(encoding="utf-8")
+          block = """\n\n// Explicit compatibility signatures for Android package installers.\nandroid {\n    signingConfigs {\n        release {\n            enableV1Signing = true\n            enableV2Signing = true\n        }\n    }\n}\n"""
+          if "enableV1Signing" not in content:
+              gradle.write_text(content + block, encoding="utf-8")
+          content = gradle.read_text(encoding="utf-8")
+          if "enableV1Signing = true" not in content or "enableV2Signing = true" not in content:
+              raise SystemExit("Les signatures APK v1 et v2 n'ont pas pu être activées.")
+          print("Signatures APK v1 et v2 activées explicitement.")
+          PYEOF
           # Fixer explicitement le libellé Android visible sous l'icône.
           python3 - <<'PYEOF'
           from pathlib import Path
