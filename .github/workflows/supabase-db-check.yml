@@ -77,7 +77,7 @@ jobs:
       - name: Vérifier les index des clés étrangères
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/foreign_key_indexes.sql
       - name: Appliquer les quotas de stockage média
-        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261230111000_enforce_media_storage_quotas.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261230111926_enforce_media_storage_quotas.sql
       - name: Tester les quotas de stockage média
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/media_storage_quotas.sql
       - name: Tester les quotas, notifications, pagination et propriété
