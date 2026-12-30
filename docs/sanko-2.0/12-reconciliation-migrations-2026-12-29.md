@@ -4,8 +4,8 @@ Projet Supabase : `nwukbnpbltriuzcjkkly` · région `eu-west-1` · PostgreSQL 17
 
 ## État vérifié en lecture seule
 
-- Versions de migrations enregistrées sur Supabase : **91**.
-- Fichiers SQL présents dans `supabase/migrations` sur `main` : **34**.
+- Versions de migrations enregistrées sur Supabase : **92**.
+- Fichiers SQL présents dans `supabase/migrations` sur `main` : **35**.
 - Fichiers dont la version et le nom correspondent exactement à l'historique distant : **34**.
 - Migrations distantes sans fichier local de même version : **57**.
 - Fichiers locaux dont la version n'existe pas dans l'historique distant : **0**.
@@ -18,6 +18,7 @@ Les migrations ajoutées et appliquées pendant les correctifs de sécurité des
 - `20261230112812_rate_limit_account_deletion_requests.sql`
 - `20261230113416_revoke_public_table_ddl_privileges.sql`
 - `20261230115015_revoke_public_table_default_ddl_privileges.sql`
+- `20261230115444_revoke_public_table_maintain_privileges.sql`
 
 Les deux versions correspondantes figurent dans l'historique Supabase. Cela ne résout pas les 61 sources manquantes antérieures.
 
@@ -108,6 +109,6 @@ Le 30 décembre 2026, le workflow `Export Supabase production schema baseline` (
 - L'index unique partiel `account_deletion_requests_one_open_per_email_idx` existe en production sur `lower(email)` pour les statuts `pending` et `reviewing`. Le test PostgreSQL 17 isolé vérifie le rejet des doublons ouverts et l'acceptation d'une demande terminée.
 - Ces deux migrations ont des noms de fichiers qui correspondent maintenant exactement aux versions distantes `20261229082915` et `20261229083415`.
 
-La migration `20261230115015` retire aussi les privilèges DDL/maintenance des privilèges par défaut du rôle `postgres` pour les futures tables publiques. Les privilèges par défaut de `supabase_admin` restent à corriger avec un accès administrateur approprié : le rôle `postgres` du projet n'est pas membre de `supabase_admin` et PostgreSQL refuse la modification de ses ACL par défaut.
+La migration `20261230115015` retire aussi les privilèges DDL/maintenance des privilèges par défaut du rôle `postgres` pour les futures tables publiques. Les privilèges par défaut de `supabase_admin` restent à corriger avec un accès administrateur approprié : le rôle `postgres` du projet n'est pas membre de `supabase_admin` et PostgreSQL refuse la modification de ses ACL par défaut. En revanche, les privilèges TRUNCATE/REFERENCES/TRIGGER/MAINTAIN des rôles API ont été retirés de toutes les tables publiques existantes, puis vérifiés par une requête globale qui ne retourne plus aucune table.
 
 Ces corrections ciblées ne rendent pas l'ensemble des 91 migrations reproductibles. Les autres changements SQL candidats des branches clôturées ne doivent pas être appliqués en bloc.
