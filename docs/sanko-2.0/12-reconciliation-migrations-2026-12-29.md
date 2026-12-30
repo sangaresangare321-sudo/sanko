@@ -4,21 +4,25 @@ Projet Supabase : `nwukbnpbltriuzcjkkly` · région `eu-west-1` · PostgreSQL 17
 
 ## État vérifié en lecture seule
 
-- Versions de migrations enregistrées sur Supabase : **84**.
-- Fichiers SQL présents dans `supabase/migrations` sur `main` : **27**.
-- Fichiers dont la version et le nom correspondent exactement à l'historique distant : **23**.
-- Migrations distantes sans fichier local de même version : **61**.
+- Versions de migrations enregistrées sur Supabase : **90**.
+- Fichiers SQL présents dans `supabase/migrations` sur `main` : **33**.
+- Fichiers dont la version et le nom correspondent exactement à l'historique distant : **33**.
+- Migrations distantes sans fichier local de même version : **57**.
+- Fichiers locaux dont la version n'existe pas dans l'historique distant : **0**.
 - Fichiers locaux dont la version n'existe pas dans l'historique distant : **4**.
 
-Les migrations ajoutées et appliquées pendant le correctif de sécurité du 29 décembre sont maintenant alignées exactement :
+Les migrations ajoutées et appliquées pendant les correctifs de sécurité des 29 et 30 décembre sont maintenant alignées exactement :
 - `20261229082915_revoke_moderation_appeal_ddl_privileges.sql`
 - `20261229083415_prevent_duplicate_open_deletion_requests.sql`
+- `20261230111926_enforce_media_storage_quotas.sql`
+- `20261230112812_rate_limit_account_deletion_requests.sql`
+- `20261230113416_revoke_public_table_ddl_privileges.sql`
 
 Les deux versions correspondantes figurent dans l'historique Supabase. Cela ne résout pas les 61 sources manquantes antérieures.
 
 **Conclusion : le dépôt ne permet toujours pas de reproduire l'historique complet de production.** Ne pas lancer `supabase db push`, `migration repair`, ni réappliquer en bloc des migrations à partir de noms seulement. Ne pas supprimer ou réécrire les versions distantes pour faire correspondre artificiellement Git et Supabase.
 
-## 61 migrations distantes sans source locale de même version
+## 57 migrations distantes sans source locale de même version
 
 ```text
 20261226083509_secure_profile_and_social_read_policies.sql
@@ -75,25 +79,18 @@ Les deux versions correspondantes figurent dans l'historique Supabase. Cela ne r
 20261226214820_use_invoker_for_public_profile_view.sql
 20261226223808_create_moderation_appeals_with_rls.sql
 20261226223824_expose_safe_moderator_check_for_appeals.sql
-20261227060854_fix_mfa_rls_permission_denied.sql
-20261227154635_add_post_reactions.sql
-20261227171334_fix_commentaires_insert_policy.sql
 20261227172051_allow_users_to_update_own_post_reactions.sql
 20261227172101_add_comment_reactions.sql
 20261228063036_fix_posts_insert_policy.sql
-20261228064746_add_user_preferences.sql
 ```
 
-## Quatre fichiers locaux hors historique distant
+## Fichiers locaux hors historique distant
 
-```text
-20261227000000_add_post_reactions.sql
-20261227060300_fix_mfa_rls_permission_denied.sql
-20261227172000_fix_commentaires_insert_policy.sql
-20261228143000_add_user_preferences.sql
-```
+Aucun. Les 33 fichiers locaux correspondent désormais tous à une version présente dans l'historique distant. Quatre fichiers dont les horodatages locaux étaient incorrects ont été renommés selon les versions réellement appliquées.
 
-Ces fichiers sont des sources candidates portant des noms fonctionnels proches de versions distantes, mais leurs préfixes de version diffèrent. Leur contenu n'est pas présumé identique à ce qui a été appliqué en production.
+## Export de la structure de production
+
+Le 30 décembre 2026, le workflow `Export Supabase production schema baseline` (run `52741793992`) a exporté en lecture seule les schémas `public,private` et les paramètres de rôles. L'artefact `sanko-production-schema-baseline` ne contient aucune donnée et expire le 13 janvier 2027. Les schémas gérés Supabase `auth` et `storage` ne sont pas inclus ; cet export n'est donc pas une sauvegarde complète ni une restauration complète.
 
 ## Plan de reprise sans risque
 
@@ -110,4 +107,4 @@ Ces fichiers sont des sources candidates portant des noms fonctionnels proches d
 - L'index unique partiel `account_deletion_requests_one_open_per_email_idx` existe en production sur `lower(email)` pour les statuts `pending` et `reviewing`. Le test PostgreSQL 17 isolé vérifie le rejet des doublons ouverts et l'acceptation d'une demande terminée.
 - Ces deux migrations ont des noms de fichiers qui correspondent maintenant exactement aux versions distantes `20261229082915` et `20261229083415`.
 
-Ces corrections ciblées ne rendent pas l'ensemble des 84 migrations reproductibles. Les autres changements SQL candidats des branches clôturées ne doivent pas être appliqués en bloc.
+Ces corrections ciblées ne rendent pas l'ensemble des 90 migrations reproductibles. Les autres changements SQL candidats des branches clôturées ne doivent pas être appliqués en bloc.
