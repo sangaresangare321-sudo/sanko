@@ -1,4 +1,5 @@
 name: Generate and validate web dependency lockfile
+# Trigger a clean runner to create the lockfile.
 
 on:
   push:
