@@ -24,6 +24,15 @@ Ajouter dans les variables d’environnement / secrets du projet Worker, pour Pr
 
 Ces deux variables sont publiques par conception et peuvent être intégrées au navigateur. Ne jamais ajouter la clé `service_role` à une variable `NEXT_PUBLIC_*`, au dépôt Git ou au navigateur.
 
+## Publication continue et preuve de déploiement
+
+Le workflow `.github/workflows/web-check.yml` :
+- vérifie lint, TypeScript, build et parcours publics pour les demandes de fusion ;
+- sur une mise à jour de `main` touchant `apps/web/**`, relance ces contrôles puis publie sur le Worker `sanness` ;
+- vérifie ensuite les parcours publics sur l'URL de production et exige le SHA de version attendu.
+
+Un contrôle réussi sur une demande de fusion ne prouve pas une publication : le job Cloudflare y est volontairement ignoré. La preuve de mise en production est le succès du job **Publier sur Cloudflare Workers** sur un événement `push` vers `main`, suivi du smoke test de production. Les secrets GitHub `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` doivent être configurés dans l'environnement de production.
+
 ## Supabase Auth
 
 Dans Supabase > Authentication > URL Configuration :
@@ -69,6 +78,6 @@ Le workflow Android vérifie maintenant le SHA-256 du certificat de l'APK finale
 
 ## Notes
 
-- Le déploiement Cloudflare n’a pas encore été exécuté ni validé.
-- Le fonctionnement réel de l’authentification, des routes et du schéma Supabase doit être testé après le premier déploiement.
-- Les fonctionnalités sociales non encore développées ne deviennent pas opérationnelles du seul fait de l’hébergement.
+- La production Cloudflare n'est considérée comme déployée qu'après le job de publication et le smoke test de production décrits plus haut.
+- Le fonctionnement réel de l'authentification, des routes et du schéma Supabase doit être testé après chaque déploiement.
+- Les fonctionnalités sociales non encore développées ne deviennent pas opérationnelles du seul fait de l'hébergement.
