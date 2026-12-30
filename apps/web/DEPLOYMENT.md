@@ -1,10 +1,12 @@
-# Déployer l’application web Sanko sur Cloudflare Workers
+# Déployer l’application web SANNESS sur Cloudflare Workers
 
-L’application dans `apps/web` utilise Next.js 15, le rendu serveur et Supabase Auth. Elle est configurée pour Cloudflare Workers avec l’adaptateur OpenNext.
+L’application SANNESS dans `apps/web` utilise Next.js 15, le rendu serveur et Supabase Auth. Elle est configurée pour Cloudflare Workers avec l’adaptateur OpenNext.
 
 > Le workflow GitHub Pages historique publie uniquement le site statique historique. Il ne déploie pas cette application Next.js.
 
 ## Configuration Cloudflare
+
+Le nom Wrangler du Worker de production est **`sanness`** et son domaine canonique est **`https://sanness.sangaresangare321-sudo.workers.dev/`**. C'est exactement le domaine chargé par l'APK Android TWA. Ne pas publier la production sous `sanko.workers.dev` : ce nom désigne un autre Worker et ne mettrait pas à jour les applications déjà installées.
 
 Dans Cloudflare Workers, connecter le dépôt GitHub `sangaresangare321-sudo/sanko` et définir :
 
@@ -30,7 +32,7 @@ Dans Supabase > Authentication > URL Configuration :
 - ajouter `https://VOTRE-DOMAINE/auth/callback` aux Redirect URLs ;
 - en développement, ajouter `http://localhost:3000/auth/callback`.
 
-Après avoir obtenu le domaine Workers, remplacer `VOTRE-DOMAINE` par le vrai domaine.
+Utiliser `https://sanness.sangaresangare321-sudo.workers.dev` comme domaine de production pour les URL Auth et les liens de retour.
 
 ## Développement local
 

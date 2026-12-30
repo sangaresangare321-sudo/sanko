@@ -71,7 +71,7 @@ Never commit secrets or expose a Supabase `service_role` key to browser code. On
 ## Deployment status
 
 - The GitHub Pages workflow publishes the **legacy static web experience** from the repository root. It does not deploy `apps/web`.
-- `apps/web` contains OpenNext and Wrangler configuration for a Cloudflare Workers deployment target. The deployment guide records that a production deployment still needs to be executed and validated.
+- `apps/web` is deployed through OpenNext to the Cloudflare Worker `sanness`, at `https://sanness.sangaresangare321-sudo.workers.dev/`. This is the canonical production host embedded in the Android TWA. The `sanko.workers.dev` hostname must not be used for production releases.
 - Render configuration is present, but an active production service has not been confirmed here.
 
 See [the web deployment guide](apps/web/DEPLOYMENT.md) before configuring a production deployment. Do not treat a successful GitHub Pages workflow as proof that the Next.js application is deployed.

@@ -53,7 +53,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: https://sanko.sangaresangare321-sudo.workers.dev/
+      url: https://sanness.sangaresangare321-sudo.workers.dev/
     defaults:
       run:
         working-directory: apps/web
@@ -91,7 +91,7 @@ jobs:
           actual_subdomain="$(jq -r '.result.subdomain // ""' /tmp/workers-subdomain.json)"
           echo "Cloudflare account workers.dev subdomain: $actual_subdomain"
           if [ "$actual_subdomain" != "sangaresangare321-sudo" ]; then
-            echo "::error::Le sous-domaine du compte Cloudflare ne correspond pas à l'adresse officielle SANKO."
+            echo "::error::Le sous-domaine du compte Cloudflare ne correspond pas à l'adresse officielle SANNESS."
             exit 1
           fi
       - name: Installer les dépendances
@@ -100,6 +100,6 @@ jobs:
         run: npm run deploy
       - name: Vérifier les parcours publics après déploiement
         env:
-          SANKO_BASE_URL: https://sanko.sangaresangare321-sudo.workers.dev
+          SANKO_BASE_URL: https://sanness.sangaresangare321-sudo.workers.dev
           SANKO_REQUIRE_VERSION: "true"
         run: npm run test:smoke
