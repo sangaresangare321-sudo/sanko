@@ -114,6 +114,28 @@ create table public.follows (
   id uuid primary key default gen_random_uuid(), follower_id uuid not null,
   following_id uuid not null, created_at timestamptz not null default now()
 );
+
+-- Minimal fixtures for the production follows RLS policies optimized by the migration.
+alter table public.follows enable row level security;
+create policy follows_delete_owner_active on public.follows
+for delete to authenticated
+using (private.is_active_user(auth.uid()) and follower_id = auth.uid());
+create policy follows_insert_secure on public.follows
+for insert to authenticated
+with check (
+  private.is_active_user(auth.uid())
+  and follower_id = auth.uid()
+  and following_id is not null
+  and following_id <> auth.uid()
+  and not private.is_blocked_between(auth.uid(), following_id)
+  and private.can_view_profile(following_id)
+);
+create policy follows_select_visible_profiles on public.follows
+for select to anon, authenticated
+using (
+  ((auth.uid() is not null) and (follower_id = auth.uid() or following_id = auth.uid()))
+  or (private.can_view_profile(follower_id) and private.can_view_profile(following_id))
+);
 create table public.messages (
   id uuid primary key default gen_random_uuid(), expediteur_id uuid, destinataire_id uuid,
   texte text, created_at timestamptz not null default now()
