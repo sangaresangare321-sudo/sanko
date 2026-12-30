@@ -23,12 +23,13 @@ jobs:
   build:
     # Une publication Android officielle ne peut partir que du code déjà fusionné dans main.
     if: github.ref == 'refs/heads/main'
-    # Linux TCG is started manually below so ADB can wait beyond the action default timeout.
+    # Android 14 uses software TCG; the Bash test waits for PackageManager and upgrades in place.
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       ANDROID_HOME: "/usr/local/lib/android/sdk"
       ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
+      ANDROID_I_WANT_MY_TCG: "yes"
       RELEASE_VERSION: ${{ inputs.release_version || '1.0.10' }}
     steps:
       - name: Refuser toute version invalide
@@ -366,57 +367,25 @@ jobs:
           fi
           echo "Certificat Android historique confirmé pour la mise à jour par-dessus l'installation existante."
 
-      - name: Démarrer manuellement l'émulateur Android 14 en TCG
-        shell: bash
-        run: |
-          set -euo pipefail
-          AVDMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
-          EMULATOR="$ANDROID_HOME/emulator/emulator"
-          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-          export ANDROID_USER_HOME="$HOME/.android"
-          export ANDROID_SDK_HOME="$ANDROID_USER_HOME"
-          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
-          mkdir -p "$ANDROID_AVD_HOME"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
-          adb start-server
-          echo "no" | "$AVDMANAGER" create avd --force --name sanness-android14 --package "system-images;android-34;google_apis;x86_64" --device pixel_2 --path "$ANDROID_AVD_HOME/sanness-android14.avd"
-          "$AVDMANAGER" list avd
-          test -f "$ANDROID_AVD_HOME/sanness-android14.ini"
-          nohup "$EMULATOR" -avd sanness-android14 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel off -memory 4096 -cores 2 -wipe-data > "$RUNNER_TEMP/sanness-emulator.log" 2>&1 &
-          EMULATOR_PID=$!
-          echo "Émulateur démarré (PID $EMULATOR_PID). Attente jusqu'à 15 minutes du démarrage complet et de PackageManager."
-          BOOTED=false
-          for attempt in $(seq 1 900); do
-            STATE="$(adb -s emulator-5554 get-state 2>/dev/null || true)"
-            if [ "$STATE" = "device" ]; then
-              BOOT_COMPLETE="$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
-              if [ "$BOOT_COMPLETE" = "1" ] && adb -s emulator-5554 shell cmd package list packages >/dev/null 2>&1; then
-                BOOTED=true
-                echo "Android 14 et PackageManager sont prêts après \${attempt}s."
-                break
-              fi
-            fi
-            if ! kill -0 "$EMULATOR_PID" 2>/dev/null; then
-              echo "::error::L'émulateur Android s'est arrêté avant le démarrage complet."
-              tail -n 300 "$RUNNER_TEMP/sanness-emulator.log" || true
-              exit 1
-            fi
-            if (( attempt % 30 == 0 )); then
-              echo "Démarrage en cours : \${attempt}/900 secondes."
-            fi
-            sleep 1
-          done
-          if [ "$BOOTED" != "true" ]; then
-            echo "::error::Android 14 n'a pas terminé son démarrage dans le délai de 15 minutes."
-            tail -n 400 "$RUNNER_TEMP/sanness-emulator.log" || true
-            exit 1
-          fi
-          trap 'adb -s emulator-5554 emu kill >/dev/null 2>&1 || true' EXIT
-          adb -s emulator-5554 shell settings put global window_animation_scale 0
-          adb -s emulator-5554 shell settings put global transition_animation_scale 0
-          adb -s emulator-5554 shell settings put global animator_duration_scale 0
-          bash scripts/android14-upgrade-test.sh
+      - name: Tester l'installation et la mise à jour sur Android 14
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          system-image-api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          cores: 2
+          ram-size: 4096M
+          heap-size: 1024M
+          disk-size: 6G
+          force-avd-creation: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-linux-hw-accel: auto
+          disable-animations: true
+          script: bash scripts/android14-upgrade-test.sh
+
       - name: Identifier le fichier Digital Asset Links généré avec la clé d’envoi
         run: |
           if [ -f twa/assetlinks.json ]; then mv twa/assetlinks.json twa/assetlinks-upload-key.json; fi
