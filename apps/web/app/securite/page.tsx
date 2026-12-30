@@ -80,7 +80,7 @@ export default function SecurityPage() {
               : "Une configuration existante a été retrouvée. Saisissez le code de votre application pour terminer son activation.");
             return;
           }
-          setMessage("Supabase signale qu’un facteur porte déjà ce nom, mais aucun facteur TOTP n’est visible dans cette session. Aucun facteur n’a été modifié. Actualisez la page ou contactez le support SANKO.");
+          setMessage("Supabase signale qu’un facteur porte déjà ce nom, mais aucun facteur TOTP n’est visible dans cette session. Aucun facteur n’a été modifié. Actualisez la page ou contactez le support SANNESS.");
           return;
         }
         throw error;
@@ -138,7 +138,7 @@ export default function SecurityPage() {
   }
 
   return <main style={s.page}><section style={s.panel}>
-    <Link href="/" style={s.back}>← Retour à SANKO</Link>
+    <Link href="/" style={s.back}>← Retour à SANNESS</Link>
     <p style={s.eyebrow}>PROTECTION DU COMPTE</p>
     <h1 style={s.title}>Sécurité du compte</h1>
     <p style={s.copy}>Renforcez votre connexion et fermez les sessions ouvertes sur vos autres appareils.</p>
@@ -168,7 +168,7 @@ export default function SecurityPage() {
       <button disabled={busy} onClick={signOutEverywhere} style={s.danger}>Déconnecter tous les appareils</button>
     </section>
     {message && <p role="status" style={s.message}>{message}</p>}
-    <p style={s.note}>Conseil : utilisez un mot de passe unique et ne partagez jamais vos codes de vérification. Les codes de récupération dédiés ne sont pas encore proposés par SANKO.</p>
+    <p style={s.note}>Conseil : utilisez un mot de passe unique et ne partagez jamais vos codes de vérification. Les codes de récupération dédiés ne sont pas encore proposés par SANNESS.</p>
   </section></main>;
 }
 
