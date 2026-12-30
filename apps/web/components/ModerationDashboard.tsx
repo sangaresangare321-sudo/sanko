@@ -33,7 +33,7 @@ export default function ModerationDashboard({initialReports}:{initialReports:Rep
     const supabase=createClient();
     if(!report.target_user_id){setError("Le compte associé à ce signalement est introuvable.");setBusy("");return;}
     const result=action==="warn"
-      ? await supabase.rpc("admin_warn_user",{target_user_id:report.target_user_id,warning_text:"Merci de respecter les règles de la communauté SANKO."})
+      ? await supabase.rpc("admin_warn_user",{target_user_id:report.target_user_id,warning_text:"Merci de respecter les règles de la communauté SANNESS."})
       : await supabase.rpc("suspend_reported_user",{target_user_id:report.target_user_id});
     if(result.error) setError("Action impossible : "+result.error.message);
     else setError(action==="warn"?"Avertissement envoyé.":"Compte suspendu pour 7 jours.");
