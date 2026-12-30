@@ -4,9 +4,9 @@ Projet Supabase : `nwukbnpbltriuzcjkkly` · région `eu-west-1` · PostgreSQL 17
 
 ## État vérifié en lecture seule
 
-- Versions de migrations enregistrées sur Supabase : **90**.
-- Fichiers SQL présents dans `supabase/migrations` sur `main` : **33**.
-- Fichiers dont la version et le nom correspondent exactement à l'historique distant : **33**.
+- Versions de migrations enregistrées sur Supabase : **91**.
+- Fichiers SQL présents dans `supabase/migrations` sur `main` : **34**.
+- Fichiers dont la version et le nom correspondent exactement à l'historique distant : **34**.
 - Migrations distantes sans fichier local de même version : **57**.
 - Fichiers locaux dont la version n'existe pas dans l'historique distant : **0**.
 - Fichiers locaux dont la version n'existe pas dans l'historique distant : **4**.
@@ -17,6 +17,7 @@ Les migrations ajoutées et appliquées pendant les correctifs de sécurité des
 - `20261230111926_enforce_media_storage_quotas.sql`
 - `20261230112812_rate_limit_account_deletion_requests.sql`
 - `20261230113416_revoke_public_table_ddl_privileges.sql`
+- `20261230115015_revoke_public_table_default_ddl_privileges.sql`
 
 Les deux versions correspondantes figurent dans l'historique Supabase. Cela ne résout pas les 61 sources manquantes antérieures.
 
@@ -86,7 +87,7 @@ Les deux versions correspondantes figurent dans l'historique Supabase. Cela ne r
 
 ## Fichiers locaux hors historique distant
 
-Aucun. Les 33 fichiers locaux correspondent désormais tous à une version présente dans l'historique distant. Quatre fichiers dont les horodatages locaux étaient incorrects ont été renommés selon les versions réellement appliquées.
+Aucun. Les 34 fichiers locaux correspondent désormais tous à une version présente dans l'historique distant. Quatre fichiers dont les horodatages locaux étaient incorrects ont été renommés selon les versions réellement appliquées.
 
 ## Export de la structure de production
 
@@ -107,4 +108,6 @@ Le 30 décembre 2026, le workflow `Export Supabase production schema baseline` (
 - L'index unique partiel `account_deletion_requests_one_open_per_email_idx` existe en production sur `lower(email)` pour les statuts `pending` et `reviewing`. Le test PostgreSQL 17 isolé vérifie le rejet des doublons ouverts et l'acceptation d'une demande terminée.
 - Ces deux migrations ont des noms de fichiers qui correspondent maintenant exactement aux versions distantes `20261229082915` et `20261229083415`.
 
-Ces corrections ciblées ne rendent pas l'ensemble des 90 migrations reproductibles. Les autres changements SQL candidats des branches clôturées ne doivent pas être appliqués en bloc.
+La migration `20261230115015` retire aussi les privilèges DDL/maintenance des privilèges par défaut du rôle `postgres` pour les futures tables publiques. Les privilèges par défaut de `supabase_admin` restent à corriger avec un accès administrateur approprié : le rôle `postgres` du projet n'est pas membre de `supabase_admin` et PostgreSQL refuse la modification de ses ACL par défaut.
+
+Ces corrections ciblées ne rendent pas l'ensemble des 91 migrations reproductibles. Les autres changements SQL candidats des branches clôturées ne doivent pas être appliqués en bloc.

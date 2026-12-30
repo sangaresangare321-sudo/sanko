@@ -4,7 +4,7 @@
 alter default privileges for role postgres in schema public
   grant select, insert, update, delete, truncate, references, trigger, maintain on tables to anon, authenticated;
 
-\ir ../migrations/20261230130000_revoke_public_table_default_ddl_privileges.sql
+\ir ../migrations/20261230115015_revoke_public_table_default_ddl_privileges.sql
 
 create table public.created_by_postgres (id bigint generated always as identity primary key);
 
