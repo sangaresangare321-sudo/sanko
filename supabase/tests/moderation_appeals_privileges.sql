@@ -16,7 +16,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
 ON TABLE public.user_preferences TO authenticated;
 
 \ir ../migrations/20261229082915_revoke_moderation_appeal_ddl_privileges.sql
-\ir ../migrations/20261230130000_revoke_public_table_ddl_privileges.sql
+\ir ../migrations/20261230113416_revoke_public_table_ddl_privileges.sql
 
 DO $$
 BEGIN
