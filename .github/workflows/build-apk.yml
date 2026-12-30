@@ -149,8 +149,17 @@ jobs:
               print("::error::Le keystore doit contenir exactement une clé privée; aucune valeur sensible n'a été affichée.")
               sys.exit(1)
           signing_alias, fingerprint = private_entries[0]
-          with open(os.path.join(os.environ["GITHUB_WORKSPACE"], ".signing_alias"), "w", encoding="utf-8") as out:
+          # This is the certificate already trusted by the original SANNESS Android installation.
+          expected_fingerprint = "DB1DB8630F1CA48336F0927F9CAF11E97478CA8AD8871D9A827EA7FBBD7C47D7"
+          actual_fingerprint = re.sub(r"[^0-9A-F]", "", fingerprint.upper())
+          if actual_fingerprint != expected_fingerprint:
+              print("::error::Le certificat de signature ne correspond pas au certificat historique SANNESS. Publication bloquée pour éviter de rendre les mises à jour incompatibles.")
+              sys.exit(1)
+          workspace = os.environ["GITHUB_WORKSPACE"]
+          with open(os.path.join(workspace, ".signing_alias"), "w", encoding="utf-8") as out:
               out.write(signing_alias)
+          with open(os.path.join(workspace, ".signing_fingerprint"), "w", encoding="utf-8") as out:
+              out.write(expected_fingerprint)
           host = "sanness.sangaresangare321-sudo.workers.dev"
           manifest = {
               "packageId": "io.github.sangaresangare321_sudo.sanko",
@@ -242,7 +251,16 @@ jobs:
             echo "::error::L'AAB/ APK TWA demande une permission GPS, caméra ou microphone non prévue par le client Next.js. Vérifier le manifeste et la politique avant publication."
             exit 1
           fi
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose twa/app-release-signed.apk
+          grep -F "versionCode='${GITHUB_RUN_NUMBER}' versionName='${RELEASE_VERSION}'" apk-manifest-check.txt
+          grep -F "sdkVersion:'24'" apk-manifest-check.txt
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs twa/app-release-signed.apk | tee apk-signature-check.txt
+          APK_CERTIFICATE="$(grep -Eo '[0-9a-fA-F]{64}' apk-signature-check.txt | head -n 1 | tr '[:lower:]' '[:upper:]')"
+          EXPECTED_CERTIFICATE="$(cat .signing_fingerprint)"
+          if [ "$APK_CERTIFICATE" != "$EXPECTED_CERTIFICATE" ]; then
+            echo "::error::Le certificat SHA-256 de l'APK final diffère du certificat historique. Publication bloquée."
+            exit 1
+          fi
+          echo "Certificat Android historique confirmé pour la mise à jour par-dessus l'installation existante."
 
       - name: Identifier le fichier Digital Asset Links généré avec la clé d’envoi
         run: |
@@ -258,6 +276,7 @@ jobs:
             twa/assetlinks-upload-key.json
             apk-manifest-check.txt
             apk-permissions-check.txt
+            apk-signature-check.txt
           retention-days: 30
 
       - name: Préparer le fichier APK officiel

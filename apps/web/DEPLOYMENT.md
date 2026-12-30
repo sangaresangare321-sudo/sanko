@@ -47,11 +47,23 @@ Pour tester le runtime Cloudflare localement :
 npm run preview
 ```
 
-## Mises à jour dans l’application
+## Mises à jour continues sur Android (TWA)
 
-Le composant `BuildVersion` interroge `/api/version` au chargement, au retour dans l’onglet et toutes les 60 secondes. Lorsqu’il détecte un SHA de déploiement différent, il affiche une fenêtre de mise à jour avec un bouton qui recharge SANKO sans cache. Le point de contrôle `/api/version` est servi sans cache.
+SANNESS Android est une **Trusted Web Activity (TWA)** : l'APK contient le lanceur Android et ouvre le site de production `https://sanness.sangaresangare321-sudo.workers.dev/`. Les écrans, le fil, les profils, les messages, les styles et la logique métier sont servis par le site. Ils ne sont pas embarqués dans l'APK.
 
-**Important :** conserver la commande de build avec `NEXT_PUBLIC_COMMIT_SHA=$(git rev-parse HEAD)`. Sans un identifiant de build unique, les sessions ouvertes ne peuvent pas distinguer deux déploiements. Cette actualisation met à jour l’application web servie par le TWA ; une modification du paquet Android lui-même doit toujours être publiée comme nouvelle version Android via le canal de distribution (Google Play ou APK officiel).
+En conséquence :
+
+- Une modification du site, des fonctionnalités web, du CSS, des écrans ou des appels API est publiée sur Cloudflare Workers. L'application Android déjà installée reçoit cette version web à son prochain chargement/rafraîchissement ; **aucune nouvelle APK ni désinstallation n'est nécessaire**.
+- `BuildVersion` interroge `/api/version` au démarrage, au retour dans l'application et toutes les 60 secondes. Il compare le SHA du déploiement avec celui de la session ouverte. En cas d'écart, il affiche une invite de mise à jour ; le bouton recharge l'application sur la version publiée. L'API de version est explicitement servie sans cache.
+- Conserver impérativement `NEXT_PUBLIC_COMMIT_SHA=$(git rev-parse HEAD)` dans la commande de build Cloudflare. Chaque déploiement doit embarquer un SHA unique pour que les sessions ouvertes détectent le changement.
+- Ne pas mettre en cache les réponses d'authentification, les API privées ou les données Supabase dans un service worker. Ne jamais supprimer `localStorage`, `sessionStorage`, les cookies d'authentification ou les données IndexedDB lors d'un déploiement.
+- Les comptes, publications, messages et relations sociales sont des données serveur Supabase : un déploiement web ne doit exécuter aucune suppression ou réinitialisation de ces données.
+
+Une nouvelle APK est réservée aux changements propres au conteneur Android (identifiant de package, certificat, permissions, intégration native, comportement du lanceur). Android n'autorise pas une application à remplacer silencieusement son propre paquet : une telle APK doit être installée par-dessus l'ancienne via Android/Google Play. Pour préserver cette mise à jour en place, le package doit rester exactement `io.github.sangaresangare321_sudo.sanko`, le certificat doit rester identique et le `versionCode` doit toujours augmenter. La désinstallation ne doit jamais être demandée comme procédure normale.
+
+Le workflow Android vérifie maintenant le SHA-256 du certificat de l'APK finale contre le certificat historique SANNESS communiqué pour l'installation d'origine. Si le certificat ou l'identifiant/version Android ne correspondent pas, la publication est bloquée plutôt que de produire une APK qui ne pourrait pas mettre à jour l'application installée.
+
+**Limite à respecter :** les modifications web se déploient sans APK. Les modifications natives Android nécessitent toujours une nouvelle APK signée avec le même certificat ; aucune solution Android standard ne peut appliquer un nouveau binaire natif sans l'accord du système d'installation.
 
 ## Notes
 
