@@ -37,7 +37,7 @@ jobs:
         with:
           node-version: 22
       - name: Installer les dépendances
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Auditer les dépendances npm
         run: npm audit --audit-level=low
       - name: Vérifier le code
@@ -98,7 +98,7 @@ jobs:
             exit 1
           fi
       - name: Installer les dépendances
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Construire et publier la version validée
         run: npm run deploy
       - name: Vérifier les parcours publics après déploiement
