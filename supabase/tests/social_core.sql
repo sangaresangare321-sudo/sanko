@@ -82,12 +82,14 @@ begin
 end;
 $$;
 
-insert into storage.objects(bucket_id, name) values
-  ('media', '00000000-0000-0000-0000-000000000001/posts/owned-test.jpg'),
-  ('media', '00000000-0000-0000-0000-000000000002/posts/other-test.jpg');
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+insert into storage.objects(bucket_id, name, metadata) values
+  ('media', '00000000-0000-0000-0000-000000000001/posts/owned-test.jpg', '{"size":100,"mimetype":"image/jpeg"}'::jsonb),
+  ('media', '00000000-0000-0000-0000-000000000002/posts/other-test.jpg', '{"size":100,"mimetype":"image/jpeg"}'::jsonb);
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1"}', true);
 delete from storage.objects where name = '00000000-0000-0000-0000-000000000001/posts/owned-test.jpg';
 delete from storage.objects where name = '00000000-0000-0000-0000-000000000002/posts/other-test.jpg';
 insert into public.posts(id, author_id, user_id, content, texte)
