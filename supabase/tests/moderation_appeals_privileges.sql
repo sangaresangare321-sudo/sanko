@@ -32,9 +32,9 @@ BEGIN
     RAISE EXCEPTION 'Unexpected DDL privilege remains for authenticated';
   END IF;
 END
-$;
+$$;
 
-DO $
+DO $$
 BEGIN
   IF has_table_privilege('anon', 'public.comment_reactions', 'SELECT') IS NOT TRUE
      OR has_table_privilege('anon', 'public.comment_reactions', 'INSERT') IS NOT TRUE
@@ -63,4 +63,4 @@ BEGIN
     RAISE EXCEPTION 'Unexpected DDL privilege remains on comment_reactions or user_preferences';
   END IF;
 END
-$;
+$$;
