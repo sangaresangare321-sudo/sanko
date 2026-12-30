@@ -64,6 +64,10 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229074458_gate_existing_users_on_age_attestation.sql
       - name: Tester le contrôle d’âge des comptes existants
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/existing_user_age_gate.sql
+      - name: Appliquer l’attestation dans app_metadata et optimiser la politique follows
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261230105128_move_age_attestation_to_app_metadata_and_optimize_follow_rls.sql
+      - name: Tester l’attestation serveur app_metadata
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/age_attestation_app_metadata.sql
       - name: Tester les quotas, notifications, pagination et propriété
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/social_core.sql
       - name: Tester la suppression des diagnostics et données privées
