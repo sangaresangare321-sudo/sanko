@@ -7,7 +7,7 @@ export default function ShareButton({postId}:{postId:string}) {
   async function share() {
     const url=new URL("/publication/"+encodeURIComponent(postId),window.location.origin);
     try {
-      if(navigator.share) await navigator.share({title:"Publication sur Sanko",url:url.toString()});
+      if(navigator.share) await navigator.share({title:"Publication sur SANNESS",url:url.toString()});
       else {await navigator.clipboard.writeText(url.toString());setMessage("Lien public copié.");}
     } catch(error) {
       if(error instanceof Error && error.name==="AbortError")return;
