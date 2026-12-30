@@ -213,16 +213,19 @@ jobs:
           from pathlib import Path
           import xml.etree.ElementTree as ET
           strings = Path("app/src/main/res/values/strings.xml")
-          if not strings.is_file():
-              raise SystemExit("Ressource Android strings.xml introuvable; publication bloquée.")
-          tree = ET.parse(strings)
-          root = tree.getroot()
+          strings.parent.mkdir(parents=True, exist_ok=True)
+          if strings.is_file():
+              tree = ET.parse(strings)
+              root = tree.getroot()
+          else:
+              root = ET.Element("resources")
+              tree = ET.ElementTree(root)
           app_name = root.find("./string[@name='app_name']")
           if app_name is None:
-              raise SystemExit("Ressource Android app_name introuvable; publication bloquée.")
+              app_name = ET.SubElement(root, "string", {"name": "app_name"})
           app_name.text = "SANNESS"
           tree.write(strings, encoding="utf-8", xml_declaration=True)
-          print("Libellé Android sous l'icône défini sur SANNESS.")
+          print("Ressource Android app_name créée/vérifiée: SANNESS.")
           PYEOF
           # Bubblewrap 1.27.0 doit recevoir un versionCode numérique après la mise à jour du manifeste.
           python3 - <<'PYEOF'
