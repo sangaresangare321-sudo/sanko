@@ -83,7 +83,7 @@ jobs:
       - name: Tester les quotas, notifications, pagination et propriété
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/social_core.sql
       - name: Appliquer la limitation des demandes publiques de suppression
-        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261230120000_rate_limit_account_deletion_requests.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261230112812_rate_limit_account_deletion_requests.sql
       - name: Tester la limitation des demandes de suppression
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/account_deletion_request_rate_limit.sql
       - name: Tester la suppression des diagnostics et données privées
