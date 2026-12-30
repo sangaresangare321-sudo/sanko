@@ -73,10 +73,10 @@ grant usage on schema public, private to service_role;
 
 create or replace function auth.uid()
 returns uuid language sql stable
-as $ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $;
+as $uid$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $uid$;
 create or replace function auth.jwt()
 returns jsonb language sql stable
-as $ select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $;
+as $jwt$ select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $jwt$;
 create or replace function private.is_active_user(target_user_id uuid)
 returns boolean language sql stable as $$ select target_user_id is not null $$;
 create or replace function private.has_required_aal()
