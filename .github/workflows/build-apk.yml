@@ -345,6 +345,8 @@ jobs:
           grep -F "versionCode='${GITHUB_RUN_NUMBER}' versionName='${RELEASE_VERSION}'" apk-manifest-check.txt
           grep -F "sdkVersion:'24'" apk-manifest-check.txt
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs twa/app-release-signed.apk | tee apk-signature-check.txt
+          grep -F "Verified using v1 scheme (JAR signing): true" apk-signature-check.txt
+          grep -F "Verified using v2 scheme (APK Signature Scheme v2): true" apk-signature-check.txt
           APK_CERTIFICATE="$(grep -Eo '[0-9a-fA-F]{64}' apk-signature-check.txt | head -n 1 | tr '[:lower:]' '[:upper:]')"
           EXPECTED_CERTIFICATE="$(cat .signing_fingerprint)"
           if [ "$APK_CERTIFICATE" != "$EXPECTED_CERTIFICATE" ]; then
