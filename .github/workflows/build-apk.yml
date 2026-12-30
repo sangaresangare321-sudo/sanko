@@ -23,12 +23,13 @@ jobs:
   build:
     # Une publication Android officielle ne peut partir que du code déjà fusionné dans main.
     if: github.ref == 'refs/heads/main'
-    # Linux TCG is started manually below so ADB can wait beyond the action default timeout.
+    # Android 14 uses software TCG; the Bash test waits for PackageManager and upgrades in place.
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       ANDROID_HOME: "/usr/local/lib/android/sdk"
       ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
+      ANDROID_I_WANT_MY_TCG: "yes"
       RELEASE_VERSION: ${{ inputs.release_version || '1.0.10' }}
     steps:
       - name: Refuser toute version invalide
