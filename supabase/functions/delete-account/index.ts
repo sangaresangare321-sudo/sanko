@@ -1,15 +1,25 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const allowedOrigins = new Set([
+  "https://sanness.sangaresangare321-sudo.workers.dev",
+  "https://sangaresangare321-sudo.github.io",
+]);
 
-function json(body: unknown, status = 200) {
+function corsHeaders(origin = "") {
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+    "Cache-Control": "no-store",
+  };
+  if (allowedOrigins.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
+}
+
+function json(body: unknown, status = 200, origin = "") {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeaders(origin), "Content-Type": "application/json" },
   });
 }
 
@@ -73,20 +83,26 @@ async function fetchAllStories(admin: ReturnType<typeof createClient>, userId: s
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return json({ error: "Méthode non autorisée." }, 405);
+  const origin = req.headers.get("origin") || "";
+  if (origin && !allowedOrigins.has(origin)) return json({ error: "Origine non autorisée." }, 403);
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(origin) });
+  if (req.method !== "POST") return json({ error: "Méthode non autorisée." }, 405, origin);
 
-  const authorization = req.headers.get("Authorization");
-  if (!authorization?.startsWith("Bearer ")) return json({ error: "Connexion requise." }, 401);
+  const authorization = req.headers.get("Authorization") || "";
+  const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
+  if (!tokenMatch) return json({ error: "Connexion requise." }, 401, origin);
+  const accessToken = tokenMatch[1].trim();
 
   let body: { confirm?: string };
   try {
-    body = await req.json();
+    const raw = await req.text();
+    if (raw.length > 1024) return json({ error: "Requête trop volumineuse." }, 413, origin);
+    body = JSON.parse(raw);
   } catch {
-    return json({ error: "Requête invalide." }, 400);
+    return json({ error: "Requête invalide." }, 400, origin);
   }
   if (body.confirm !== "DELETE_MY_ACCOUNT") {
-    return json({ error: "Confirmation explicite requise." }, 400);
+    return json({ error: "Confirmation explicite requise." }, 400, origin);
   }
 
   const url = Deno.env.get("SUPABASE_URL");
@@ -100,7 +116,7 @@ Deno.serve(async (req) => {
     global: { headers: { Authorization: authorization } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: authData, error: authError } = await userClient.auth.getUser();
+  const { data: authData, error: authError } = await userClient.auth.getUser(accessToken);
   if (authError || !authData.user) return json({ error: "Session invalide ou expirée." }, 401);
   const userId = authData.user.id;
 
@@ -137,8 +153,6 @@ Deno.serve(async (req) => {
     for (const path of ownedFiles) mediaPaths.add(path);
     mediaPaths.delete(userId + "/");
 
-    const { error: profileError } = await admin.from("profiles").delete().eq("id", userId);
-    if (profileError) throw new Error("Suppression du profil impossible : " + profileError.message);
     const paths = [...mediaPaths];
     for (let i = 0; i < paths.length; i += 100) {
       const { error } = await admin.storage.from("media").remove(paths.slice(i, i + 100));
@@ -195,12 +209,17 @@ Deno.serve(async (req) => {
     const { error: privateDataError } = await admin.rpc("delete_private_user_data", { p_user_id: userId });
     if (privateDataError) throw new Error("Suppression des données privées impossible : " + privateDataError.message);
 
-    const { error: deleteUserError } = await admin.auth.admin.deleteUser(userId);
-    if (deleteUserError) throw new Error("Suppression du compte Auth impossible : " + deleteUserError.message);
+    // Keep the profile intact until every dependent cleanup step succeeds.
+    // A failed attempt can then be retried by the still-authenticated owner.
+    const { error: profileError } = await admin.from("profiles").delete().eq("id", userId);
+    if (profileError) throw new Error("profile cleanup failed");
 
-    return json({ success: true, message: "Compte, données associées et médias supprimés." });
+    const { error: deleteUserError } = await admin.auth.admin.deleteUser(userId);
+    if (deleteUserError) throw new Error("auth deletion failed");
+
+    return json({ success: true, message: "Compte, données associées et médias supprimés." }, 200, origin);
   } catch (error) {
-    console.error("delete-account failed", error);
-    return json({ error: error instanceof Error ? error.message : "Suppression impossible." }, 500);
+    console.error("delete-account failed", error instanceof Error ? error.message : "unknown");
+    return json({ error: "Une étape de la suppression a échoué. Réessaie ou contacte le support SANNESS." }, 500, origin);
   }
 });
