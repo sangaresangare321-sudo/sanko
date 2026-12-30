@@ -119,7 +119,7 @@ async function obtenirUrlMedia(value) {
 const auteurId = p => p.author_id || p.user_id;
 const texteDe = p => p.content || p.texte || "";
 const mediaDe = p => p._media_signed_url || p.media_url || p.media;
-const nomDe = a => (a && (a.prenom || a.full_name || a.username)) || "Utilisateur Sanko";
+const nomDe = a => (a && (a.prenom || a.full_name || a.username)) || "Utilisateur SANNESS";
 
 async function publier() {
   const texte = champTexte.value.trim();
@@ -321,7 +321,7 @@ function dessiner(liste) {
     btnCom.onclick = () => ouvrirCommentaires(post, zoneComs);
     const btnPartage = creer("button", "↗️ Partager");
     btnPartage.onclick = async () => {
-      const texte = texteDe(post) + " (via Sanko)";
+      const texte = texteDe(post) + " (via SANNESS)";
       if (navigator.share) { try { await navigator.share({ text: texte }); } catch (e) {} }
       else { await navigator.clipboard.writeText(texte); message.textContent = "Copié, colle-le où tu veux 📋"; }
     };
@@ -408,7 +408,7 @@ async function loadStories() {
     media.src = signed || "";
     if (media.tagName === "VIDEO") { media.muted = true; media.playsInline = true; }
     else { media.alt = "Story"; }
-    const caption = creer("small", story.author_id === moi?.id ? "Votre story" : "Story SANKO");
+    const caption = creer("small", story.author_id === moi?.id ? "Votre story" : "Story SANNESS");
     card.append(media, caption);
     card.onclick = () => { if(signed) window.open(signed, "_blank", "noopener"); };
     stories.appendChild(card);
@@ -527,7 +527,7 @@ if (!fil || !r.data) return;
 r.data.forEach(function(p){
 var c = document.createElement("div");
 c.style.cssText = "background:#16213a;border:1px solid #2a3a5f;border-radius:16px;padding:16px;margin:12px;color:#fff;font-family:sans-serif";
-c.innerHTML = "<b>👤 Sanko</b><p style='margin:10px 0 0'></p>";
+c.innerHTML = "<b>👤 SANNESS</b><p style='margin:10px 0 0'></p>";
 c.querySelector("p").textContent = p.content || p.texte || "";
 fil.appendChild(c);
 });
@@ -547,7 +547,7 @@ async function chargerPublic(){
     var c = document.createElement("div");
     c.className = "postPublic";
     c.style.cssText = "background:#16213a;border:1px solid #2a3a5f;border-radius:16px;padding:16px;margin:12px;color:#fff;font-family:sans-serif";
-    c.innerHTML = "<b>👤 Sanko</b><p style='margin:10px 0 0'></p>";
+    c.innerHTML = "<b>👤 SANNESS</b><p style='margin:10px 0 0'></p>";
     c.querySelector("p").textContent = p.content || p.texte || "";
     fil.appendChild(c);
   });
@@ -585,7 +585,7 @@ function cartePost(p){
   c.className = "postPublic";
   c.style.cssText = "background:#16213a;border:1px solid #2a3a5f;border-radius:16px;padding:16px;margin:12px;color:#fff;font-family:sans-serif";
   var date = p.created_at ? new Date(p.created_at).toLocaleString("fr-FR") : "";
-  c.innerHTML = "<b>👤 Sanko</b> <small style='color:#8fa3c8'>" + date + "</small><p style='margin:10px 0'></p><button style='background:none;border:none;color:#ff5c7a;font-size:16px;cursor:pointer'>🤍 J'aime</button>";
+  c.innerHTML = "<b>👤 SANNESS</b> <small style='color:#8fa3c8'>" + date + "</small><p style='margin:10px 0'></p><button style='background:none;border:none;color:#ff5c7a;font-size:16px;cursor:pointer'>🤍 J'aime</button>";
   c.querySelector("p").textContent = p.content || p.texte || "";
   var btn = c.querySelector("button");
   btn.onclick = function(){ btn.textContent = "❤️ J'aime"; };
@@ -603,13 +603,13 @@ async function chargerTout(){
   if (zoneAmis && !pr.error && pr.data && pr.data.length) {
     zoneAmis.innerHTML = "<h2 style='color:#fff;font-family:sans-serif;margin:16px'>👥 Amis</h2>" +
       pr.data.map(function(a){
-        var nom = a.username || a.nom || a.name || a.email || "Membre Sanko";
+        var nom = a.username || a.nom || a.name || a.email || "Membre SANNESS";
         return "<div style='background:#16213a;border-radius:14px;padding:14px;margin:12px;color:#fff;font-family:sans-serif'>👤 " + nom + "</div>";
       }).join("");
   }
   var zoneNotifs = document.getElementById("ecranNotifs") || document.getElementById("notifs");
   if (zoneNotifs) {
-    zoneNotifs.innerHTML = "<h2 style='color:#fff;font-family:sans-serif;margin:16px'>🔔 Notifications</h2><div style='background:#16213a;border-radius:14px;padding:14px;margin:12px;color:#fff;font-family:sans-serif'>Bienvenue sur Sanko 🎉</div>";
+    zoneNotifs.innerHTML = "<h2 style='color:#fff;font-family:sans-serif;margin:16px'>🔔 Notifications</h2><div style='background:#16213a;border-radius:14px;padding:14px;margin:12px;color:#fff;font-family:sans-serif'>Bienvenue sur SANNESS 🎉</div>";
   }
   const u = await supabase.auth.getUser();
   var zoneProfil = document.getElementById("ecranProfil") || document.getElementById("profil");

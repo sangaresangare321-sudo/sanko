@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SANKO</title>
+<title>SANNESS</title>
 <link rel="stylesheet" href="style.css?v=12">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f172a">
@@ -25,11 +25,11 @@
                                                                                                                                                </div>
 </div> <button id="btnConnexion" type="button">Se connecter</button>
 <button id="btnInscription" type="button">Créer un compte</button><button id="btnOubli" type="button">Mot de passe oublié ?</button>
-  <header id="entete"><h1><span>S</span>ANKO</h1><input id="recherche" type="search" placeholder="Rechercher sur Sanko"><button id="btnNotif" type="button">🔔</button><button id="btnMenu" type="button">👤</button></header>
+  <header id="entete"><h1><span>S</span>ANNESS</h1><input id="recherche" type="search" placeholder="Rechercher sur SANNESS"><button id="btnNotif" type="button">🔔</button><button id="btnMenu" type="button">👤</button></header>
 
 <div id="fil"></div></main><nav id="barreBas"><button id="navAccueil" type="button">🏠<span>Accueil</span></button><button id="navAmis" type="button">👥<span>Amis</span></button><button id="navPublier" type="button">➕</button><button id="navNotifs" type="button">🔔<span>Notifs</span></button><button id="navProfil" type="button">👤<span>Profil</span></button></nav>
 <nav id="menuSanko" style="display:none;position:fixed;top:0;left:0;right:0;z-index:999;max-height:100vh;overflow:auto;background:#111;color:#fff;padding:16px;text-align:left">
-<h2>MENU SANKO</h2>
+<h2>MENU SANNESS</h2>
   <button id="menuFermer" type="button">✕ Fermer</button>
 <button id="menuProfil" type="button">Mon profil</button>
 <button id="menuPages" type="button">Mes pages</button>
@@ -140,7 +140,7 @@ btnInscription.onclick = async () => {
   if (!/^[a-z0-9._]{3,30}$/.test(pseudo)) { msg.textContent = "Pseudo : 3 à 30 caractères, lettres, chiffres, point ou _."; return; }
   if (!naissance) { msg.textContent = "Choisis ta date de naissance."; return; }
   const age = (Date.now() - new Date(naissance + "T00:00:00").getTime()) / (365.25 * 24 * 3600 * 1000);
-  if (!Number.isFinite(age) || age < 13 || age > 120) { msg.textContent = "SANKO est réservé aux personnes de 13 à 120 ans."; return; }
+  if (!Number.isFinite(age) || age < 13 || age > 120) { msg.textContent = "SANNESS est réservé aux personnes de 13 à 120 ans."; return; }
   if (!email || password.length < 8) { msg.textContent = "Écris ton email et un mot de passe de 8 caractères minimum."; return; }
   if (password !== confirmation) { msg.textContent = "Les deux mots de passe ne sont pas identiques."; return; }
   if (!conditions) { msg.textContent = "Coche l'acceptation des conditions pour continuer."; return; }
@@ -158,7 +158,7 @@ btnInscription.onclick = async () => {
       .update({ prenom, nom, username: pseudo, telephone, date_naissance: naissance })
       .eq("id", data.user.id);
     if (profileError) { msg.textContent = "Compte créé, mais profil à compléter : " + profileError.message; return; }
-    msg.textContent = "Compte créé, bienvenue sur SANKO.";
+    msg.textContent = "Compte créé, bienvenue sur SANNESS.";
     setTimeout(() => location.reload(), 800);
   } else {
     msg.textContent = "Compte créé. Ouvre ta boîte mail et touche le lien de confirmation, puis reviens te connecter.";
