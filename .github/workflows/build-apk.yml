@@ -91,7 +91,7 @@ jobs:
             rm -f cmdline-tools.zip
           fi
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-36" "build-tools;36.1.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           ln -sfn "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin"
           test -x "$ANDROID_HOME/bin/sdkmanager"
           mkdir -p "$HOME/.bubblewrap"
@@ -219,32 +219,21 @@ jobs:
           SIGNING_ALIAS="$(cat ../.signing_alias)"
           bubblewrap build --signingKeyPath="../sanko.keystore" --signingKeyAlias="$SIGNING_ALIAS"
           test -s app-release-signed.apk
-          # Ajouter la signature APK v1 en conservant v2/v3 et le même certificat.
-          # Certains installateurs Android de constructeurs gèrent mal les APK v2/v3 seuls.
-          "$ANDROID_HOME/build-tools/36.1.0/apksigner" sign \
-            --ks "../sanko.keystore" \
-            --ks-key-alias "$SIGNING_ALIAS" \
-            --ks-pass env:KEY_STORE_PASSWORD \
-            --key-pass env:BUBBLEWRAP_KEY_PASSWORD \
-            --v1-signing-enabled true \
-            --v2-signing-enabled true \
-            --v3-signing-enabled true \
-            app-release-signed.apk
           test -s app-release-bundle.aab
           test -s assetlinks.json
 
       - name: Vérifier la signature et le package Android
         run: |
           set -euo pipefail
-          "$ANDROID_HOME/build-tools/36.1.0/aapt" dump badging twa/app-release-signed.apk | tee apk-manifest-check.txt
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging twa/app-release-signed.apk | tee apk-manifest-check.txt
           grep -F "package: name='io.github.sangaresangare321_sudo.sanko'" apk-manifest-check.txt
-          grep -F "targetSdkVersion:'36'" apk-manifest-check.txt
-          "$ANDROID_HOME/build-tools/36.1.0/aapt" dump permissions twa/app-release-signed.apk | tee apk-permissions-check.txt
+          grep -F "targetSdkVersion:'34'" apk-manifest-check.txt
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions twa/app-release-signed.apk | tee apk-permissions-check.txt
           if grep -E "android.permission.(ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|ACCESS_BACKGROUND_LOCATION|ACCESS_MEDIA_LOCATION|CAMERA|RECORD_AUDIO)" apk-permissions-check.txt; then
             echo "::error::L'AAB/ APK TWA demande une permission GPS, caméra ou microphone non prévue par le client Next.js. Vérifier le manifeste et la politique avant publication."
             exit 1
           fi
-          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose twa/app-release-signed.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose twa/app-release-signed.apk
 
       - name: Identifier le fichier Digital Asset Links généré avec la clé d’envoi
         run: |
