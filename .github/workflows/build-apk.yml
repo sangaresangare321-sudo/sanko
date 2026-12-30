@@ -20,7 +20,7 @@ jobs:
     # Une publication Android officielle ne peut partir que du code déjà fusionné dans main.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
       ANDROID_HOME: "/usr/local/lib/android/sdk"
       ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
@@ -346,8 +346,18 @@ jobs:
         uses: ReactiveCircus/android-emulator-runner@v2
         with:
           api-level: 34
+          system-image-api-level: 34
           target: google_apis
           arch: x86_64
+          profile: pixel_2
+          cores: 2
+          ram-size: 2048M
+          heap-size: 512M
+          disk-size: 6G
+          force-avd-creation: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-linux-hw-accel: auto
           disable-animations: true
           script: |
             set -euo pipefail
