@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "SANNESS — Le monde se connecte",
+    name: "SANNESS",
     short_name: "SANNESS",
     description: "SANNESS, le réseau social qui rapproche le monde.",
     start_url: "/",
