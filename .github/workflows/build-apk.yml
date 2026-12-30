@@ -362,10 +362,9 @@ jobs:
           disable-animations: true
           script: |
             set -euo pipefail
-            OLD_APK="/tmp/sanness-existing-1.0.0.apk"
-            curl -fL --retry 3 "https://github.com/sangaresangare321-sudo/sanko/releases/download/v1.0.0/app-release.apk" -o "$OLD_APK"
-            "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$OLD_APK" | grep -F "package: name='io.github.sangaresangare321_sudo.sanko'"
-            adb install "$OLD_APK"
+            curl -fL --retry 3 "https://github.com/sangaresangare321-sudo/sanko/releases/download/v1.0.0/app-release.apk" -o /tmp/sanness-existing-1.0.0.apk
+            "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging /tmp/sanness-existing-1.0.0.apk | grep -F "package: name='io.github.sangaresangare321_sudo.sanko'"
+            adb install /tmp/sanness-existing-1.0.0.apk
             adb install -r twa/app-release-signed.apk
             adb shell dumpsys package io.github.sangaresangare321_sudo.sanko | grep -F "versionName=$RELEASE_VERSION"
             echo "Mise à jour de l'application existante réussie sur un émulateur Android 14."
