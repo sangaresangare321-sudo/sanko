@@ -10,15 +10,15 @@ curl -fL --retry 3 "$BASELINE_APK_URL" -o "$BASELINE_APK"
 "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$BASELINE_APK" | grep -F "package: name='$PACKAGE_NAME'"
 
 # Android can report sys.boot_completed before PackageManager is ready.
-adb wait-for-device
-adb reconnect
+adb -s emulator-5554 wait-for-device
+adb -s emulator-5554 reconnect
 PACKAGE_MANAGER_READY=false
 for attempt in $(seq 1 60); do
-  if adb shell cmd package list packages >/dev/null 2>&1; then
+  if adb -s emulator-5554 shell cmd package list packages >/dev/null 2>&1; then
     PACKAGE_MANAGER_READY=true
     break
   fi
-  adb reconnect
+  adb -s emulator-5554 reconnect
   sleep 5
 done
 
@@ -33,13 +33,13 @@ install_with_retry() {
   local description="$2"
 
   for attempt in 1 2 3; do
-    if adb install "$apk"; then
+    if adb -s emulator-5554 install "$apk"; then
       return 0
     fi
     echo "Installation $description échouée (tentative $attempt/3); reconnexion ADB et vérification du service."
-    adb reconnect
+    adb -s emulator-5554 reconnect
     sleep 10
-    adb shell cmd package list packages >/dev/null 2>&1 || true
+    adb -s emulator-5554 shell cmd package list packages >/dev/null 2>&1 || true
   done
 
   echo "::error::Échec de $description après trois tentatives."
@@ -50,7 +50,7 @@ install_with_retry() {
 install_with_retry "$BASELINE_APK" "de la version historique"
 
 for attempt in 1 2 3; do
-  if adb install -r "$CANDIDATE_APK"; then
+  if adb -s emulator-5554 install -r "$CANDIDATE_APK"; then
     break
   fi
   if [[ "$attempt" -eq 3 ]]; then
@@ -58,9 +58,9 @@ for attempt in 1 2 3; do
     adb logcat -d -t 3000 || true
     exit 1
   fi
-  adb reconnect
+  adb -s emulator-5554 reconnect
   sleep 10
 done
 
-adb shell dumpsys package "$PACKAGE_NAME" | grep -F "versionName=$RELEASE_VERSION"
+adb -s emulator-5554 shell dumpsys package "$PACKAGE_NAME" | grep -F "versionName=$RELEASE_VERSION"
 echo "Mise à jour de l'application existante réussie sur un émulateur Android 14."
