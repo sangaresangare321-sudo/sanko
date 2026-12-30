@@ -4,9 +4,9 @@ Projet Supabase : `nwukbnpbltriuzcjkkly` · région `eu-west-1` · PostgreSQL 17
 
 ## État vérifié en lecture seule
 
-- Versions de migrations enregistrées sur Supabase : **93**.
-- Fichiers SQL présents dans `supabase/migrations` sur `main` : **36**.
-- Fichiers dont la version et le nom correspondent exactement à l'historique distant : **36**.
+- Versions de migrations enregistrées sur Supabase : **95**.
+- Fichiers SQL présents dans `supabase/migrations` sur `main` : **38**.
+- Fichiers dont la version et le nom correspondent exactement à l'historique distant : **38**.
 - Migrations distantes sans fichier local de même version : **57**.
 - Fichiers locaux dont la version n'existe pas dans l'historique distant : **0**.
 
@@ -19,6 +19,8 @@ Les migrations ajoutées et appliquées pendant les correctifs de sécurité des
 - `20261230115015_revoke_public_table_default_ddl_privileges.sql`
 - `20261230115444_revoke_public_table_maintain_privileges.sql`
 - `20261230120426_revoke_public_function_default_execute.sql`
+- `20261230141811_enable_rls_private_media_usage.sql`
+- `20261230144648_fix_anonymous_visible_profiles_rpc.sql`
 
 Les versions des migrations récentes figurent dans l'historique Supabase. Cela ne résout pas les 57 sources manquantes antérieures.
 
@@ -88,7 +90,7 @@ Les versions des migrations récentes figurent dans l'historique Supabase. Cela 
 
 ## Fichiers locaux hors historique distant
 
-Aucun. Les 36 fichiers locaux correspondent désormais tous à une version présente dans l'historique distant. Quatre fichiers dont les horodatages locaux étaient incorrects ont été renommés selon les versions réellement appliquées.
+Aucun. Les 38 fichiers locaux correspondent désormais tous à une version présente dans l'historique distant. Quatre fichiers dont les horodatages locaux étaient incorrects ont été renommés selon les versions réellement appliquées.
 
 ## Export de la structure de production
 
@@ -110,8 +112,10 @@ Le 30 décembre 2026, le workflow `Export Supabase production schema baseline` (
 - Les privilèges `TRUNCATE`, `REFERENCES`, `TRIGGER` et `MAINTAIN` ont été retirés pour `anon` et `authenticated` sur toutes les tables publiques existantes. La requête globale de contrôle ne retourne aucune table.
 - Les privilèges par défaut du rôle `postgres` ne donnent plus ces droits aux futures tables publiques ; le test transactionnel en production a confirmé que les droits CRUD restent disponibles.
 - Les quotas médias et la limitation atomique des demandes publiques de suppression sont actifs en production et leurs tests PostgreSQL isolés passent.
+- `private.media_usage` a RLS activé sans droit direct accordé à `anon` ou `authenticated`; le déclencheur de suivi de stockage reste actif.
+- `public.get_visible_profiles()` s’exécute en `SECURITY DEFINER` avec `search_path` vide et conserve `private.can_view_profile`; le rôle `anon` peut appeler le RPC sans obtenir SELECT direct sur `public.profiles`. Le test PostgreSQL isolé et la vérification de production ont réussi.
 - Les migrations de sécurité récentes ont des noms de fichiers alignés sur les versions distantes, notamment `20261230111926` (quotas médias), `20261230112812` (limitation des demandes de suppression), `20261230113416` (privilèges DDL), `20261230115015` (ACL par défaut du rôle postgres) et `20261230115444` (MAINTAIN).
 
 La migration `20261230115015` retire aussi les privilèges DDL/maintenance des privilèges par défaut du rôle `postgres` pour les futures tables publiques. La migration `20261230120426` retire EXECUTE par défaut à `PUBLIC`, `anon` et `authenticated` pour les nouvelles fonctions publiques créées par `postgres`, tout en conservant l'accès `service_role`; une fonction temporaire créée puis annulée dans une transaction de production a confirmé ces droits. Les privilèges par défaut de `supabase_admin` restent à corriger avec un accès administrateur approprié : le rôle `postgres` du projet n'est pas membre de `supabase_admin` et PostgreSQL refuse la modification de ses ACL par défaut. En revanche, les privilèges TRUNCATE/REFERENCES/TRIGGER/MAINTAIN des rôles API ont été retirés de toutes les tables publiques existantes, puis vérifiés par une requête globale qui ne retourne plus aucune table.
 
-Ces corrections ciblées ne rendent pas l'ensemble des 93 migrations reproductibles. Les autres changements SQL candidats des branches clôturées ne doivent pas être appliqués en bloc.
+Ces corrections ciblées ne rendent pas l'ensemble des 95 migrations reproductibles. Les autres changements SQL candidats des branches clôturées ne doivent pas être appliqués en bloc.
