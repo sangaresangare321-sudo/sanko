@@ -1,6 +1,10 @@
 name: Build SANNESS APK
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-apk.yml"
   workflow_dispatch:
     inputs:
       release_version:
@@ -24,7 +28,7 @@ jobs:
     env:
       ANDROID_HOME: "/usr/local/lib/android/sdk"
       ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
-      RELEASE_VERSION: ${{ inputs.release_version }}
+      RELEASE_VERSION: ${{ inputs.release_version || '1.0.10' }}
       ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - name: Refuser toute version invalide
