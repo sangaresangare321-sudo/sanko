@@ -11,20 +11,20 @@ curl -fL --retry 3 "$BASELINE_APK_URL" -o "$BASELINE_APK"
 
 # Android can report sys.boot_completed before PackageManager is ready.
 adb -s emulator-5554 wait-for-device
-adb -s emulator-5554 reconnect
+adb reconnect
 PACKAGE_MANAGER_READY=false
 for attempt in $(seq 1 60); do
   if adb -s emulator-5554 shell cmd package list packages >/dev/null 2>&1; then
     PACKAGE_MANAGER_READY=true
     break
   fi
-  adb -s emulator-5554 reconnect
+  adb reconnect
   sleep 5
 done
 
 if [[ "$PACKAGE_MANAGER_READY" != "true" ]]; then
   echo "::error::Le service PackageManager Android 14 ne devient pas disponible après 5 minutes."
-  adb logcat -d -t 2000 || true
+  adb -s emulator-5554 logcat -d -t 2000 || true
   exit 1
 fi
 
@@ -37,13 +37,13 @@ install_with_retry() {
       return 0
     fi
     echo "Installation $description échouée (tentative $attempt/3); reconnexion ADB et vérification du service."
-    adb -s emulator-5554 reconnect
+    adb reconnect
     sleep 10
     adb -s emulator-5554 shell cmd package list packages >/dev/null 2>&1 || true
   done
 
   echo "::error::Échec de $description après trois tentatives."
-  adb logcat -d -t 3000 || true
+  adb -s emulator-5554 logcat -d -t 3000 || true
   return 1
 }
 
@@ -55,10 +55,10 @@ for attempt in 1 2 3; do
   fi
   if [[ "$attempt" -eq 3 ]]; then
     echo "::error::La mise à jour par-dessus la version historique échoue après trois tentatives."
-    adb logcat -d -t 3000 || true
+    adb -s emulator-5554 logcat -d -t 3000 || true
     exit 1
   fi
-  adb -s emulator-5554 reconnect
+  adb reconnect
   sleep 10
 done
 
