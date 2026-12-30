@@ -100,6 +100,6 @@ jobs:
         run: npm run deploy
       - name: Vérifier les parcours publics après déploiement
         env:
-          SANKO_BASE_URL: https://sanness.sangaresangare321-sudo.workers.dev
-          SANKO_REQUIRE_VERSION: "true"
+          SANNESS_BASE_URL: https://sanness.sangaresangare321-sudo.workers.dev
+          SANNESS_REQUIRE_VERSION: "true"
         run: npm run test:smoke
