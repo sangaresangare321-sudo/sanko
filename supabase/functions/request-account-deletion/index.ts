@@ -57,7 +57,7 @@ Deno.serve(async (req: Request) => {
   const username = typeof body.username === "string" ? body.username.trim().slice(0, 80) : "";
   const details = typeof body.details === "string" ? body.details.trim().slice(0, 1000) : "";
   if (body.confirm !== true || email.length < 5 || email.length > 254 ||
-      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return response({ error: "Vérifie l’adresse e-mail et confirme ta demande." }, 400, origin);
   }
 
