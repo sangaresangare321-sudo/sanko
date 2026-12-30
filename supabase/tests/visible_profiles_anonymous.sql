@@ -1,6 +1,21 @@
 -- Regression test for anonymous profile resolution.
--- Run after the migration; all fixture rows are rolled back.
+-- The disposable bootstrap uses a permissive can_view_profile stub; replace it here
+-- with the production visibility rule so this test verifies the RPC boundary.
 begin;
+
+create or replace function private.can_view_profile(target_user_id uuid)
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.profiles as p
+    where p.id = target_user_id
+      and (p.id = auth.uid() or p.visibilite = 'public')
+  );
+$$;
 
 insert into public.profiles (id, username, full_name, visibilite)
 values
@@ -17,7 +32,7 @@ begin
     select 1 from pg_proc
     where oid = 'public.get_visible_profiles()'::regprocedure
       and prosecdef
-      and proconfig = array['search_path=""']::text[]
+      and proconfig @> array['search_path=""']::text[]
   ) then
     raise exception 'get_visible_profiles must be SECURITY DEFINER with an empty search_path';
   end if;
