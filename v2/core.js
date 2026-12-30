@@ -21,8 +21,8 @@ localStorage.setItem("sanko_version", VERSION);
 
 // ---------- DOCUMENTS ----------
 const DOCS = {
-  confidentialite: "POLITIQUE DE CONFIDENTIALITÉ\n\nSanko collecte ton email de connexion, les informations de ton profil, tes publications, médias, commentaires, réactions, relations, messages et notifications. Ces données servent au fonctionnement du service. Tu peux exporter tes données ou demander la suppression définitive de ton compte depuis Confidentialité ; la suppression exige une double confirmation et efface les données associées dans la base active et le stockage.",
-  conditions: "CONDITIONS D'UTILISATION\n\nEn utilisant Sanko, tu t'engages à ne pas publier de contenu illégal, haineux ou trompeur, et à respecter les autres utilisateurs. Sanko peut retirer tout contenu qui enfreint ces règles. Le service est fourni tel quel, sans garantie de disponibilité permanente.",
+  confidentialite: "POLITIQUE DE CONFIDENTIALITÉ\n\nSANNESS collecte ton email de connexion, les informations de ton profil, tes publications, médias, commentaires, réactions, relations, messages et notifications. Ces données servent au fonctionnement du service. Tu peux exporter tes données ou demander la suppression définitive de ton compte depuis Confidentialité ; la suppression exige une double confirmation et efface les données associées dans la base active et le stockage.",
+  conditions: "CONDITIONS D'UTILISATION\n\nEn utilisant SANNESS, tu t'engages à ne pas publier de contenu illégal, haineux ou trompeur, et à respecter les autres utilisateurs. SANNESS peut retirer tout contenu qui enfreint ces règles. Le service est fourni tel quel, sans garantie de disponibilité permanente.",
   conservation: "CONSERVATION DES DONNÉES\n\nTon profil et tes publications sont conservés tant que ton compte existe. Lorsqu'une suppression de compte est confirmée et réussit, le compte d'authentification, les données associées et les médias liés sont supprimés de la base active et du stockage. Les journaux locaux sont limités aux 200 derniers événements sur ton appareil."
 };
 
@@ -46,8 +46,8 @@ function el(tag, texte) { const e = document.createElement(tag); if (texte) e.te
 if (!localStorage.getItem("sanko_consentement")) {
   const fond = el("div"); fond.id = "consentement"; fond.style.display = "flex";
   const boite = el("div"); boite.className = "boite";
-  boite.appendChild(el("b", "Bienvenue sur Sanko"));
-  boite.appendChild(el("p", "Sanko utilise tes données (profil, publications, interactions) uniquement pour faire fonctionner le fil. Rien n'est vendu. Tu peux exporter ou supprimer tes données à tout moment."));
+  boite.appendChild(el("b", "Bienvenue sur SANNESS"));
+  boite.appendChild(el("p", "SANNESS utilise tes données (profil, publications, interactions) uniquement pour faire fonctionner le fil. Rien n'est vendu. Tu peux exporter ou supprimer tes données à tout moment."));
   const btnLire = el("button", "Lire la politique de confidentialité");
   btnLire.style.background = "#1e293b";
   btnLire.onclick = () => alert(DOCS.confidentialite);
@@ -138,7 +138,7 @@ async function supprimer() {
 }
 async function ouvrirPanneau() {
   boite.innerHTML = "";
-  boite.appendChild(el("b", "🛡️ Sanko Core " + VERSION));
+  boite.appendChild(el("b", "🛡️ SANNESS Core " + VERSION));
   const zone = el("pre", "Choisis une rubrique ci-dessous.");
   const boutons = [
     ["Politique de confidentialité", () => zone.textContent = DOCS.confidentialite],
