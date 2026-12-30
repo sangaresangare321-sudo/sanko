@@ -219,6 +219,17 @@ jobs:
           SIGNING_ALIAS="$(cat ../.signing_alias)"
           bubblewrap build --signingKeyPath="../sanko.keystore" --signingKeyAlias="$SIGNING_ALIAS"
           test -s app-release-signed.apk
+          # Ajouter la signature APK v1 en conservant v2/v3 et le même certificat.
+          # Certains installateurs Android de constructeurs gèrent mal les APK v2/v3 seuls.
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" sign \
+            --ks "../sanko.keystore" \
+            --ks-key-alias "$SIGNING_ALIAS" \
+            --ks-pass env:KEY_STORE_PASSWORD \
+            --key-pass env:BUBBLEWRAP_KEY_PASSWORD \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            app-release-signed.apk
           test -s app-release-bundle.aab
           test -s assetlinks.json
 
