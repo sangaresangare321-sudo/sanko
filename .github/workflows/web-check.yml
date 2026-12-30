@@ -106,6 +106,52 @@ jobs:
           SANNESS_BASE_URL: https://sanness.sangaresangare321-sudo.workers.dev
           SANNESS_REQUIRE_VERSION: "true"
         run: npm run test:smoke
+      - name: Auditer l’ancien Worker Sanko avant redirection (lecture seule)
+        continue-on-error: true
+        working-directory: .
+        run: |
+          set -euo pipefail
+          workers_http="$(curl --silent --show-error --output /tmp/cloudflare-workers.json --write-out '%{http_code}' \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/workers?per_page=100&order_by=name&order=asc" \
+            --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN")"
+          echo "Cloudflare workers list HTTP status: $workers_http"
+          if [ "$workers_http" != "200" ]; then
+            jq -c '{success,errors}' /tmp/cloudflare-workers.json || true
+            echo "::warning::Audit de l'ancien Worker indisponible ; aucune modification n'a été faite."
+            exit 0
+          fi
+          jq -c '{
+            success,
+            workers: [
+              .result[]? | select(.name == "sanko" or .name == "sanness") |
+              {
+                name, id, created_on, deployed_on, updated_on, subdomain,
+                references: {
+                  domains: [.references.domains[]?.hostname],
+                  durable_objects: [.references.durable_objects[]?.namespace_name],
+                  queues: [.references.queues[]?.queue_name],
+                  workers: [.references.workers[]?.worker_name]
+                }
+              }
+            ]
+          }' /tmp/cloudflare-workers.json
+          settings_http="$(curl --silent --show-error --output /tmp/cloudflare-sanko-settings.json --write-out '%{http_code}' \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/sanko/settings" \
+            --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN")"
+          echo "Legacy Sanko Worker settings HTTP status: $settings_http"
+          if [ "$settings_http" = "200" ]; then
+            jq -c '{
+              success,
+              bindings: [.result.bindings[]? | {name,type}],
+              tail_consumers: [.result.tail_consumers[]? | {service,environment,namespace}],
+              usage_model: .result.usage_model,
+              compatibility_date: .result.compatibility_date,
+              tags: .result.tags
+            }' /tmp/cloudflare-sanko-settings.json
+          else
+            jq -c '{success,errors}' /tmp/cloudflare-sanko-settings.json || true
+            echo "::warning::Métadonnées du Worker Sanko indisponibles ; aucune modification n'a été faite."
+          fi
       - name: Signaler les pages publiques aux moteurs compatibles IndexNow
         continue-on-error: true
         env:
