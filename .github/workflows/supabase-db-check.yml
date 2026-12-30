@@ -68,6 +68,10 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261230105128_move_age_attestation_to_app_metadata_and_optimize_follow_rls.sql
       - name: Tester l’attestation serveur app_metadata
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/age_attestation_app_metadata.sql
+      - name: Appliquer le nettoyage des index dupliqués
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261230110345_remove_duplicate_likes_and_posts_indexes.sql
+      - name: Vérifier les index conservés
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/duplicate_index_cleanup.sql
       - name: Tester les quotas, notifications, pagination et propriété
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/social_core.sql
       - name: Tester la suppression des diagnostics et données privées

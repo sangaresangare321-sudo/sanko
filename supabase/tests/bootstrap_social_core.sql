@@ -98,10 +98,14 @@ create table public.posts (
   id uuid primary key default gen_random_uuid(), author_id uuid, user_id uuid,
   content text, texte text, created_at timestamptz not null default now()
 );
+create index idx_posts_created_at on public.posts (created_at desc);
+create index posts_created_at_desc_idx on public.posts (created_at desc);
 create table public.likes (
   id uuid primary key default gen_random_uuid(), user_id uuid not null,
-  post_id uuid not null, created_at timestamptz not null default now()
+  post_id uuid not null, created_at timestamptz not null default now(),
+  constraint likes_post_id_user_id_key unique (post_id, user_id)
 );
+create unique index likes_post_user_unique on public.likes (post_id, user_id);
 create table public.commentaires (
   id uuid primary key default gen_random_uuid(), user_id uuid not null,
   post_id uuid not null, texte text, created_at timestamptz not null default now()
