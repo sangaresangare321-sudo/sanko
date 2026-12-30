@@ -134,6 +134,7 @@ begin
     if old_parts is null or array_length(old_parts, 1) < 2
        or old_parts[1] !~* $uuid$^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$uuid$
        or old_parts[2] not in ('posts', 'stories', 'profiles') then
+      old_owner_id := orphan_owner;
     else
       old_owner_id := old_parts[1]::uuid;
     end if;
