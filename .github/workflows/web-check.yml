@@ -48,33 +48,6 @@ jobs:
         run: npm run build
       - name: Vérifier les parcours publics de production
         run: npm run test:smoke
-      - name: Signaler les pages publiques aux moteurs compatibles IndexNow
-        continue-on-error: true
-        env:
-          INDEXNOW_KEY: b2f1d4c8e6a0937f5c1d8b2e4a6f0c9d
-        run: |
-          set -euo pipefail
-          curl --fail --silent --show-error --max-time 30 \
-            -X POST "https://api.indexnow.org/indexnow" \
-            -H "Content-Type: application/json; charset=utf-8" \
-            --data-binary @- <<JSON
-          {
-            "host": "sanness.sangaresangare321-sudo.workers.dev",
-            "key": "${INDEXNOW_KEY}",
-            "keyLocation": "https://sanness.sangaresangare321-sudo.workers.dev/${INDEXNOW_KEY}.txt",
-            "urlList": [
-              "https://sanness.sangaresangare321-sudo.workers.dev/",
-              "https://sanness.sangaresangare321-sudo.workers.dev/a-propos",
-              "https://sanness.sangaresangare321-sudo.workers.dev/telecharger",
-              "https://sanness.sangaresangare321-sudo.workers.dev/decouvrir",
-              "https://sanness.sangaresangare321-sudo.workers.dev/videos",
-              "https://sanness.sangaresangare321-sudo.workers.dev/aide",
-              "https://sanness.sangaresangare321-sudo.workers.dev/standards",
-              "https://sanness.sangaresangare321-sudo.workers.dev/conditions",
-              "https://sanness.sangaresangare321-sudo.workers.dev/confidentialite"
-            ]
-          }
-          JSON
 
   deploy-production:
     name: Publier sur Cloudflare Workers
@@ -133,3 +106,30 @@ jobs:
           SANNESS_BASE_URL: https://sanness.sangaresangare321-sudo.workers.dev
           SANNESS_REQUIRE_VERSION: "true"
         run: npm run test:smoke
+      - name: Signaler les pages publiques aux moteurs compatibles IndexNow
+        continue-on-error: true
+        env:
+          INDEXNOW_KEY: b2f1d4c8e6a0937f5c1d8b2e4a6f0c9d
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 30 \
+            -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            --data-binary @- <<JSON
+          {
+            "host": "sanness.sangaresangare321-sudo.workers.dev",
+            "key": "${INDEXNOW_KEY}",
+            "keyLocation": "https://sanness.sangaresangare321-sudo.workers.dev/${INDEXNOW_KEY}.txt",
+            "urlList": [
+              "https://sanness.sangaresangare321-sudo.workers.dev/",
+              "https://sanness.sangaresangare321-sudo.workers.dev/a-propos",
+              "https://sanness.sangaresangare321-sudo.workers.dev/telecharger",
+              "https://sanness.sangaresangare321-sudo.workers.dev/decouvrir",
+              "https://sanness.sangaresangare321-sudo.workers.dev/videos",
+              "https://sanness.sangaresangare321-sudo.workers.dev/aide",
+              "https://sanness.sangaresangare321-sudo.workers.dev/standards",
+              "https://sanness.sangaresangare321-sudo.workers.dev/conditions",
+              "https://sanness.sangaresangare321-sudo.workers.dev/confidentialite"
+            ]
+          }
+          JSON
