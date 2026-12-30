@@ -13,7 +13,7 @@ export default async function ModerationPage() {
   const {data:isAdmin,error:adminError}=await supabase.rpc("is_sanko_admin");
   if(adminError||isAdmin!==true) redirect("/");
   const {data,error}=await supabase.rpc("admin_report_queue");
-  if(error) return <main style={{minHeight:"100vh",background:"#080d0b",color:"#f4f8f5",padding:32}}><h1>Modération SANKO</h1><p>Impossible de charger la file de signalements : {error.message}</p></main>;
+  if(error) return <main style={{minHeight:"100vh",background:"#080d0b",color:"#f4f8f5",padding:32}}><h1>Modération SANNESS</h1><p>Impossible de charger la file de signalements : {error.message}</p></main>;
   const reports=((data??[]) as AdminReportRow[]).map((row)=>({
     id:row.report_id,table:row.report_table,category:row.category,target:row.target_id??"—",
     target_user_id:row.target_user_id??null,reporter:row.reporter_id??"—",reason:row.reason??"",
