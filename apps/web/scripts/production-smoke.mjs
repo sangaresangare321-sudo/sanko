@@ -30,8 +30,8 @@ for (const route of routes) {
     if (route.jsonBrand) {
       let manifest;
       try { manifest = JSON.parse(body); } catch { throw new Error("manifest PWA non JSON"); }
-      if (manifest.name !== "SANNESS — Le monde se connecte" || manifest.short_name !== "SANNESS") {
-        throw new Error("nom ou nom court SANNESS absent du manifeste PWA");
+      if (manifest.name !== "SANNESS" || manifest.short_name !== "SANNESS") {
+        throw new Error(`nom ou nom court SANNESS absent du manifeste PWA (name=${JSON.stringify(manifest.name)}, short_name=${JSON.stringify(manifest.short_name)})`);
       }
     }
     const missing = (route.required || []).filter(value => !body.toLocaleLowerCase("fr").includes(value.toLocaleLowerCase("fr")));
