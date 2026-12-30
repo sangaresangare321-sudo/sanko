@@ -2,24 +2,32 @@
 begin;
 
 set local role service_role;
-
 select public.submit_account_deletion_request('Limit-Test@example.com','limit-user','first');
+
+-- The test harness owner advances the row to completed between submissions.
+reset role;
 update public.account_deletion_requests
 set status='completed'
 where lower(email)='limit-test@example.com';
 
+set local role service_role;
 select public.submit_account_deletion_request('Limit-Test@example.com','limit-user','second');
+reset role;
 update public.account_deletion_requests
 set status='completed'
 where lower(email)='limit-test@example.com';
 
+set local role service_role;
 select public.submit_account_deletion_request('Limit-Test@example.com','limit-user','third');
+reset role;
 update public.account_deletion_requests
 set status='completed'
 where lower(email)='limit-test@example.com';
 
+set local role service_role;
 select public.submit_account_deletion_request('Limit-Test@example.com','limit-user','fourth');
 
+reset role;
 do $$
 begin
   if (select count(*) from public.account_deletion_requests where lower(email)='limit-test@example.com') <> 3 then
@@ -28,9 +36,11 @@ begin
 end;
 $$;
 
+set local role service_role;
 select public.submit_account_deletion_request('Pending-Test@example.com','pending-user','first');
 select public.submit_account_deletion_request('Pending-Test@example.com','pending-user','duplicate');
 
+reset role;
 do $$
 begin
   if (select count(*) from public.account_deletion_requests where lower(email)='pending-test@example.com') <> 1 then
@@ -39,9 +49,7 @@ begin
 end;
 $$;
 
-reset role;
 set local role authenticated;
-
 do $$
 declare rejected boolean := false;
 begin
