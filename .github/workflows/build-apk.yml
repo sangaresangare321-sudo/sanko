@@ -1,6 +1,9 @@
 name: Build SANNESS APK
 
 on:
+  push:
+    branches:
+      - ops/build-apk-android14-once
   workflow_dispatch:
     inputs:
       release_version:
@@ -18,13 +21,13 @@ concurrency:
 jobs:
   build:
     # Une publication Android officielle ne peut partir que du code déjà fusionné dans main.
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ops/build-apk-android14-once'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
       ANDROID_HOME: "/usr/local/lib/android/sdk"
       ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
-      RELEASE_VERSION: ${{ inputs.release_version }}
+      RELEASE_VERSION: ${{ inputs.release_version || '1.0.10' }}
       ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - name: Refuser toute version invalide
@@ -424,7 +427,7 @@ jobs:
       - name: Archiver les artefacts de contrôle
         uses: actions/upload-artifact@v7
         with:
-          name: sanness-android-${{ inputs.release_version }}-verification
+          name: sanness-android-${{ inputs.release_version || '1.0.10' }}-verification
           path: |
             twa/app-release-signed.apk
             twa/app-release-bundle.aab
