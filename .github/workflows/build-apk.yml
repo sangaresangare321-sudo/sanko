@@ -381,7 +381,7 @@ jobs:
           disk-size: 6G
           force-avd-creation: true
           emulator-boot-timeout: 1800
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel off
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim 
           disable-linux-hw-accel: true
           disable-animations: true
           script: bash scripts/android14-upgrade-test.sh
