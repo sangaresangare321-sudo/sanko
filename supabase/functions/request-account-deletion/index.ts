@@ -40,14 +40,18 @@ Deno.serve(async (req: Request) => {
     return response({ error: "Format de requête invalide." }, 415, origin);
   }
 
-  let body: Record<string, unknown>;
+  let parsed: unknown;
   try {
     const raw = await req.text();
     if (raw.length > 8192) return response({ error: "Requête trop volumineuse." }, 413, origin);
-    body = JSON.parse(raw);
+    parsed = JSON.parse(raw);
   } catch {
     return response({ error: "Requête invalide." }, 400, origin);
   }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return response({ error: "Requête invalide." }, 400, origin);
+  }
+  const body = parsed as Record<string, unknown>;
 
   if (typeof body.website === "string" && body.website.trim()) {
     return response({ success: true }, 202, origin);
