@@ -9,7 +9,8 @@ create schema storage;
 
 create table auth.users (
   id uuid primary key,
-  raw_user_meta_data jsonb not null default '{}'::jsonb
+  raw_user_meta_data jsonb not null default '{}'::jsonb,
+  raw_app_meta_data jsonb not null default '{}'::jsonb
 );
 insert into auth.users(id,raw_user_meta_data) values
  ('00000000-0000-0000-0000-000000000001','{"age_confirmed":true}'::jsonb),
