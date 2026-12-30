@@ -21,9 +21,10 @@ type CommentItem = {
   created_at: string;
 };
 
-type TrackLike = { attach: () => HTMLMediaElement };
+type TrackLike = { attach: () => HTMLMediaElement; detach?: () => HTMLMediaElement[] };
 type ParticipantLike = {
-  enableCameraAndMicrophone: () => Promise<void>;
+  setCameraEnabled: (enabled: boolean) => Promise<unknown>;
+  setMicrophoneEnabled: (enabled: boolean) => Promise<unknown>;
   getTrackPublication?: (source: string) => { videoTrack?: TrackLike } | undefined;
 };
 type RoomLike = {
@@ -127,13 +128,14 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
       });
       room.on(events.TrackUnsubscribed || "trackUnsubscribed", (...args: unknown[]) => {
         const track = args[0] as TrackLike | undefined;
-        if (track && videoRef.current) track.attach().remove();
+        if (track) track.detach?.().forEach((element) => element.remove());
       });
       await room.connect(tokenData.url, tokenData.token);
       roomRef.current = room;
       if (videoRef.current) videoRef.current.replaceChildren();
       if (requestedRole === "host") {
-        await room.localParticipant.enableCameraAndMicrophone();
+        await room.localParticipant.setCameraEnabled(true);
+        await room.localParticipant.setMicrophoneEnabled(true);
         const localVideo = room.localParticipant.getTrackPublication?.("camera")?.videoTrack;
         if (localVideo && videoRef.current) {
           const element = localVideo.attach();
