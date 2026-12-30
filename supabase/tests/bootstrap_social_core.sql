@@ -73,7 +73,10 @@ grant usage on schema public, private to service_role;
 
 create or replace function auth.uid()
 returns uuid language sql stable
-as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+as $ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $;
+create or replace function auth.jwt()
+returns jsonb language sql stable
+as $ select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $;
 create or replace function private.is_active_user(target_user_id uuid)
 returns boolean language sql stable as $$ select target_user_id is not null $$;
 create or replace function private.has_required_aal()
@@ -199,7 +202,8 @@ create policy marketplace_public_read on public.marketplace_listings for select 
 create policy marketplace_authenticated_insert on public.marketplace_listings for insert to authenticated with check (seller_id = auth.uid());
 
 create table storage.objects (
-  id uuid primary key default gen_random_uuid(), bucket_id text not null, name text not null
+  id uuid primary key default gen_random_uuid(), bucket_id text not null, name text not null,
+  metadata jsonb not null default '{}'::jsonb
 );
 alter table storage.objects enable row level security;
 create or replace function private.can_read_media(object_name text)
