@@ -3,6 +3,7 @@ import "./globals.css";
 import CookieConsent from "@/components/CookieConsent";
 import BuildVersion from "@/components/BuildVersion";
 import ErrorReporter from "@/components/ErrorReporter";
+import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 
 const siteUrl = "https://sanness.sangaresangare321-sudo.workers.dev";
 const siteDescription = "SANNESS est un réseau social pour partager vos idées, publier des photos et vidéos, découvrir des contenus et rester en contact avec votre communauté.";
@@ -96,6 +97,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <CookieConsent />
         <ErrorReporter />
         <BuildVersion />
+        <ServiceWorkerRegistration />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       </body>
     </html>
