@@ -93,14 +93,18 @@ Deno.serve(async (req) => {
   if (!tokenMatch) return json({ error: "Connexion requise." }, 401, origin);
   const accessToken = tokenMatch[1].trim();
 
-  let body: { confirm?: string };
+  let parsed: unknown;
   try {
     const raw = await req.text();
     if (raw.length > 1024) return json({ error: "Requête trop volumineuse." }, 413, origin);
-    body = JSON.parse(raw);
+    parsed = JSON.parse(raw);
   } catch {
     return json({ error: "Requête invalide." }, 400, origin);
   }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return json({ error: "Requête invalide." }, 400, origin);
+  }
+  const body = parsed as { confirm?: string };
   if (body.confirm !== "DELETE_MY_ACCOUNT") {
     return json({ error: "Confirmation explicite requise." }, 400, origin);
   }
@@ -109,7 +113,7 @@ Deno.serve(async (req) => {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !anonKey || !serviceKey) {
-    return json({ error: "Configuration serveur incomplète." }, 500);
+    return json({ error: "Configuration serveur incomplète." }, 500, origin);
   }
 
   const userClient = createClient(url, anonKey, {
@@ -117,7 +121,7 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const { data: authData, error: authError } = await userClient.auth.getUser(accessToken);
-  if (authError || !authData.user) return json({ error: "Session invalide ou expirée." }, 401);
+  if (authError || !authData.user) return json({ error: "Session invalide ou expirée." }, 401, origin);
   const userId = authData.user.id;
 
   const admin = createClient(url, serviceKey, {
