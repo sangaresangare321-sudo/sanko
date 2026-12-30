@@ -51,7 +51,7 @@ export default function EditProfilePage() {
   }
 
   return <main style={s.page}><section style={s.panel}>
-    <Link href="/" style={s.back}>← Retour à Sanko</Link><p style={s.eyebrow}>VOTRE IDENTITÉ</p><h1 style={s.heading}>Modifier mon profil</h1>
+    <Link href="/" style={s.back}>← Retour à SANNESS</Link><p style={s.eyebrow}>VOTRE IDENTITÉ</p><h1 style={s.heading}>Modifier mon profil</h1>
     <form onSubmit={save} style={s.form}>
       <label style={s.label}>Photo de profil (JPG, PNG ou WebP · 10 Mo maximum)<input style={s.input} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setAvatarFile(e.target.files?.[0]??null)}/>{avatarFile&&<small style={{color:"#84958b"}}>{avatarFile.name}</small>}</label>
       <label style={s.label}>Nom complet<input style={s.input} value={fullName} onChange={e=>setFullName(e.target.value)} maxLength={80}/></label>
