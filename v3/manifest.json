@@ -1,10 +1,12 @@
 {
   "name": "SANNESS",
   "short_name": "SANNESS",
+  "description": "SANNESS, le réseau social qui rapproche le monde.",
   "start_url": "https://sanness.sangaresangare321-sudo.workers.dev/",
-  "short_name": "SANNESS",\n  "description": "SANNESS, le réseau social qui rapproche le monde.",\n  "display": "standalone",
-  "background_color": "#20c997",
-  "theme_color": "#1877F2",
+  "scope": "https://sanness.sangaresangare321-sudo.workers.dev/",
+  "display": "standalone",
+  "background_color": "#07130d",
+  "theme_color": "#20c997",
   "icons": [
     {
       "src": "icon.svg",
