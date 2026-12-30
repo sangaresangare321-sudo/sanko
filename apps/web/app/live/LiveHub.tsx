@@ -28,6 +28,7 @@ type ParticipantLike = {
   getTrackPublication?: (source: string) => { videoTrack?: TrackLike } | undefined;
 };
 type RoomLike = {
+  switchActiveDevice: (kind: "videoinput", deviceId: string) => Promise<boolean>;
   on: (event: string, handler: (...args: unknown[]) => void) => RoomLike;
   connect: (url: string, token: string) => Promise<void>;
   disconnect: () => Promise<void>;
@@ -59,6 +60,9 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [cameraDevices, setCameraDevices] = useState<MediaDeviceInfo[]>([]);
+  const [activeCameraId, setActiveCameraId] = useState("");
+  const [brightness, setBrightness] = useState(100);
   const roomRef = useRef<RoomLike | null>(null);
   const videoRef = useRef<HTMLDivElement | null>(null);
   const lastCommentAt = useRef(0);
@@ -136,6 +140,9 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
       if (requestedRole === "host") {
         await room.localParticipant.setCameraEnabled(true);
         await room.localParticipant.setMicrophoneEnabled(true);
+        const availableCameras = await navigator.mediaDevices.enumerateDevices();
+        const videoInputs = availableCameras.filter((device) => device.kind === "videoinput");
+        setCameraDevices(videoInputs);
         const localVideo = room.localParticipant.getTrackPublication?.("camera")?.videoTrack;
         if (localVideo && videoRef.current) {
           const element = localVideo.attach();
@@ -152,6 +159,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
       }
       setActiveLive(live);
       setRole(requestedRole);
+      setBrightness(100);
       const { data: existingComments } = await supabase.from("live_comments")
         .select("id,user_id,text,created_at")
         .eq("live_id", live.id)
@@ -209,6 +217,33 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
     await refreshLives();
     setTitle("");
     await connectToLive(item, "host");
+  };
+
+  const switchCamera = async () => {
+    const room = roomRef.current;
+    if (!room || role !== "host") return;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const cameras = devices.filter((device) => device.kind === "videoinput");
+      setCameraDevices(cameras);
+      if (cameras.length < 2) {
+        setError("Aucune deuxième caméra détectée sur cet appareil.");
+        return;
+      }
+      const currentIndex = cameras.findIndex((device) => device.deviceId === activeCameraId);
+      const nextCamera = cameras[(currentIndex + 1) % cameras.length];
+      const switched = await room.switchActiveDevice("videoinput", nextCamera.deviceId);
+      if (!switched) throw new Error("Le navigateur n’a pas pu changer de caméra.");
+      setActiveCameraId(nextCamera.deviceId);
+      const label = nextCamera.label.toLowerCase();
+      const facing = /back|rear|environment|arrière|dos/.test(label)
+        ? "arrière"
+        : /front|user|avant|facetime/.test(label) ? "avant" : "autre";
+      setNotice(facing === "autre" ? "Caméra changée." : "Caméra " + facing + " activée.");
+      setError("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Impossible de changer de caméra.");
+    }
   };
 
   const endLive = async () => {
@@ -284,7 +319,21 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
               <div><span style={styles.livePill}><i /> EN DIRECT</span><h2 style={{fontSize:22,margin:"9px 0 3px"}}>{activeLive.title}</h2><small style={{color:"#9db0a3"}}>{role === "host" ? "Ta diffusion" : "Diffusion en cours"}</small></div>
               <button style={styles.secondaryButton} onClick={leaveRoom} disabled={busy}>Quitter</button>
             </div>
-            <div ref={videoRef} style={styles.videoStage}><div style={styles.videoPlaceholder}>Connexion vidéo…</div></div>
+            <div ref={videoRef} style={{...styles.videoStage, filter: "brightness(" + brightness + "%)"}}><div style={styles.videoPlaceholder}>Connexion vidéo…</div></div>
+            {role === "host" && (
+              <div style={styles.cameraControls}>
+                <button type="button" style={styles.secondaryButton} onClick={() => void switchCamera()} disabled={busy || cameraDevices.length < 2}>
+                  Basculer caméra avant / arrière
+                </button>
+                <label style={styles.brightnessControl}>
+                  <span>Luminosité de l’image</span>
+                  <input type="range" min="50" max="150" step="5" value={brightness}
+                    onChange={(event) => setBrightness(Number(event.target.value))}
+                    aria-label="Luminosité de l’image du direct" />
+                  <output>{brightness}%</output>
+                </label>
+              </div>
+            )}
             <div style={styles.chat}>
               <h3 style={{fontSize:17}}>Commentaires en direct</h3>
               <div style={styles.commentList} aria-live="polite">
@@ -365,6 +414,8 @@ const styles: Record<string, React.CSSProperties> = {
   secondaryButton: { padding: "9px 14px", borderRadius: 10, border: "1px solid #3b5847", background: "#14251b", color: "#d9e7dd", cursor: "pointer" },
   videoStage: { minHeight: 260, aspectRatio: "16 / 9", display: "grid", placeItems: "center", background: "#020403", borderRadius: 14, overflow: "hidden" },
   videoPlaceholder: { color: "#799083", padding: 20 },
+  cameraControls: { display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 14, padding: "14px 2px 2px" },
+  brightnessControl: { display: "flex", alignItems: "center", gap: 10, flex: "1 1 260px", color: "#c6d4ca", fontSize: 12 },
   chat: { marginTop: 18, borderTop: "1px solid #294235", paddingTop: 15 },
   commentList: { maxHeight: 250, overflowY: "auto", display: "grid", gap: 8, padding: "8px 0" },
   muted: { color: "#8fa497", fontSize: 13 },
