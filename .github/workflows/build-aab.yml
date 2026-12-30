@@ -55,7 +55,7 @@ jobs:
             rm -f cmdline-tools.zip
           fi
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-36" "build-tools;36.1.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           ln -sfn "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin"
           test -x "$ANDROID_HOME/bin/sdkmanager"
           mkdir -p "$HOME/.bubblewrap"
@@ -105,6 +105,11 @@ jobs:
               print("::error::Le keystore doit contenir exactement une entrée de clé privée avec empreinte SHA-256; aucune valeur sensible n'a été affichée.")
               sys.exit(1)
           signing_alias, fingerprint = private_entries[0]
+          expected_fingerprint = "DB1DB8630F1CA48336F0927F9CAF11E97478CA8AD8871D9A827EA7FBBD7C47D7"
+          actual_fingerprint = re.sub(r"[^0-9A-F]", "", fingerprint.upper())
+          if actual_fingerprint != expected_fingerprint:
+              print("::error::Le certificat ne correspond pas à la signature historique SANNESS. Validation bloquée.")
+              sys.exit(1)
           if not signing_alias or "\n" in signing_alias or "\r" in signing_alias:
               print("::error::Alias de signature invalide.")
               sys.exit(1)
@@ -165,6 +170,32 @@ jobs:
           test -n "$SIGNING_ALIAS"
           cd twa
           bubblewrap update --skipVersionUpgrade
+          # Aligner la cible AAB sur Android 14 (API 34), comme l'APK officiel.
+          python3 - <<'PYEOF'
+          from pathlib import Path
+          import re
+          gradle = Path("app/build.gradle")
+          if not gradle.is_file():
+              raise SystemExit("Fichier app/build.gradle introuvable après Bubblewrap.")
+          content = gradle.read_text(encoding="utf-8")
+          patterns = [
+              r"(?m)^(\s*targetSdkVersion\s+)\d+(\s*(?://.*)?)$",
+              r"(?m)^(\s*targetSdk\s*=\s*)\d+(\s*(?://.*)?)$",
+          ]
+          matches = [(pattern, re.findall(pattern, content)) for pattern in patterns]
+          if sum(len(found) for _, found in matches) != 1:
+              raise SystemExit("Déclaration targetSdk absente ou ambiguë.")
+          for pattern, found in matches:
+              if found:
+                  content, changed = re.subn(pattern, r"\g<1>34\g<2>", content, count=1)
+                  if changed != 1:
+                      raise SystemExit("Échec de fixation targetSdk à 34.")
+                  break
+          gradle.write_text(content, encoding="utf-8")
+          if not re.search(r"(?m)^\s*targetSdk(?:Version)?\s*(?:=\s*)?34\s*$", content):
+              raise SystemExit("targetSdk 34 non confirmé.")
+          print("targetSdkVersion fixé à 34 pour cohérence Android 14.")
+          PYEOF
           bubblewrap fingerprint generateAssetLinks
           bubblewrap build --signingKeyPath="../sanko.keystore" --signingKeyAlias="$SIGNING_ALIAS"
           test -s app-release-bundle.aab
@@ -174,15 +205,23 @@ jobs:
       - name: Vérifier le package et la signature
         run: |
           set -euo pipefail
-          "$ANDROID_HOME/build-tools/36.1.0/aapt" dump badging twa/app-release-signed.apk | tee apk-manifest-check.txt
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging twa/app-release-signed.apk | tee apk-manifest-check.txt
           grep -F "package: name='io.github.sangaresangare321_sudo.sanko'" apk-manifest-check.txt
-          grep -F "targetSdkVersion:'36'" apk-manifest-check.txt
-          "$ANDROID_HOME/build-tools/36.1.0/aapt" dump permissions twa/app-release-signed.apk | tee apk-permissions-check.txt
+          grep -F "application-label:'SANNESS'" apk-manifest-check.txt
+          grep -F "targetSdkVersion:'34'" apk-manifest-check.txt
+          grep -F "sdkVersion:'24'" apk-manifest-check.txt
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions twa/app-release-signed.apk | tee apk-permissions-check.txt
           if grep -E "android.permission.(ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|ACCESS_BACKGROUND_LOCATION|ACCESS_MEDIA_LOCATION|CAMERA|RECORD_AUDIO)" apk-permissions-check.txt; then
             echo "::error::L'AAB/ APK TWA demande une permission GPS, caméra ou microphone non prévue par le client Next.js. Vérifier le manifeste et la politique avant publication."
             exit 1
           fi
-          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose twa/app-release-signed.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs twa/app-release-signed.apk | tee apk-signature-check.txt
+          APK_CERTIFICATE="$(grep -Eo '[0-9a-fA-F]{64}' apk-signature-check.txt | head -n 1 | tr '[:lower:]' '[:upper:]')"
+          EXPECTED_CERTIFICATE="DB1DB8630F1CA48336F0927F9CAF11E97478CA8AD8871D9A827EA7FBBD7C47D7"
+          if [ "$APK_CERTIFICATE" != "$EXPECTED_CERTIFICATE" ]; then
+            echo "::error::Le certificat de l'APK de validation diffère du certificat historique SANNESS."
+            exit 1
+          fi
           jarsigner -verify twa/app-release-bundle.aab
 
       - name: Identifier le fichier Digital Asset Links généré avec la clé d’envoi
@@ -199,4 +238,5 @@ jobs:
             twa/assetlinks-upload-key.json
             apk-manifest-check.txt
             apk-permissions-check.txt
+            apk-signature-check.txt
           retention-days: 30
