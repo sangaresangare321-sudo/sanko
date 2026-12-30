@@ -194,7 +194,7 @@ jobs:
           gradle.write_text(content, encoding="utf-8")
           if not re.search(r"(?m)^\s*targetSdk(?:Version)?\s*(?:=\s*)?36\s*$", content):
               raise SystemExit("targetSdk 36 non confirmé.")
-          print("targetSdkVersion fixé à 36 pour cohérence Android 14.")
+          print("targetSdkVersion fixé à 36 pour conformité Google Play.")
           PYEOF
           # Garantir le nom visible sous l'icône Android, pas seulement le nom du manifeste web.
           python3 - <<'PYEOF'
