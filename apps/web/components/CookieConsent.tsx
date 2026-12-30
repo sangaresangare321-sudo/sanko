@@ -12,11 +12,11 @@ export default function CookieConsent(){
  // Do not render a blocking overlay until the stored consent has been checked.
  if(!ready||(saved&&!open))return null;
  return <div role="region" aria-label="Choix des cookies" style={s.backdrop}><section role="dialog" aria-modal="true" aria-labelledby="cookie-title" style={s.panel}>
- <div style={s.top}><b style={{color:"#42d995",fontSize:10,letterSpacing:2}}>SANKO · VOTRE CONFIDENTIALITÉ</b><button onClick={()=>save(base)} aria-label="Refuser et fermer" style={s.close}>×</button></div>
+ <div style={s.top}><b style={{color:"#42d995",fontSize:10,letterSpacing:2}}>SANNESS · VOTRE CONFIDENTIALITÉ</b><button onClick={()=>save(base)} aria-label="Refuser et fermer" style={s.close}>×</button></div>
  <h2 id="cookie-title" style={s.title}>Vos choix en matière de cookies</h2><p style={s.copy}>Les éléments nécessaires à la connexion et à la sécurité restent actifs. Les catégories facultatives sont désactivées tant que vous ne les avez pas acceptées.</p>
  <div style={s.list}><div style={s.item}><span><b>Essentiels</b><small>Connexion, session et sécurité.</small></span><b style={{color:"#42d995",fontSize:11}}>Toujours actifs</b></div>
  {([["preferences","Préférences","Langue et affichage."],["analytics","Mesure d’audience","Statistiques d’utilisation."],["advertising","Publicité","Mesure et personnalisation publicitaire, si ces outils sont ajoutés."]] as const).map(([key,label,desc])=><label key={key} style={s.item}><span><b>{label}</b><small>{desc}</small></span><input type="checkbox" checked={draft[key]} onChange={e=>setDraft(v=>({...v,[key]:e.target.checked}))} style={{width:19,height:19,accentColor:"#20d58a"}}/></label>)}</div>
- <p style={s.note}>Aucun Pixel publicitaire SANKO ni outil de publicité comportementale n’est activé par cette application à ce jour. Choisir une catégorie ne charge aucun outil qui n’est pas intégré.</p>
+ <p style={s.note}>Aucun Pixel publicitaire SANNESS ni outil de publicité comportementale n’est activé par cette application à ce jour. Choisir une catégorie ne charge aucun outil qui n’est pas intégré.</p>
  <div style={s.actions}><button style={s.secondary} onClick={()=>save(base)}>Tout refuser</button><button style={s.secondary} onClick={()=>save(draft)}>Enregistrer</button><button style={s.primary} onClick={()=>save({...base,preferences:true,analytics:true,advertising:true})}>Tout accepter</button></div>
  <Link href="/cookies" style={s.link}>Lire la politique relative aux cookies</Link></section></div>
 }
