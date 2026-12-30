@@ -329,6 +329,26 @@ jobs:
           test -s app-release-bundle.aab || true
           test -s assetlinks.json
 
+      - name: Re-signer explicitement l'APK en v1 et v2
+        env:
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          SIGNING_ALIAS="$(cat .signing_alias)"
+          APK_SIGNER="$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          "$APK_SIGNER" sign \\
+            --ks sanko.keystore \\
+            --ks-key-alias "$SIGNING_ALIAS" \\
+            --ks-pass env:KEY_STORE_PASSWORD \\
+            --key-pass env:KEY_PASSWORD \\
+            --v1-signing-enabled true \\
+            --v2-signing-enabled true \\
+            --out twa/app-release-signed-v1v2.apk \\
+            twa/app-release-signed.apk
+          mv twa/app-release-signed-v1v2.apk twa/app-release-signed.apk
+          echo "APK re-signé explicitement avec les schémas v1 et v2 et le keystore historique."
+
       - name: Vérifier la signature et le package Android
         run: |
           set -euo pipefail
