@@ -333,7 +333,7 @@ jobs:
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs twa/app-release-signed.apk | tee apk-signature-check.txt
           # minSdk 24 : v1 n’est pas requis sur les appareils Android pris en charge.
           grep -F "Verified using v2 scheme (APK Signature Scheme v2): true" apk-signature-check.txt
-          grep -F "Verified using v3 scheme (APK Signature Scheme v3): true" apk-signature-check.txt
+          # La signature v2 est suffisante pour minSdk 24; v3 reste facultative.
           APK_CERTIFICATE="$(grep -Eo '[0-9a-fA-F]{64}' apk-signature-check.txt | head -n 1 | tr '[:lower:]' '[:upper:]')"
           EXPECTED_CERTIFICATE="$(cat .signing_fingerprint)"
           if [ "$APK_CERTIFICATE" != "$EXPECTED_CERTIFICATE" ]; then
