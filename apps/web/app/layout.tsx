@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   },
   description: siteDescription,
   applicationName: "SANNESS",
+  verification: {
+    google: "uZZshbUrghP50a48MnoqhwKxzRGVDV0HbESXnCeV6EA",
+  },
   manifest: "/manifest.webmanifest",
   keywords: [
     "SANNESS",
@@ -57,7 +60,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "SANNESS — Le monde se connecte",
+    title: "SANNESS — Le réseau social qui rapproche les personnes",
     description: siteDescription,
     images: ["/icon-512.png"],
   },
