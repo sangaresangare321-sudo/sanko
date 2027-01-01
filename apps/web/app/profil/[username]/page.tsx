@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -15,6 +16,45 @@ type Profile = {
   bio:string|null; nom:string|null; prenom:string|null; photo:string|null;
   ville:string|null; created_at:string;
 };
+
+export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
+  const { username } = await params;
+  const supabase = await createClient();
+  const { data: profiles, error } = await supabase.rpc("get_visible_profiles");
+  const profile = !error
+    ? (profiles as Profile[] | null)?.find(item => item.username === username || item.id === username)
+    : null;
+
+  if (!profile) {
+    return {
+      title: "Profil introuvable — SANNESS",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const name = profile.full_name?.trim()
+    || [profile.prenom, profile.nom].filter(Boolean).join(" ")
+    || profile.username
+    || "Membre SANNESS";
+  const handle = profile.username || username;
+  const title = `${name} (@${handle})`;
+  const description = (profile.bio?.trim()
+    || `Découvrez le profil public de ${name} sur SANNESS.`).replace(/\s+/g, " ").slice(0, 160);
+  const canonical = `/profil/${encodeURIComponent(handle)}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "website",
+      title,
+      description,
+      url: canonical,
+      siteName: "SANNESS",
+    },
+  };
+}
 
 export default async function ProfilePage({params}:{params:Promise<{username:string}>}) {
   const {username}=await params;

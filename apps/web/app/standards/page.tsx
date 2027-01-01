@@ -1,5 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-export const metadata={title:"Standards de la communauté — SANNESS",description:"Règles de sécurité, de respect et de modération de SANNESS."};
+
+export const metadata: Metadata = {
+  title: "Standards de la communauté — SANNESS",
+  description: "Règles de sécurité, de respect et de modération de SANNESS.",
+  alternates: { canonical: "/standards" },
+  openGraph: {
+    type: "website",
+    title: "Standards de la communauté — SANNESS",
+    description: "Règles de sécurité, de respect et de modération de SANNESS.",
+    url: "/standards",
+    siteName: "SANNESS",
+  },
+};
 const rules=[
 {title:"1. Violence et comportement criminel",items:["Menaces crédibles, appels à la violence et organisation d’agressions.","Promotion du terrorisme, recrutement terroriste ou soutien opérationnel au crime organisé.","Fraude, escroquerie, vol, hameçonnage et facilitation d’activités criminelles.","Offres ou facilitation de vente d’armes, de drogues ou de biens et services illégaux. Les contenus de prévention, d’information ou d’intérêt public sont appréciés dans leur contexte."]},
 {title:"2. Sécurité et protection des personnes",items:["Harcèlement ciblé, intimidation, chantage, menaces et incitation au harcèlement collectif.","Exploitation ou mise en danger des enfants. Tout contenu d’exploitation sexuelle de mineurs est strictement interdit et fait l’objet d’une escalade appropriée.","Diffusion ou menace de diffusion d’images intimes sans consentement.","Publication d’adresses, numéros, identifiants, données financières ou autres informations privées dans le but de nuire ou sans base légitime.","Encouragement, instructions ou glorification du suicide et de l’automutilation. Les demandes d’aide et témoignages de rétablissement ne sont pas interdits."]},
