@@ -120,6 +120,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
       room.on(events.TrackSubscribed || "trackSubscribed", (...args: unknown[]) => {
         const track = args[0] as TrackLike | undefined;
         if (track && videoRef.current) {
+          videoRef.current.querySelector("[data-video-placeholder]")?.remove();
           const element = track.attach();
           if (element instanceof HTMLVideoElement) {
             element.autoplay = true;
@@ -135,9 +136,9 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
         const track = args[0] as TrackLike | undefined;
         if (track) track.detach?.().forEach((element) => element.remove());
       });
+      if (videoRef.current) videoRef.current.replaceChildren();
       await room.connect(tokenData.url, tokenData.token);
       roomRef.current = room;
-      if (videoRef.current) videoRef.current.replaceChildren();
       if (requestedRole === "host") {
         await room.localParticipant.setCameraEnabled(true);
         await room.localParticipant.setMicrophoneEnabled(true);
@@ -147,6 +148,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
         setActiveCameraId(room.getActiveDevice("videoinput") || videoInputs[0]?.deviceId || "");
         const localVideo = room.localParticipant.getTrackPublication?.("camera")?.videoTrack;
         if (localVideo && videoRef.current) {
+          videoRef.current.querySelector("[data-video-placeholder]")?.remove();
           const element = localVideo.attach();
           if (element instanceof HTMLVideoElement) {
             element.autoplay = true;
@@ -325,7 +327,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
                 <button style={styles.secondaryButton} onClick={leaveRoom} disabled={busy}>Quitter</button>
               )}
             </div>
-            <div ref={videoRef} style={{...styles.videoStage, filter: "brightness(" + brightness + "%)"}}><div style={styles.videoPlaceholder}>Connexion vidéo…</div></div>
+            <div ref={videoRef} style={{...styles.videoStage, filter: "brightness(" + brightness + "%)"}}><div data-video-placeholder="true" style={styles.videoPlaceholder}>Connexion vidéo…</div></div>
             {role === "host" && (
               <div style={styles.cameraControls}>
                 <button type="button" style={styles.secondaryButton} onClick={() => void switchCamera()} disabled={busy || cameraDevices.length < 2}>
