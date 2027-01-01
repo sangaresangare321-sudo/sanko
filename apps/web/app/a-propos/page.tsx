@@ -36,6 +36,7 @@ export default function AboutPage() {
           SANNESS est accessible depuis un navigateur sur téléphone, tablette et ordinateur.
           Sur les appareils compatibles, vous pouvez l’ajouter à l’écran d’accueil pour l’ouvrir comme une application.
         </p>
+        <p style={{ marginTop: 22, color: "#aab8af" }}>En savoir plus : <Link href="/reseau-social" style={{ color: "#45d99b" }}>présentation du réseau social SANNESS</Link>.</p>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
           <Link href="/" style={{ background: "#20c997", color: "#062014", padding: "12px 18px", borderRadius: 10, fontWeight: 900, textDecoration: "none" }}>Ouvrir SANNESS</Link>
           <Link href="/telecharger" style={{ border: "1px solid #45d99b", color: "#45d99b", padding: "12px 18px", borderRadius: 10, fontWeight: 800, textDecoration: "none" }}>Installer SANNESS</Link>
