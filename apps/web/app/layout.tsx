@@ -15,6 +15,9 @@ export const metadata: Metadata = {
     template: "%s | SANNESS",
   },
   description: siteDescription,
+  verification: {
+    google: "uZZshbUrghP50a48MnoqhwKxzRGVDV0HbESXnCeV6EA",
+  },
   applicationName: "SANNESS",
   manifest: "/manifest.webmanifest",
   keywords: [
