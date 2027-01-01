@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
   const handle = profile.username || username;
   const title = `${name} (@${handle})`;
   const description = (profile.bio?.trim()
-    || `Découvrez le profil public de ${name} sur SANNESS.`).replace(/\\s+/g, " ").slice(0, 160);
+    || `Découvrez le profil public de ${name} sur SANNESS.`).replace(/\s+/g, " ").slice(0, 160);
   const canonical = `/profil/${encodeURIComponent(handle)}`;
 
   return {
