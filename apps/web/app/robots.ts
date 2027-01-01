@@ -10,6 +10,9 @@ export default function robots(): MetadataRoute.Robots {
       disallow: [
         "/admin",
         "/parametres",
+        "/securite",
+        "/live",
+        "/publier",
         "/confirmer-age",
         "/maintenance",
         "/fonction-desactivee",
