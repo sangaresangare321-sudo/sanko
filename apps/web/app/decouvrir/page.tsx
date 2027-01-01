@@ -1,8 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import RichText from "@/components/RichText";
 import MediaAttachment from "@/components/MediaAttachment";
 import ReportButton from "@/components/ReportButton";
+
+export const metadata: Metadata = {
+  title: "Découvrir SANNESS — Réseau social et communauté",
+  description: "Explorez SANNESS, le réseau social pour découvrir des profils publics, parcourir des publications et partager des idées, photos et vidéos.",
+  alternates: { canonical: "/decouvrir" },
+  openGraph: { type: "website", title: "Découvrir SANNESS — Réseau social et communauté", description: "Découvrez des profils et des publications sur le réseau social SANNESS.", url: "/decouvrir", siteName: "SANNESS" },
+  twitter: { card: "summary", title: "Découvrir SANNESS — Réseau social", description: "Explorez les profils et publications de la communauté SANNESS." },
+};
 
 type Profile={id:string;username:string|null;full_name:string|null;avatar_url:string|null;bio:string|null;nom:string|null;prenom:string|null;photo:string|null;ville:string|null};
 type Post={id:string;author_id:string|null;user_id:string|null;content:string|null;texte:string|null;media_url:string|null;media:string|null;media_type:string|null;type_media:string|null;created_at:string;likes:number|null};
