@@ -319,7 +319,11 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
           <section style={styles.stage}>
             <div style={styles.stageTop}>
               <div><span style={styles.livePill}><i /> EN DIRECT</span><h2 style={{fontSize:22,margin:"9px 0 3px"}}>{activeLive.title}</h2><small style={{color:"#9db0a3"}}>{role === "host" ? "Ta diffusion" : "Diffusion en cours"}</small></div>
-              <button style={styles.secondaryButton} onClick={leaveRoom} disabled={busy}>Quitter</button>
+              {role === "host" ? (
+                <button style={styles.endButton} onClick={endLive} disabled={busy}>Terminer le direct</button>
+              ) : (
+                <button style={styles.secondaryButton} onClick={leaveRoom} disabled={busy}>Quitter</button>
+              )}
             </div>
             <div ref={videoRef} style={{...styles.videoStage, filter: "brightness(" + brightness + "%)"}}><div style={styles.videoPlaceholder}>Connexion vidéo…</div></div>
             {role === "host" && (
@@ -348,7 +352,6 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
                 <button type="submit" style={{padding:"10px 14px",border:0,borderRadius:10,background:"#5de69d",color:"#062112",fontWeight:800}} disabled={!commentText.trim()}>Envoyer</button>
               </form>
             </div>
-            {role === "host" && <button style={styles.endButton} onClick={endLive} disabled={busy}>Terminer le direct</button>}
           </section>
         ) : (
           <>
