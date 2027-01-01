@@ -1,7 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import ReportButton from "@/components/ReportButton";
 import MediaAttachment from "@/components/MediaAttachment";
+
+export const metadata: Metadata = {
+  title: "SANNESS Vidéos — Découvrir et partager des vidéos",
+  description: "Regardez les vidéos partagées par la communauté SANNESS et découvrez de nouveaux contenus sur le réseau social.",
+  alternates: { canonical: "/videos" },
+  openGraph: { type: "website", title: "SANNESS Vidéos — Découvrir et partager", description: "Les vidéos partagées par la communauté du réseau social SANNESS.", url: "/videos", siteName: "SANNESS" },
+  twitter: { card: "summary", title: "SANNESS Vidéos", description: "Découvrez les vidéos partagées sur SANNESS." },
+};
 
 type VideoPost = {
   id: string; author_id: string | null; user_id: string | null;
