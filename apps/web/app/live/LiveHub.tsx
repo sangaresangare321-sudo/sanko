@@ -66,9 +66,39 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
   const [brightness, setBrightness] = useState(100);
   const [torchSupported, setTorchSupported] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const roomRef = useRef<RoomLike | null>(null);
   const videoRef = useRef<HTMLDivElement | null>(null);
   const pendingTracks = useRef<Array<{ track: TrackLike; muted: boolean }>>([]);
+
+  useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === videoRef.current);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    const stage = videoRef.current;
+    if (!stage) return;
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+        return;
+      }
+      if (stage.requestFullscreen) {
+        await stage.requestFullscreen();
+        return;
+      }
+      const video = stage.querySelector("video") as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+      if (video?.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+        return;
+      }
+      setError("Le plein écran n’est pas pris en charge par ce navigateur.");
+    } catch {
+      setError("Impossible d’activer le plein écran. Vérifie les autorisations du navigateur.");
+    }
+  };
   const lastCommentAt = useRef(0);
 
   const attachTrack = useCallback((track: TrackLike, muted = false) => {
@@ -467,6 +497,7 @@ const styles: Record<string, React.CSSProperties> = {
   secondaryButton: { padding: "9px 14px", borderRadius: 10, border: "1px solid #3b5847", background: "#14251b", color: "#d9e7dd", cursor: "pointer" },
   videoStage: { minHeight: 260, aspectRatio: "16 / 9", display: "grid", placeItems: "center", background: "#020403", borderRadius: 14, overflow: "hidden" },
   videoPlaceholder: { color: "#799083", padding: 20 },
+  videoStageFullscreen: { position: "fixed", inset: 0, zIndex: 9999, width: "100vw", height: "100dvh", minHeight: "100dvh", aspectRatio: "auto", borderRadius: 0, margin: 0 },
   cameraControls: { display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 14, padding: "14px 2px 2px" },
   brightnessControl: { display: "flex", alignItems: "center", gap: 10, flex: "1 1 260px", color: "#c6d4ca", fontSize: 12 },
   chat: { marginTop: 18, borderTop: "1px solid #294235", paddingTop: 15 },
