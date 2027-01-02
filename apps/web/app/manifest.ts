@@ -16,7 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#20e600",
     icons: [
       {
-        src: "/icon.svg?v=20270102-2",
+        src: "/icon-android-20270102.svg?v=20270102-2",
         sizes: "any",
         type: "image/svg+xml",
         purpose: "any"
