@@ -21,7 +21,7 @@ type CommentItem = {
   created_at: string;
 };
 
-type TrackLike = { attach: () => HTMLMediaElement; detach?: () => HTMLMediaElement[] };
+type TrackLike = { attach: () => HTMLMediaElement; detach?: () => HTMLMediaElement[]; mediaStreamTrack?: MediaStreamTrack };
 type ParticipantLike = {
   setCameraEnabled: (enabled: boolean) => Promise<unknown>;
   setMicrophoneEnabled: (enabled: boolean) => Promise<unknown>;
@@ -64,6 +64,8 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
   const [cameraDevices, setCameraDevices] = useState<MediaDeviceInfo[]>([]);
   const [activeCameraId, setActiveCameraId] = useState("");
   const [brightness, setBrightness] = useState(100);
+  const [torchSupported, setTorchSupported] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
   const roomRef = useRef<RoomLike | null>(null);
   const videoRef = useRef<HTMLDivElement | null>(null);
   const pendingTracks = useRef<Array<{ track: TrackLike; muted: boolean }>>([]);
@@ -96,6 +98,36 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
     const queued = pendingTracks.current.splice(0);
     queued.forEach(({ track, muted }) => attachTrack(track, muted));
   }, [activeLive, attachTrack]);
+
+  const syncTorchSupport = useCallback(() => {
+    const cameraTrack = roomRef.current?.localParticipant.getTrackPublication?.("camera")?.videoTrack;
+    const capabilities = cameraTrack?.mediaStreamTrack?.getCapabilities?.() as (MediaTrackCapabilities & { torch?: boolean }) | undefined;
+    setTorchSupported(Boolean(capabilities?.torch));
+    setTorchOn(false);
+  }, []);
+
+  const toggleTorch = async () => {
+    const cameraTrack = roomRef.current?.localParticipant.getTrackPublication?.("camera")?.videoTrack;
+    const mediaTrack = cameraTrack?.mediaStreamTrack;
+    const capabilities = mediaTrack?.getCapabilities?.() as (MediaTrackCapabilities & { torch?: boolean }) | undefined;
+    if (!mediaTrack || !capabilities?.torch) {
+      setTorchSupported(false);
+      setTorchOn(false);
+      setError("La lampe torche n’est pas disponible avec cette caméra ou ce navigateur.");
+      return;
+    }
+    const nextValue = !torchOn;
+    try {
+      await mediaTrack.applyConstraints({ advanced: [{ torch: nextValue } as MediaTrackConstraintSet] });
+      setTorchOn(nextValue);
+      setError("");
+      setNotice(nextValue ? "Lampe torche activée." : "Lampe torche désactivée.");
+    } catch {
+      setTorchSupported(false);
+      setTorchOn(false);
+      setError("Impossible de commander la lampe torche. Essaie avec la caméra arrière de ton téléphone.");
+    }
+  };
 
   const refreshLives = useCallback(async () => {
     const { data } = await supabase.from("lives")
@@ -167,6 +199,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
         setActiveCameraId(room.getActiveDevice("videoinput") || videoInputs[0]?.deviceId || "");
         const localVideo = room.localParticipant.getTrackPublication?.("camera")?.videoTrack;
         if (localVideo) attachTrack(localVideo, true);
+        syncTorchSupport();
       }
       setActiveLive(live);
       setRole(requestedRole);
@@ -196,7 +229,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
     } finally {
       setBusy(false);
     }
-  }, [attachTrack, currentUserId, refreshLives, supabase]);
+  }, [attachTrack, currentUserId, refreshLives, supabase, syncTorchSupport]);
 
   useEffect(() => {
     if (!activeLive) return;
@@ -249,6 +282,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
       const switched = await room.switchActiveDevice("videoinput", nextCamera.deviceId);
       if (!switched) throw new Error("Le navigateur n’a pas pu changer de caméra.");
       setActiveCameraId(nextCamera.deviceId);
+      syncTorchSupport();
       const label = nextCamera.label.toLowerCase();
       const facing = /back|rear|environment|arrière|dos/.test(label)
         ? "arrière"
@@ -342,6 +376,9 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
               <div style={styles.cameraControls}>
                 <button type="button" style={styles.secondaryButton} onClick={() => void switchCamera()} disabled={busy || cameraDevices.length < 2}>
                   Basculer caméra avant / arrière
+                </button>
+                <button type="button" style={{...styles.secondaryButton, borderColor: torchOn ? "#70e6a8" : "#3b5847", background: torchOn ? "#17452c" : "#14251b"}} onClick={() => void toggleTorch()} disabled={busy || !torchSupported} aria-pressed={torchOn} title={torchSupported ? (torchOn ? "Désactiver la lampe torche" : "Activer la lampe torche") : "Lampe torche non prise en charge par cette caméra"}>
+                  {torchOn ? "Éteindre la lampe" : "Allumer la lampe"}{!torchSupported ? " (indisponible)" : ""}
                 </button>
                 <label style={styles.brightnessControl}>
                   <span>Luminosité de l’aperçu</span>
