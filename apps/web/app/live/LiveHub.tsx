@@ -66,7 +66,36 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
   const [brightness, setBrightness] = useState(100);
   const roomRef = useRef<RoomLike | null>(null);
   const videoRef = useRef<HTMLDivElement | null>(null);
+  const pendingTracks = useRef<Array<{ track: TrackLike; muted: boolean }>>([]);
   const lastCommentAt = useRef(0);
+
+  const attachTrack = useCallback((track: TrackLike, muted = false) => {
+    const stage = videoRef.current;
+    if (!stage) {
+      pendingTracks.current.push({ track, muted });
+      return;
+    }
+    const element = track.attach();
+    if (element instanceof HTMLVideoElement) {
+      element.autoplay = true;
+      element.muted = muted;
+      element.playsInline = true;
+      element.style.width = "100%";
+      element.style.height = "100%";
+      element.style.objectFit = "contain";
+    } else if (element instanceof HTMLAudioElement) {
+      element.autoplay = true;
+      element.style.display = "none";
+    }
+    stage.querySelector("[data-video-placeholder]")?.remove();
+    stage.appendChild(element);
+  }, []);
+
+  useEffect(() => {
+    if (!activeLive || !videoRef.current || pendingTracks.current.length === 0) return;
+    const queued = pendingTracks.current.splice(0);
+    queued.forEach(({ track, muted }) => attachTrack(track, muted));
+  }, [activeLive, attachTrack]);
 
   const refreshLives = useCallback(async () => {
     const { data } = await supabase.from("lives")
@@ -90,6 +119,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
       roomRef.current = null;
     }
     if (videoRef.current) videoRef.current.replaceChildren();
+    pendingTracks.current = [];
     setActiveLive(null);
     setRole(null);
     setComments([]);
@@ -119,18 +149,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
       const events = window.LivekitClient.RoomEvent;
       room.on(events.TrackSubscribed || "trackSubscribed", (...args: unknown[]) => {
         const track = args[0] as TrackLike | undefined;
-        if (track && videoRef.current) {
-          videoRef.current.querySelector("[data-video-placeholder]")?.remove();
-          const element = track.attach();
-          if (element instanceof HTMLVideoElement) {
-            element.autoplay = true;
-            element.playsInline = true;
-            element.style.width = "100%";
-            element.style.height = "100%";
-            element.style.objectFit = "contain";
-          }
-          videoRef.current.appendChild(element);
-        }
+        if (track) attachTrack(track);
       });
       room.on(events.TrackUnsubscribed || "trackUnsubscribed", (...args: unknown[]) => {
         const track = args[0] as TrackLike | undefined;
@@ -147,19 +166,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
         setCameraDevices(videoInputs);
         setActiveCameraId(room.getActiveDevice("videoinput") || videoInputs[0]?.deviceId || "");
         const localVideo = room.localParticipant.getTrackPublication?.("camera")?.videoTrack;
-        if (localVideo && videoRef.current) {
-          videoRef.current.querySelector("[data-video-placeholder]")?.remove();
-          const element = localVideo.attach();
-          if (element instanceof HTMLVideoElement) {
-            element.autoplay = true;
-            element.muted = true;
-            element.playsInline = true;
-            element.style.width = "100%";
-            element.style.height = "100%";
-            element.style.objectFit = "contain";
-          }
-          videoRef.current.appendChild(element);
-        }
+        if (localVideo) attachTrack(localVideo, true);
       }
       setActiveLive(live);
       setRole(requestedRole);
@@ -176,6 +183,9 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
     } catch (cause) {
       await roomRef.current?.disconnect().catch(() => undefined);
       roomRef.current = null;
+      pendingTracks.current = [];
+      setActiveLive(null);
+      setRole(null);
       const message = cause instanceof Error ? cause.message : "Une erreur est survenue pendant la connexion.";
       setError(message);
       if (requestedRole === "host") {
@@ -186,7 +196,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
     } finally {
       setBusy(false);
     }
-  }, [currentUserId, refreshLives, supabase]);
+  }, [attachTrack, currentUserId, refreshLives, supabase]);
 
   useEffect(() => {
     if (!activeLive) return;
