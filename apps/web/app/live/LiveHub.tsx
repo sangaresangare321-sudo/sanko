@@ -248,8 +248,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
   }, [activeLive, supabase]);
 
   const startLive = async () => {
-    const cleanTitle = title.trim();
-    if (!cleanTitle) { setError("Donne un titre à ton direct."); return; }
+    const cleanTitle = title.trim() || ("Direct de " + (hostNames[currentUserId] || "SANNESS"));
     if (!sdkReady) { setError("Le service vidéo est en cours de chargement."); return; }
     setBusy(true);
     setError("");
@@ -406,9 +405,9 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
           <>
             <section style={styles.createCard}>
               <div><span style={styles.cardEyebrow}>POUR LES CRÉATEURS</span><h2 style={{fontSize:24,margin:"7px 0"}}>Commencer un direct</h2><p style={{color:"#9db0a3",margin:"0 0 10px"}}>Autorise l’accès à la caméra et au micro lorsque ton navigateur le demande.</p></div>
-              <label htmlFor="live-title" style={{color:"#c6d4ca",fontSize:13,fontWeight:700}}>Titre du direct</label>
-              <input id="live-title" style={{padding:13,border:"1px solid #365442",borderRadius:11,background:"#08110c",color:"#fff"}} value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} placeholder="Ex. Discussion avec la communauté" />
-              <button style={styles.primaryButton} onClick={startLive} disabled={busy || !sdkReady || !title.trim()}>
+              <label htmlFor="live-title" style={{color:"#c6d4ca",fontSize:13,fontWeight:700}}>Titre du direct (facultatif)</label>
+              <input id="live-title" style={{padding:13,border:"1px solid #365442",borderRadius:11,background:"#08110c",color:"#fff"}} value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} placeholder="Tu peux ajouter un titre, si tu veux" />
+              <button style={styles.primaryButton} onClick={startLive} disabled={busy || !sdkReady}>
                 {busy ? "Préparation…" : sdkReady ? "Démarrer mon direct" : "Chargement du service vidéo…"}
               </button>
               <small style={styles.hint}>Les directs sont réservés aux membres connectés. Pas de cadeaux ni de paiements dans cette première version.</small>
