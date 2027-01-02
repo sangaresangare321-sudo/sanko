@@ -6,12 +6,12 @@ import ErrorReporter from "@/components/ErrorReporter";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 
 const siteUrl = "https://sanness.sangaresangare321-sudo.workers.dev";
-const siteDescription = "SANNESS est un réseau social pour partager vos idées, publier des photos et vidéos, découvrir des contenus et rester en contact avec votre communauté.";
+const siteDescription = "Un réseau social pour communiquer, partager, découvrir et se connecter.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "SANNESS — Le monde se connecte",
+    default: "SANNESS — Le réseau social qui rapproche les personnes",
     template: "%s | SANNESS",
   },
   description: siteDescription,
@@ -54,13 +54,13 @@ export const metadata: Metadata = {
     locale: "fr_CI",
     url: siteUrl,
     siteName: "SANNESS",
-    title: "SANNESS — Le monde se connecte",
+    title: "SANNESS — Le réseau social qui rapproche les personnes",
     description: siteDescription,
     images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Icône SANNESS" }],
   },
   twitter: {
     card: "summary",
-    title: "SANNESS — Le monde se connecte",
+    title: "SANNESS — Le réseau social qui rapproche les personnes",
     description: siteDescription,
     images: ["/icon-512.png"],
   },
