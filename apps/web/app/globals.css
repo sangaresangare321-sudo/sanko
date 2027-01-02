@@ -199,3 +199,57 @@ input *,
 }
 
 .build-version{position:fixed;right:10px;bottom:8px;z-index:40;padding:5px 8px;border:1px solid #294235;border-radius:999px;background:rgba(9,13,12,.88);color:#91a69a;font-size:9px;font-weight:700;letter-spacing:.2px;backdrop-filter:blur(10px);pointer-events:none}
+
+
+/* SANNESS visual identity: match the glossy lime-and-black S app icon */
+:root{
+  --bg:#070b07;
+  --panel:#0d140d;
+  --panel2:#111d10;
+  --line:#26351f;
+  --text:#f4f8f1;
+  --muted:#9aa795;
+  --green:#19e600;
+  --green2:#00a83b;
+}
+body{
+  background:
+    radial-gradient(ellipse at 50% -22%,rgba(25,230,0,.20) 0%,rgba(0,168,59,.08) 24%,transparent 53%),
+    radial-gradient(ellipse at 92% 18%,rgba(101,255,53,.06),transparent 32%),
+    var(--bg);
+}
+.brand{gap:12px;letter-spacing:2.5px}
+.brand-mark{
+  width:38px;height:38px;flex:0 0 38px;border-radius:11px;
+  background:#19e600 url("/icon-android-20270102.svg?v=20270102-3") center/cover no-repeat;
+  color:transparent;font-size:0;letter-spacing:0;
+  box-shadow:0 0 0 1px rgba(101,255,53,.32),0 5px 18px rgba(25,230,0,.16);
+}
+.nav-item.active{background:linear-gradient(110deg,rgba(25,230,0,.16),rgba(0,168,59,.07));color:#72ff5c;border:1px solid rgba(101,255,53,.17)}
+.nav-item:hover{background:rgba(25,230,0,.09);color:#caffc2}
+.live-dot{background:#19e600;box-shadow:0 0 14px rgba(25,230,0,.7)}
+.composer,.post-card,.right-card,.stories-card{
+  background:linear-gradient(145deg,rgba(18,29,15,.98),rgba(9,16,9,.98));
+  border-color:#263b22;
+  box-shadow:0 8px 28px rgba(0,0,0,.14);
+}
+.avatar{background:linear-gradient(145deg,#244d1c,#101e0e);border-color:#477b36;color:#e7ffe1}
+.story-ring{background:linear-gradient(140deg,#65ff35,#00a83b)}
+.story-avatar{background:linear-gradient(145deg,#244d1c,#101e0e)}
+.post-button,.welcome button{
+  background:linear-gradient(135deg,#65ff35 0%,#19e600 48%,#00a83b 100%)!important;
+  color:#061006!important;
+  box-shadow:0 4px 15px rgba(25,230,0,.16);
+}
+a[aria-current="page"]{
+  background:linear-gradient(135deg,#65ff35,#19e600 55%,#00a83b)!important;
+  color:#061006!important;border-color:rgba(101,255,53,.7)!important;
+}
+.person button{background:rgba(25,230,0,.10);border-color:rgba(101,255,53,.35);color:#8cff7b}
+.welcome{background:radial-gradient(circle at 100% 0%,rgba(25,230,0,.25) 0%,#12200f 43%,#0d140d 100%)}
+.search:focus-within{border-color:#19e600}
+:focus-visible{outline-color:#65ff35}
+@media(max-width:700px){
+ .sidebar{background:rgba(7,11,7,.94);border-bottom-color:#26351f}
+ .brand-mark{width:35px;height:35px;flex-basis:35px}
+}
