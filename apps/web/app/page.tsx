@@ -96,7 +96,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
 
   return <main className="shell">
     <aside className="sidebar">
-      <Link className="brand" href="/"><span className="brand-mark">s</span><span>SANNESS</span></Link>
+      <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true" /><span>SANNESS</span></Link>
       <div className="side-label">MENU</div>
       <nav className="nav-list">
         <a className="nav-item active" href="#feed"><span>⌂</span> Accueil</a>

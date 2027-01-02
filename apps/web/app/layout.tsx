@@ -43,8 +43,8 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: [{ url: "/icon.svg?v=20270102-2", type: "image/svg+xml" }],
-    apple: [{ url: "/icon.svg?v=20270102-2", type: "image/svg+xml" }],
+    icon: [{ url: "/icon-android-20270102.svg?v=20270102-3", type: "image/svg+xml" }],
+    apple: [{ url: "/icon-android-20270102.svg?v=20270102-3", type: "image/svg+xml" }],
   },
   openGraph: {
     type: "website",
@@ -53,18 +53,18 @@ export const metadata: Metadata = {
     siteName: "SANNESS",
     title: "SANNESS — Le monde se connecte",
     description: siteDescription,
-    images: [{ url: "/icon.svg?v=20270102-2", alt: "Icône S verte et noire" }],
+    images: [{ url: "/icon-android-20270102.svg?v=20270102-3", alt: "Icône S verte et noire" }],
   },
   twitter: {
     card: "summary",
     title: "SANNESS — Le monde se connecte",
     description: siteDescription,
-    images: ["/icon.svg?v=20270102-2"],
+    images: ["/icon-android-20270102.svg?v=20270102-3"],
   },
   appleWebApp: { capable: true, title: "SANNESS", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#20e600" };
+export const viewport: Viewport = { themeColor: "#19e600" };
 
 const structuredData = {
   "@context": "https://schema.org",

@@ -12,11 +12,11 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "any",
     lang: "fr-CI",
     categories: ["social", "communication"],
-    background_color: "#090d0c",
-    theme_color: "#20e600",
+    background_color: "#070b07",
+    theme_color: "#19e600",
     icons: [
       {
-        src: "/icon.svg?v=20270102-2",
+        src: "/icon-android-20270102.svg?v=20270102-3",
         sizes: "any",
         type: "image/svg+xml",
         purpose: "any"
