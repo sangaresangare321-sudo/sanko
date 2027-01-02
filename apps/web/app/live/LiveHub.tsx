@@ -21,7 +21,7 @@ type CommentItem = {
   created_at: string;
 };
 
-type TrackLike = { attach: () => HTMLMediaElement; detach?: () => HTMLMediaElement[] };
+type TrackLike = { attach: () => HTMLMediaElement; detach?: () => HTMLMediaElement[]; mediaStreamTrack?: MediaStreamTrack };
 type ParticipantLike = {
   setCameraEnabled: (enabled: boolean) => Promise<unknown>;
   setMicrophoneEnabled: (enabled: boolean) => Promise<unknown>;
@@ -64,6 +64,8 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
   const [cameraDevices, setCameraDevices] = useState<MediaDeviceInfo[]>([]);
   const [activeCameraId, setActiveCameraId] = useState("");
   const [brightness, setBrightness] = useState(100);
+  const [torchSupported, setTorchSupported] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
   const roomRef = useRef<RoomLike | null>(null);
   const videoRef = useRef<HTMLDivElement | null>(null);
   const pendingTracks = useRef<Array<{ track: TrackLike; muted: boolean }>>([]);
@@ -96,6 +98,36 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
     const queued = pendingTracks.current.splice(0);
     queued.forEach(({ track, muted }) => attachTrack(track, muted));
   }, [activeLive, attachTrack]);
+
+  const syncTorchSupport = useCallback(() => {
+    const cameraTrack = roomRef.current?.localParticipant.getTrackPublication?.("camera")?.videoTrack;
+    const capabilities = cameraTrack?.mediaStreamTrack?.getCapabilities?.() as (MediaTrackCapabilities & { torch?: boolean }) | undefined;
+    setTorchSupported(Boolean(capabilities?.torch));
+    setTorchOn(false);
+  }, []);
+
+  const toggleTorch = async () => {
+    const cameraTrack = roomRef.current?.localParticipant.getTrackPublication?.("camera")?.videoTrack;
+    const mediaTrack = cameraTrack?.mediaStreamTrack;
+    const capabilities = mediaTrack?.getCapabilities?.() as (MediaTrackCapabilities & { torch?: boolean }) | undefined;
+    if (!mediaTrack || !capabilities?.torch) {
+      setTorchSupported(false);
+      setTorchOn(false);
+      setError("La lampe torche n’est pas disponible avec cette caméra ou ce navigateur.");
+      return;
+    }
+    const nextValue = !torchOn;
+    try {
+      await mediaTrack.applyConstraints({ advanced: [{ torch: nextValue } as MediaTrackConstraintSet] });
+      setTorchOn(nextValue);
+      setError("");
+      setNotice(nextValue ? "Lampe torche activée." : "Lampe torche désactivée.");
+    } catch {
+      setTorchSupported(false);
+      setTorchOn(false);
+      setError("Impossible de commander la lampe torche. Essaie avec la caméra arrière de ton téléphone.");
+    }
+  };
 
   const refreshLives = useCallback(async () => {
     const { data } = await supabase.from("lives")
@@ -167,6 +199,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
         setActiveCameraId(room.getActiveDevice("videoinput") || videoInputs[0]?.deviceId || "");
         const localVideo = room.localParticipant.getTrackPublication?.("camera")?.videoTrack;
         if (localVideo) attachTrack(localVideo, true);
+        syncTorchSupport();
       }
       setActiveLive(live);
       setRole(requestedRole);
@@ -196,7 +229,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
     } finally {
       setBusy(false);
     }
-  }, [attachTrack, currentUserId, refreshLives, supabase]);
+  }, [attachTrack, currentUserId, refreshLives, supabase, syncTorchSupport]);
 
   useEffect(() => {
     if (!activeLive) return;
@@ -215,8 +248,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
   }, [activeLive, supabase]);
 
   const startLive = async () => {
-    const cleanTitle = title.trim();
-    if (!cleanTitle) { setError("Donne un titre à ton direct."); return; }
+    const cleanTitle = title.trim() || ("Direct de " + (hostNames[currentUserId] || "SANNESS"));
     if (!sdkReady) { setError("Le service vidéo est en cours de chargement."); return; }
     setBusy(true);
     setError("");
@@ -249,6 +281,7 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
       const switched = await room.switchActiveDevice("videoinput", nextCamera.deviceId);
       if (!switched) throw new Error("Le navigateur n’a pas pu changer de caméra.");
       setActiveCameraId(nextCamera.deviceId);
+      syncTorchSupport();
       const label = nextCamera.label.toLowerCase();
       const facing = /back|rear|environment|arrière|dos/.test(label)
         ? "arrière"
@@ -343,6 +376,9 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
                 <button type="button" style={styles.secondaryButton} onClick={() => void switchCamera()} disabled={busy || cameraDevices.length < 2}>
                   Basculer caméra avant / arrière
                 </button>
+                <button type="button" style={{...styles.secondaryButton, borderColor: torchOn ? "#70e6a8" : "#3b5847", background: torchOn ? "#17452c" : "#14251b"}} onClick={() => void toggleTorch()} disabled={busy || !torchSupported} aria-pressed={torchOn} title={torchSupported ? (torchOn ? "Désactiver la lampe torche" : "Activer la lampe torche") : "Lampe torche non prise en charge par cette caméra"}>
+                  {torchOn ? "Éteindre la lampe" : "Allumer la lampe"}{!torchSupported ? " (indisponible)" : ""}
+                </button>
                 <label style={styles.brightnessControl}>
                   <span>Luminosité de l’aperçu</span>
                   <input type="range" min="50" max="150" step="5" value={brightness}
@@ -369,9 +405,9 @@ export default function LiveHub({ initialLives, hostNames, currentUserId }: Prop
           <>
             <section style={styles.createCard}>
               <div><span style={styles.cardEyebrow}>POUR LES CRÉATEURS</span><h2 style={{fontSize:24,margin:"7px 0"}}>Commencer un direct</h2><p style={{color:"#9db0a3",margin:"0 0 10px"}}>Autorise l’accès à la caméra et au micro lorsque ton navigateur le demande.</p></div>
-              <label htmlFor="live-title" style={{color:"#c6d4ca",fontSize:13,fontWeight:700}}>Titre du direct</label>
-              <input id="live-title" style={{padding:13,border:"1px solid #365442",borderRadius:11,background:"#08110c",color:"#fff"}} value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} placeholder="Ex. Discussion avec la communauté" />
-              <button style={styles.primaryButton} onClick={startLive} disabled={busy || !sdkReady || !title.trim()}>
+              <label htmlFor="live-title" style={{color:"#c6d4ca",fontSize:13,fontWeight:700}}>Titre du direct (facultatif)</label>
+              <input id="live-title" style={{padding:13,border:"1px solid #365442",borderRadius:11,background:"#08110c",color:"#fff"}} value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} placeholder="Tu peux ajouter un titre, si tu veux" />
+              <button style={styles.primaryButton} onClick={startLive} disabled={busy || !sdkReady}>
                 {busy ? "Préparation…" : sdkReady ? "Démarrer mon direct" : "Chargement du service vidéo…"}
               </button>
               <small style={styles.hint}>Les directs sont réservés aux membres connectés. Pas de cadeaux ni de paiements dans cette première version.</small>
